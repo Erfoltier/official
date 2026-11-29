@@ -185,6 +185,73 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(html).toContain("https://example.jp/clinic/access/");
   });
 
+  it("本人が予約ページで日時を変更・取り消しできる（元の予約は空いているものとして候補を出し、取れなければ元のまま。院長 11/29）", async () => {
+    const day = addDays(nowInClinic().date, 5);
+    const c = await open(day);
+    const day2 = addDays(day, 7);
+    await c.patch("/clinic", { tattooLiffId: "1234567890-TaTtOo01", tattooSlots: [`${day} 10:00-12:00`, `${day2} 10:00-12:00`] });
+    const uid = "U" + "b".repeat(32);
+    const other = "U" + "c".repeat(32);
+    const out = await h.srv.php(`
+      $s = Db::i()->meta('reminderSecrets'); Db::i()->setMeta('reminderSecrets', [...(is_array($s) ? $s : []), 'lineToken' => 'x']);
+      foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
+      $sent = [];
+      Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = (string) $body; return [200, '{}']; };
+      LineLink::$transport = function ($m, $url, $headers, $body) {
+        parse_str((string) $body, $q);
+        return match ($q['id_token'] ?? '') { 'me' => [200, json_encode(['sub' => '${uid}'])], 'other' => [200, json_encode(['sub' => '${other}'])], default => [400, '{}'] };
+      };
+      $r = TattooBooking::book(['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '変更 花子', 'kana' => 'ヘンコウ ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012349999', 'email' => 'h@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'], '127.0.0.51');
+      $mine = TattooBooking::mine('me');
+      $mineOther = TattooBooking::mine('other');
+      $slots = TattooBooking::changeSlots('me', $r['bookingId']);
+      try { TattooBooking::change('other', $r['bookingId'], '${day2}', '10:00', ''); $stolen = 'changed'; } catch (StoreError $e) { $stolen = $e->codeName; }
+      $bad = TattooBooking::change('me', $r['bookingId'], '${day}', '23:00', '');
+      $still = TattooBooking::mine('me');
+      $sent = [];
+      $ch = TattooBooking::change('me', $r['bookingId'], '${day2}', '10:00', '');
+      $after = TattooBooking::mine('me');
+      $active = array_values(array_map(fn($x) => substr($x['startAt'], 0, 16), array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'booked')));
+      $txt = fn($list) => implode("\n", array_map(fn($b) => is_array(json_decode($b, true)) ? json_encode(json_decode($b, true), JSON_UNESCAPED_UNICODE) : $b, $list));
+      $msg = $txt($sent);
+      $cancel = TattooBooking::cancel('me', $after[0]['id']);
+      return ['r' => $r, 'mine' => $mine, 'mineOther' => $mineOther, 'slots' => $slots, 'stolen' => $stolen, 'bad' => $bad, 'still' => $still, 'ch' => $ch, 'after' => $after, 'active' => $active, 'msg' => $msg, 'cancel' => $cancel, 'end' => TattooBooking::mine('me'), 'cancelMsg' => $txt($sent)];
+    `);
+    expect(out.r).toMatchObject({ ok: true, time: "10:00" });
+    expect(out.mine).toHaveLength(1);
+    expect(out.mine[0]).toMatchObject({ date: day, time: "10:00", fee: "" });
+    expect(out.mineOther).toEqual([]);
+    // 候補には元の 10:00 も入る（元の予約は空いているものとして計算）
+    expect(out.slots.ok).toBe(true);
+    expect(out.slots.slots[day]).toContain("10:00");
+    expect(out.stolen).toBe("not_found");
+    // 取れない時刻なら元のまま
+    expect(out.bad).toMatchObject({ ok: false });
+    expect(out.still[0].time).toBe("10:00");
+    expect(out.slots.slots[day2]).toContain("10:00");
+    expect(out.ch).toMatchObject({ ok: true, date: day2, time: "10:00" });
+    expect(out.after[0]).toMatchObject({ date: day2, time: "10:00" });
+    expect(out.active).toEqual([`${day2}T10:00`]);
+    expect(out.msg).toContain("ご予約の日時を変更しました");
+    expect(out.cancel).toMatchObject({ ok: true });
+    expect(out.end).toEqual([]);
+    expect(out.cancelMsg).toContain("取り消しました");
+    // 料金：前々日14:00まで無料、前日まで20％、当日50％、当日に取った予約は2時間以内なら無料
+    const fee = await h.srv.php(`
+      $ms = fn($iso) => (int) (new DateTimeImmutable($iso))->format('U') * 1000;
+      return [
+        TattooBooking::feeText('2026-12-13', 0, $ms('2026-12-11T14:00:00+09:00')),
+        TattooBooking::feeText('2026-12-13', 0, $ms('2026-12-11T14:01:00+09:00')),
+        TattooBooking::feeText('2026-12-13', 0, $ms('2026-12-13T09:00:00+09:00')),
+        TattooBooking::feeText('2026-12-13', $ms('2026-12-13T08:00:00+09:00'), $ms('2026-12-13T09:30:00+09:00')),
+      ];
+    `);
+    expect(fee[0]).toBe("");
+    expect(fee[1]).toContain("20％");
+    expect(fee[2]).toContain("50％");
+    expect(fee[3]).toBe("");
+  });
+
   it("LINE の中で開いた予約は、本人の LINE を予約と患者に結びつけ、確定の連絡を LINE に送る（メールアドレスも必須）", async () => {
     const day = addDays(nowInClinic().date, 5);
     const c = await open(day);

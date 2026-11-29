@@ -490,8 +490,74 @@ async function startLine() {
     return;
   }
   showGate('');
+  loadMine();
 }
 startLine();
+
+// ---- ご予約の確認・日時の変更・取り消し（LINE で開いた本人の、Web で取った日曜の予約。院長 11/29） ----
+const post = async (body) => {
+  const r = await fetch('./api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, idToken }) });
+  return r.json().catch(() => ({ ok: false }));
+};
+const dayJa = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${m}月${dd}日(${'日月火水木金土'[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})`; };
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } kids.flat().forEach((k) => k && e.append(k)); return e; };
+const feeNote = (fee, what) => fee ? el('p', { class: 'tt-mine-fee', text: `ご予約の前々日14:00を過ぎているため、${what}の料金として${fee}がかかります（次回ご来院時にお支払いください）。` }) : null;
+async function loadMine() {
+  const box = document.querySelector('#my-bookings');
+  const list = document.querySelector('#my-list');
+  if (!box || !idToken) return;
+  const d = await post({ action: 'mine' });
+  const items = Array.isArray(d.items) ? d.items : [];
+  box.hidden = items.length === 0;
+  list.replaceChildren(...items.map(card));
+}
+function card(it) {
+  const area = el('div', { class: 'tt-mine-area' });
+  const msg = (text, bad = false) => area.replaceChildren(el('p', { class: bad ? 'tt-mine-err' : 'tt-mine-ok', text }));
+  const changeBtn = el('button', { type: 'button', class: 'secondary-button', text: '日時を変更', onclick: async () => {
+    area.replaceChildren(el('p', { text: '空いている日時を確認しています…' }));
+    const d = await post({ action: 'changeSlots', bookingId: it.id });
+    if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE でご連絡ください。', true);
+    const days = Object.keys(d.slots || {}).sort();
+    if (days.length === 0) return msg('ほかに選べる日時がありません。LINE でご連絡ください。', true);
+    const times = el('div', { class: 'tt-mine-times' });
+    const confirm = el('div');
+    const pickDay = (day) => {
+      times.replaceChildren(...d.slots[day].filter((t) => !(day === it.date && t === it.time)).map((t) => el('button', { type: 'button', class: 'pill-button', text: t, onclick: () => {
+        confirm.replaceChildren(
+          el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }),
+          feeNote(it.fee, '日程変更'),
+          el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
+            e.target.disabled = true;
+            const r = await post({ action: 'change', bookingId: it.id, date: day, time: t });
+            if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
+            msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
+            setTimeout(loadMine, 2500);
+          } }),
+        );
+      } })));
+      if (!times.children.length) times.replaceChildren(el('p', { text: 'この日はほかに選べる時刻がありません。' }));
+      confirm.replaceChildren();
+    };
+    const sel = el('select', { class: 'tt-mine-day', onchange: (e) => pickDay(e.target.value) }, ...days.map((x) => el('option', { value: x, text: dayJa(x) })));
+    area.replaceChildren(el('label', { class: 'field' }, el('span', { text: '変更後の日付' }), sel), times, confirm);
+    pickDay(days[0]);
+  } });
+  const cancelBtn = el('button', { type: 'button', class: 'secondary-button', text: '取り消す', onclick: () => {
+    area.replaceChildren(
+      el('p', { text: 'このご予約を取り消しますか？' }),
+      feeNote(it.fee, 'キャンセル'),
+      el('button', { type: 'button', class: 'submit-button tt-mine-danger', text: '取り消す', onclick: async (e) => {
+        e.target.disabled = true;
+        const r = await post({ action: 'cancel', bookingId: it.id });
+        if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE でご連絡ください。', true); }
+        msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
+        setTimeout(loadMine, 2500);
+      } }),
+    );
+  } });
+  return el('div', { class: 'tt-mine-card' }, el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜` }), el('p', { class: 'tt-mine-what', text: it.label }), el('div', { class: 'tt-mine-btns' }, changeBtn, cancelBtn), area);
+}
 
 // 分類を選ぶと、その分類の施術だけを出す（ほかの分類で選んでいた施術は外す）
 function syncCats(en) {

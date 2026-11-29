@@ -815,7 +815,8 @@ final class TattooBooking
         $result = Db::i()->transaction(function () use ($jobs, $anyFirst, $entries, $f, $s, $uid) {
             // 送る直前にもう一度、その時刻が選べるか確かめる（書き込みの鍵を持ったまま）
             $slot = null;
-            foreach (self::planChain($jobs, $anyFirst, $s)[$f['date']] ?? [] as $c) {
+            $planAll = self::probe(self::planChain($jobs, $anyFirst, $s));
+            foreach ($planAll[$f['date']] ?? [] as $c) {
                 if ($c[0] === $f['time']) {
                     $slot = $c;
                 }
@@ -849,7 +850,7 @@ final class TattooBooking
                     $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
                     self::guardMemo($f),
                 ], fn($l) => $l !== null && $l !== ''));
-                $made = Store::bookingCreate([
+                $made = self::created([
                     'patientId' => $patientId,
                     'laneId' => $lane,
                     'menuIds' => $menus,
@@ -2028,6 +2029,24 @@ final class TattooBooking
      */
     public static function book(array $in, string $ip, ?int $nowMs = null): array
     {
+        self::$made = [];
+        self::$madeUid = null;
+        $r = self::bookInner($in, $ip, $nowMs);
+        // 予約の内容と本人の LINE を残す（あとで本人が予約ページで日時の変更・取り消しをするため。院長 11/29）
+        if (($r['ok'] ?? false) && self::$made !== []) {
+            $id = 'sb-' . bin2hex(random_bytes(8));
+            Db::i()->put('sundayBooking', $id, [
+                'id' => $id, 'sub' => self::$madeUid, 'ids' => self::$made, 'status' => 'booked',
+                'input' => array_diff_key($in, ['idToken' => 1, 'website' => 1]),
+                'date' => (string) $r['date'], 'time' => (string) $r['time'], 'createdAt' => $nowMs ?? (int) floor(microtime(true) * 1000),
+            ]);
+            $r['bookingId'] = $id;
+        }
+        return $r;
+    }
+
+    private static function bookInner(array $in, string $ip, ?int $nowMs = null): array
+    {
         $nowMs ??= (int) floor(microtime(true) * 1000);
         $s = self::settings();
         if (!self::open($s)) {
@@ -2118,7 +2137,10 @@ final class TattooBooking
         // LINE の中で開いたときは、確定の連絡を LINE に送る（メールは任意）。ID トークンで本人の LINE を確かめる
         $uid = null;
         $idToken = (string) ($in['idToken'] ?? '');
-        if ($idToken !== '' && $s['liffId'] !== '') {
+        if (self::$change !== null) {
+            // 予約の変更：本人の LINE は呼ぶ側で確かめ済み
+            $uid = self::$change['sub'];
+        } elseif ($idToken !== '' && $s['liffId'] !== '') {
             try {
                 $uid = LineLink::verifyIdToken($idToken, explode('-', $s['liffId'], 2)[0]);
             } catch (StoreError) {
@@ -2140,7 +2162,9 @@ final class TattooBooking
         if ($bad) {
             return ['ok' => false, 'error' => 'invalid', 'fields' => $bad];
         }
-        $ok = rate_take([
+        self::$madeUid = $uid;
+        // 予約の変更は回数の制限に数えない（本人の LINE で確かめ済み）
+        $ok = self::$change !== null || rate_take([
             ['tattooRate', hash('sha256', 'ip:' . $ip), [[3_600_000, 5], [86_400_000, 20]]],
             ['tattooRate', hash('sha256', 'tel:' . digits_only($f['phone'])), [[86_400_000, 3]]],
             ['tattooRate', '*', [[3_600_000, 60]]],
@@ -2183,7 +2207,8 @@ final class TattooBooking
         $result = Db::i()->transaction(function () use ($f, $s, $kind, $first, $color, $anesthesia, $area, $treat, $uid, $monitor) {
             // 送る直前にもう一度、その時刻が選べるか確かめる（書き込みの鍵を持ったまま）
             $pick = null;
-            foreach (self::plan($treat, $first, $s)[$f['date']] ?? [] as $c) {
+            $planAll = self::probe(self::plan($treat, $first, $s));
+            foreach ($planAll[$f['date']] ?? [] as $c) {
                 if ($c[0] === $f['time']) {
                     $pick = $c;
                 }
@@ -2214,7 +2239,7 @@ final class TattooBooking
             ]));
             $patientId = $pat['patient']['id'];
             $mainStart = $nurse ? $start : $start - ($first ? $x : 0);
-            $r = Store::bookingCreate([
+            $r = self::created([
                 'patientId' => $patientId,
                 'laneId' => $s['laneId'],
                 'menuIds' => [$s['menuId']],
@@ -2224,7 +2249,7 @@ final class TattooBooking
                 'lineUserId' => $uid,
             ], self::ACTOR);
             if ($nurse) {
-                Store::bookingCreate([
+                self::created([
                     'patientId' => $patientId,
                     'laneId' => $s['explainLaneId'],
                     'menuIds' => $s['explainMenuId'] !== '' ? [$s['explainMenuId']] : [$s['menuId']],
@@ -2262,7 +2287,8 @@ final class TattooBooking
         $result = Db::i()->transaction(function () use ($it, $first, $f, $s, $uid, $k, $len, $pick, $what) {
             // 送る直前にもう一度、その時刻が選べるか確かめる（書き込みの鍵を持ったまま）
             $slot = null;
-            foreach (self::planItem($it, $first, $s, $pick)[$f['date']] ?? [] as $c) {
+            $planAll = self::probe(self::planItem($it, $first, $s, $pick));
+            foreach ($planAll[$f['date']] ?? [] as $c) {
                 if ($c[0] === $f['time']) {
                     $slot = $c;
                 }
@@ -2303,7 +2329,7 @@ final class TattooBooking
                 usort($segs, fn($x, $y) => $x[2] <=> $y[2]);
                 $treatEnd = $start;
                 foreach ($segs as [$sl, $sm, $ss, $se, $role]) {
-                    $made = Store::bookingCreate([
+                    $made = self::created([
                         'patientId' => $patientId,
                         'laneId' => $sl,
                         'menuIds' => [$sm],
@@ -2330,7 +2356,7 @@ final class TattooBooking
                 }
                 return ['ok' => true, 'end' => self::hm($treatEnd), 'id' => $r['id'], 'patientId' => $patientId];
             }
-            $r = Store::bookingCreate([
+            $r = self::created([
                 'patientId' => $patientId,
                 'laneId' => $lane,
                 // 時間が変わるメニューの初診は、説明と施術を続けて取るので、再診（施術）のメニューも付ける（機器の重なりを見分けるため）
@@ -2725,6 +2751,10 @@ final class TattooBooking
      */
     public static function askQuestionnaire(array $f, string $patientId): bool
     {
+        // 日時の変更では、もう一度お願いしない
+        if (self::$change !== null) {
+            return false;
+        }
         if (!empty($f['clinicInitial'])) {
             return true;
         }
@@ -2751,6 +2781,14 @@ final class TattooBooking
         return $g === [] ? null : '※ご相談に案内対象の記載あり：' . implode('・', $g) . '（確定の連絡で案内済み）';
     }
 
+    /** 確定の連絡の、変更・取り消しの案内（LINE で開く予約ページからも日時の変更・取り消しができる。院長 11/29） */
+    private static function changeLine(string $phone): string
+    {
+        $url = self::liffUrl();
+        return ($url !== '' ? "ご予約の日時の変更・取り消しは、こちらの予約ページからできます（ご予約の時刻まで）。\n{$url}\n内容の変更は" : 'ご予約の変更・キャンセルは、')
+            . '当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。';
+    }
+
     /** 予約を承ったすぐ後に出す、問診票のお願い（画面・LINE・メール） */
     public const QUESTIONNAIRE_ASK = 'アレルギーや内服など事前問診票をご回答ください。';
 
@@ -2768,6 +2806,10 @@ final class TattooBooking
         // 承りましたのすぐ後に、問診票の入口（askQuestionnaire の方だけ。LINE の問診票は氏名・電話番号などを入力済みで開く）
         $q = !empty($f['askQuestionnaire']) ? self::questionnaireUrl($channel) : '';
         $qLines = $q !== '' ? [self::QUESTIONNAIRE_ASK, $q] : [];
+        // 本人が予約ページで日時を変えたとき（院長 11/29）
+        if (!empty(self::$change['from'])) {
+            $qLines = ['（ご予約の日時を変更しました。変更前：' . self::$change['from'] . '）', ...(self::$change['fee'] !== '' ? ['日程変更の料金：' . self::$change['fee'] . 'がかかります。次回ご来院時にお支払いください。'] : [])];
+        }
         $c = Store::clinic();
         $phone = (string) ($c['phone'] ?? '');
         if ($f['kind'] === 'multi') {
@@ -2811,7 +2853,7 @@ final class TattooBooking
                 '【日曜日のご来院について】',
                 ...self::VISIT_NOTICE,
                 '',
-                'ご予約の変更・キャンセルは、当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
+                self::changeLine($phone),
                 '',
                 '【キャンセル・日程変更にかかる料金規定】',
                 ...self::CANCEL_POLICY,
@@ -2843,7 +2885,7 @@ final class TattooBooking
                 '【日曜日のご来院について】',
                 ...self::VISIT_NOTICE,
                 '',
-                'ご予約の変更・キャンセルは、当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
+                self::changeLine($phone),
                 '',
                 '【キャンセル・日程変更にかかる料金規定】',
                 ...self::CANCEL_POLICY,
@@ -2875,12 +2917,239 @@ final class TattooBooking
             '【日曜日のご来院について】',
             ...self::VISIT_NOTICE,
             '',
-            'ご予約の変更・キャンセルは、当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
+            self::changeLine($phone),
             '',
             '【キャンセル・日程変更にかかる料金規定】',
             ...self::CANCEL_POLICY,
             '',
             $p['publicName'],
         ], fn($l) => $l !== null));
+    }
+
+    // ---- 予約の変更・取り消し（本人が LINE で開いた予約ページから。院長 11/29：日時だけ変更、取り消しも、予約時刻まで） ----
+
+    /** 変更中：['sub' => 本人の LINE, 'probe' => 空き時刻だけ欲しいか, 'from' => 変更前の日時の文, 'fee' => 料金の文] */
+    private static ?array $change = null;
+    /** この受付で作った予約の id と本人の LINE（予約の記録に残す） */
+    private static array $made = [];
+    private static ?string $madeUid = null;
+
+    private static function created(array $in, array $by): array
+    {
+        $m = Store::bookingCreate($in, $by);
+        self::$made[] = $m['id'];
+        return $m;
+    }
+
+    /** 空き時刻だけ欲しいとき（変更の候補）は、ここで計算した全部の日の候補を持って抜ける */
+    private static function probe(array $plan): array
+    {
+        if (!empty(self::$change['probe'])) {
+            throw new TattooProbe($plan);
+        }
+        return $plan;
+    }
+
+    /** 本人の LINE を確かめる（だめなら StoreError） */
+    private static function subOf(string $idToken): string
+    {
+        $s = self::settings();
+        if ($idToken === '' || $s['liffId'] === '') {
+            throw new StoreError('forbidden', 'LINE で開いてください');
+        }
+        return LineLink::verifyIdToken($idToken, explode('-', $s['liffId'], 2)[0]);
+    }
+
+    /** 本人の、まだ来院前の予約の記録と、その予約（だめなら StoreError） */
+    private static function myBooking(string $sub, string $id): array
+    {
+        $b = Db::i()->get('sundayBooking', $id);
+        if (!is_array($b) || ($b['sub'] ?? null) !== $sub || ($b['status'] ?? '') !== 'booked') {
+            throw new StoreError('not_found', 'このご予約は見つかりません');
+        }
+        $rs = [];
+        foreach ($b['ids'] as $rid) {
+            $r = Db::i()->get('reservation', (string) $rid);
+            if (is_array($r) && !in_array($r['status'] ?? 'booked', Store::INACTIVE, true)) {
+                $rs[] = $r;
+            }
+        }
+        $now = time() * 1000;
+        if ($rs === [] || array_filter($rs, fn($r) => ($r['status'] ?? 'booked') !== 'booked') !== []) {
+            throw new StoreError('not_found', 'このご予約は見つかりません（ご来院済み、または取り消し済みです）');
+        }
+        usort($rs, fn($x, $y) => strcmp($x['startAt'], $y['startAt']));
+        if (parse_ms($rs[0]['startAt']) <= $now) {
+            throw new StoreError('invalid', 'ご予約の時刻を過ぎているため、ここでは変更・取り消しできません。お電話でご連絡ください');
+        }
+        return [$b, $rs];
+    }
+
+    /** 予約の名前（予約メモの1行目から） */
+    private static function labelOf(array $rs): string
+    {
+        $names = [];
+        foreach ($rs as $r) {
+            $first = explode("\n", (string) ($r['memo'] ?? ''))[0];
+            $n = trim((string) preg_replace('/（Web予約・日曜）.*$/u', '', $first));
+            if ($n !== '' && !in_array($n, $names, true)) {
+                $names[] = $n;
+            }
+        }
+        return implode('・', $names);
+    }
+
+    /**
+     * 変更・取り消しの料金（キャンセル・日程変更にかかる料金規定）。かからなければ空。
+     * 前々日14:00まで無料、それ以降前日まで20％、当日50％。当日に取った予約を2時間以内なら無料
+     */
+    public static function feeText(string $date, int $createdMs, ?int $nowMs = null): string
+    {
+        $nowMs ??= (int) floor(microtime(true) * 1000);
+        $now = (new DateTimeImmutable('@' . intdiv($nowMs, 1000)))->setTimezone(jst());
+        $free = new DateTimeImmutable(add_days($date, -2) . 'T14:00:00+09:00');
+        if ($now <= $free) {
+            return '';
+        }
+        $made = (new DateTimeImmutable('@' . intdiv($createdMs, 1000)))->setTimezone(jst());
+        if ($createdMs > 0 && $made->format('Y-m-d') === $date && $nowMs - $createdMs <= 2 * 3_600_000) {
+            return '';
+        }
+        return $now->format('Y-m-d') < $date
+            ? '施術料金の20％（メニューが決まっていない場合は3,000円）'
+            : '施術料金の50％（メニューが決まっていない場合は8,000円。コース契約中の方は1回分の消化）';
+    }
+
+    /** 本人のこれからの日曜の予約（予約ページの「ご予約の確認・変更」） */
+    public static function mine(string $idToken): array
+    {
+        $sub = self::subOf($idToken);
+        $out = [];
+        foreach (Db::i()->all('sundayBooking') as $b) {
+            if (($b['sub'] ?? null) !== $sub || ($b['status'] ?? '') !== 'booked') {
+                continue;
+            }
+            try {
+                [, $rs] = self::myBooking($sub, (string) $b['id']);
+            } catch (StoreError) {
+                continue;
+            }
+            $start = $rs[0]['startAt'];
+            $date = clinic_date_of($start);
+            $out[] = ['id' => $b['id'], 'date' => $date, 'time' => self::hm(minutes_of_day($start)), 'label' => self::labelOf($rs), 'fee' => self::feeText($date, (int) ($b['createdAt'] ?? 0))];
+        }
+        usort($out, fn($x, $y) => strcmp($x['date'] . $x['time'], $y['date'] . $y['time']));
+        return $out;
+    }
+
+    /** 元の予約を取り消す（変更・取り消しのとき）。メモに理由を足す */
+    private static function cancelAll(array $rs, string $note): void
+    {
+        foreach ($rs as $r) {
+            Store::bookingUpdate($r['id'], ['status' => 'cancelled', 'memo' => trim((string) ($r['memo'] ?? '') . "\n" . $note), 'version' => $r['version']], ['id' => 'web-tattoo', 'name' => '日曜Web予約（本人が予約ページで）']);
+        }
+    }
+
+    /** 日時を変えるときに選べる時刻：日付 => ["10:00", ...]（元の予約は空いているものとして計算し、元に戻す） */
+    public static function changeSlots(string $idToken, string $id): array
+    {
+        $sub = self::subOf($idToken);
+        try {
+            Db::i()->transaction(function () use ($sub, $id) {
+                [$b, $rs] = self::myBooking($sub, $id);
+                self::cancelAll($rs, '（空き時刻の確認）');
+                self::$change = ['sub' => $sub, 'probe' => true];
+                try {
+                    $r = self::bookInner($b['input'], '');
+                } catch (TattooProbe $p) {
+                    throw new TattooRollback(['ok' => true, 'slots' => array_map(fn($l) => array_map(fn($c) => $c[0], $l), $p->plan)]);
+                }
+                throw new TattooRollback(['ok' => false, 'error' => $r['error'] ?? 'closed']);
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        } finally {
+            self::$change = null;
+        }
+        return ['ok' => false, 'error' => 'closed'];
+    }
+
+    /** 日時を変える：元の予約を取り消し、同じ内容で新しい日時に取る（取れなければ元のまま） */
+    public static function change(string $idToken, string $id, string $date, string $time, string $ip): array
+    {
+        $sub = self::subOf($idToken);
+        try {
+            return Db::i()->transaction(function () use ($sub, $id, $date, $time, $ip) {
+                [$b, $rs] = self::myBooking($sub, $id);
+                $fromDate = clinic_date_of($rs[0]['startAt']);
+                $from = format_date_ja($fromDate) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
+                $fee = self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
+                self::cancelAll($rs, "本人が予約ページで日時を変更（変更後：{$date} {$time}）");
+                self::$change = ['sub' => $sub, 'probe' => false, 'from' => $from, 'fee' => $fee];
+                $r = self::book([...$b['input'], 'date' => $date, 'time' => $time, 'agree' => true], $ip);
+                if (!($r['ok'] ?? false)) {
+                    throw new TattooRollback($r);
+                }
+                Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'changed', 'changedTo' => $r['bookingId'] ?? '']);
+                // 新しい予約のメモに、変更前の日時を残す
+                foreach (self::$made as $rid) {
+                    $nr = Db::i()->get('reservation', $rid);
+                    if (is_array($nr)) {
+                        Store::bookingUpdate($rid, ['memo' => trim((string) ($nr['memo'] ?? '') . "\n日時の変更（変更前：{$from}。本人が予約ページで変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : '')), 'version' => $nr['version']], self::ACTOR);
+                    }
+                }
+                return $r + ['from' => $from, 'fee' => $fee];
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        } finally {
+            self::$change = null;
+        }
+    }
+
+    /** 取り消す。LINE に取り消しの連絡（料金がかかるときはその案内も） */
+    public static function cancel(string $idToken, string $id): array
+    {
+        $sub = self::subOf($idToken);
+        $r = Db::i()->transaction(function () use ($sub, $id) {
+            [$b, $rs] = self::myBooking($sub, $id);
+            $date = clinic_date_of($rs[0]['startAt']);
+            $when = format_date_ja($date) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
+            $fee = self::feeText($date, (int) ($b['createdAt'] ?? 0));
+            self::cancelAll($rs, '本人が予約ページで取り消し' . ($fee !== '' ? "（キャンセル料：{$fee}）" : '（キャンセル料なし）'));
+            Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'cancelled']);
+            return ['when' => $when, 'label' => self::labelOf($rs), 'fee' => $fee];
+        });
+        $p = Store::publicInfo();
+        Reminder::pushText($sub, implode("\n", array_filter([
+            '日曜日のご予約を取り消しました。',
+            '',
+            '日時：' . $r['when'],
+            $r['label'] !== '' ? '内容：' . $r['label'] : null,
+            $r['fee'] !== '' ? "\nキャンセル料：{$r['fee']}がかかります。次回ご来院時にお支払いください。" : null,
+            '',
+            'またのご予約をお待ちしております。',
+            '',
+            $p['publicName'],
+        ], fn($l) => $l !== null)));
+        return ['ok' => true] + $r;
+    }
+}
+
+/** 変更の候補を出すとき、計算した空き時刻を持って抜ける */
+final class TattooProbe extends RuntimeException
+{
+    public function __construct(public array $plan)
+    {
+        parent::__construct('probe');
+    }
+}
+
+/** 変更・候補の確認で、書いたものを元に戻して結果を返す */
+final class TattooRollback extends RuntimeException
+{
+    public function __construct(public array $result)
+    {
+        parent::__construct('rollback');
     }
 }
