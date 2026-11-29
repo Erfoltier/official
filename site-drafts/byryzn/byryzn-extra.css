@@ -1,0 +1,13 @@
+/* =========================================================
+   バイリズン（BYRYZN）ページ用 追加CSS  2026-11-29
+   シミ・くすみモニター（body.postid-2150）の背景設定を、
+   本文に .sd-byryzn がある時だけピンク版で適用する
+   外観 > カスタマイズ > 追加CSS の最後に貼り付け
+   ========================================================= */
+body:has(.sd-byryzn){isolation:isolate;background:#f3e7e4;--stone:url(/wp-content/uploads/2026/11/byryzn-pink.webp)}
+body:has(.sd-byryzn)::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;pointer-events:none;z-index:-2;background:linear-gradient(#ffffff38,#ffffff38),var(--stone) center/cover no-repeat}
+body:has(.sd-byryzn) :is(#container,#main_contents,#main_col){background:transparent!important}
+body:has(.sd-byryzn) #main_contents{width:calc(100% - clamp(24px,6vw,90px));max-width:1440px;margin-inline:auto}
+body:has(.sd-byryzn) #main_contents #main_col{float:none;width:100%;max-width:none;padding-inline:0;box-sizing:border-box}
+body:has(.sd-byryzn) #single_service_title_area{display:none!important}
+@media(min-width:960px){body:has(.sd-byryzn) .footer_info_content{container-type:inline-size}body:has(.sd-byryzn) .footer_info_content h3.title{font-size:clamp(15px,5.8cqw,24px);text-wrap:balance}}
