@@ -3077,16 +3077,54 @@ final class TattooBooking
     /** 日時を変える：元の予約を取り消し、同じ内容で新しい日時に取る（取れなければ元のまま） */
     public static function change(string $idToken, string $id, string $date, string $time, string $ip): array
     {
+        return self::changeWith($idToken, $id, fn(array $b) => [...$b['input'], 'date' => $date, 'time' => $time, 'agree' => true], $ip);
+    }
+
+    /** 内容も変える：予約ページで直した内容（元の予約の内容を入れて開いたフォーム）で取り直す（院長 11/29） */
+    public static function changeFull(string $idToken, string $id, array $in, string $ip): array
+    {
+        return self::changeWith($idToken, $id, fn(array $b) => array_diff_key($in, ['action' => 1, 'bookingId' => 1, 'idToken' => 1]), $ip);
+    }
+
+    /** 元の予約の内容（予約ページのフォームに入れる。本人だけ） */
+    public static function changeLoad(string $idToken, string $id): array
+    {
+        $sub = self::subOf($idToken);
+        [$b, $rs] = self::myBooking($sub, $id);
+        $date = clinic_date_of($rs[0]['startAt']);
+        return ['ok' => true, 'input' => $b['input'], 'date' => $date, 'time' => self::hm(minutes_of_day($rs[0]['startAt'])), 'label' => self::labelOf($rs), 'fee' => self::feeText($date, (int) ($b['createdAt'] ?? 0))];
+    }
+
+    /** 元の予約を空いているものとして $fn を計算する（空き時刻など）。書いたものは元に戻す */
+    public static function withoutBooking(string $idToken, string $id, callable $fn): array
+    {
         $sub = self::subOf($idToken);
         try {
-            return Db::i()->transaction(function () use ($sub, $id, $date, $time, $ip) {
+            Db::i()->transaction(function () use ($sub, $id, $fn) {
+                [, $rs] = self::myBooking($sub, $id);
+                self::cancelAll($rs, '（空き時刻の確認）');
+                throw new TattooRollback($fn());
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        }
+        return [];
+    }
+
+    /** 元の予約を取り消し、$inputOf の内容で取り直す（取れなければ元のまま）。確定の連絡に変更前の日時を入れる */
+    private static function changeWith(string $idToken, string $id, callable $inputOf, string $ip): array
+    {
+        $sub = self::subOf($idToken);
+        try {
+            return Db::i()->transaction(function () use ($sub, $id, $inputOf, $ip) {
                 [$b, $rs] = self::myBooking($sub, $id);
                 $fromDate = clinic_date_of($rs[0]['startAt']);
                 $from = format_date_ja($fromDate) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
                 $fee = self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
-                self::cancelAll($rs, "本人が予約ページで日時を変更（変更後：{$date} {$time}）");
+                $in = $inputOf($b);
+                self::cancelAll($rs, '本人が予約ページで変更（変更後：' . ($in['date'] ?? '') . ' ' . ($in['time'] ?? '') . '）');
                 self::$change = ['sub' => $sub, 'probe' => false, 'from' => $from, 'fee' => $fee];
-                $r = self::book([...$b['input'], 'date' => $date, 'time' => $time, 'agree' => true], $ip);
+                $r = self::book($in, $ip);
                 if (!($r['ok'] ?? false)) {
                     throw new TattooRollback($r);
                 }
@@ -3095,7 +3133,7 @@ final class TattooBooking
                 foreach (self::$made as $rid) {
                     $nr = Db::i()->get('reservation', $rid);
                     if (is_array($nr)) {
-                        Store::bookingUpdate($rid, ['memo' => trim((string) ($nr['memo'] ?? '') . "\n日時の変更（変更前：{$from}。本人が予約ページで変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : '')), 'version' => $nr['version']], self::ACTOR);
+                        Store::bookingUpdate($rid, ['memo' => trim((string) ($nr['memo'] ?? '') . "\n予約の変更（変更前：{$from}。本人が予約ページで変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : '')), 'version' => $nr['version']], self::ACTOR);
                     }
                 }
                 return $r + ['from' => $from, 'fee' => $fee];

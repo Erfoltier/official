@@ -301,8 +301,10 @@ async function load() {
   let duration = '';
   try {
     const url = singleMode() ? `./api.php?${singleQuery(list[0])}` : `./api.php?plan=${encodeURIComponent(JSON.stringify(planBody()))}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const data = await res.json();
+    // 変更中は、元の予約を空いているものとして読む（本人の LINE で）
+    const data = changing
+      ? await post({ action: 'changeQuery', bookingId: changing.id, query: url.split('?')[1] })
+      : await (await fetch(url, { cache: 'no-store' })).json();
     if (key !== loadedKey) return;
     slots = data.slots && typeof data.slots === 'object' ? data.slots : {};
     price = Number(data.price) || 0;
@@ -556,8 +558,63 @@ function card(it) {
       } }),
     );
   } });
-  return el('div', { class: 'tt-mine-card' }, el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜` }), el('p', { class: 'tt-mine-what', text: it.label }), el('div', { class: 'tt-mine-btns' }, changeBtn, cancelBtn), area);
+  // 内容も変える：元の予約の内容を入れて下のフォームを開く（院長 11/29）
+  const fullBtn = el('button', { type: 'button', class: 'secondary-button', text: '内容も変更', onclick: async () => {
+    area.replaceChildren(el('p', { text: 'ご予約の内容を読み込んでいます…' }));
+    const d = await post({ action: 'changeLoad', bookingId: it.id });
+    if (!d.ok) return msg(d.message || '読み込めませんでした。LINE でご連絡ください。', true);
+    area.replaceChildren();
+    startChange(it, d);
+  } });
+  return el('div', { class: 'tt-mine-card' }, el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜` }), el('p', { class: 'tt-mine-what', text: it.label }), el('div', { class: 'tt-mine-btns' }, changeBtn, fullBtn, cancelBtn), area);
 }
+
+// ---- 内容も変える（院長 11/29）：フォームに元の内容を入れ、空き時刻は元の予約を空いているものとして読む ----
+let changing = null;
+function setIn(name, value, root = form) {
+  const els = [...root.querySelectorAll(`[name="${name}"]`)];
+  if (!els.length || value === undefined || value === null) return;
+  els.forEach((x) => {
+    if (x.type === 'radio') x.checked = String(x.value) === String(value);
+    else if (x.type === 'checkbox') x.checked = Array.isArray(value) ? value.map(String).includes(x.value) : String(x.value) === String(value);
+    else x.value = String(value);
+  });
+  els[0].dispatchEvent(new Event('change', { bubbles: true }));
+}
+function fillFrom(input) {
+  ['clinicVisit', 'insuranceHistory', 'referrer', 'name', 'kana', 'birthDate', 'phone', 'email', 'notes'].forEach((k) => setIn(k, input[k] ?? ''));
+  entries().forEach((en) => en.remove());
+  const list = Array.isArray(input.entries) ? input.entries : [{ ...input, kind: input.item ? `m:${input.item}` : input.kind, sameDay: '有' }];
+  for (const e of list) {
+    const en = addEntry();
+    if (!en) break;
+    const nm = (k) => `${k}__${en.dataset.n}`;
+    const kindInput = [...en.querySelectorAll(`input[name="${nm('kind')}"]`)].find((x) => x.value === String(e.kind || ''));
+    const cat = kindInput?.closest('label[data-cat]')?.dataset.cat;
+    if (cat) setIn(nm('cat'), cat, en);
+    setIn(nm('kind'), e.kind, en);
+    setIn(nm('sameDay'), e.sameDay, en);
+    if (e.status) setIn(nm('status'), e.status, en);
+    if (e.group !== undefined && e.group !== null && e.group !== '') setIn(nm('group'), e.group, en);
+    if (Array.isArray(e.parts)) setIn(nm('parts'), e.parts.map(String), en);
+    for (const k of ['anesthesiaType', 'cream', 'sex', 'needleAnes', 'color', 'anesthesia', 'part']) if (e[k]) setIn(nm(k), e[k], en);
+    for (const k of ['count', 'countVio', 'countOther']) if (Number(e[k]) > 0) setIn(nm(k), e[k], en);
+    (Array.isArray(e.rects) ? e.rects : []).forEach(([a, b], i) => { setIn(nm(`r${i}a`), a, en); setIn(nm(`r${i}b`), b, en); });
+  }
+  syncInputs();
+}
+function startChange(it, d) {
+  changing = { id: it.id };
+  fillFrom(d.input || {});
+  document.querySelector('#change-text').textContent = `${dayJa(d.date)} ${d.time}〜 ${d.label} のご予約を変更します。内容と日時を選び直して、いちばん下の「この内容で変更する」を押してください。元のご予約は、変更が確定したときに取り消されます。`;
+  const fee = document.querySelector('#change-fee');
+  fee.textContent = d.fee ? `ご予約の前々日14:00を過ぎているため、日程変更の料金として${d.fee}がかかります（次回ご来院時にお支払いください）。` : '';
+  fee.hidden = !d.fee;
+  document.querySelector('#change-banner').hidden = false;
+  submit.textContent = 'この内容で変更する';
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.querySelector('#change-stop')?.addEventListener('click', () => location.reload());
 
 // 分類を選ぶと、その分類の施術だけを出す（ほかの分類で選んでいた施術は外す）
 function syncCats(en) {
@@ -613,6 +670,7 @@ form.addEventListener('submit', async (event) => {
   body.date = selected;
   body.time = String(fd.get('time') || '');
   if (idToken) body.idToken = idToken;
+  if (changing) { body.action = 'changeFull'; body.bookingId = changing.id; }
   const local = [];
   if (!body.clinicVisit) local.push(LABELS.clinicVisit);
   else if (body.clinicVisit === 'initial' && !body.insuranceHistory) local.push(LABELS.initialInfo);
@@ -645,6 +703,8 @@ form.addEventListener('submit', async (event) => {
     if (res.ok && data.ok) {
       form.hidden = true;
       document.querySelector('#done').hidden = false;
+      document.querySelector('#my-bookings').hidden = true;
+      if (changing) document.querySelector('#done-title').textContent = 'ご予約を変更しました';
       // ご来院前のお願い：選んだ日曜メニューの案内（タトゥー・アートメイクは産毛の案内）
       const before = document.querySelector('#done-before');
       const notes = [...new Set(list.map((en) => (isRemoval(en) ? before?.dataset.shave || '' : itemOf(en)?.dataset.note || '')).filter(Boolean))];
@@ -689,7 +749,7 @@ form.addEventListener('submit', async (event) => {
     showErrors(['送信できませんでした。通信の状態をご確認ください']);
   } finally {
     submit.disabled = false;
-    submit.textContent = 'この内容で予約する';
+    submit.textContent = changing ? 'この内容で変更する' : 'この内容で予約する';
   }
 });
 

@@ -43,7 +43,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261129-1';
+$v = '20261129-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -91,11 +91,17 @@ $v = '20261129-1';
 <?php endif; ?>
     <section class="card tt-mine" id="my-bookings" hidden>
       <h2>ご予約の確認・変更・取り消し</h2>
-      <p class="tt-mine-note">日曜日のご予約の日時の変更・取り消しができます（ご予約の時刻まで）。内容を変えたい場合は LINE でご連絡ください。</p>
+      <p class="tt-mine-note">日曜日のご予約の日時・内容の変更と、取り消しができます（ご予約の時刻まで）。</p>
       <div id="my-list"></div>
     </section>
 
     <form id="tt-form" novalidate<?= $preview ? ' data-preview="1"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+      <section class="card tt-change" id="change-banner" hidden>
+        <h2>ご予約の変更</h2>
+        <p id="change-text"></p>
+        <p class="tt-mine-fee" id="change-fee" hidden></p>
+        <button type="button" class="secondary-button" id="change-stop">変更をやめる</button>
+      </section>
       <section class="card">
         <div class="section-heading">
           <span class="step">1</span>
@@ -335,7 +341,7 @@ $v = '20261129-1';
 
     <section class="card centered" id="done" hidden>
       <div class="complete-mark">✓</div>
-      <h2>ご予約を承りました</h2>
+      <h2 id="done-title">ご予約を承りました</h2>
       <p class="tt-q" id="done-q" hidden><?= $h(TattooBooking::QUESTIONNAIRE_ASK) ?><a class="submit-button" id="done-q-link" href="#" target="_blank" rel="noopener">問診票を回答する</a></p>
       <p id="done-when"></p>
       <p id="done-mail"></p>
