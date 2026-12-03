@@ -1832,6 +1832,13 @@ final class Store
             $active = !self::inactive($r);
             $action = null;
             $state = is_array($rec) ? $rec['state'] : null;
+            // 患者情報が足りずに要確認にした予約は、スタッフが患者詳細に入れたら押さなくても写し直す（院長 12/04）
+            if ($state === 'review' && $rec['fingerprint'] === $fp && self::m3NeedsPatient($rec) && self::m3PatientReady($rec, $patient)) {
+                $state = $rec['written'] ?? null;
+                $patientFixed = true;
+            } else {
+                $patientFixed = false;
+            }
             if ($state === 'review' && $rec['fingerprint'] === $fp) {
                 $review[] = self::m3Item('review', $r, $patient, $fp, $rec, $startMs, $sameDay);
                 continue;
@@ -1841,7 +1848,7 @@ final class Store
             if ($state === 'synced' || ($state === 'review' && $written === 'synced')) {
                 if ($cancelled) {
                     $action = 'cancel';
-                } elseif ($active && ($rec['fingerprint'] !== $fp || $state === 'review')) {
+                } elseif ($active && ($rec['fingerprint'] !== $fp || $state === 'review' || $patientFixed)) {
                     $action = 'update';
                 }
             } elseif ($state === 'cancelled' || ($state === 'review' && $written === 'cancelled')) {
@@ -1863,6 +1870,38 @@ final class Store
             }
         }
         return ['startAt' => $start, 'trial' => $trial, 'items' => $items, 'review' => $review];
+    }
+
+    /** 要確認の理由が「患者情報が足りない」か（印 needsPatient。印のない前の記録は理由の文言で見分ける） */
+    private static function m3NeedsPatient(array $rec): bool
+    {
+        return !empty($rec['needsPatient']) || self::m3PatientReason((string) ($rec['reason'] ?? '')) !== null;
+    }
+
+    /** 'register'：新規患者登録に要る情報がない／'chart'：カルテ番号（M3）がない／null：ほかの理由 */
+    private static function m3PatientReason(string $reason): ?string
+    {
+        if (str_starts_with($reason, 'カルテ番号がなく、デジカルに新規患者登録するための')) {
+            return 'register';
+        }
+        return str_starts_with($reason, 'カルテ番号（M3）がありません') ? 'chart' : null;
+    }
+
+    /** 今の患者で写せるか：M3カルテ番号がある、または（新規患者登録で済むとき）氏名・フリガナ・性別（男女）・生年月日がそろっている */
+    private static function m3PatientReady(array $rec, ?array $patient): bool
+    {
+        if ($patient === null) {
+            return false;
+        }
+        if (trim((string) ($patient['m3ChartNo'] ?? '')) !== '') {
+            return true;
+        }
+        if (self::m3PatientReason((string) ($rec['reason'] ?? '')) === 'chart') {
+            return false;
+        }
+        return trim((string) ($patient['name'] ?? '')) !== '' && trim((string) ($patient['kana'] ?? '')) !== ''
+            && in_array($patient['sex'] ?? '', ['male', 'female'], true)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($patient['birthDate'] ?? '')) === 1;
     }
 
     private static function m3Item(string $action, array $r, ?array $patient, string $fp, ?array $rec, int $startMs, array $sameDay = []): array
@@ -1968,6 +2007,9 @@ final class Store
             }
             if ($reason !== '') {
                 $rec['reason'] = $reason;
+            }
+            if ($result === 'review' && self::m3PatientReason($reason) !== null) {
+                $rec['needsPatient'] = true;
             }
             if (!empty($prev['backfill'])) {
                 $rec['backfill'] = true;

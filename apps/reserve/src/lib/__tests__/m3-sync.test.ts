@@ -300,6 +300,46 @@ describe("デジカルへの写し：試運転（カルテ番号のない患者�
     const u = (await c.patch(`/patients/${p.id}`, { version: cur.version, m3ChartNo: "76760" })).patient;
     expect(u.m3ChartNo).toBe("76760");
   });
+
+  it("患者情報が足りない要確認は、患者に性別・生年月日（またはM3カルテ番号）を入れると押さなくても写し直す。片方だけなら要確認のまま（院長 12/04）", async () => {
+    const { c, book } = await setup();
+    await integration("POST", "/start");
+    await sleep(5);
+    const reason = "カルテ番号がなく、デジカルに新規患者登録するための 性別（男性か女性）・生年月日 が LANE RESERVE にありません";
+    const toReview = async (id: string) => {
+      const it0 = (await queue()).items.find((x: any) => x.reservation.id === id);
+      expect(it0.action).toBe("create");
+      await integration("POST", `/reservations/${id}`, { result: "review", fingerprint: it0.reservation.fingerprint, reason });
+      const q = await queue();
+      expect(q.items.find((x: any) => x.reservation.id === id)).toBeUndefined();
+      expect(q.review.find((x: any) => x.reservation.id === id).previous).toMatchObject({ needsPatient: true });
+    };
+    const patch = async (id: string, body: any) => c.patch(`/patients/${id}`, { version: (await c.get(`/patients/${id}`)).patient.version, ...body });
+    const where = async (id: string) => {
+      const q = await queue();
+      return q.items.find((x: any) => x.reservation.id === id)?.action ?? (q.review.some((x: any) => x.reservation.id === id) ? "review" : null);
+    };
+    // 性別・生年月日を入れる（片方だけなら要確認のまま）
+    const p1 = await c.post("/patients", { name: "情報 花子", kana: "ジョウホウ ハナコ" });
+    const r1 = await book(p1.id, 600);
+    await toReview(r1.id);
+    await patch(p1.id, { sex: "female" });
+    expect(await where(r1.id)).toBe("review");
+    await patch(p1.id, { birthDate: "1990-04-01" });
+    expect(await where(r1.id)).toBe("create");
+    // M3カルテ番号を入れる
+    const p2 = await c.post("/patients", { name: "番号 太郎", kana: "バンゴウ タロウ" });
+    const r2 = await book(p2.id, 700);
+    await toReview(r2.id);
+    await patch(p2.id, { m3ChartNo: "76999" });
+    expect(await where(r2.id)).toBe("create");
+    // ほかの理由の要確認は、患者がそろっていても要確認のまま
+    const p3 = await c.post("/patients", { name: "別理由 一郎", kana: "ベツリユウ イチロウ", sex: "male", birthDate: "1980-01-01", m3ChartNo: "76998" });
+    const r3 = await book(p3.id, 800);
+    const it3 = (await queue()).items.find((x: any) => x.reservation.id === r3.id);
+    await integration("POST", `/reservations/${r3.id}`, { result: "review", fingerprint: it3.reservation.fingerprint, reason: "テスト" });
+    expect(await where(r3.id)).toBe("review");
+  });
 });
 
 describe("デジカルへの写し：Claude の使いすぎの歯止め（院長 11/21）", () => {
