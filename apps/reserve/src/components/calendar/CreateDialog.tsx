@@ -5,7 +5,7 @@ import type { DayBundle, Menu, Patient, Reservation } from "@/lib/domain/types";
 import { formatDateJa, formatHm, toIso } from "@/lib/domain/time";
 import { searchKey } from "@/lib/domain/text";
 import { MEMO_MAX, REQUEST_ID_RE, parseBookingRequest, type BookingRequest } from "@/lib/domain/bookingRequest";
-import { ApiError, createPatient, postReservation, searchPatients } from "./api";
+import { ApiError, createPatient, postReservation, searchPatients, updatePatient } from "./api";
 import { durationChoices, durationLabel, minutesLabel } from "./menuFormat";
 import { RichTextEditor } from "@/components/richtext/RichTextEditor";
 import { MenuManagerDialog } from "@/components/settings/MenuManagerDialog";
@@ -31,6 +31,16 @@ interface NewPatientForm {
   phone: string;
   m3ChartNo: string;
   birthDate: string;
+  sex: "" | "female" | "male" | "other";
+}
+
+/** 申請の「性別：女性」などを患者の性別の値に（読めなければ空） */
+function sexOf(v?: string): NewPatientForm["sex"] {
+  const t = (v ?? "").normalize("NFKC").trim().toLowerCase();
+  if (/^(女|女性|female|f)$/.test(t)) return "female";
+  if (/^(男|男性|male|m)$/.test(t)) return "male";
+  if (/^(その他|回答しない|答えたくない|other)$/.test(t)) return "other";
+  return "";
 }
 
 export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClose, onCreated, onMenusChanged, initialRequestText }: Props) {
@@ -150,7 +160,7 @@ export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClos
       notes.push(byPhone.length ? "同じ電話番号の患者がいます。同じ方なら選び、違う方なら「＋新規患者登録」を押してください" : "同じ氏名の患者が複数います。同じ方を選び、違う方なら「＋新規患者登録」を押してください");
     } else {
       setPatient(null);
-      setNewPatient({ name: "", kana: "", nameAlt: "", phone: "", m3ChartNo: "", birthDate: "", ...fromRequest(r) });
+      setNewPatient({ name: "", kana: "", nameAlt: "", phone: "", m3ChartNo: "", birthDate: "", sex: "", ...fromRequest(r) });
       notes.push("新しい患者として入力しました。内容を確認して登録してください");
     }
     setPasteNote(notes.join("\n"));
@@ -183,9 +193,22 @@ export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClos
           phone: newPatient.phone || undefined,
           m3ChartNo: newPatient.m3ChartNo || undefined,
           birthDate: newPatient.birthDate || undefined,
+          sex: newPatient.sex || undefined,
         });
         setPatient(p);
         setNewPatient(null);
+      } else if (p && parsed) {
+        // 登録済みの患者を選んだとき：申請にある生年月日・性別で、患者情報の空いているところを埋める（入っている値は変えない）
+        const fill: { birthDate?: string; sex?: NewPatientForm["sex"] } = {};
+        if (!p.birthDate && parsed.birthDate) fill.birthDate = parsed.birthDate;
+        if (!p.sex && sexOf(parsed.gender)) fill.sex = sexOf(parsed.gender);
+        if (Object.keys(fill).length) {
+          try {
+            p = (await updatePatient(p.id, { ...fill, sex: fill.sex || undefined, version: p.version })).patient;
+          } catch {
+            /* 患者情報の更新に失敗しても、予約は入れる（予約メモに生年月日・性別が残る） */
+          }
+        }
       }
       const r = await postReservation({
         patientId: p!.id,
@@ -330,6 +353,15 @@ export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClos
                   />
                 </div>
                 <div className={styles.field}>
+                  <label htmlFor="np-sex">性別</label>
+                  <select id="np-sex" className={styles.input} value={newPatient.sex} onChange={(e) => setNewPatient({ ...newPatient, sex: e.target.value as NewPatientForm["sex"] })}>
+                    <option value="">（未入力）</option>
+                    <option value="female">女性</option>
+                    <option value="male">男性</option>
+                    <option value="other">その他</option>
+                  </select>
+                </div>
+                <div className={styles.field}>
                   <label htmlFor="np-m3">M3カルテ番号</label>
                   <input
                     id="np-m3"
@@ -387,6 +419,7 @@ export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClos
                     phone: /^[\d\s-]+$/.test(query) ? query.trim() : "",
                     m3ChartNo: "",
                     birthDate: "",
+                    sex: "",
                     ...(parsed && fromRequest(parsed)),
                   })
                 }
@@ -541,6 +574,7 @@ function fromRequest(r: BookingRequest): Partial<NewPatientForm> {
     ...(r.kana && { kana: r.kana }),
     ...(r.phone && { phone: r.phone }),
     ...(r.birthDate && { birthDate: r.birthDate }),
+    ...(sexOf(r.gender) && { sex: sexOf(r.gender) }),
   };
 }
 

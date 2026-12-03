@@ -310,6 +310,7 @@ export function createPatient(body: {
   chartNo?: string;
   m3ChartNo?: string;
   birthDate?: string;
+  sex?: "female" | "male" | "other";
 }): Promise<Patient> {
   return call(`/api/v1/patients`, { method: "POST", body: JSON.stringify(body) });
 }

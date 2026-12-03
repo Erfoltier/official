@@ -95,6 +95,8 @@ export function parseBookingRequest(text: string): BookingRequest {
       if (first) out.kana = first;
     } else if (/生年月日/.test(key)) {
       out.birthDate = jpDate(first);
+      // 予約の情報にも残す（患者情報の生年月日が後で変わっても、申請の時点の値がわかるように）
+      if (out.birthDate) memo.push(`生年月日：${out.birthDate}`);
     } else if (/電話/.test(key)) {
       const digits = first.normalize("NFKC").replace(/[^\d]/g, "");
       if (digits.length >= 10 && digits.length <= 11) out.phone = digits;
