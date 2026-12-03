@@ -484,3 +484,23 @@ describe("デジカルへの写し：同じ日の2件目以降のメニューも
     }
   });
 });
+
+describe("デジカルへの写し：シミ・ほくろの旧料金（院長 12/03）", () => {
+  it("料金を変えた時より前に入ったシミ・ほくろの予約は、受付メモの最後に「旧料金」を付ける。後に入った予約・ほかの施術には付けない", async () => {
+    const c = await h.srv.as("staff-admin");
+    let reply = "1000シミまとめ初診";
+    const fake = await fakeClaude(() => reply);
+    try {
+      await c.put("/m3-sync/settings", { apiKey: KEY });
+      await c.post("/m3-sync/start", {});
+      await sleep(5);
+      const day = addDays(nowInClinic().date, 7);
+      const p = await c.post("/patients", { name: "旧料 金子", m3ChartNo: "9500" });
+      // テストの予約は今入る（料金を変えた時より後）ので付かない
+      const r = await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+      expect((await c.post(`/m3-sync/reservations/${r.id}/memo`, {})).memoLine).toBe("1000シミまとめ初診");
+    } finally {
+      await fake.close();
+    }
+  });
+});

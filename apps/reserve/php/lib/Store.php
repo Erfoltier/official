@@ -2080,12 +2080,31 @@ final class Store
         $fp = self::m3Fingerprint($r);
         $cache = Db::i()->get('m3memo', $id);
         if (is_array($cache) && ($cache['fingerprint'] ?? '') === $fp && is_string($cache['memoLine'] ?? null)) {
-            return ['memoLine' => $cache['memoLine'], 'fingerprint' => $fp, 'cached' => true, 'usage' => M3Memo::usage()];
+            return ['memoLine' => self::m3OldPrice($r, $cache['memoLine']), 'fingerprint' => $fp, 'cached' => true, 'usage' => M3Memo::usage()];
         }
         $item = self::m3Item('memo', $r, self::patients()[$r['patientId']] ?? null, $fp, null, parse_ms($start));
         $line = M3Memo::generate($item);
         Db::i()->put('m3memo', $id, ['fingerprint' => $fp, 'memoLine' => $line, 'at' => now_iso()]);
-        return ['memoLine' => $line, 'fingerprint' => $fp, 'cached' => false, 'usage' => M3Memo::usage()];
+        return ['memoLine' => self::m3OldPrice($r, $line), 'fingerprint' => $fp, 'cached' => false, 'usage' => M3Memo::usage()];
+    }
+
+    /** シミ・ほくろの料金を変えた時（院長 12/03）より前に入った予約 */
+    public const M3_OLD_PRICE_BEFORE = '2026-12-03T09:48:00Z';
+
+    /**
+     * その時より前に入っていたシミ・ほくろの予約は、受付メモの最後に「旧料金」（院長 12/03）。
+     * デジカルの今の予約には 12/03 に手で足した。写し直しで消えないように、写すときにも付ける
+     */
+    public static function m3OldPrice(array $r, string $line): string
+    {
+        if (str_contains($line, '旧料金') || parse_ms($r['createdAt']) >= parse_ms(self::M3_OLD_PRICE_BEFORE)) {
+            return $line;
+        }
+        if (!preg_match('/シミ|しみ|染み|ほくろ|ホクロ|黒子/u', $line)) {
+            return $line;
+        }
+        $suffix = '　旧料金';
+        return mb_substr($line, 0, M3Memo::MAX_LEN - mb_strlen($suffix)) . $suffix;
     }
 
     // ---- 入力の検査 ----

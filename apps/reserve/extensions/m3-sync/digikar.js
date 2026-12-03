@@ -94,10 +94,30 @@
       .map((r) => ({ el: r, patientNo: col(r, "患者番号"), time: col(r, "予約"), status: col(r, "ステータス"), memo: col(r, "受付メモ"), statusCell: r.querySelectorAll("td")[hs.indexOf("ステータス")] }));
   }
 
-  /** 見出しの「全 N 件」 */
+  /**
+   * 見出しの件数。もとは「全 N 件」、12/03 からは「表示 / 全部 件」（絞り込みの印つき）。
+   * 絞り込みで隠れている行があるとき（表示 < 全部）は、一覧を信じない（null）
+   */
   function listCount() {
-    const m = text(document.body).match(/全\s*(\d+)\s*件/);
+    const body = text(document.body);
+    const s = body.match(/(\d+)\s*\/\s*(\d+)\s*件/);
+    if (s) return Number(s[1]) === Number(s[2]) ? Number(s[1]) : null;
+    const m = body.match(/全\s*(\d+)\s*件/);
     return m ? Number(m[1]) : null;
+  }
+
+  /** 一覧の受付メモの表示は長いと「...」で切られる（12/03 確認）。切られていれば頭の部分だけ比べる */
+  function sameMemo(shown, line) {
+    const a = shown.replace(/\s+/g, "");
+    const b = line.replace(/\s+/g, "");
+    if (a.endsWith("...")) return b.startsWith(a.slice(0, -3));
+    return a === b;
+  }
+
+  /** 一覧の行は画面に出たときにボタンが作られる（12/03 確認）。行を画面に出し、ボタンができるのを待つ */
+  async function rowButton(row, pathPrefix) {
+    row.scrollIntoView({ block: "center" });
+    return waitFor(() => [...row.querySelectorAll("button")].find((b) => (b.querySelector("path")?.getAttribute("d") || "").startsWith(pathPrefix)) || null, 5000);
   }
 
   /** 今見えている一覧（読み込み中なら null） */
@@ -229,7 +249,7 @@
     const sameTime = same.filter((r) => r.time === hhmm(time));
     // 2件以上（二重）でも、すでにあるときは LANE RESERVE からは何もしない（院長 11/24）
     if (sameTime.length >= 1) {
-      const memoSame = sameTime.some((r) => r.memo.replace(/\s+/g, "") === memoLine.replace(/\s+/g, ""));
+      const memoSame = sameTime.some((r) => sameMemo(r.memo, memoLine));
       return { result: "synced", note: sameTime.length > 1 ? `デジカルにすでに同じ時刻の予約が${sameTime.length}件あります（何もしない）` : memoSame ? "デジカルにすでに同じ予約がありました" : "デジカルにすでに同じ時刻の予約がありました（受付メモはデジカルのまま）" };
     }
     // デジカルは同じ患者の同じ日の予約を1件にまとめて持つ。その日のほかの予約（LANE RESERVE）の時刻の行が1件あれば、そこにまとめる
@@ -266,8 +286,10 @@
     if (rows === null) return listNotReady();
     const hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(oldTime));
     if (hits.length !== 1) return review(`変更する予約をデジカルで1件に決められません（${hits.length}件）`);
-    const btns = [...hits[0].el.querySelectorAll("button")];
-    btns[btns.length - 1].click(); // 行の右端（予約の画面）
+    // 行の右端（予約の画面）のボタン。画面外の行はボタンがまだないので、行を画面に出してから
+    const rb = await rowButton(hits[0].el, "M13.813");
+    if (!rb) return review("予約の画面を開くボタンが見つかりません");
+    rb.click();
     // 予約一覧の1件は「2026/11/24(火)」と「10:00」が別々の要素で、同じ箱に 編集・削除・カルテ表示 のボタンがある
     // 予約一覧の日付は月・日に0を付けない（「2026/12/9(水)」。11/24 の 12/09 で見つからなかった）。どちらの形でも探す
     const [oy, om, od] = oldDate.split("-");
@@ -420,7 +442,7 @@
     if (requireMemoTime) hits = hits.filter((r) => r.memo.startsWith(time));
     if (hits.length === 0) return { result: "gone", count: listCount() };
     if (hits.length !== 1) return review(`取り消す予約をデジカルで1件に決められません（${hits.length}件）`);
-    const sbtn = hits[0].statusCell?.querySelector("button");
+    const sbtn = (await rowButton(hits[0].el, "M7 9h10")) || hits[0].statusCell?.querySelector("button");
     if (!sbtn) return review("ステータスのボタンが見つかりません");
     return { result: "at", point: center(sbtn), count: listCount(), vis: document.visibilityState };
   }
@@ -450,7 +472,7 @@
     if (requireMemoTime) hits = hits.filter((r) => r.memo.startsWith(time));
     if (hits.length === 0) return { result: "cancelled", note: "デジカルにはすでにありませんでした" };
     if (hits.length !== 1) return review(`取り消す予約をデジカルで1件に決められません（${hits.length}件）`);
-    const sbtn = hits[0].statusCell?.querySelector("button");
+    const sbtn = (await rowButton(hits[0].el, "M7 9h10")) || hits[0].statusCell?.querySelector("button");
     if (!sbtn) return review("ステータスのボタンが見つかりません");
     const n0 = listCount();
     const gone = () => {
@@ -506,7 +528,7 @@
     const hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
     if (hits.length === 0) return { result: "not-found" };
     if (hits.length !== 1) return review(`写したあと一覧で確かめられません（同じ時刻に${hits.length}件）`);
-    const memoSame = hits[0].memo.replace(/\s+/g, "") === memoLine.replace(/\s+/g, "");
+    const memoSame = sameMemo(hits[0].memo, memoLine);
     return { result: "synced", ...(memoSame ? {} : { note: "受付メモがデジカルの表示と違います" }) };
   }
 
