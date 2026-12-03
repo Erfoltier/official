@@ -302,6 +302,10 @@ async function syncOne(laneId, item) {
     } else {
       const tab = await digikarTab(receptionUrl(prev.date));
       res = await digikar(tab, "edit", { pageDate: prev.date, patientNo: no, oldDate: prev.date, oldTime: prev.time, date: r.date, time: r.time, memoLine });
+      // 前の場所にもうない：前の回の変更が済んでいて記録だけ残らなかったことがある（12/16 10:50）。新しい場所にあれば済んだとする
+      if (res.result === "review" && /1件に決められません（0件）/.test(res.reason || "") && (prev.date !== r.date || prev.time !== r.time)) {
+        res = { result: "pending-verify", note: "前の回の変更がデジカルで済んでいました" };
+      }
     }
   } else {
     // create・restore（取消を写すと一覧から消えるので、戻すときは登録し直す）
