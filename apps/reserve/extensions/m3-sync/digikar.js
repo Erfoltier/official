@@ -287,9 +287,20 @@
     const hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(oldTime));
     if (hits.length !== 1) return review(`変更する予約をデジカルで1件に決められません（${hits.length}件）`);
     // 行の右端（予約の画面）のボタン。画面外の行はボタンがまだないので、行を画面に出してから
+    // 裏のタブでは画面外の行のボタンが作られないことがある（12/03）。そのときは患者検索の「予約」から同じ予約の画面を開く
     const rb = await rowButton(hits[0].el, "M13.813");
-    if (!rb) return review("予約の画面を開くボタンが見つかりません");
-    rb.click();
+    let viaSearch = false;
+    if (rb) rb.click();
+    else {
+      const prow = await findPatientRow(patientNo);
+      const yo = prow && [...prow.querySelectorAll("button")].find((b) => text(b) === "予約");
+      if (!yo) {
+        closeSearchPanel();
+        return review("予約の画面を開くボタンが見つかりません");
+      }
+      yo.click();
+      viaSearch = true;
+    }
     // 予約一覧の1件は「2026/11/24(火)」と「10:00」が別々の要素で、同じ箱に 編集・削除・カルテ表示 のボタンがある
     // 予約一覧の日付は月・日に0を付けない（「2026/12/9(水)」。11/24 の 12/09 で見つからなかった）。どちらの形でも探す
     const [oy, om, od] = oldDate.split("-");
@@ -307,6 +318,7 @@
     if (!titled) return review("「予約編集」の画面になりません");
     await fillForm({ date, time, memoLine });
     await pressAndWaitClose("更新");
+    if (viaSearch) closeSearchPanel();
     return { result: "pending-verify" };
   }
 
