@@ -1850,7 +1850,9 @@ final class Store
                 }
             } else {
                 $createdAfter = parse_ms($r['createdAt']) >= $startMs;
-                if ($createdAfter && $active) {
+                // 写し始めの前に入っていたのにデジカルに抜けていた予約（院長 11/25・12/03：突き合わせて写す対象にした）
+                $backfill = is_array($rec) && !empty($rec['backfill']);
+                if (($createdAfter || $backfill) && $active) {
                     $action = 'create';
                 } elseif (!$createdAfter && $cancelled && isset($r['cancelledAt']) && parse_ms($r['cancelledAt']) >= $startMs) {
                     $action = 'cancel';
@@ -1967,6 +1969,9 @@ final class Store
             if ($reason !== '') {
                 $rec['reason'] = $reason;
             }
+            if (!empty($prev['backfill'])) {
+                $rec['backfill'] = true;
+            }
             $log = $prev['log'] ?? [];
             $log[] = array_filter(['at' => $at, 'state' => $result, 'version' => $r['version'], 'reason' => $reason ?: null], fn($x) => $x !== null);
             $rec['log'] = array_slice($log, -10);
@@ -1974,6 +1979,28 @@ final class Store
             $label = ['synced' => '写し済み', 'cancelled' => '取消を写した', 'review' => '要確認'][$result];
             Auth::audit($by, "デジカルへの写し（{$label}）", $id);
             return $rec;
+        });
+    }
+
+    /**
+     * 写し始めの前に入っていたのにデジカルに抜けていた予約を、写す対象にする（院長 11/25・12/03）。
+     * まだ記録のない有効な予約だけ。写し方は新しい予約と同じ（すでにあれば何もしない・時刻が違えば直す・同じ日はまとめる）
+     * @param string[] $ids
+     */
+    public static function markM3Backfill(array $ids, array $by): array
+    {
+        return Db::i()->transaction(function () use ($ids, $by) {
+            $done = [];
+            foreach ($ids as $id) {
+                $r = self::reservation($id);
+                if (self::inactive($r) || Db::i()->get(self::M3_SYNC_KIND, $id) !== null) {
+                    continue;
+                }
+                Db::i()->put(self::M3_SYNC_KIND, $id, ['reservationId' => $id, 'state' => 'backfill', 'backfill' => true, 'fingerprint' => '', 'at' => now_iso(), 'log' => [['at' => now_iso(), 'state' => 'backfill']]]);
+                $done[] = $id;
+            }
+            Auth::audit($by, 'デジカルへの写し（抜けていた予約を写す対象に：' . count($done) . '件）');
+            return $done;
         });
     }
 
@@ -1990,7 +2017,10 @@ final class Store
                 throw new StoreError('invalid', 'この予約は要確認ではありません');
             }
             $written = $rec['written'] ?? null;
-            if ($written === null) {
+            if ($written === null && !empty($rec['backfill'])) {
+                // 抜けていた予約として写す対象のまま、新しく入れ直す
+                Db::i()->put(self::M3_SYNC_KIND, $id, ['reservationId' => $id, 'state' => 'backfill', 'backfill' => true, 'fingerprint' => '', 'at' => now_iso(), 'log' => array_slice([...($rec['log'] ?? []), ['at' => now_iso(), 'state' => 'retry']], -10)]);
+            } elseif ($written === null) {
                 Db::i()->delete(self::M3_SYNC_KIND, $id);
             } else {
                 $log = $rec['log'] ?? [];

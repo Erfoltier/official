@@ -504,3 +504,26 @@ describe("デジカルへの写し：シミ・ほくろの旧料金（院長 12/
     }
   });
 });
+
+describe("デジカルへの写し：抜けていた予約を写す対象にする（院長 11/25・12/03）", () => {
+  it("写し始めの前に入った予約は写さないが、対象にすると新しく入れる。要確認からもう一度写しても対象のまま", async () => {
+    const c = await h.srv.as("staff-admin");
+    const day = addDays(nowInClinic().date, 8);
+    const p = await c.post("/patients", { name: "抜け 一郎", m3ChartNo: "9600" });
+    const r = await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    await sleep(5);
+    await c.post("/m3-sync/start", {});
+    let q = await c.get("/m3-sync");
+    expect(q.items.find((x: any) => x.reservation.id === r.id)).toBeUndefined();
+    expect(await h.srv.php(`return Store::markM3Backfill(['${r.id}'], ['id' => 'test', 'name' => 'test']);`)).toEqual([r.id]);
+    q = await c.get("/m3-sync");
+    const it1 = q.items.find((x: any) => x.reservation.id === r.id);
+    expect(it1.action).toBe("create");
+    await c.post(`/m3-sync/reservations/${r.id}`, { result: "review", fingerprint: it1.reservation.fingerprint, reason: "テスト" });
+    await c.post(`/m3-sync/reservations/${r.id}/retry`, {});
+    q = await c.get("/m3-sync");
+    expect(q.items.find((x: any) => x.reservation.id === r.id)?.action).toBe("create");
+    // 2回目は何もしない（記録があるため）
+    expect(await h.srv.php(`return Store::markM3Backfill(['${r.id}'], ['id' => 'test', 'name' => 'test']);`)).toEqual([]);
+  });
+});
