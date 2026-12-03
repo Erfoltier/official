@@ -43,7 +43,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261121-4';
+$v = '20261130-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -89,7 +89,19 @@ $v = '20261121-4';
       <small class="field-note" id="gate-note">友だち追加が済むと、そのままご予約の画面に進みます。</small>
     </section>
 <?php endif; ?>
+    <section class="card tt-mine" id="my-bookings" hidden>
+      <h2>ご予約の確認・変更・取り消し</h2>
+      <p class="tt-mine-note">日曜日のご予約の日時・内容の変更と、取り消しができます（ご予約の時刻まで）。</p>
+      <div id="my-list"></div>
+    </section>
+
     <form id="tt-form" novalidate<?= $preview ? ' data-preview="1"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+      <section class="card tt-change" id="change-banner" hidden>
+        <h2>ご予約の変更</h2>
+        <p id="change-text"></p>
+        <p class="tt-mine-fee" id="change-fee" hidden></p>
+        <button type="button" class="secondary-button" id="change-stop">変更をやめる</button>
+      </section>
       <section class="card">
         <div class="section-heading">
           <span class="step">1</span>
@@ -289,6 +301,7 @@ $v = '20261121-4';
         <p class="tt-line" id="line-note" hidden>LINE で開いていただいたので、ご予約確定のご連絡はこの LINE にお送りします。</p>
         <label class="field"><span>メールアドレス <em>必須</em></span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="ご予約確定のメールをお送りします"></label>
         <label class="field"><span>ご相談・お伝えしたいこと（任意）</span><textarea name="notes" rows="3" maxlength="400"></textarea></label>
+        <div class="tt-guard" id="guard-box" role="note" hidden></div>
         <label class="tt-trap" aria-hidden="true">ウェブサイト<input name="website" tabindex="-1" autocomplete="off"></label>
 <?php if ($p['privacyUrl'] !== ''): ?>
         <p class="field-note">ご入力の内容は、<a href="<?= $h($p['privacyUrl']) ?>" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>に沿って取り扱います。</p>
@@ -328,7 +341,7 @@ $v = '20261121-4';
 
     <section class="card centered" id="done" hidden>
       <div class="complete-mark">✓</div>
-      <h2>ご予約を承りました</h2>
+      <h2 id="done-title">ご予約を承りました</h2>
       <p class="tt-q" id="done-q" hidden><?= $h(TattooBooking::QUESTIONNAIRE_ASK) ?><a class="submit-button" id="done-q-link" href="#" target="_blank" rel="noopener">問診票を回答する</a></p>
       <p id="done-when"></p>
       <p id="done-mail"></p>
@@ -356,6 +369,8 @@ $v = '20261121-4';
 <?php if ($liffId !== ''): ?>
     <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <?php endif; ?>
+    <script type="application/json" id="guard-rules"><?= json_encode(InsuranceGuard::forPage(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <script src="../assets/insurance-guard.js?v=<?= $v ?>"></script>
     <script type="module" src="./app.js?v=<?= $v ?>" data-liff="<?= $h($liffId) ?>"></script>
 <?php endif; ?>
   </main>

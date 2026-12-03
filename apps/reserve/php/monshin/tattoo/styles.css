@@ -83,3 +83,7 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 .tt-agree-head b{line-height:1.4}
 .tt-agree-all{margin-top:6px}
 .tt-agree-all b{font-size:1rem}
+.tt-guard{margin:-4px 0 14px;padding:10px 12px;border-left:4px solid #c98a3a;background:#fff7ea;border-radius:8px;font-size:.84rem;line-height:1.7;color:#5a4630}.tt-guard p{margin:0 0 6px}.tt-guard p:last-child{margin:0}
+.tt-mine h2{margin:0 0 6px;font-size:1.05rem}.tt-mine-note{font-size:.8rem;color:#6c6459;margin:0 0 10px}.tt-mine-card{border:1px solid #d8cdc1;border-radius:12px;padding:12px;margin:10px 0;background:rgba(255,255,255,.6)}.tt-mine-when{margin:0;font-weight:700}.tt-mine-what{margin:2px 0 8px;font-size:.86rem}.tt-mine-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.tt-mine-btns .secondary-button{padding:12px 4px;font-size:.86rem}.tt-mine-area{margin-top:8px}.tt-mine-times{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pill-button{border:1px solid #d8cdc1;border-radius:9px;padding:8px 12px;background:#fff;font:inherit}.tt-mine-fee{background:#fff4e5;border-left:4px solid #c98a3a;padding:8px 10px;border-radius:8px;font-size:.84rem}.tt-mine-ok{color:#1b5e2a;font-weight:700}.tt-mine-err{color:#9b4c49;font-weight:700}.tt-mine-danger{background:linear-gradient(120deg,#a5605b,#7c3f3a)}
+.tt-mine-day{font:inherit;font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid #d8cdc1;background:#fff}
+.tt-change{border:2px solid #c98a3a}.tt-change h2{margin:0 0 6px;font-size:1.05rem}

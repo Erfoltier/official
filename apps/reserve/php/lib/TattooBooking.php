@@ -117,9 +117,14 @@ final class TattooBooking
     private const M = 'lane-main';
     private const N = ['lane-1', 'lane-3'];
     private const MEMO = 'menu-s000099DC1'; // 予約（メモに自由記載）
-    /** 機器（各1台。同じ機器は同じ時刻に重ねない。院長 11/20）。ジェントルマックスプロ：レーザー脱毛・レーザーシャワー・タイトニング（1番レーンだけ）。ピコ：タトゥー・アートメイク・シミ取り・黒ずみトーニング */
-    public const GENTLEMAX = 'ジェントルマックスプロ';
-    public const PICO = 'ディスカバリーピコプラス';
+    /** 機器・ベッド・レーンのルールは ClinicRules にまとめてある（院長 11/28） */
+    public const GENTLEMAX = ClinicRules::GENTLEMAX;
+    public const PICO = ClinicRules::PICO;
+    public const CO2 = ClinicRules::CO2;
+    public const BED2_LANE = ClinicRules::MAIN;
+    public const CO2_MOVE_LANE = ClinicRules::MACHINES[ClinicRules::CO2]['moveTo'];
+    /** 針脱毛の確定の連絡・予約ページの「ご来院前のお願い」（院長 11/28） */
+    public const NEEDLE_NOTICE = '施術の約14日前を目安に、施術をご希望の部位の毛を一度剃り、その後は剃らずに伸ばした状態でお越しください。';
     /** 黒ずみ美白トーニング（院長 11/21） */
     public const TONING_MENU = '黒ずみトーニング';
     private const TONING_PARTS = ['リップ（唇・口角。アートメイク不可）', '両脇', 'ニップル（乳首＋乳輪）', 'デリケートゾーン（V・I）', '臀部（Oライン不可）'];
@@ -405,11 +410,11 @@ final class TattooBooking
             'flow' => true, 'creamMinutes' => $cream, 'injectionMinutes' => $inj, 'anesLaneIds' => $lane(['lane-4']),
             'creamMenuId' => $menu(self::MEMO), 'neoboMenuId' => $menu('menu-s0000B6B52'), 'doctorMenuId' => $menu(self::MEMO), 'doctorLaneId' => in_array(self::M, $lanes, true) ? self::M : '',
         ];
-        $out[] = $flow('fillroad', 'フィルロード', self::N, 'menu-s0000B6EB7', 20, 20, 'インナーフィル');
-        $out[] = $flow('tapink', 'トラネ＋ピンク（TAピンク）', self::N, 'menu-s0000B6EB5', 20, 20, 'インナーフィル');
-        $out[] = $flow('pinkglow', 'ピンクグロー', self::N, 'menu-s0000B6EB5', 20, 20, 'インナーフィル');
-        $out[] = $flow('tranestamp', 'トラネキサム酸スタンプ注射', self::N, 'menu-s0000B6EB5', 20, 20, 'インナーフィル');
-        $out[] = $flow('juveacell', 'ジュブアセル', self::N, 'menu-s0000D0B81', 30, 30, 'インナーフィル');
+        $out[] = $flow('fillroad', 'フィルロード', self::N, 'menu-s0000B6EB7', 20, 20, ClinicRules::INNERFILL);
+        $out[] = $flow('tapink', 'トラネ＋ピンク（TAピンク）', self::N, 'menu-s0000B6EB5', 20, 20, ClinicRules::INNERFILL);
+        $out[] = $flow('pinkglow', 'ピンクグロー', self::N, 'menu-s0000B6EB5', 20, 20, ClinicRules::INNERFILL);
+        $out[] = $flow('tranestamp', 'トラネキサム酸スタンプ注射', self::N, 'menu-s0000B6EB5', 20, 20, ClinicRules::INNERFILL);
+        $out[] = $flow('juveacell', 'ジュブアセル', self::N, 'menu-s0000D0B81', 30, 30, ClinicRules::INNERFILL);
         $out[] = $flow('re2o', 'リトゥオ', [self::M], 'menu-s0000D14AA', 30, 30, '');
         // ダーマペン系・炭酸ガス（予約エンジンルール「複合/麻酔施術」：麻酔クリーム10分の40〜60分後に施術。ダーマペン系は共通機器でレーン横断の重複禁止。炭酸ガスの施術はメイン）。
         // 施術時間：ヴェルヴェット・スーパーヴェルヴェットは時間表の20分、ダーマペンは30分（自由10〜90分のため仮。オンにする前に確かめる）、炭酸ガスは全顔15分
@@ -456,10 +461,10 @@ final class TattooBooking
         $out[] = [
             // 初診も受ける（院長 11/20）：説明15分に続けて本数の施術（3番レーン）
             'id' => 'needlehair', 'name' => '針脱毛', 'enabled' => false,
-            'firstMinutes' => 15, 'firstLaneIds' => $lane(['lane-3']), 'firstMenuId' => $menu('menu-s0000A43A3'),
-            // 針脱毛の機器は1台で3番レーンだけ（院長 11/20）
-            'repeatMinutes' => 0, 'repeatLaneIds' => $lane(['lane-3']), 'repeatMenuId' => $menu('menu-s0000B6B1C'),
-            'machine' => '', 'note' => '', 'partGroups' => [], 'countPerMinute' => 4, 'maxMinutes' => 90, 'needle' => true,
+            'firstMinutes' => 15, 'firstLaneIds' => $lane(['lane-3', 'lane-1']), 'firstMenuId' => $menu('menu-s0000A43A3'),
+            // 針脱毛の機器は1台。なるべく3番、だめなら1番（院長 11/28）
+            'repeatMinutes' => 0, 'repeatLaneIds' => $lane(['lane-3', 'lane-1']), 'repeatMenuId' => $menu('menu-s0000B6B1C'),
+            'machine' => ClinicRules::NEEDLE, 'note' => self::NEEDLE_NOTICE, 'partGroups' => [], 'countPerMinute' => 4, 'maxMinutes' => 90, 'needle' => true,
         ];
         // 体・唇の黒ずみ美白トーニング（女性看護師が照射。機器はディスカバリーピコプラス：タトゥー・シミ取りと同じ。院長 11/21）
         // 初診：脱毛と同じく1番・3番で説明10分＋照射（1部位10分、追加1部位ごとに5分）。再診：1部位10分、追加1部位ごとに5分（院長 11/21）
@@ -480,6 +485,8 @@ final class TattooBooking
                 $it['machine'] = self::PICO;
             }
             if ($it['id'] === 'hokuro') {
+                // ほくろ除去は炭酸ガスレーザー（院長 11/27）
+                $it['machine'] = self::CO2;
                 $it = self::hokuroParts($it);
             } elseif ($it['id'] === 'dyelaser') {
                 $it = self::dyeParts($it);
@@ -808,7 +815,8 @@ final class TattooBooking
         $result = Db::i()->transaction(function () use ($jobs, $anyFirst, $entries, $f, $s, $uid) {
             // 送る直前にもう一度、その時刻が選べるか確かめる（書き込みの鍵を持ったまま）
             $slot = null;
-            foreach (self::planChain($jobs, $anyFirst, $s)[$f['date']] ?? [] as $c) {
+            $planAll = self::probe(self::planChain($jobs, $anyFirst, $s));
+            foreach ($planAll[$f['date']] ?? [] as $c) {
                 if ($c[0] === $f['time']) {
                     $slot = $c;
                 }
@@ -840,8 +848,9 @@ final class TattooBooking
                     $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                     $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
                     $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                    self::guardMemo($f),
                 ], fn($l) => $l !== null && $l !== ''));
-                $made = Store::bookingCreate([
+                $made = self::created([
                     'patientId' => $patientId,
                     'laneId' => $lane,
                     'menuIds' => $menus,
@@ -1161,6 +1170,61 @@ final class TattooBooking
         return $out;
     }
 
+    public const STAFF_FREE_LANES = ClinicRules::STAFF_FREE_LANES;
+
+    /**
+     * $lane の予約のうち、同じ時刻のまま相手のレーン（1番⇔3番）へ入れ替えられるもの [[id, 開始分, 終了分, version, 相手のレーン], ...]。
+     * 相手のレーンがその時間空いている（スタッフがいる）ものだけ
+     */
+    private static function swappable(string $date, string $lane): array
+    {
+        $to = ClinicRules::SWAP_LANES[$lane] ?? null;
+        if ($to === null) {
+            return [];
+        }
+        $toBusy = self::laneBusy($date, $to);
+        return array_values(array_filter(
+            array_map(fn($m) => [...$m, $to], Store::movableOnLane($date, $lane, $to)),
+            fn($m) => !self::overlaps($toBusy, $m[1], $m[2])
+        ));
+    }
+
+    /**
+     * その日に施術できるレーン：機器の置き場所で絞る（ClinicRules::lanes）。ただし1番・3番の片方にしか看護師がいない日は、
+     * 置き場所で決まっている機器（レーザー脱毛・針脱毛）もその看護師のレーンに入れる（看護師が1番・3番を行き来すればよい。院長 11/28）
+     */
+    private static function lanesOn(string $date, array $lanes, string $machine): array
+    {
+        if (ClinicRules::isLaneRestricted($machine)) {
+            $pair = array_keys(ClinicRules::SWAP_LANES);
+            $staffed = array_values(array_filter($pair, fn($l) => self::staffed($date, $l)));
+            if (count($staffed) === 1 && array_intersect($lanes, $pair) !== []) {
+                return [$staffed[0]];
+            }
+        }
+        return ClinicRules::lanes($lanes, $machine);
+    }
+
+    /**
+     * レーンの埋まっている時間。メイン以外（1番・3番など）は、その日の Todaysメモに出勤スタッフの名前が入っていなければ
+     * 一日中埋まっている扱いにして、日曜の予約を入れない（院長 11/27）
+     */
+    private static function laneBusy(string $date, string $lane): array
+    {
+        $busy = Store::busyMinutes($date, $lane);
+        if (ClinicRules::needsStaff($lane) && !self::staffed($date, $lane)) {
+            $busy[] = [0, 24 * 60];
+        }
+        return $busy;
+    }
+
+    /** その日のそのレーンの Todaysメモに何か書いてあるか（出勤スタッフの名前） */
+    public static function staffed(string $date, string $lane): bool
+    {
+        $notes = (array) Store::getDayNotes($date)['notes'];
+        return trim((string) ($notes[$lane] ?? '')) !== '';
+    }
+
     /** 機器の名前 → その機器を使う予約のメニュー（タトゥーの照射と日曜メニュー） */
     private static function machineMenus(string $machine, array $s): array
     {
@@ -1172,16 +1236,71 @@ final class TattooBooking
             $ids[] = $s['menuId'];
         }
         foreach ($s['items'] as $it) {
-            if (($it['enabled'] ?? true) !== false && ($it['machine'] ?? '') === $machine) {
-                // 初診で機器を使うのは、部位・本数で時間が決まるもの（脱毛など：説明に続けて照射）だけ。ほかの初診は医師の診察
-                if (!self::isFlow($it) && self::variable($it) && empty($it['firstFixed'])) {
+            // Web で受け付けていないメニュー（シミ取りなど）も、院内で入れた予約は同じ機器を使うので含める（院長 11/27：ピコは1台）
+            if (($it['machine'] ?? '') === $machine) {
+                // 初診で機器を使うのは、部位・本数で時間が決まるもの（脱毛など：説明に続けて照射）だけ。ほかの初診は医師の診察。
+                // 初診の予約には施術のメニューも入るので、施術のメニューがあれば初診（説明）のメニューは数えない（脱毛の説明はレーザー・針で共通のため）
+                if (!self::isFlow($it) && self::variable($it) && empty($it['firstFixed']) && ($it['repeatMenuId'] ?? '') === '') {
                     $ids[] = $it['firstMenuId'];
                 }
                 $ids[] = $it['repeatMenuId'];
             }
         }
+        // 予約メニューの名前からも（シミ → ピコ、ほくろ・炭酸ガス → 炭酸ガス、レーザー脱毛など → ジェントルマックスプロ。ClinicRules::MACHINES）
+        foreach (Db::i()->all('menu') as $m) {
+            if (empty($m['deleted']) && ClinicRules::usesMachine((string) ($m['name'] ?? ''), $machine)) {
+                $ids[] = (string) $m['id'];
+            }
+        }
         return array_values(array_unique(array_filter($ids, fn($x) => $x !== '')));
     }
+
+    /**
+     * 機器が使われている時間。ピコは2番ベッド（メイン）に置いてあるので、メインで炭酸ガスをしている時間も使えない。
+     * 炭酸ガスの側（メインで入れてよいか）は co2Fits で見る
+     */
+    private static function machineBusyOf(string $date, string $machine, array $s): array
+    {
+        if ($machine === '') {
+            return [];
+        }
+        $busy = Store::busyMinutesForMenus($date, self::machineMenus($machine, $s));
+        if ($machine === self::PICO) {
+            $busy = [...$busy, ...Store::busyMinutesForMenus($date, self::machineMenus(self::CO2, $s), self::BED2_LANE)];
+        }
+        return $busy;
+    }
+
+    /**
+     * 炭酸ガスを $lane で $a〜$b に入れてよいか。メイン（2番ベッド）はピコを使っていない時だけ。
+     * ピコを使っている時は3番へ動かす：3番が空いていて、医師（メイン）も空いている時だけ（医師の枠を足す）
+     * 戻り値：入れられない → null、入れられる → 足す枠（[] か メインの医師の枠1つ）
+     */
+    private static function co2Fits(string $lane, int $a, int $b, array $picoBusy, array $mainBusy, array $it): ?array
+    {
+        $pico = self::overlaps($picoBusy, $a, $b);
+        if ($lane === self::BED2_LANE) {
+            return $pico ? null : [];
+        }
+        if ($lane === self::CO2_MOVE_LANE) {
+            if (!$pico || self::overlaps($mainBusy, $a, $b)) {
+                return null;
+            }
+            // 医師の枠のメニュー：その施術の医師の診察メニュー、なければ炭酸ガスフラクショナルの医師の診察メニュー
+            $menu = (string) ($it['doctorMenuId'] ?? '');
+            if ($menu === '') {
+                foreach (self::settings()['items'] as $x) {
+                    if (($x['machine'] ?? '') === self::CO2 && ($x['doctorMenuId'] ?? '') !== '') {
+                        $menu = (string) $x['doctorMenuId'];
+                        break;
+                    }
+                }
+            }
+            return [[self::BED2_LANE, $menu, $a, $b, '医師（2番ベッドでピコを使うため3番で炭酸ガス）']];
+        }
+        return [];
+    }
+
 
     /** タトゥー・アートメイクのどちらかを受け付けられるか（受け付けがオンで、照射のレーンとメニューがあり、どちらかがオン） */
     public static function ready(?array $s = null): bool
@@ -1228,6 +1347,19 @@ final class TattooBooking
     }
 
     /** LINE で開くアドレス（ホームページのボタン・LINE のメニューに貼る）。LIFF がなければ空 */
+    /**
+     * 予約申請フォーム（普段の LINE の予約申請）の希望日時に出す、日曜の予約ページへの案内のアドレス。
+     * 設定の「予約申請フォームに案内を出す」がオンで、日曜の Web 予約もオンのときだけ（空なら出さない）
+     */
+    public static function intakeLink(): string
+    {
+        $c = Store::clinic();
+        if (empty($c['sundayIntakeLink']) || !self::settings()['enabled']) {
+            return '';
+        }
+        return self::liffUrl() !== '' ? self::liffUrl() : self::pageUrl();
+    }
+
     public static function liffUrl(): string
     {
         $id = self::settings()['liffId'];
@@ -1370,7 +1502,7 @@ final class TattooBooking
             return null;
         }
         foreach ($lanes as $l) {
-            if (!self::overlaps(Store::busyMinutes($date, $l), $a, $b)) {
+            if (!self::overlaps(self::laneBusy($date, $l), $a, $b)) {
                 return $l;
             }
         }
@@ -1416,8 +1548,13 @@ final class TattooBooking
      * $segsOf：候補 → その予約で埋まる [レーン, 開始分, 終了分] の一覧
      * @param list<array> $cands
      */
-    private static function tidy(string $date, array $windows, array $cands, callable $segsOf): array
+    private static function tidy(string $date, array $windows, array $cands, callable $segsOf, array $forced = []): array
     {
+        // 機器が空いたすぐ後の時刻（$forced：来院の分）は、隙間が残っても出す（院長 11/28：トーニングが終わる11時からタトゥーを取れるように）
+        $keep = [];
+        // ほかの予約があって医師が院内にいる時間（最初の予約〜最後の予約）の中に収まる時刻も、隙間が残っても出す。
+        // どのみち医師がいる時間なので、空けておくより受けたほうが機会損失がない（院長 11/28：時間効率と機会損失の両方で見る）
+        $span = Store::presenceSpan($date);
         $busy = [];
         $best = [];
         foreach ($cands as $c) {
@@ -1437,7 +1574,7 @@ final class TattooBooking
                         $blocks[] = [$a, $b];
                     }
                 }
-                $busy[$l] ??= Store::busyMinutes($date, $l);
+                $busy[$l] ??= self::laneBusy($date, $l);
                 $gaps = self::gaps($windows, $busy[$l]);
                 foreach ($blocks as [$a, $b]) {
                     foreach ($gaps as [$gs, $ge]) {
@@ -1453,22 +1590,33 @@ final class TattooBooking
                 }
             }
             $arrive = (int) (substr($c[0], 0, 2)) * 60 + (int) substr($c[0], 3, 2);
+            $inside = $span !== null;
+            foreach ($segsOf($c) as [, $a, $b]) {
+                $inside = $inside && $a >= $span[0] && $b <= $span[1];
+            }
+            if (in_array($arrive, $forced, true) || $inside) {
+                $keep[$arrive] ??= $c;
+                continue;
+            }
             if (!isset($best[$arrive]) || $waste < $best[$arrive][0]) {
                 $best[$arrive] = [$waste, $c];
             }
         }
         ksort($best);
         $clean = array_values(array_map(fn($x) => $x[1], array_filter($best, fn($x) => $x[0] === 0)));
-        if ($clean !== [] || $best === []) {
-            return $clean;
-        }
-        $min = min(array_column($best, 0));
-        foreach ($best as $x) {
-            if ($x[0] === $min) {
-                return [$x[1]];
+        if ($clean === [] && $best !== []) {
+            $min = min(array_column($best, 0));
+            foreach ($best as $x) {
+                if ($x[0] === $min) {
+                    $clean = [$x[1]];
+                    break;
+                }
             }
         }
-        return [];
+        // 機器が空いたすぐ後の時刻を足して、時刻順に
+        $all = [...$clean, ...array_values(array_filter($keep, fn($c) => !in_array($c[0], array_column($clean, 0), true)))];
+        usort($all, fn($x, $y) => strcmp($x[0], $y[0]));
+        return $all;
     }
 
     /**
@@ -1521,10 +1669,11 @@ final class TattooBooking
         $out = [];
         $machine = self::machineMenus($s['machine'], $s);
         foreach ($byDate as $date => $windows) {
-            $busy = Store::busyMinutes($date, $s['laneId']);
-            $nurseBusy = $s['explainLaneId'] !== '' ? Store::busyMinutes($date, $s['explainLaneId']) : null;
-            $machineBusy = Store::busyMinutesForMenus($date, $machine);
+            $busy = self::laneBusy($date, $s['laneId']);
+            $nurseBusy = $s['explainLaneId'] !== '' ? self::laneBusy($date, $s['explainLaneId']) : null;
+            $machineBusy = self::machineBusyOf($date, $s['machine'], $s);
             $found = [];
+            $forced = [];
             foreach (self::gaps($windows, $busy) as [$gs, $ge, $ws, $we]) {
                 foreach ($ge < $we ? ['front', 'back'] : ['front'] as $side) {
                     $c = self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy, $windows);
@@ -1538,8 +1687,17 @@ final class TattooBooking
                     }
                     $found[] = [self::hm($arrive), $c[1], $c[2]];
                 }
+                // 機器（ピコ）が空いたすぐ後から照射。初診の説明はレーザーを使わないので、機器を使っている時間に重ねてよい（院長 11/28）
+                foreach ($machineBusy as [, $be]) {
+                    $c = self::fitAt($be, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
+                    if ($c === null || self::overlaps($machineBusy, $c[1], $c[1] + $treat) || ($date === $now['date'] && $c[0] <= $now['minutes'])) {
+                        continue;
+                    }
+                    $found[] = [self::hm($c[0]), $c[1], $c[2]];
+                    $forced[] = $c[0];
+                }
             }
-            $found = self::tidy($date, $windows, $found, fn($c) => array_filter([[$s['laneId'], $c[2] ? $c[1] : $c[1] - ($firstVisit ? self::EXPLAIN_MINUTES : 0), $c[1] + $treat], $c[2] ? [$s['explainLaneId'], $c[1] - self::EXPLAIN_MINUTES, $c[1]] : null]));
+            $found = self::tidy($date, $windows, $found, fn($c) => array_filter([[$s['laneId'], $c[2] ? $c[1] : $c[1] - ($firstVisit ? self::EXPLAIN_MINUTES : 0), $c[1] + $treat], $c[2] ? [$s['explainLaneId'], $c[1] - self::EXPLAIN_MINUTES, $c[1]] : null]), $forced);
             if ($found) {
                 $out[$date] = $found;
             }
@@ -1573,6 +1731,31 @@ final class TattooBooking
         }
         $start = $side === 'front' ? $gs : $ge - $len;
         return [$start, $start + ($first ? $x : 0), false];
+    }
+
+    /**
+     * 照射を $start（機器が空いた時刻）から始める場合の [来院の分, 照射の開始分, 説明のレーンを使うか]。空き [gs, ge) に入らなければ null。
+     * 初診の説明は、直前の10分を説明のレーンで、だめなら照射のレーンで（空きの中なら機器を使っている時間でもよい）、だめなら説明のレーンで照射の前に
+     */
+    private static function fitAt(int $start, int $gs, int $ge, int $ws, int $treat, bool $first, ?array $nurseBusy): ?array
+    {
+        $x = self::EXPLAIN_MINUTES;
+        if ($start < $gs || $start + $treat > $ge) {
+            return null;
+        }
+        if (!$first) {
+            return [$start, $start, false];
+        }
+        if ($nurseBusy !== null && $start - $x >= $ws && !self::overlaps($nurseBusy, $start - $x, $start)) {
+            return [$start - $x, $start, true];
+        }
+        if ($start - $x >= $gs) {
+            return [$start - $x, $start, false];
+        }
+        if ($nurseBusy !== null && $start + $x + $treat <= $ge && !self::overlaps($nurseBusy, $start, $start + $x)) {
+            return [$start, $start + $x, true];
+        }
+        return null;
     }
 
     /** 公開ページ用：日付 => ["10:00", ...]（来院の時刻） */
@@ -1612,11 +1795,40 @@ final class TattooBooking
         $four = $monitor ? self::fourLanes() : [];
         $neobo = $monitor ? self::neoboMenu() : '';
         $out = [];
+        $co2 = ($it['machine'] ?? '') === self::CO2;
         foreach ($byDate as $date => $windows) {
-            $machineBusy = Store::busyMinutesForMenus($date, $machine);
+            $machineBusy = self::machineBusyOf($date, (string) ($it['machine'] ?? ''), $s);
+            $picoBusy = $co2 ? self::machineBusyOf($date, self::PICO, $s) : [];
             $found = [];
-            foreach ($it[$k . 'LaneIds'] as $lane) {
-                foreach (self::gaps($windows, Store::busyMinutes($date, $lane)) as [$gs, $ge, $ws, $we]) {
+            $forced = [];
+            $freeAt = array_column($machineBusy, 1);
+            // 置き場所でレーンが決まっている機器（レーザー脱毛は1番、針脱毛はなるべく3番）は、そのレーンの予約のうち
+            // 1番・3番どちらでもよいものを相手のレーンへ入れ替えれば入る時刻も（入れ替えない時刻を優先。院長 11/28）
+            $swapOk = !$monitor && ClinicRules::isLaneRestricted((string) ($it['machine'] ?? ''));
+            $modes = [];
+            foreach (self::lanesOn($date, $it[$k . 'LaneIds'], (string) ($it['machine'] ?? '')) as $l) {
+                $modes[] = [$l, false];
+                if ($swapOk) {
+                    $modes[] = [$l, true];
+                }
+            }
+            foreach ($modes as [$lane, $swap]) {
+                $swaps = $swap ? self::swappable($date, $lane) : [];
+                if ($swap && $swaps === []) {
+                    continue;
+                }
+                $laneBusyNow = self::laneBusy($date, $lane);
+                if ($swap) {
+                    // 入れ替えられる予約の時間を外す
+                    foreach ($swaps as [, $sa, $sb]) {
+                        $i = array_search([$sa, $sb], $laneBusyNow, true);
+                        if ($i !== false) {
+                            unset($laneBusyNow[$i]);
+                        }
+                    }
+                    $laneBusyNow = array_values($laneBusyNow);
+                }
+                foreach (self::gaps($windows, $laneBusyNow) as [$gs, $ge, $ws, $we]) {
                     if ($ge - $gs < $len) {
                         continue;
                     }
@@ -1634,24 +1846,47 @@ final class TattooBooking
                         if ($start + $len > $ge || self::overlaps($machineBusy, $start, $start + $len)) {
                             continue;
                         }
+                        // 炭酸ガス（ほくろ）：2番ベッドでピコを使っている時は3番へ（医師の枠をメインに）
+                        $extra = $co2 ? self::co2Fits($lane, $start, $start + $len, $picoBusy, self::laneBusy($date, self::BED2_LANE), $it) : [];
+                        if ($extra === null) {
+                            continue;
+                        }
                         $arrive = $start;
-                        $segs = null;
+                        $segs = $extra !== [] ? [[$lane, $it[$k . 'MenuId'], $start, $start + $len, '施術'], ...$extra] : null;
                         if ($monitor) {
                             $arrive = $start - self::NEOBO_SLOT;
                             $nl = self::freeLane($date, $windows, $four, $arrive, $start);
                             if ($nl === null) {
                                 continue;
                             }
-                            $segs = [[$nl, $neobo, $arrive, $start, 'ネオボ撮影（＋麻酔クリーム）'], [$lane, $it[$k . 'MenuId'], $start, $start + $len, '施術']];
+                            $segs = [[$nl, $neobo, $arrive, $start, 'ネオボ撮影（＋麻酔クリーム）'], [$lane, $it[$k . 'MenuId'], $start, $start + $len, '施術'], ...$extra];
                         }
                         if ($date === $now['date'] && $arrive <= $now['minutes']) {
                             continue;
                         }
-                        $found[] = $segs === null ? [self::hm($arrive), $start, $lane] : [self::hm($arrive), $start, $lane, $segs];
+                        $moves = $swap ? array_values(array_filter($swaps, fn($m) => $m[1] < $start + $len && $start < $m[2])) : [];
+                        if ($swap && $moves === []) {
+                            continue;
+                        }
+                        $found[] = $swap ? [self::hm($arrive), $start, $lane, $segs, $moves] : ($segs === null ? [self::hm($arrive), $start, $lane] : [self::hm($arrive), $start, $lane, $segs]);
+                        // 機器が空いたすぐ後の時刻は、隙間が残っても出す（院長 11/28）
+                        if (in_array($start, $freeAt, true)) {
+                            $forced[] = $arrive;
+                        }
                     }
                 }
             }
-            $found = self::tidy($date, $windows, $found, fn($c) => isset($c[3]) ? array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]) : [[$c[2], $c[1], $c[1] + $len]]);
+            // 優先するレーンが決まっている機器（針脱毛：なるべく3番）は、同じ来院の時刻なら先のレーン・入れ替えのないほうだけ残す
+            if (ClinicRules::isLaneRestricted((string) ($it['machine'] ?? ''))) {
+                $seen = [];
+                $found = array_values(array_filter($found, function ($c) use (&$seen) {
+                    if (isset($seen[$c[0]])) {
+                        return false;
+                    }
+                    return $seen[$c[0]] = true;
+                }));
+            }
+            $found = self::tidy($date, $windows, $found, fn($c) => isset($c[3]) ? array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]) : [[$c[2], $c[1], $c[1] + $len]], $forced);
             if ($found) {
                 $out[$date] = $found;
             }
@@ -1686,11 +1921,13 @@ final class TattooBooking
         $four = self::fourLanes($it['anesLaneIds'] ?? []);
         $out = [];
         foreach ($byDate as $date => $windows) {
-            $busy = fn(string $lane) => Store::busyMinutes($date, $lane);
-            $machineBusy = Store::busyMinutesForMenus($date, $machine);
+            $busy = fn(string $lane) => self::laneBusy($date, $lane);
+            $machineBusy = self::machineBusyOf($date, (string) ($it['machine'] ?? ''), $s);
             $doctorBusy = $doctor ? $busy($doctorLane) : [];
+            $co2 = ($it['machine'] ?? '') === self::CO2;
+            $picoBusy = $co2 ? self::machineBusyOf($date, self::PICO, $s) : [];
             $found = [];
-            foreach ($it['repeatLaneIds'] as $lane) {
+            foreach (ClinicRules::lanes($it['repeatLaneIds'], (string) ($it['machine'] ?? '')) as $lane) {
                 foreach (self::gaps($windows, $busy($lane)) as [$gs, $ge, $ws, $we]) {
                     if ($ge - $gs < $treat) {
                         continue;
@@ -1705,11 +1942,20 @@ final class TattooBooking
                         if ($end > $ge) {
                             continue;
                         }
-                        if (self::overlaps($machineBusy, $start, $end) || ($doctor && self::overlaps($doctorBusy, $start, $start + self::DOCTOR_SLOT))) {
+                        if (self::overlaps($machineBusy, $start, $end)) {
                             continue;
                         }
-                        $segs = [[$lane, $it['repeatMenuId'], $start, $end, '施術']];
-                        if ($doctor) {
+                        // 炭酸ガス：2番ベッドでピコを使っている時は3番へ（医師の枠をメインに足す。診察もその中）
+                        $extra = $co2 ? self::co2Fits($lane, $start, $end, $picoBusy, $busy(self::BED2_LANE), $it) : [];
+                        if ($extra === null) {
+                            continue;
+                        }
+                        $moved = $extra !== [];
+                        if ($doctor && !$moved && self::overlaps($doctorBusy, $start, $start + self::DOCTOR_SLOT)) {
+                            continue;
+                        }
+                        $segs = [[$lane, $it['repeatMenuId'], $start, $end, '施術'], ...$extra];
+                        if ($doctor && !$moved) {
                             $segs[] = [$doctorLane, $it['doctorMenuId'], $start, $start + self::DOCTOR_SLOT, '医師の診察（施術の最初に重ねる）'];
                         }
                         $arrive = $start;
@@ -1783,6 +2029,24 @@ final class TattooBooking
      */
     public static function book(array $in, string $ip, ?int $nowMs = null): array
     {
+        self::$made = [];
+        self::$madeUid = null;
+        $r = self::bookInner($in, $ip, $nowMs);
+        // 予約の内容と本人の LINE を残す（あとで本人が予約ページで日時の変更・取り消しをするため。院長 11/29）
+        if (($r['ok'] ?? false) && self::$made !== []) {
+            $id = 'sb-' . bin2hex(random_bytes(8));
+            Db::i()->put('sundayBooking', $id, [
+                'id' => $id, 'sub' => self::$madeUid, 'ids' => self::$made, 'status' => 'booked',
+                'input' => array_diff_key($in, ['idToken' => 1, 'website' => 1]),
+                'date' => (string) $r['date'], 'time' => (string) $r['time'], 'createdAt' => $nowMs ?? (int) floor(microtime(true) * 1000),
+            ]);
+            $r['bookingId'] = $id;
+        }
+        return $r;
+    }
+
+    private static function bookInner(array $in, string $ip, ?int $nowMs = null): array
+    {
         $nowMs ??= (int) floor(microtime(true) * 1000);
         $s = self::settings();
         if (!self::open($s)) {
@@ -1804,6 +2068,8 @@ final class TattooBooking
             'date' => $str('date', 10),
             'time' => $str('time', 5),
         ];
+        // ご相談に保険診療の内容・保険適用の可能性・子連れの質問があれば、確定の連絡に案内を足し、予約メモに印を残す（院長 11/28）
+        $f['guard'] = InsuranceGuard::check($f['notes'] . "\n" . $f['part']);
         // 日曜メニュー（タトゥー以外）を選んだとき
         $item = is_string($in['item'] ?? null) && $in['item'] !== '' ? self::item($in['item'], $s) : null;
         if (is_string($in['item'] ?? null) && $in['item'] !== '' && $item === null) {
@@ -1871,7 +2137,10 @@ final class TattooBooking
         // LINE の中で開いたときは、確定の連絡を LINE に送る（メールは任意）。ID トークンで本人の LINE を確かめる
         $uid = null;
         $idToken = (string) ($in['idToken'] ?? '');
-        if ($idToken !== '' && $s['liffId'] !== '') {
+        if (self::$change !== null) {
+            // 予約の変更：本人の LINE は呼ぶ側で確かめ済み
+            $uid = self::$change['sub'];
+        } elseif ($idToken !== '' && $s['liffId'] !== '') {
             try {
                 $uid = LineLink::verifyIdToken($idToken, explode('-', $s['liffId'], 2)[0]);
             } catch (StoreError) {
@@ -1893,7 +2162,9 @@ final class TattooBooking
         if ($bad) {
             return ['ok' => false, 'error' => 'invalid', 'fields' => $bad];
         }
-        $ok = rate_take([
+        self::$madeUid = $uid;
+        // 予約の変更は回数の制限に数えない（本人の LINE で確かめ済み）
+        $ok = self::$change !== null || rate_take([
             ['tattooRate', hash('sha256', 'ip:' . $ip), [[3_600_000, 5], [86_400_000, 20]]],
             ['tattooRate', hash('sha256', 'tel:' . digits_only($f['phone'])), [[86_400_000, 3]]],
             ['tattooRate', '*', [[3_600_000, 60]]],
@@ -1936,7 +2207,8 @@ final class TattooBooking
         $result = Db::i()->transaction(function () use ($f, $s, $kind, $first, $color, $anesthesia, $area, $treat, $uid, $monitor) {
             // 送る直前にもう一度、その時刻が選べるか確かめる（書き込みの鍵を持ったまま）
             $pick = null;
-            foreach (self::plan($treat, $first, $s)[$f['date']] ?? [] as $c) {
+            $planAll = self::probe(self::plan($treat, $first, $s));
+            foreach ($planAll[$f['date']] ?? [] as $c) {
                 if ($c[0] === $f['time']) {
                     $pick = $c;
                 }
@@ -1963,10 +2235,11 @@ final class TattooBooking
                 $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                 $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
                 $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                    self::guardMemo($f),
             ]));
             $patientId = $pat['patient']['id'];
             $mainStart = $nurse ? $start : $start - ($first ? $x : 0);
-            $r = Store::bookingCreate([
+            $r = self::created([
                 'patientId' => $patientId,
                 'laneId' => $s['laneId'],
                 'menuIds' => [$s['menuId']],
@@ -1976,7 +2249,7 @@ final class TattooBooking
                 'lineUserId' => $uid,
             ], self::ACTOR);
             if ($nurse) {
-                Store::bookingCreate([
+                self::created([
                     'patientId' => $patientId,
                     'laneId' => $s['explainLaneId'],
                     'menuIds' => $s['explainMenuId'] !== '' ? [$s['explainMenuId']] : [$s['menuId']],
@@ -2014,7 +2287,8 @@ final class TattooBooking
         $result = Db::i()->transaction(function () use ($it, $first, $f, $s, $uid, $k, $len, $pick, $what) {
             // 送る直前にもう一度、その時刻が選べるか確かめる（書き込みの鍵を持ったまま）
             $slot = null;
-            foreach (self::planItem($it, $first, $s, $pick)[$f['date']] ?? [] as $c) {
+            $planAll = self::probe(self::planItem($it, $first, $s, $pick));
+            foreach ($planAll[$f['date']] ?? [] as $c) {
                 if ($c[0] === $f['time']) {
                     $slot = $c;
                 }
@@ -2026,6 +2300,10 @@ final class TattooBooking
             $segs = $slot[3] ?? null;
             try {
                 $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => self::sexOfPick($it, $pick)], self::ACTOR);
+                // 1番・3番どちらでもよい予約を、同じ時刻のまま相手のレーンへ入れ替えて場所を空ける（院長 11/28）
+                foreach ($slot[4] ?? [] as [$mid, , , $mver, $mto]) {
+                    Store::bookingUpdate($mid, ['laneId' => $mto, 'version' => $mver], ['id' => 'web-tattoo', 'name' => '日曜Web予約（1番・3番の入れ替え）']);
+                }
             } catch (StoreError $e) {
                 return ['ok' => false, 'error' => 'contact_us'];
             }
@@ -2041,6 +2319,7 @@ final class TattooBooking
                 $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                 $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
                 $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                    self::guardMemo($f),
             ]));
             $patientId = $pat['patient']['id'];
             // 麻酔つきの注入：麻酔・撮影・医師の診察・施術の枠をそれぞれ予約に（予約申請と同じく、モニターは必ず「モニター」と書く）
@@ -2050,7 +2329,7 @@ final class TattooBooking
                 usort($segs, fn($x, $y) => $x[2] <=> $y[2]);
                 $treatEnd = $start;
                 foreach ($segs as [$sl, $sm, $ss, $se, $role]) {
-                    $made = Store::bookingCreate([
+                    $made = self::created([
                         'patientId' => $patientId,
                         'laneId' => $sl,
                         'menuIds' => [$sm],
@@ -2063,6 +2342,7 @@ final class TattooBooking
                             $f['email'] !== '' ? 'メール：' . $f['email'] : null,
                             $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                             $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                    self::guardMemo($f),
                         ])),
                         'lineUserId' => $uid,
                     ], self::ACTOR);
@@ -2076,7 +2356,7 @@ final class TattooBooking
                 }
                 return ['ok' => true, 'end' => self::hm($treatEnd), 'id' => $r['id'], 'patientId' => $patientId];
             }
-            $r = Store::bookingCreate([
+            $r = self::created([
                 'patientId' => $patientId,
                 'laneId' => $lane,
                 // 時間が変わるメニューの初診は、説明と施術を続けて取るので、再診（施術）のメニューも付ける（機器の重なりを見分けるため）
@@ -2262,7 +2542,11 @@ final class TattooBooking
                     $steps[] = ['lanes' => [$s['explainLaneId'], $s['laneId']], 'menus' => [$s['explainMenuId'] !== '' ? $s['explainMenuId'] : $s['menuId']], 'len' => self::EXPLAIN_MINUTES, 'role' => '初診説明', 'machine' => '', 'waits' => [0], 'with' => null];
                     $steps[] = ['lanes' => [$s['laneId']], 'menus' => $menu, 'len' => $len, 'role' => '照射', 'machine' => $s['machine'], 'waits' => [0], 'with' => null];
                 } else {
-                    $steps[] = ['lanes' => [$s['laneId']], 'menus' => $menu, 'len' => $len + ($first ? self::EXPLAIN_MINUTES : 0), 'role' => $first ? '初診説明＋照射' : '照射', 'machine' => $s['machine'], 'waits' => [0], 'with' => null];
+                    // 説明も照射のレーンで：説明はレーザーを使わないので機器は照射の間だけ（院長 11/28）
+                    if ($first) {
+                        $steps[] = ['lanes' => [$s['laneId']], 'menus' => $menu, 'len' => self::EXPLAIN_MINUTES, 'role' => '初診説明', 'machine' => '', 'waits' => [0], 'with' => null];
+                    }
+                    $steps[] = ['lanes' => [$s['laneId']], 'menus' => $menu, 'len' => $len, 'role' => '照射', 'machine' => $s['machine'], 'waits' => [0], 'with' => null];
                 }
             } elseif (!$first && self::isFlow($it)) {
                 // 麻酔つきの注入：麻酔・撮影 → 待ち → 施術（この治療が初めてなら施術の最初に医師の診察を重ねる）
@@ -2314,11 +2598,11 @@ final class TattooBooking
         foreach ($byDate as $date => $windows) {
             $busy = [];
             $laneBusy = function (string $l) use (&$busy, $date) {
-                return $busy[$l] ??= Store::busyMinutes($date, $l);
+                return $busy[$l] ??= self::laneBusy($date, $l);
             };
             $mBusy = [];
             $machineBusy = function (string $m) use (&$mBusy, $date, $s) {
-                return $mBusy[$m] ??= Store::busyMinutesForMenus($date, self::machineMenus($m, $s));
+                return $mBusy[$m] ??= self::machineBusyOf($date, $m, $s);
             };
             $inWindow = function (int $a, int $b) use ($windows): bool {
                 foreach ($windows as [$ws, $we]) {
@@ -2340,22 +2624,36 @@ final class TattooBooking
                     if ($g[2] < $b && $a < $g[3] && ($g[0] === $lane || ($machine !== '' && $g[6] === $machine))) {
                         return false;
                     }
+                    // ピコと、メイン（2番ベッド）での炭酸ガスは同じ時刻に入れない
+                    if ($g[2] < $b && $a < $g[3] && $machine === self::PICO && $g[6] === self::CO2 && $g[0] === self::BED2_LANE) {
+                        return false;
+                    }
                 }
                 return true;
             };
             // 仕事 $j の段 $k を $start から置く。置けたら全部の枠、置けなければ null
-            $place = function (int $j, int $k, int $start, array $placed) use (&$place, $jobs, $free): ?array {
+            $place = function (int $j, int $k, int $start, array $placed) use (&$place, $jobs, $free, $date): ?array {
                 if ($j >= count($jobs)) {
                     return $placed;
                 }
                 $st = $jobs[$j]['steps'][$k];
                 $end = $start + $st['len'];
-                foreach ($st['lanes'] as $lane) {
+                foreach (self::lanesOn($date, $st['lanes'], $st['machine']) as $lane) {
                     if (!$free($lane, $st['machine'], $start, $end, $placed)) {
                         continue;
                     }
-                    $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $st['machine']]];
-                    if ($st['with'] !== null) {
+                    $extra = [];
+                    if ($st['machine'] === self::CO2) {
+                        // ピコを使っている時間（予約済み＋この予約で置いたもの）
+                        $picoBusy = [...$machineBusy(self::PICO), ...array_map(fn($g) => [$g[2], $g[3]], array_filter($placed, fn($g) => $g[6] === self::PICO))];
+                        $mainBusy = [...$laneBusy(self::BED2_LANE), ...array_map(fn($g) => [$g[2], $g[3]], array_filter($placed, fn($g) => $g[0] === self::BED2_LANE))];
+                        $extra = self::co2Fits($lane, $start, $end, $picoBusy, $mainBusy, $jobs[$j]['entry']['item'] ?? []);
+                        if ($extra === null) {
+                            continue;
+                        }
+                    }
+                    $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $st['machine']], ...array_map(fn($x) => [$x[0], [$x[1]], $x[2], $x[3], $x[4], $j, ''], $extra)];
+                    if ($st['with'] !== null && $extra === []) {
                         [$wl, $wm, $wlen, $wrole] = $st['with'];
                         if (!$free($wl, '', $start, $start + $wlen, $segs)) {
                             continue;
@@ -2374,20 +2672,26 @@ final class TattooBooking
             };
             $first = $jobs[0]['steps'][0];
             $starts = [];
+            $forced = [];
+            // 最初の施術で機器を使う段が、機器が空いたすぐ後に始まる来院の時刻（説明などの前の段の分だけ前）。隙間が残っても出す（院長 11/28）
+            $pre = 0;
+            foreach ($jobs[0]['steps'] as $st0) {
+                if ($st0['machine'] !== '') {
+                    foreach ($machineBusy($st0['machine']) as [, $be]) {
+                        $starts[] = $be - $pre;
+                        $forced[] = $be - $pre;
+                    }
+                    break;
+                }
+                $pre += $st0['len'];
+            }
             foreach ($first['lanes'] as $lane) {
                 foreach (self::gaps($windows, $laneBusy($lane)) as [$gs, $ge, , $we]) {
                     $starts[] = $gs;
                     if ($ge < $we && $ge - $first['len'] >= $gs) {
                         $starts[] = $ge - $first['len'];
                     }
-                    // 最初の施術の機器が空いたすぐ後も候補に
-                    if ($first['machine'] !== '') {
-                        foreach ($machineBusy($first['machine']) as [, $be]) {
-                            if ($be > $gs && $be + $first['len'] <= $ge) {
-                                $starts[] = $be;
-                            }
-                        }
-                    }
+
                 }
             }
             $found = [];
@@ -2400,7 +2704,7 @@ final class TattooBooking
                     $found[] = [self::hm($t), $t, max(array_column($segs, 3)), $segs];
                 }
             }
-            $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]));
+            $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]), $forced);
             if ($found) {
                 $out[$date] = $found;
             }
@@ -2447,6 +2751,10 @@ final class TattooBooking
      */
     public static function askQuestionnaire(array $f, string $patientId): bool
     {
+        // 日時の変更では、もう一度お願いしない
+        if (self::$change !== null) {
+            return false;
+        }
         if (!empty($f['clinicInitial'])) {
             return true;
         }
@@ -2456,6 +2764,29 @@ final class TattooBooking
         $q = Store::latestQuestionnaireOf($patientId);
         $at = $q === null ? '' : substr(str_replace('/', '-', (string) ($q['submittedAt'] ?? $q['receivedAt'] ?? '')), 0, 10);
         return $at === '' || strcmp($at, add_days((string) $f['date'], -365)) <= 0;
+    }
+
+    /** ご相談の内容に合う案内（保険診療・保険適用の可能性・子連れ）を確定の連絡に。なければ空 */
+    private static function guardLines(array $f): array
+    {
+        $t = InsuranceGuard::texts($f['guard'] ?? []);
+        return $t === [] ? [] : ['【ご相談の内容について】', ...$t, ''];
+    }
+
+    /** 予約メモの印（スタッフ向け） */
+    private static function guardMemo(array $f): ?string
+    {
+        $labels = ['insurance' => '保険診療の内容', 'acne' => '保険のニキビ薬', 'maybe' => '大きな・隆起したほくろ/いぼ（保険の可能性）', 'child' => '子連れ'];
+        $g = array_map(fn($k) => $labels[$k] ?? $k, $f['guard'] ?? []);
+        return $g === [] ? null : '※ご相談に案内対象の記載あり：' . implode('・', $g) . '（確定の連絡で案内済み）';
+    }
+
+    /** 確定の連絡の、変更・取り消しの案内（LINE で開く予約ページからも日時の変更・取り消しができる。院長 11/29） */
+    private static function changeLine(string $phone): string
+    {
+        $url = self::liffUrl();
+        return ($url !== '' ? "ご予約の日時の変更・取り消しは、こちらの予約ページからできます（ご予約の時刻まで）。\n{$url}\n内容の変更は" : 'ご予約の変更・キャンセルは、')
+            . '当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。';
     }
 
     /** 予約を承ったすぐ後に出す、問診票のお願い（画面・LINE・メール） */
@@ -2475,6 +2806,10 @@ final class TattooBooking
         // 承りましたのすぐ後に、問診票の入口（askQuestionnaire の方だけ。LINE の問診票は氏名・電話番号などを入力済みで開く）
         $q = !empty($f['askQuestionnaire']) ? self::questionnaireUrl($channel) : '';
         $qLines = $q !== '' ? [self::QUESTIONNAIRE_ASK, $q] : [];
+        // 本人が予約ページで日時を変えたとき（院長 11/29）
+        if (!empty(self::$change['from'])) {
+            $qLines = ['（ご予約の日時を変更しました。変更前：' . self::$change['from'] . '）', ...(self::$change['fee'] !== '' ? ['日程変更の料金：' . self::$change['fee'] . 'がかかります。次回ご来院時にお支払いください。'] : [])];
+        }
         $c = Store::clinic();
         $phone = (string) ($c['phone'] ?? '');
         if ($f['kind'] === 'multi') {
@@ -2514,10 +2849,11 @@ final class TattooBooking
                 self::NO_MAKEUP,
                 ...$notes,
                 '',
+                ...self::guardLines($f),
                 '【日曜日のご来院について】',
                 ...self::VISIT_NOTICE,
                 '',
-                'ご予約の変更・キャンセルは、当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
+                self::changeLine($phone),
                 '',
                 '【キャンセル・日程変更にかかる料金規定】',
                 ...self::CANCEL_POLICY,
@@ -2545,10 +2881,11 @@ final class TattooBooking
                 self::NO_MAKEUP,
                 ($it['note'] ?? '') !== '' ? $it['note'] : null,
                 '',
+                ...self::guardLines($f),
                 '【日曜日のご来院について】',
                 ...self::VISIT_NOTICE,
                 '',
-                'ご予約の変更・キャンセルは、当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
+                self::changeLine($phone),
                 '',
                 '【キャンセル・日程変更にかかる料金規定】',
                 ...self::CANCEL_POLICY,
@@ -2576,15 +2913,281 @@ final class TattooBooking
             self::NO_MAKEUP,
             self::SHAVE_NOTICE[$f['kind'] === 'artmake' ? 'artmake' : 'tattoo'],
             '',
+            ...self::guardLines($f),
             '【日曜日のご来院について】',
             ...self::VISIT_NOTICE,
             '',
-            'ご予約の変更・キャンセルは、当院の LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
+            self::changeLine($phone),
             '',
             '【キャンセル・日程変更にかかる料金規定】',
             ...self::CANCEL_POLICY,
             '',
             $p['publicName'],
         ], fn($l) => $l !== null));
+    }
+
+    // ---- 予約の変更・取り消し（本人が LINE で開いた予約ページから。院長 11/29：日時だけ変更、取り消しも、予約時刻まで） ----
+
+    /** 変更中：['sub' => 本人の LINE, 'probe' => 空き時刻だけ欲しいか, 'from' => 変更前の日時の文, 'fee' => 料金の文] */
+    private static ?array $change = null;
+    /** この受付で作った予約の id と本人の LINE（予約の記録に残す） */
+    private static array $made = [];
+    private static ?string $madeUid = null;
+
+    private static function created(array $in, array $by): array
+    {
+        $m = Store::bookingCreate($in, $by);
+        self::$made[] = $m['id'];
+        return $m;
+    }
+
+    /** 空き時刻だけ欲しいとき（変更の候補）は、ここで計算した全部の日の候補を持って抜ける */
+    private static function probe(array $plan): array
+    {
+        if (!empty(self::$change['probe'])) {
+            throw new TattooProbe($plan);
+        }
+        return $plan;
+    }
+
+    /** 本人の LINE を確かめる（だめなら StoreError） */
+    private static function subOf(string $idToken): string
+    {
+        $s = self::settings();
+        if ($idToken === '' || $s['liffId'] === '') {
+            throw new StoreError('forbidden', 'LINE で開いてください');
+        }
+        return LineLink::verifyIdToken($idToken, explode('-', $s['liffId'], 2)[0]);
+    }
+
+    /** 本人の、まだ来院前の予約の記録と、その予約（だめなら StoreError） */
+    private static function myBooking(string $sub, string $id): array
+    {
+        $b = Db::i()->get('sundayBooking', $id);
+        if (!is_array($b) || ($b['sub'] ?? null) !== $sub || ($b['status'] ?? '') !== 'booked') {
+            throw new StoreError('not_found', 'このご予約は見つかりません');
+        }
+        $rs = [];
+        foreach ($b['ids'] as $rid) {
+            $r = Db::i()->get('reservation', (string) $rid);
+            if (is_array($r) && !in_array($r['status'] ?? 'booked', Store::INACTIVE, true)) {
+                $rs[] = $r;
+            }
+        }
+        $now = time() * 1000;
+        if ($rs === [] || array_filter($rs, fn($r) => ($r['status'] ?? 'booked') !== 'booked') !== []) {
+            throw new StoreError('not_found', 'このご予約は見つかりません（ご来院済み、または取り消し済みです）');
+        }
+        usort($rs, fn($x, $y) => strcmp($x['startAt'], $y['startAt']));
+        if (parse_ms($rs[0]['startAt']) <= $now) {
+            throw new StoreError('invalid', 'ご予約の時刻を過ぎているため、ここでは変更・取り消しできません。お電話でご連絡ください');
+        }
+        return [$b, $rs];
+    }
+
+    /** 予約の名前（予約メモの1行目から） */
+    private static function labelOf(array $rs): string
+    {
+        $names = [];
+        foreach ($rs as $r) {
+            $first = explode("\n", (string) ($r['memo'] ?? ''))[0];
+            $n = trim((string) preg_replace('/（Web予約・日曜）.*$/u', '', $first));
+            if ($n !== '' && !in_array($n, $names, true)) {
+                $names[] = $n;
+            }
+        }
+        return implode('・', $names);
+    }
+
+    /**
+     * 変更・取り消しの料金（キャンセル・日程変更にかかる料金規定）。かからなければ空。
+     * 前々日14:00まで無料、それ以降前日まで20％、当日50％。当日に取った予約を2時間以内なら無料
+     */
+    public static function feeText(string $date, int $createdMs, ?int $nowMs = null): string
+    {
+        $nowMs ??= (int) floor(microtime(true) * 1000);
+        $now = (new DateTimeImmutable('@' . intdiv($nowMs, 1000)))->setTimezone(jst());
+        $free = new DateTimeImmutable(add_days($date, -2) . 'T14:00:00+09:00');
+        if ($now <= $free) {
+            return '';
+        }
+        $made = (new DateTimeImmutable('@' . intdiv($createdMs, 1000)))->setTimezone(jst());
+        if ($createdMs > 0 && $made->format('Y-m-d') === $date && $nowMs - $createdMs <= 2 * 3_600_000) {
+            return '';
+        }
+        return $now->format('Y-m-d') < $date
+            ? '施術料金の20％（メニューが決まっていない場合は3,000円）'
+            : '施術料金の50％（メニューが決まっていない場合は8,000円。コース契約中の方は1回分の消化）';
+    }
+
+    /** 本人のこれからの日曜の予約（予約ページの「ご予約の確認・変更」） */
+    public static function mine(string $idToken): array
+    {
+        $sub = self::subOf($idToken);
+        $out = [];
+        foreach (Db::i()->all('sundayBooking') as $b) {
+            if (($b['sub'] ?? null) !== $sub || ($b['status'] ?? '') !== 'booked') {
+                continue;
+            }
+            try {
+                [, $rs] = self::myBooking($sub, (string) $b['id']);
+            } catch (StoreError) {
+                continue;
+            }
+            $start = $rs[0]['startAt'];
+            $date = clinic_date_of($start);
+            $out[] = ['id' => $b['id'], 'date' => $date, 'time' => self::hm(minutes_of_day($start)), 'label' => self::labelOf($rs), 'fee' => self::feeText($date, (int) ($b['createdAt'] ?? 0))];
+        }
+        usort($out, fn($x, $y) => strcmp($x['date'] . $x['time'], $y['date'] . $y['time']));
+        return $out;
+    }
+
+    /** 元の予約を取り消す（変更・取り消しのとき）。メモに理由を足す */
+    private static function cancelAll(array $rs, string $note): void
+    {
+        foreach ($rs as $r) {
+            Store::bookingUpdate($r['id'], ['status' => 'cancelled', 'memo' => trim((string) ($r['memo'] ?? '') . "\n" . $note), 'version' => $r['version']], ['id' => 'web-tattoo', 'name' => '日曜Web予約（本人が予約ページで）']);
+        }
+    }
+
+    /** 日時を変えるときに選べる時刻：日付 => ["10:00", ...]（元の予約は空いているものとして計算し、元に戻す） */
+    public static function changeSlots(string $idToken, string $id): array
+    {
+        $sub = self::subOf($idToken);
+        try {
+            Db::i()->transaction(function () use ($sub, $id) {
+                [$b, $rs] = self::myBooking($sub, $id);
+                self::cancelAll($rs, '（空き時刻の確認）');
+                self::$change = ['sub' => $sub, 'probe' => true];
+                try {
+                    $r = self::bookInner($b['input'], '');
+                } catch (TattooProbe $p) {
+                    throw new TattooRollback(['ok' => true, 'slots' => array_map(fn($l) => array_map(fn($c) => $c[0], $l), $p->plan)]);
+                }
+                throw new TattooRollback(['ok' => false, 'error' => $r['error'] ?? 'closed']);
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        } finally {
+            self::$change = null;
+        }
+        return ['ok' => false, 'error' => 'closed'];
+    }
+
+    /** 日時を変える：元の予約を取り消し、同じ内容で新しい日時に取る（取れなければ元のまま） */
+    public static function change(string $idToken, string $id, string $date, string $time, string $ip): array
+    {
+        return self::changeWith($idToken, $id, fn(array $b) => [...$b['input'], 'date' => $date, 'time' => $time, 'agree' => true], $ip);
+    }
+
+    /** 内容も変える：予約ページで直した内容（元の予約の内容を入れて開いたフォーム）で取り直す（院長 11/29） */
+    public static function changeFull(string $idToken, string $id, array $in, string $ip): array
+    {
+        return self::changeWith($idToken, $id, fn(array $b) => array_diff_key($in, ['action' => 1, 'bookingId' => 1, 'idToken' => 1]), $ip);
+    }
+
+    /** 元の予約の内容（予約ページのフォームに入れる。本人だけ） */
+    public static function changeLoad(string $idToken, string $id): array
+    {
+        $sub = self::subOf($idToken);
+        [$b, $rs] = self::myBooking($sub, $id);
+        $date = clinic_date_of($rs[0]['startAt']);
+        return ['ok' => true, 'input' => $b['input'], 'date' => $date, 'time' => self::hm(minutes_of_day($rs[0]['startAt'])), 'label' => self::labelOf($rs), 'fee' => self::feeText($date, (int) ($b['createdAt'] ?? 0))];
+    }
+
+    /** 元の予約を空いているものとして $fn を計算する（空き時刻など）。書いたものは元に戻す */
+    public static function withoutBooking(string $idToken, string $id, callable $fn): array
+    {
+        $sub = self::subOf($idToken);
+        try {
+            Db::i()->transaction(function () use ($sub, $id, $fn) {
+                [, $rs] = self::myBooking($sub, $id);
+                self::cancelAll($rs, '（空き時刻の確認）');
+                throw new TattooRollback($fn());
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        }
+        return [];
+    }
+
+    /** 元の予約を取り消し、$inputOf の内容で取り直す（取れなければ元のまま）。確定の連絡に変更前の日時を入れる */
+    private static function changeWith(string $idToken, string $id, callable $inputOf, string $ip): array
+    {
+        $sub = self::subOf($idToken);
+        try {
+            return Db::i()->transaction(function () use ($sub, $id, $inputOf, $ip) {
+                [$b, $rs] = self::myBooking($sub, $id);
+                $fromDate = clinic_date_of($rs[0]['startAt']);
+                $from = format_date_ja($fromDate) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
+                $fee = self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
+                $in = $inputOf($b);
+                self::cancelAll($rs, '本人が予約ページで変更（変更後：' . ($in['date'] ?? '') . ' ' . ($in['time'] ?? '') . '）');
+                self::$change = ['sub' => $sub, 'probe' => false, 'from' => $from, 'fee' => $fee];
+                $r = self::book($in, $ip);
+                if (!($r['ok'] ?? false)) {
+                    throw new TattooRollback($r);
+                }
+                Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'changed', 'changedTo' => $r['bookingId'] ?? '']);
+                // 新しい予約のメモに、変更前の日時を残す
+                foreach (self::$made as $rid) {
+                    $nr = Db::i()->get('reservation', $rid);
+                    if (is_array($nr)) {
+                        Store::bookingUpdate($rid, ['memo' => trim((string) ($nr['memo'] ?? '') . "\n予約の変更（変更前：{$from}。本人が予約ページで変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : '')), 'version' => $nr['version']], self::ACTOR);
+                    }
+                }
+                return $r + ['from' => $from, 'fee' => $fee];
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        } finally {
+            self::$change = null;
+        }
+    }
+
+    /** 取り消す。LINE に取り消しの連絡（料金がかかるときはその案内も） */
+    public static function cancel(string $idToken, string $id): array
+    {
+        $sub = self::subOf($idToken);
+        $r = Db::i()->transaction(function () use ($sub, $id) {
+            [$b, $rs] = self::myBooking($sub, $id);
+            $date = clinic_date_of($rs[0]['startAt']);
+            $when = format_date_ja($date) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
+            $fee = self::feeText($date, (int) ($b['createdAt'] ?? 0));
+            self::cancelAll($rs, '本人が予約ページで取り消し' . ($fee !== '' ? "（キャンセル料：{$fee}）" : '（キャンセル料なし）'));
+            Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'cancelled']);
+            return ['when' => $when, 'label' => self::labelOf($rs), 'fee' => $fee];
+        });
+        $p = Store::publicInfo();
+        Reminder::pushText($sub, implode("\n", array_filter([
+            '日曜日のご予約を取り消しました。',
+            '',
+            '日時：' . $r['when'],
+            $r['label'] !== '' ? '内容：' . $r['label'] : null,
+            $r['fee'] !== '' ? "\nキャンセル料：{$r['fee']}がかかります。次回ご来院時にお支払いください。" : null,
+            '',
+            'またのご予約をお待ちしております。',
+            '',
+            $p['publicName'],
+        ], fn($l) => $l !== null)));
+        return ['ok' => true] + $r;
+    }
+}
+
+/** 変更の候補を出すとき、計算した空き時刻を持って抜ける */
+final class TattooProbe extends RuntimeException
+{
+    public function __construct(public array $plan)
+    {
+        parent::__construct('probe');
+    }
+}
+
+/** 変更・候補の確認で、書いたものを元に戻して結果を返す */
+final class TattooRollback extends RuntimeException
+{
+    public function __construct(public array $result)
+    {
+        parent::__construct('rollback');
     }
 }

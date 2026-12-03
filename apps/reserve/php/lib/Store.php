@@ -405,7 +405,8 @@ final class Store
         }
         // 照射が使う機器の名前（同じ名前の日曜メニューと時間が重ならないようにする）
         // 日曜メニューのうち、タトゥー除去・アートメイク除去をそれぞれ受け付けるか
-        foreach (['tattooKindOn', 'artmakeKindOn'] as $k) {
+        // 予約申請フォームの希望日時に、日曜の予約ページへの案内を出すか（院長 11/26：日曜をやるときだけオン）
+        foreach (['tattooKindOn', 'artmakeKindOn', 'sundayIntakeLink'] as $k) {
             if (array_key_exists($k, $input)) {
                 $next[$k] = (bool) $input[$k];
             }
@@ -1030,14 +1031,14 @@ final class Store
     }
 
     /** その日の、どのレーンかを問わず、指定のメニューを含む予約の [開始分, 終了分]（同じ機器を使う予約が重ならないようにするため） */
-    public static function busyMinutesForMenus(string $date, array $menuIds): array
+    public static function busyMinutesForMenus(string $date, array $menuIds, ?string $laneId = null): array
     {
         if ($menuIds === []) {
             return [];
         }
         $out = [];
         foreach (self::reservationsOn($date) as $r) {
-            if (!self::inactive($r) && array_intersect($menuIds, $r['menuIds'] ?? []) !== []) {
+            if (!self::inactive($r) && ($laneId === null || $r['laneId'] === $laneId) && array_intersect($menuIds, $r['menuIds'] ?? []) !== []) {
                 $out[] = [minutes_of_day($r['startAt']), clinic_date_of($r['endAt']) > $date ? 24 * 60 : minutes_of_day($r['endAt'])];
             }
         }
@@ -1721,6 +1722,63 @@ final class Store
             $out[] = $x;
         }
         usort($out, fn($a, $b) => strcmp(normalize_iso($a['startAt']), normalize_iso($b['startAt'])) ?: strcmp($a['id'], $b['id']));
+        return $out;
+    }
+
+    /**
+     * その日の、医師が院内にいる時間：予約不可の枠を除いた有効な予約の、最初の開始分〜最後の終了分。予約がなければ null。
+     * 看護師の施術の間も医師は院内にいる必要がある（医療法）ので、この間の時刻は隙間が残っても受けてよい（院長 11/28）
+     */
+    public static function presenceSpan(string $date): ?array
+    {
+        self::init();
+        $a = null;
+        $b = null;
+        foreach (self::reservationsOn($date) as $r) {
+            if (self::inactive($r)) {
+                continue;
+            }
+            $p = !empty($r['patientId']) ? (self::patients()[$r['patientId']] ?? null) : null;
+            if (self::m3IsBlock($r, $p)) {
+                continue;
+            }
+            $s = minutes_of_day($r['startAt']);
+            $e = clinic_date_of($r['endAt']) > $date ? 24 * 60 : minutes_of_day($r['endAt']);
+            $a = $a === null ? $s : min($a, $s);
+            $b = $b === null ? $e : max($b, $e);
+        }
+        return $a === null ? null : [$a, $b];
+    }
+
+    /**
+     * $from レーンの予約のうち、同じ時刻のまま $to レーンへ入れ替えられるもの [[id, 開始分, 終了分, version], ...]。
+     * 予約中（来院前）で、まだ始まっていない、予約不可の枠でない、メニューがどれも $to レーンで使える予約だけ。
+     * $to が空いているかは呼ぶ側で見る（院長 11/28：1番・3番の中身を入れ替えて、針脱毛を3番・レーザー脱毛を1番に）
+     */
+    public static function movableOnLane(string $date, string $from, string $to): array
+    {
+        self::init();
+        $out = [];
+        $now = time() * 1000;
+        foreach (self::reservationsOn($date) as $r) {
+            if ($r['laneId'] !== $from || self::inactive($r) || ($r['status'] ?? 'booked') !== 'booked' || parse_ms($r['startAt']) <= $now) {
+                continue;
+            }
+            $p = !empty($r['patientId']) ? (self::patients()[$r['patientId']] ?? null) : null;
+            if (self::m3IsBlock($r, $p) || ($r['menuIds'] ?? []) === []) {
+                continue;
+            }
+            $ok = true;
+            foreach ($r['menuIds'] as $mid) {
+                $m = self::menus()[$mid] ?? null;
+                if ($m === null || !in_array($to, $m['laneIds'] ?? [], true)) {
+                    $ok = false;
+                }
+            }
+            if ($ok) {
+                $out[] = [$r['id'], minutes_of_day($r['startAt']), clinic_date_of($r['endAt']) > $date ? 24 * 60 : minutes_of_day($r['endAt']), $r['version']];
+            }
+        }
         return $out;
     }
 

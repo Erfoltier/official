@@ -23,9 +23,19 @@ function nextSunday(offset = 0): string {
 const botox = { id: "botox01", name: "ボトックス注射", firstMinutes: 20, firstLaneIds: [MAIN], firstMenuId: CONSULT, repeatMinutes: 10, repeatLaneIds: [MAIN], repeatMenuId: BOTOX_RE, machine: "", note: "" };
 const peel = { id: "peel0001", name: "マッサージピール", firstMinutes: 0, firstLaneIds: [], firstMenuId: "", repeatMinutes: 20, repeatLaneIds: [L1, L3], repeatMenuId: PEEL, machine: "", note: "当日はメイクを落としやすい状態でお越しください。" };
 
+/** 受付日時の日の、全部のレーンの Todaysメモに出勤スタッフを入れる（メイン以外は名前がないと日曜の予約を入れないため） */
+async function staffAll(slots: string[]) {
+  const days = [...new Set(slots.map((x) => x.slice(0, 10)))];
+  await h.srv.php(`
+    foreach (${JSON.stringify(days)} as $d) foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayNote', "$d|$l", ['date' => $d, 'laneId' => $l, 'text' => 'スタッフ', 'updatedAt' => now_iso()]);
+    return true;
+  `);
+}
+
 async function open(day: string, extra: object = {}) {
   const c = await h.srv.as("staff-admin");
   await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooExplainLaneId: "", tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, peel], ...extra });
+  await staffAll(((extra as { tattooSlots?: string[] }).tattooSlots) ?? [`${day} 10:00-12:00`]);
   return c;
 }
 const addMin = (hm: string, m: number) => { const t = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3)) + m; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
@@ -74,6 +84,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const day = nextSunday();
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`] });
+    await staffAll([`${day} 10:00-12:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus;
     expect(presets.length).toBeGreaterThan(10);
     expect(presets.every((x: any) => x.enabled === false)).toBe(true);
@@ -102,6 +113,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const day = nextSunday();
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`] });
+    await staffAll([`${day} 10:00-12:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus;
     const laser = presets.find((x: any) => x.id === "laserhair");
     expect(laser.partGroups.map((g: any) => g.name)).toEqual(["女性", "男性"]);
@@ -111,7 +123,9 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(laser.partGroups[1].parts.map((x: any) => x.name)).toContain("両頬");
     expect(women.some((x: string) => x.includes("+顎"))).toBe(false);
     expect(laser).toMatchObject({ neobo: false, creamAsk: true });
-    expect(presets.find((x: any) => x.id === "needlehair")).toMatchObject({ name: "針脱毛", countPerMinute: 4, maxMinutes: 90, firstMinutes: 15, firstLaneIds: [L3], firstMenuId: "menu-s0000A43A3", needle: true });
+    expect(presets.find((x: any) => x.id === "needlehair")).toMatchObject({ name: "針脱毛", countPerMinute: 4, maxMinutes: 90, firstMinutes: 15, firstLaneIds: [L3, L1], firstMenuId: "menu-s0000A43A3", needle: true, machine: "針脱毛の機器" });
+    // 針脱毛は確定の連絡に、約14日前に一度剃って伸ばしてくる案内（院長 11/28）
+    expect(presets.find((x: any) => x.id === "needlehair").note).toContain("約14日前");
     await c.patch("/clinic", { sundayMenus: presets.map((x: any) => (["laserhair", "needlehair"].includes(x.id) ? { ...x, enabled: true } : x)) });
     // 予約枠時間一覧（スプレッドシート）を Google 連携の鍵で受け取ると、保存済みのレーザー脱毛の時間が入れ替わる
     const rows = [["主に看護師レーン", ""], ["", ""], ["レーザー脱毛", "施術後の掃除とカルテ記載込み"], ["初診説明", "15分"], ["男", ""], ["下肢全部", "90"], ["大腿", "40"], ["下腿～足先", "40"], ["膝", "10"], ["下腿", "30"], ["両頬", "5"], ["鼻下", "10"], ["顎", "10"], ["顎下", "10"], ["鼻下+顎+顎下", "15"], ["鼻下+顎", "10"], ["眉", "10"], ["前腕", "20"], ["前腕～手先", "25"], ["へそ回り", "5"], ["V", "5"], ["IO", "20"], ["VIO", "30"], ["両ワキ", "5"], ["乳輪", "5"], ["肘上10cm", "5"], ["手＋指", "5"], ["足甲～指先", "5"], ["", ""], ["", ""], ["女", ""], ["下肢全部", "60"], ["大腿", "30"], ["下腿～足先", "30"], ["膝", "10"], ["下腿", "20"], ["", ""], ["鼻下", "5"], ["顎", "5"], ["顎下", "5"], ["鼻下+顎+顎下", "10"], ["鼻下+顎", "10"], ["眉", "10"], ["前腕", "20"], ["前腕～手先", "25"], ["へそ回り", "5"], ["V", "5"], ["IO", "15"], ["VIO", "20"], ["両ワキ", "5"], ["乳輪", "5"], ["肘上10cm", "5"], ["手＋指", "5"], ["足甲～指先", "5"]];
@@ -197,6 +211,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const day = nextSunday();
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-13:00`] });
+    await staffAll([`${day} 10:00-13:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus;
     expect(presets.find((x: any) => x.id === "fillroad")).toMatchObject({ flow: true, creamMinutes: 20, injectionMinutes: 20, anesLaneIds: ["lane-4"], repeatLaneIds: [L1, L3], machine: "インナーフィル" });
     expect(presets.find((x: any) => x.id === "tranestamp")).toMatchObject({ creamMinutes: 20, injectionMinutes: 20 });
@@ -301,6 +316,34 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({ [day]: ["10:00"] });
   });
 
+  it("メイン以外のレーンは、その日の Todaysメモに出勤スタッフの名前がなければ日曜の予約を入れない。メインは名前がなくても入れる（院長 11/27）", async () => {
+    const day = nextSunday(5);
+    await open(day);
+    const note = (lane: string, text: string) => h.srv.php(`Store::setDayNote('${day}', '${lane}', '${text}'); return true;`);
+    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->delete('dayNote', '${day}|' . $l); return true;`);
+    // 1番・3番ともに名前なし → ピール（1番・3番）は出ない。ボトックス（メイン）は出る
+    expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({});
+    expect((await slots("item=botox01&visit=repeat")).slots).toEqual({ [day]: ["10:00"] });
+    // 3番にだけ名前 → 3番に入る
+    await note(L3, "山田");
+    expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({ [day]: ["10:00"] });
+    expect((await book(person(day, "10:00", { item: "peel0001", visit: "repeat" }, "09033334444"))).status).toBe(201);
+    const c = await h.srv.as("staff-admin");
+    const r = (await c.get(`/day?date=${day}`)).reservations.find((x: any) => x.menuIds.includes(PEEL));
+    expect(r.laneId).toBe(L3);
+  });
+
+  it("同じ機器（ピコ）のメニューは、Web で受け付けていないもの（シミ取り）でも、院内で入れた予約と同じ時刻に入れない（院長 11/27）", async () => {
+    const day = nextSunday(6);
+    const spot = { ...peel, id: "spot0001", name: "シミ取り", enabled: false, repeatLaneIds: [MAIN], repeatMenuId: BOTOX_RE, machine: "ピコ", note: "" };
+    const c = await open(day, { tattooMachine: "ピコ", sundayMenus: [botox, { ...peel, machine: "ピコ" }, spot] });
+    // 院内でシミ取り（メイン 10:00〜10:20）を入れた
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120000" });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [BOTOX_RE], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    // ピール（ピコ）は 10:20 から
+    expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({ [day]: ["10:20"] });
+  });
+
   it("タトゥーを受け付けない設定でも、日曜メニューだけで予約ページを開ける。確定の連絡にそのメニューの案内と日曜の案内", async () => {
     const day = nextSunday();
     await open(day, { tattooMenuId: "", accessUrl: "https://example.jp/clinic/access/" });
@@ -385,6 +428,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const day = nextSunday();
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`] });
+    await staffAll([`${day} 10:00-12:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus as any[];
     const all = [...presets].reverse().map((x: any) => ({ ...x, note: "ご来院前のお願い：".padEnd(150, "あ") }));
     expect(JSON.stringify({ sundayMenus: all }).length).toBeGreaterThan(16_384);
@@ -522,6 +566,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const day = nextSunday();
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`] });
+    await staffAll([`${day} 10:00-12:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus;
     const co2 = presets.find((x: any) => x.id === "co2frac");
     expect(co2).toMatchObject({ flow: true, injectionMinutes: 0, pickOne: true, pickLabel: "範囲", repeatLaneIds: [MAIN] });
@@ -550,6 +595,195 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 655) });
     expect((await slots(q)).slots[day] ?? []).toEqual([]);
   });
+  it("ピコは2番ベッド（メイン）にあるので、ピコを使っている間の炭酸ガスは3番へ（医師の枠をメインに）。メインで炭酸ガスの間はピコを使わない。シミの名のメニューもピコ（院長 11/27）", async () => {
+    const day = nextSunday(7);
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    const co2 = { ...presets.find((x: any) => x.id === "co2frac"), enabled: true, machine: "炭酸ガス" };
+    const toning = { ...peel, machine: "ディスカバリーピコプラス" }; // 1番・3番でピコ
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: "ディスカバリーピコプラス", tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, toning, co2] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012121212" });
+    // 1番でピコ 10:00〜10:20
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    const q = "item=co2frac&visit=repeat&status=continue&anesthesia=self&group=0&parts=0";
+    expect((await slots(q)).slots[day]).toContain("10:00");
+    expect((await book(person(day, "10:00", { item: "co2frac", status: "continue", anesthesiaType: "self", group: 0, parts: [0] }, "09077770001"))).status).toBe(201);
+    // 炭酸ガスは3番、医師はメイン（同じ時間）
+    expect(await lanesOn(c, day, L3)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+    expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+    // メインで炭酸ガス 11:00〜11:15、シミの名のメニュー 11:30〜11:50（メイン）→ ピコ（20分）はその間に重ねない
+    const spotMenu = await h.srv.php(`foreach (Db::i()->all('menu') as $m) if (empty($m['deleted']) && str_contains((string) $m['name'], 'シミ')) return $m['id']; return '';`);
+    expect(spotMenu).not.toBe("");
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [co2.repeatMenuId], startAt: toIso(day, 660), endAt: toIso(day, 675) });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [spotMenu], startAt: toIso(day, 690), endAt: toIso(day, 710) });
+    const toMin = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+    const starts = ((await slots("item=peel0001&visit=repeat")).slots[day] ?? []).map(toMin);
+    expect(starts.length).toBeGreaterThan(0);
+    for (const t of starts) {
+      expect(t + 20 <= 660 || t >= 675).toBe(true);
+      expect(t + 20 <= 690 || t >= 710).toBe(true);
+    }
+  });
+  it("ほくろ除去も炭酸ガスレーザー：ピコを使っている間は3番へ（医師の枠をメインに）。ほくろの名の予約とはピコの施術を重ねない（院長 11/27）", async () => {
+    const day = nextSunday(4);
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    const hokuro = { ...presets.find((x: any) => x.id === "hokuro"), enabled: true };
+    const co2 = { ...presets.find((x: any) => x.id === "co2frac"), enabled: true };
+    expect(hokuro.machine).toBe("炭酸ガス");
+    const toning = { ...peel, machine: "ディスカバリーピコプラス" };
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: "ディスカバリーピコプラス", tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, toning, hokuro, co2] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09013131313" });
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    expect((await slots("item=hokuro&visit=first&group=0&parts=0")).slots[day]).toContain("10:00");
+    expect((await book(person(day, "10:00", { item: "hokuro", visit: "first", group: "0", parts: [0] }, "09077770002"))).status).toBe(201);
+    expect(await lanesOn(c, day, L3)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+    expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+  });
+
+  it("タトゥーは、ピコが空いたすぐ後（トーニングが終わる時刻）から取れる。隙間が残ってもよい。初診の説明はピコを使っている時間に重ねてよい（院長 11/28）", async () => {
+    const day = nextSunday(2);
+    const c = await h.srv.as("staff-admin");
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooExplainLaneId: L1, tattooExplainMenuId: TATTOO, tattooMachine: "ディスカバリーピコプラス", tattooSlots: [`${day} 10:00-12:00`, `${day} 12:00-15:00`], sundayMenus: [botox, { ...peel, machine: "ディスカバリーピコプラス" }] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09014141414" });
+    // 12/13 と同じ：1番でピコ（トーニング）10:15〜11:00、メイン 10:20〜10:45、1番 12:00〜12:20
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 615), endAt: toIso(day, 660) });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 620), endAt: toIso(day, 645) });
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [CONSULT], startAt: toIso(day, 720), endAt: toIso(day, 740) });
+    // 再診（照射5分）：11:00 から取れる
+    expect((await slots("area=4&visit=repeat")).slots[day]).toContain("11:00");
+    // 初診：説明 10:50〜11:00（メイン。トーニング中でよい）→ 照射 11:00 から
+    expect((await slots("area=4&visit=first")).slots[day]).toContain("10:50");
+    const tattoo = { kind: "tattoo", agree: true, visit: "first", rects: [[2, 2]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044445556", email: "t2@example.jp", date: day, time: "10:50" };
+    expect((await book(tattoo)).status).toBe(201);
+    expect((await lanesOn(c, day, MAIN)).slice(-1)).toEqual([[toIso(day, 650), toIso(day, 665)]]);
+  });
+
+  it("ジェントルマックスプロのメニューは、レーンを1番・3番にしても1番だけ（機器の置き場所。院長 11/28）。ルールは ClinicRules にまとめる", async () => {
+    const day = nextSunday();
+    const shower = { ...peel, id: "shower01", name: "レーザーシャワー", machine: "ジェントルマックスプロ", repeatLaneIds: [L1, L3] };
+    const c = await open(day, { sundayMenus: [botox, shower] });
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09015151515" });
+    // 1番が 10:00〜10:30 埋まっている（3番へ入れ替えられないメニュー）→ 3番は空いていても 10:00 には入れない
+    const fixedMenu = await h.srv.php(`foreach (Db::i()->all('menu') as $m) if (empty($m['deleted']) && in_array('lane-1', $m['laneIds'] ?? [], true) && !in_array('lane-3', $m['laneIds'] ?? [], true)) return $m['id']; return '';`);
+    expect(fixedMenu).not.toBe("");
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [fixedMenu], startAt: toIso(day, 600), endAt: toIso(day, 630) });
+    expect((await slots("item=shower01&visit=repeat")).slots[day]?.[0]).toBe("10:30");
+    const out = await h.srv.php(`return [
+      ClinicRules::lanes(['lane-1', 'lane-3'], ClinicRules::GENTLEMAX),
+      ClinicRules::lanes(['lane-main'], ClinicRules::CO2),
+      ClinicRules::lanes(['lane-1', 'lane-3'], ClinicRules::PICO),
+      ClinicRules::usesMachine('レーザー脱毛（女性） VIO', ClinicRules::GENTLEMAX),
+      ClinicRules::usesMachine('針脱毛 初診説明（レーザー脱毛と両方の希望もまとめて15分）', ClinicRules::GENTLEMAX),
+      ClinicRules::usesMachine('炭酸ガスフラクショナル麻酔', ClinicRules::CO2),
+      ClinicRules::usesMachine('Qスイッチルビーレーザー（シミ）', ClinicRules::PICO),
+      // インナーフィル（院長 11/28）：機械打ちは麻酔の種類によらず使う。手打ちは使わない
+      ClinicRules::usesMachine('フィル・TAピンク 機械打ち（麻酔注射）', ClinicRules::INNERFILL),
+      ClinicRules::usesMachine('フィル・TAピンク 手打ち（麻酔注射）', ClinicRules::INNERFILL),
+      ClinicRules::usesMachine('ジュブアセル看護師施術', ClinicRules::INNERFILL),
+      ClinicRules::usesMachine('ジュブアセル医師施術', ClinicRules::INNERFILL),
+      ClinicRules::usesMachine('トラネ注射', ClinicRules::INNERFILL),
+    ];`);
+    expect(out).toEqual([["lane-1"], ["lane-main", "lane-3"], ["lane-1", "lane-3"], true, false, false, true, true, false, true, false, true]);
+  });
+
+  it("針脱毛はなるべく3番、3番が埋まっていれば1番（1番にレーザー脱毛の余力を残す。院長 11/28）", async () => {
+    const day = nextSunday();
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: presets.map((x: any) => (x.id === "needlehair" ? { ...x, enabled: true } : x)) });
+    await staffAll([`${day} 10:00-12:00`]);
+    await h.srv.php(`foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
+    const needle = (phone: string) => person(day, "10:00", { item: "needlehair", visit: "repeat", countVio: 20, countOther: 20, sex: "female", needleAnes: "no" }, phone);
+    expect((await book(needle("09016160001"))).status).toBe(201);
+    expect((await lanesOn(c, day, L3)).length).toBe(1);
+    expect((await lanesOn(c, day, L1)).length).toBe(0);
+    // 3番が埋まった（機器も使用中）→ 同じ時刻は取れず、機器が空いたあと。3番が埋まって1番が空いていれば1番へ
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09016160009" });
+    await c.post("/reservations", { patientId: p.id, laneId: L3, menuIds: [CONSULT], startAt: toIso(day, 610), endAt: toIso(day, 720) });
+    const second = await book(person(day, "10:10", { item: "needlehair", visit: "repeat", countVio: 20, countOther: 20, sex: "female", needleAnes: "no" }, "09016160002"));
+    expect(second.status).toBe(201);
+    expect((await lanesOn(c, day, L1)).length).toBe(1);
+  });
+
+  it("1番・3番どちらでもよい予約は同じ時刻のまま入れ替えて、レーザー脱毛を1番・針脱毛を3番に入れる。看護師が片方だけの日はそのレーンに（院長 11/28）", async () => {
+    const day = nextSunday();
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: presets.map((x: any) => (["laserhair", "needlehair"].includes(x.id) ? { ...x, enabled: true } : x)) });
+    await staffAll([`${day} 10:00-12:00`]);
+    await h.srv.php(`foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
+    const laneIdx = presets.find((x: any) => x.id === "laserhair").partGroups[0].parts.findIndex((x: any) => x.name === "Vライン前面");
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09017170009" });
+    // 1番にピール（1番・3番どちらでもよい）10:00〜10:20
+    const peelR = await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    // レーザー脱毛（1番だけ）は、ピールを3番へ入れ替えれば 10:00 に入る
+    expect((await slots(`item=laserhair&visit=repeat&cream=no&group=0&parts=${laneIdx}`)).slots[day]).toContain("10:00");
+    expect((await book(person(day, "10:00", { item: "laserhair", visit: "repeat", group: "0", parts: [laneIdx], cream: "no" }, "09017170001"))).status).toBe(201);
+    const rs = (await c.get(`/day?date=${day}`)).reservations;
+    expect(rs.find((x: any) => x.id === peelR.id).laneId).toBe(L3);
+    expect(rs.find((x: any) => x.menuIds.includes("menu-s0000A1344")).laneId).toBe(L1);
+    // 看護師が3番だけの日は、レーザー脱毛も3番に
+    const day2 = nextSunday(1);
+    await c.patch("/clinic", { tattooSlots: [`${day2} 10:00-12:00`] });
+    await staffAll([`${day2} 10:00-12:00`]);
+    await h.srv.php(`Db::i()->delete('dayNote', '${day2}|lane-1'); return true;`);
+    expect((await book(person(day2, "10:00", { item: "laserhair", visit: "repeat", group: "0", parts: [laneIdx], cream: "no" }, "09017170002"))).status).toBe(201);
+    const r2 = (await c.get(`/day?date=${day2}`)).reservations.find((x: any) => x.menuIds.includes("menu-s0000A1344"));
+    expect(r2.laneId).toBe(L3);
+  });
+
+  it("ご相談に保険診療の内容・大きなほくろ・子連れがあれば、その場と確定の連絡で案内し、予約メモに印（予約は止めない。院長 11/28）", async () => {
+    const out = await h.srv.php(`return [
+      InsuranceGuard::check('腕の湿疹がかゆいです'),
+      InsuranceGuard::check('顔の盛り上がったほくろを取りたい'),
+      InsuranceGuard::check('ほくろ除去をしたい'),
+      InsuranceGuard::check('ニキビの塗り薬がほしい'),
+      InsuranceGuard::check('ニキビ跡の治療'),
+      InsuranceGuard::check('子連れで行ってもいいですか'),
+      InsuranceGuard::check('シミが気になります'),
+    ];`);
+    expect(out).toEqual([["insurance"], ["maybe"], [], ["acne"], [], ["child"], []]);
+    const day = nextSunday();
+    await open(day);
+    // ページに言葉と文が渡り、案内の入れ物がある
+    const html = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
+    expect(html).toContain('id="guard-box"');
+    expect(html).toContain("insurance-guard.js");
+    expect((await (await fetch(`${h.srv.base}/monshin/assets/insurance-guard.js`)).text())).toContain("window.insuranceGuard");
+    expect((await (await fetch(`${h.srv.base}/monshin/intake-config.php`)).json()).guard.map((r: any) => r.key)).toEqual(["insurance", "acne", "maybe", "child"]);
+    const r = await h.srv.php(`
+      Db::i()->setMeta('reminderSettings', [...Reminder::defaults(), 'fromEmail' => 'info@example.jp']);
+      $sent = [];
+      Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = (string) $body; return [200, '']; };
+      $r = TattooBooking::book(['agree' => true, 'item' => 'botox01', 'visit' => 'repeat', 'name' => '保険 花子', 'kana' => 'ホケン ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09018180001', 'email' => 'hoken@example.jp', 'notes' => '首の湿疹がかゆいのも診てほしい', 'date' => '${day}', 'time' => '10:00'], '127.0.0.41');
+      $res = array_values(array_filter(Db::i()->all('reservation'), fn($x) => str_contains((string) ($x['memo'] ?? ''), '首の湿疹')));
+      return ['r' => $r, 'memo' => $res[0]['memo'] ?? '', 'mail' => $sent[0] ?? ''];
+    `);
+    expect(r.r).toMatchObject({ ok: true });
+    expect(r.memo).toContain("※ご相談に案内対象の記載あり：保険診療の内容");
+    expect(r.mail).toContain("【ご相談の内容について】");
+    expect(r.mail).toContain("水曜日以外の保険診療");
+  });
+
+  it("予約のルール（ClinicRules）を Google 連携の鍵でスプレッドシートへ出す。Air の言葉は入らない（院長 11/28）", async () => {
+    const c = await h.srv.as("staff-admin");
+    const { token } = await c.post("/device-links", { source: "google" });
+    expect((await h.srv.client().raw("GET", "/api/v1/integration/rules", undefined, {})).status).toBe(401);
+    const res = await h.srv.client().raw("GET", "/api/v1/integration/rules", undefined, { "X-Integration-Token": token });
+    expect(res.status).toBe(200);
+    const body = (res as any).data ?? (await (res as any).json?.());
+    const names = body.sheets.map((x: any) => x.name);
+    expect(names).toEqual(["LANE RESERVE｜予約のルール", "LANE RESERVE｜機器とレーン", "LANE RESERVE｜日曜メニュー", "LANE RESERVE｜メニュー照合", "LANE RESERVE｜LINE対応マニュアル"]);
+    const all = JSON.stringify(body.sheets);
+    expect(all).not.toMatch(/Air/);
+    expect(all).toContain("ハイフと脱毛は別の機械");
+    expect(body.sheets[4].rows.length).toBeGreaterThan(100);
+  });
+
   it("日曜メニューは、モニターの方はまず4番でネオボ撮影（＋麻酔クリーム）15分、続けて施術。4番が埋まっていれば1番・3番で。タトゥーは撮影なし", async () => {
     const day = nextSunday();
     const c = await open(day);
@@ -589,11 +823,22 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await at(655, 670);
     // 再診10分：15分の空きは自由に（10:00・10:05）。25分の空きは前後どちらでも15分残る（10:30・10:45）
     expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:05", "10:30", "10:45", "11:10"]);
-    // 初診20分：25分の空きに入れると5分の半端が残る（10:30・10:35 は出さない）
-    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["11:10"]);
-    // 11:10 からも埋まると、隙間がいちばん小さい時刻を1つだけ
-    await at(670, 720);
-    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30"]);
+    // 初診20分：25分の空きに入れると5分の半端が残るが、前後に予約があって医師がどのみち院内にいる時間（10:15〜11:10）の中なので出す（院長 11/28）
+    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30", "10:35", "11:10"]);
+    // 11:40〜12:00 も埋まると、11:10〜11:40 の空きも医師がいる時間の中：空きの最初（11:10）と最後（11:20）
+    await at(700, 720);
+    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30", "10:35", "11:10", "11:20"]);
+  });
+
+  it("医師がいる時間（最初〜最後の予約）の外に半端な隙間を残す時刻は、今までどおり出さない", async () => {
+    const day = nextSunday(3);
+    const c = await open(day);
+    const p = await c.post("/patients", { name: "院内 次郎", kana: "インナイ ジロウ", birthDate: "1980-01-01" });
+    // 10:00〜10:10 だけ予約。その後ろ（11:00 までの空き）に20分を入れて5分残す時刻（10:15）は出さない
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 610) });
+    const got = (await slots("item=botox01&visit=first")).slots[day];
+    expect(got).toContain("10:10");
+    expect(got).not.toContain("10:15");
   });
 });
 
@@ -603,6 +848,7 @@ describe("体・唇の黒ずみ美白トーニング（院長 11/21）", () => {
     const c = await h.srv.as("staff-admin");
     const menu = await c.post("/menus", { name: "黒ずみトーニング", duration: { kind: "range", min: 5, max: 60, step: 5 }, defaultMinutes: 15, startStepMin: 5, laneIds: [L1, L3] });
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: "ディスカバリーピコプラス", tattooSlots: [`${day} 10:00-12:00`] });
+    await staffAll([`${day} 10:00-12:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus;
     const t = presets.find((x: any) => x.id === "darktoning");
     expect(t).toMatchObject({ name: "体・唇の黒ずみ美白トーニング", category: "除去・美白・レーザー", machine: "ディスカバリーピコプラス", firstMinutes: 10, firstBase: 5, firstLaneIds: [L1, L3], firstMenuId: menu.id, repeatMinutes: 5, repeatLaneIds: [L1, L3], repeatMenuId: menu.id, neobo: false });
