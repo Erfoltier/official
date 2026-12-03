@@ -163,6 +163,10 @@ describe("予約申請を DB に保存する（monshin/intake-submit-v1.php）",
     expect(await conf()).toBe("");
     await c.patch("/clinic", { tattooEnabled: true });
     expect(await conf()).toBe("https://liff.line.me/1234567890-SuNdAy");
+    // カレンダーのピンクの四角：受付日時のある今日以降の日（院長 12/3）
+    const sun = addDays(nowInClinic().date, 10);
+    await c.patch("/clinic", { tattooSlots: [`${sun} 10:00-12:00`, `${sun} 13:00-15:00`, "2020-01-05 10:00-12:00"] });
+    expect((await (await fetch(`${h.srv.base}/monshin/intake-config.php`)).json()).sundayDates).toEqual([sun]);
     expect((await c.get("/settings")).clinic.sundayIntakeLink).toBe(true);
     await c.patch("/clinic", { sundayIntakeLink: false });
     expect(await conf()).toBe("");

@@ -124,6 +124,9 @@ async function sendAsLineUser(text, followupToken, requestId) {
 }
 const refreshSubmitState = () => { submitButton.disabled = validateIntake(formData(), { specialDates, weekdays, today }).length > 0; };
 
+// 日曜の予約（一部メニュー限定）を受けている日は、カレンダーにピンクの四角のボタン。押すと日曜の予約ページへ（院長 12/3）
+let sundayLink = '';
+let sundayDates = [];
 function renderCalendar() {
   title.textContent = `${monthCursor.getFullYear()}年 ${monthCursor.getMonth() + 1}月`;
   grid.replaceChildren();
@@ -141,6 +144,15 @@ function renderCalendar() {
     button.className = preferredDate.value === iso ? 'selected' : '';
     button.setAttribute('aria-label', `${formatJapaneseDate(iso)}${allowed ? '' : ' 選択不可'}`);
     if (specialDates.includes(iso)) button.dataset.special = 'true';
+    if (!allowed && sundayLink && sundayDates.includes(iso) && date >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+      const link = document.createElement('a');
+      link.className = 'sunday-day';
+      link.href = sundayLink;
+      link.setAttribute('aria-label', `${formatJapaneseDate(iso)} 日曜日限定Web予約へ`);
+      link.innerHTML = `<b>${day}</b><small>日曜予約</small>`;
+      grid.append(link);
+      continue;
+    }
     button.addEventListener('click', () => {
       preferredDate.value = iso;
       selectedLabel.textContent = `希望日：${formatJapaneseDate(iso)}${specialDates.includes(iso) ? ' 特別診療日' : ''}`;
@@ -282,6 +294,9 @@ async function initialize() {
       if (sunday && typeof config.sundayLink === 'string' && /^https:\/\//.test(config.sundayLink)) {
         sunday.href = config.sundayLink;
         sunday.hidden = false;
+        sundayLink = config.sundayLink;
+        sundayDates = Array.isArray(config.sundayDates) ? config.sundayDates.filter((d) => typeof d === 'string') : [];
+        renderCalendar();
       }
     }
   } catch (_) {

@@ -1360,6 +1360,24 @@ final class TattooBooking
         return self::liffUrl() !== '' ? self::liffUrl() : self::pageUrl();
     }
 
+    /** 予約申請フォームのカレンダーに日曜の予約のボタンを出す日（受付日時のある今日以降の日。案内を出す設定のときだけ。院長 12/3） */
+    public static function intakeDates(): array
+    {
+        if (self::intakeLink() === '') {
+            return [];
+        }
+        $today = now_in_clinic()['date'];
+        $out = [];
+        foreach (self::settings()['slots'] as $line) {
+            $w = OnlineCs::parseWindow($line);
+            if ($w && $w['date'] >= $today) {
+                $out[$w['date']] = true;
+            }
+        }
+        ksort($out);
+        return array_keys($out);
+    }
+
     public static function liffUrl(): string
     {
         $id = self::settings()['liffId'];

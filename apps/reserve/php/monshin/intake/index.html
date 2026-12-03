@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f7f5ef">
   <title>予約申請</title>
-  <link rel="stylesheet" href="./styles.css?v=20261128-1">
+  <link rel="stylesheet" href="./styles.css?v=20261203-1">
 </head>
 <body>
   <main class="shell">
@@ -42,7 +42,7 @@
           <span class="step">2</span>
           <div><h2>希望日時</h2><p>選択できる日だけが診療日です　特別診療日は約2か月先まで表示されます。</p></div>
         </div>
-        <a class="sunday-link" id="sunday-link" href="#" hidden>一部メニュー限定の日曜予約はこちら<span aria-hidden="true">›</span></a>
+        <a class="sunday-link" id="sunday-link" href="#" hidden><span><b>日曜日限定Web予約はこちら</b><small>一部メニュー限定・その場でご予約が確定します</small></span><i aria-hidden="true">›</i></a>
         <input type="hidden" name="preferredDate" id="preferred-date" required>
         <div class="calendar-toolbar">
           <button type="button" class="icon-button" id="prev-month" aria-label="前の月">‹</button>
@@ -214,6 +214,6 @@
 
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script src="../assets/insurance-guard.js?v=20261128-1"></script>
-  <script type="module" src="./app.js?v=20261128-1"></script>
+  <script type="module" src="./app.js?v=20261203-1"></script>
 </body>
 </html>
