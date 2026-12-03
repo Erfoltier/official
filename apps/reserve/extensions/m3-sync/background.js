@@ -286,7 +286,12 @@ async function syncOne(laneId, item) {
 
   // 受付メモの1行（LANE RESERVE のサーバーで Claude が作る）
   const m = await lane(laneId, "POST", `/api/v1/m3-sync/reservations/${encodeURIComponent(r.id)}/memo`, {});
-  if (!m.ok) return { result: "review", reason: m.data?.message || "受付メモを作れませんでした" };
+  if (!m.ok) {
+    const msg = m.data?.message || "受付メモを作れませんでした";
+    // Claude を呼ぶ回数の歯止めにかかった：要確認にせず、この回は止めて時間をおいて写す（12/03：抜けていた予約を写したとき5件が要確認になった）
+    if (/回数が多すぎる/.test(msg)) return { result: "not-ready", state: "limit", message: msg };
+    return { result: "review", reason: msg };
+  }
   if (m.data.fingerprint !== r.fingerprint) return { result: "skip" }; // 途中で予約が変わった（次の回に写す）
   const memoLine = m.data.memoLine;
   // 今月の Claude の利用（見積もり）。1,000円ごとの警告はポップアップに出す
@@ -374,7 +379,7 @@ async function run(manual) {
         continue;
       }
       if (res.result === "not-ready") {
-        await setStatus({ state: "error", message: res.state === "no-cert" ? "デジカルの証明書が選ばれていません" : res.state === "login" ? "デジカルにログインしてください" : "デジカルの画面を読めません" });
+        await setStatus({ state: "error", message: res.state === "limit" ? `${res.message}（時間をおいて写します）` : res.state === "no-cert" ? "デジカルの証明書が選ばれていません" : res.state === "login" ? "デジカルにログインしてください" : "デジカルの画面を読めません" });
         return;
       }
       if (res.result === "skip") continue;
