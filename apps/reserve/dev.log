@@ -1,0 +1,21 @@
+== API（PHP）: http://127.0.0.1:3401  ログ: .data/php/php.log
+▲ Next.js 16.3.8 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.0.2.2:3000
+✓ Ready in 1839ms
+✓ Running next.config.ts took 3.4s
+
+○ Compiling / ...
+ GET / 200 in 6.0s (next.js: 5.8s, application-code: 194ms)
+ GET / 200 in 39ms (next.js: 12ms, application-code: 28ms)
+ GET / 200 in 35ms (next.js: 4ms, application-code: 31ms)
+ GET / 200 in 29ms (next.js: 3ms, application-code: 27ms)
+ GET / 200 in 47ms (next.js: 4ms, application-code: 43ms)
+ GET / 200 in 33ms (next.js: 3ms, application-code: 29ms)
+ GET / 200 in 30ms (next.js: 3ms, application-code: 27ms)
+ GET / 200 in 34ms (next.js: 3ms, application-code: 31ms)
+ GET / 200 in 30ms (next.js: 3ms, application-code: 27ms)
+ GET / 200 in 24ms (next.js: 2ms, application-code: 21ms)
+ GET / 200 in 49ms (next.js: 4ms, application-code: 45ms)
+ GET / 200 in 29ms (next.js: 3ms, application-code: 26ms)
+ GET / 200 in 29ms (next.js: 3ms, application-code: 26ms)
