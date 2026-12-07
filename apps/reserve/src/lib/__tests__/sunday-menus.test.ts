@@ -406,10 +406,10 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     html = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
     // 分類は、いちばん上にあるメニューの分類から：ピーリング → 注射・注入 → 除去
     const cats = [...html.matchAll(/name="cat" value="([^"]+)"/g)].map((m) => m[1]);
-    expect(cats).toEqual(["ピーリング", "注射・注入", "タトゥー・アートメイク除去", "その他"]);
+    expect(cats).toEqual(["ピーリング", "注射・注入", "タトゥー・アートメイク除去"]);
     // 施術は並び順どおり（並び順にないものは後ろに、もとの順で）
     const kinds = [...html.matchAll(/name="kind" value="([^"]+)"/g)].map((m) => m[1]);
-    expect(kinds).toEqual(["m:peel0001", "m:inj02", "tattoo", "m:botox01", "artmake", "m:inj01", "m:inj03", "m:inj04", "other"]);
+    expect(kinds).toEqual(["m:peel0001", "m:inj02", "tattoo", "m:botox01", "artmake", "m:inj01", "m:inj03", "m:inj04"]);
     expect(html).toContain('data-cat="注射・注入"');
   });
 
