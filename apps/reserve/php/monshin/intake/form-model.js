@@ -61,7 +61,7 @@ export function buildLineMessage(data, clinic = {}) {
   const lines = [
     `【${dept ? `${dept}・` : ''}${counseling ? 'カウンセリング（ご来院）' : initial ? '初診' : '再診'}予約申請】`, '',
     `受診区分：${counseling ? '③カウンセリング（ゼオスキン）・ご来院' : initial ? '①初診' : '②再診'}`,
-    `希望予約日時：${formatJapaneseDate(data.preferredDate)}`,
+    `希望予約日時：${formatJapaneseDate(data.preferredDate)}${clean(data.tentativeDate) === '1' ? '（祝日・診療日未確定。後日の日の移動を了承）' : ''}`,
     `希望時間帯：${clean(data.timePreference)}${clean(data.timeNote) ? `（${clean(data.timeNote)}）` : ''}`, '',
     `漢字氏名：${clean(data.name)}`, `カナ氏名：${clean(data.kana)}`,
     `生年月日：${formatJapaneseDate(data.birthDate).replace(/（.）$/, '')}`,

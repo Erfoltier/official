@@ -204,7 +204,8 @@
 ## 特別診療日（ホームページから）
 
 - `HomepageDays`：設定の homepageUrl のトップを1日1回（cron/reminders.php）読み、「特別診療日」の欄の「M月D日（曜）」を拾う。meta `homepageSpecialDays`（url・checkedAt・dates・skipped・error）
-- 予約申請フォームで選べる日＝設定の曜日 ＋ intakeSpecialDates（手入力）＋ HomepageDays の今日以降の日（`HomepageDays::intakeDates()`、intake-config.php・DayPdfSender が使う）。祝日は自動では足さない
+- 予約申請フォームで選べる日＝設定の曜日 ＋ intakeSpecialDates（手入力）＋ HomepageDays の今日以降の日（`HomepageDays::intakeDates()`、intake-config.php・DayPdfSender が使う）
+- 先の祝日（院長 12/7）：ホームページに載っている最後の月より先〜フォームのカレンダーの端（5か月先の月末）の国民の祝日（振替・国民の休日を含む。年末年始 12/29〜1/3 と受付曜日は除く）を `HomepageDays::tentativeDates()` → intake-config の `tentativeDates` で「仮」として選べる。選ぶと「診療日の確定後に日の移動をお願いする場合がある」と出し、LINE の文の希望日に「（祝日・診療日未確定。後日の日の移動を了承）」が付く。予約表 PDF の送信日には入れない。ホームページ（WordPress）の特別診療日の設定は REST に出ていないので自動では書かない
 
 ## カウンセリング（ゼオスキン）・ご来院
 

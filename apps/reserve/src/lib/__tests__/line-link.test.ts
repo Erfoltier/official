@@ -110,6 +110,7 @@ describe("予約申請フォーム（monshin/intake/）", () => {
     const conf = await (await fetch(`${h.srv.base}/monshin/intake-config.php`)).json();
     expect(conf).toMatchObject({ ok: true, liffId: "1234567890-AbCdEfGh" });
     expect(JSON.stringify(conf)).not.toContain("s".repeat(40));
+    expect(conf.tentativeDates).toEqual([]); // 受付曜日が全部（初期値）なら祝日はもともと選べる
     expect((await fetch(`${h.srv.base}/monshin/intake/`)).status).toBe(200);
   });
 });

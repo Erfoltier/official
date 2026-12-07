@@ -1,7 +1,9 @@
-import { buildLineMessage, formatJapaneseDate, isAllowedClinicDate, validateIntake } from './form-model.js?v=20261117-3';
+import { buildLineMessage, formatJapaneseDate, isAllowedClinicDate, validateIntake } from './form-model.js?v=20261207-1';
 
 const form = document.querySelector('#intake-form');
 const preferredDate = document.querySelector('#preferred-date');
+const tentativeInput = document.querySelector('#tentative-date');
+const tentativeNote = document.querySelector('#tentative-note');
 const grid = document.querySelector('#calendar-grid');
 const title = document.querySelector('#calendar-title');
 const selectedLabel = document.querySelector('#selected-date');
@@ -23,6 +25,8 @@ const today = new Date();
 const officialAccountId = '@609lberb';
 let monthCursor = new Date(today.getFullYear(), today.getMonth(), 1);
 let specialDates = [];
+// 診療日がまだ確定していない先の祝日（選べるが、移動をお願いする場合がある）
+let tentativeDates = [];
 let weekdays = [0, 1, 2, 3, 4, 5, 6];
 let clinic = {};
 let liffReady = false;
@@ -143,7 +147,8 @@ function renderCalendar() {
     button.disabled = !allowed;
     button.className = preferredDate.value === iso ? 'selected' : '';
     button.setAttribute('aria-label', `${formatJapaneseDate(iso)}${allowed ? '' : ' 選択不可'}`);
-    if (specialDates.includes(iso)) button.dataset.special = 'true';
+    if (tentativeDates.includes(iso)) button.dataset.tentative = 'true';
+    else if (specialDates.includes(iso)) button.dataset.special = 'true';
     if (!allowed && sundayLink && sundayDates.includes(iso) && date >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
       const link = document.createElement('a');
       link.className = 'sunday-day';
@@ -155,7 +160,10 @@ function renderCalendar() {
     }
     button.addEventListener('click', () => {
       preferredDate.value = iso;
-      selectedLabel.textContent = `希望日：${formatJapaneseDate(iso)}${specialDates.includes(iso) ? ' 特別診療日' : ''}`;
+      const tentative = tentativeDates.includes(iso);
+      selectedLabel.textContent = `希望日：${formatJapaneseDate(iso)}${tentative ? ' 祝日（診療日未確定）' : specialDates.includes(iso) ? ' 特別診療日' : ''}`;
+      tentativeInput.value = tentative ? '1' : '';
+      tentativeNote.hidden = !tentative;
       renderCalendar();
       refreshSubmitState();
     });
@@ -277,6 +285,8 @@ async function initialize() {
     if (response.ok) {
       config = await response.json();
       specialDates = Array.isArray(config.specialDates) ? config.specialDates : [];
+      tentativeDates = Array.isArray(config.tentativeDates) ? config.tentativeDates.filter((d) => typeof d === 'string' && !specialDates.includes(d)) : [];
+      specialDates = [...specialDates, ...tentativeDates];
       if (Array.isArray(config.weekdays)) weekdays = config.weekdays;
       clinic = config.clinic || {};
       applyClinic(clinic);

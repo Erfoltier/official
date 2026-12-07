@@ -21,6 +21,12 @@ describe("患者向けの表示の設定", () => {
     expect(page).toContain("テスト皮フ科／美容皮膚科");
     expect(page).toContain("Test Dermatology");
     expect(await h.srv.php(`return Store::publicInfo()['intakeSpecialDates'];`)).toEqual(["2026-11-03"]);
+    // ホームページの月より先の祝日は「仮」で選べる（水曜は入れない・年末年始は入れない・5か月先の月末まで）
+    const t = (await h.srv.php(`return HomepageDays::tentativeDates('2026-12-07');`)) as string[];
+    expect(t[0]).toBe("2027-01-11");
+    expect(t).toContain("2027-02-23");
+    expect(t).not.toContain("2027-01-01");
+    expect(t.every((d) => new Date(`${d}T12:00:00+09:00`).getDay() !== 3 && d <= "2027-05-31")).toBe(true);
   });
 
   it("https 以外のアドレスは断る", async () => {

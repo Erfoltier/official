@@ -17,6 +17,8 @@ try {
         // 特別診療日は、設定画面に手で入れた日・ホームページから読んだ日・設定ファイル（以前の置き場所）の日を合わせる（祝日は自動では足さない）
         'specialDates' => array_values(array_unique([...HomepageDays::intakeDates(), ...$c['special_dates']])),
         'weekdays' => $p['intakeWeekdays'],
+        // ホームページに載っている月より先の祝日（診療日未確定。選べるが、移動をお願いする場合がある旨を添える。院長 12/7）
+        'tentativeDates' => HomepageDays::tentativeDates(),
         'counseling' => $p['intakeCounseling'],
         // 日曜の予約ページへの案内（設定でオンのときだけアドレス。空なら出さない）
         'sundayLink' => TattooBooking::intakeLink(),

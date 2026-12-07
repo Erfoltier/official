@@ -35,6 +35,35 @@ final class HomepageDays
         return $all;
     }
 
+    /**
+     * ホームページに載っている月より先の国民の祝日（診療日がまだ確定していない日。院長 12/7）。
+     * 予約申請フォームで選べるようにし、「後日ご予約の日の移動をお願いする場合がある」と添える。
+     * 年末年始（12/29〜1/3）と、もともと受け付ける曜日（水曜など）は入れない。フォームのカレンダーと同じ5か月先の月末まで
+     */
+    public static function tentativeDates(?string $today = null): array
+    {
+        $today ??= now_in_clinic()['date'];
+        $listed = self::dates($today);
+        $from = $listed !== [] ? (new DateTimeImmutable(max($listed)))->modify('last day of this month')->format('Y-m-d') : $today;
+        $until = (new DateTimeImmutable(substr($today, 0, 7) . '-01'))->modify('+5 months')->modify('last day of this month')->format('Y-m-d');
+        $weekdays = Store::publicInfo()['intakeWeekdays'] ?? [];
+        $out = [];
+        for ($y = (int) substr($today, 0, 4); $y <= (int) substr($until, 0, 4); $y++) {
+            foreach (array_keys(Holidays::of($y)) as $d) {
+                $md = substr($d, 5);
+                if ($d <= $from || $d > $until || $d < $today || $md >= '12-29' || $md <= '01-03') {
+                    continue;
+                }
+                if (in_array((int) (new DateTimeImmutable($d))->format('w'), $weekdays, true)) {
+                    continue;
+                }
+                $out[] = $d;
+            }
+        }
+        sort($out);
+        return array_values(array_unique($out));
+    }
+
     /** cron から：その日まだ読んでいなければ読む */
     public static function tick(bool $force = false): ?array
     {
