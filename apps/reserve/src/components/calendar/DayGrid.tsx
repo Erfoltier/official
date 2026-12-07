@@ -496,7 +496,7 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
         {laneData.map(({ lane }) => (
           <DayNoteCell
             key={`staff|${bundle.date}|${lane.id}`}
-            kind="staff"
+            kind={lane.id === "lane-main" ? "staffMain" : "staff"}
             laneName={lane.name}
             text={bundle.dayStaff?.[lane.id] ?? ""}
             onSave={onSaveStaff ? (t) => onSaveStaff(lane.id, t) : undefined}
