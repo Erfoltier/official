@@ -284,6 +284,37 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(out.mine).toHaveLength(1);
   });
 
+  it("メニューにないご希望（その他）は予約にせず、予約申請の受付箱へ入れて手動対応に（院長 12/7）", async () => {
+    const day = addDays(nowInClinic().date, 8);
+    const c = await open(day);
+    await c.patch("/clinic", { tattooLiffId: "1234567890-TaTtOo01" });
+    const uid = "U" + "e".repeat(32);
+    const out = await h.srv.php(`
+      $s = Db::i()->meta('reminderSecrets'); Db::i()->setMeta('reminderSecrets', [...(is_array($s) ? $s : []), 'lineToken' => 'x']);
+      foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
+      $sent = [];
+      Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = (string) $body; return [200, '{}']; };
+      LineLink::$transport = fn() => [200, json_encode(['sub' => '${uid}'])];
+      $before = count(Db::i()->all('reservation'));
+      $base = ['agree' => true, 'clinicVisit' => 'returning', 'name' => '相談 花子', 'kana' => 'ソウダン ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09012347777', 'email' => 's@example.jp', 'idToken' => 'me', 'requestDate' => '${day}', 'requestTime' => '午前'];
+      $noOther = TattooBooking::request([...$base, 'entries' => [['kind' => 'tattoo', 'sameDay' => '有']]], '127.0.0.71');
+      $badDay = TattooBooking::request([...$base, 'requestDate' => '2020-01-05', 'entries' => [['kind' => 'other', 'text' => '首のイボ']]], '127.0.0.72');
+      $r = TattooBooking::request([...$base, 'entries' => [['kind' => 'other', 'text' => '首のイボを取りたい'], ['kind' => 'tattoo', 'sameDay' => '無', 'part' => '左腕']]], '127.0.0.73');
+      $list = Intake::list(30)['items'];
+      $mine = array_values(array_filter($list, fn($x) => $x['requestId'] === ($r['requestId'] ?? '')));
+      return ['noOther' => $noOther, 'badDay' => $badDay, 'r' => $r, 'resv' => count(Db::i()->all('reservation')) - $before, 'item' => $mine[0] ?? null, 'sent' => implode("\n", $sent)];
+    `);
+    expect(out.noOther).toMatchObject({ ok: false, error: "invalid" });
+    expect(out.noOther.fields).toContain("kind");
+    expect(out.badDay.fields).toContain("slot");
+    expect(out.r).toMatchObject({ ok: true, lined: true });
+    expect(out.resv).toBe(0);
+    expect(out.item).toMatchObject({ state: "new", preferredDate: day, name: "相談 花子", visitType: "returning" });
+    expect(out.item.wish).toContain("その他：首のイボを取りたい");
+    expect(out.item.wish).toContain("タトゥー除去（ご相談のみ）（部位：左腕）");
+    expect(out.sent).toContain("ご予約はまだ確定していません");
+  });
+
   it("LINE の中で開いた予約は、本人の LINE を予約と患者に結びつけ、確定の連絡を LINE に送る（メールアドレスも必須）", async () => {
     const day = addDays(nowInClinic().date, 5);
     const c = await open(day);

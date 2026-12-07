@@ -109,8 +109,13 @@ function visitOf(en) {
 }
 const sameDay = (en) => ev(en, 'sameDay');
 
+/** メニューにないご希望（その他）か。1つでもあれば、予約ではなくスタッフが手で対応する申請にする（院長 12/7） */
+const isOther = (en) => kindOf(en) === 'other';
+const otherMode = () => entries().some(isOther);
+
 /** 施術ごとの内容がそろっているか（当日施術なしなら施術を選ぶだけ） */
 function entryReady(en) {
+  if (isOther(en)) return ev(en, 'otherText').trim() !== '';
   if (!kindOf(en) || !sameDay(en)) return false;
   if (sameDay(en) === '無') return !!val('clinicVisit');
   if (!visitOf(en) || en.dataset.ok !== '1') return false;
@@ -131,6 +136,7 @@ function entryReady(en) {
 
 /** 送るときの施術1つの内容 */
 function entryBody(en) {
+  if (isOther(en)) return { kind: 'other', text: ev(en, 'otherText').trim() };
   const item = itemOf(en);
   const b = { kind: kindOf(en), sameDay: sameDay(en), status: ev(en, 'status'), part: ev(en, 'part') };
   if (sameDay(en) !== '有') return b;
@@ -156,6 +162,15 @@ function syncEntry(en, index, total) {
   const cv = val('clinicVisit');
   R(en, 'entry-title').textContent = total > 1 ? `ご希望の施術 ${index + 1}` : 'ご希望の施術';
   R(en, 'remove').hidden = total < 2;
+  // その他（メニューにないご希望）：内容を書いてもらうだけ。ほかの問いは出さない
+  const other = kind === 'other';
+  R(en, 'other-box').hidden = !other;
+  R(en, 'other-note').hidden = !other;
+  if (other) {
+    for (const r of ['sameday-box', 'status-box', 'visit-note', 'item-note', 'options']) { const x = R(en, r); if (x) x.hidden = true; }
+    en.dataset.ok = '1';
+    return;
+  }
   // 施術を選んだら、当日施術のご希望を聞く
   R(en, 'sameday-box').hidden = !kind;
   const sd = sameDay(en);
@@ -284,8 +299,12 @@ function syncInputs() {
   const consultOnly = list.length > 0 && list.every((en) => sameDay(en) === '無');
   document.querySelector('#consult-note').hidden = !consultOnly;
   const ready = !!cv && list.length > 0 && list.every(entryReady);
-  document.querySelector('#date-card').hidden = !ready;
-  const key = !ready ? '' : singleMode() ? `s|${singleQuery(list[0])}` : `m|${JSON.stringify(planBody())}`;
+  // その他があるときは、時刻は選ばず希望の日だけ（スタッフが確認して LINE で連絡）
+  const manual = otherMode();
+  document.querySelector('#request-card').hidden = !(ready && manual);
+  document.querySelector('#date-card').hidden = !ready || manual;
+  submit.textContent = manual ? 'この内容で申請する' : changing ? 'この内容で変更する' : 'この内容で予約する';
+  const key = !ready || manual ? '' : singleMode() ? `s|${singleQuery(list[0])}` : `m|${JSON.stringify(planBody())}`;
   if (key !== loadedKey) {
     loadedKey = key;
     selected = '';
@@ -673,6 +692,15 @@ form.addEventListener('submit', async (event) => {
   body.time = String(fd.get('time') || '');
   if (idToken) body.idToken = idToken;
   if (changing) { body.action = 'changeFull'; body.bookingId = changing.id; }
+  const manual = otherMode();
+  if (manual) {
+    // メニューにないご希望があるときは、予約ではなく申請（受付箱へ。スタッフが手で対応）
+    body.action = 'request';
+    body.entries = list.map(entryBody);
+    body.requestDate = String(fd.get('requestDate') || '');
+    body.requestTime = String(fd.get('requestTime') || '');
+    delete body.bookingId;
+  }
   const local = [];
   if (!body.clinicVisit) local.push(LABELS.clinicVisit);
   else if (body.clinicVisit === 'initial' && !body.insuranceHistory) local.push(LABELS.initialInfo);
@@ -680,6 +708,7 @@ form.addEventListener('submit', async (event) => {
     const head = list.length > 1 ? `施術${i + 1}：` : '';
     const item = itemOf(en);
     if (!kindOf(en)) { local.push(head + LABELS.kind); return; }
+    if (isOther(en)) { if (!ev(en, 'otherText').trim()) local.push(head + 'ご希望の内容を入力してください'); return; }
     if (!sameDay(en)) { local.push(head + LABELS.sameDay); return; }
     if (sameDay(en) === '有' && body.clinicVisit === 'returning' && !ev(en, 'status')) { local.push(head + LABELS.status); return; }
     if (en.dataset.ok !== '1') { local.push(head + (R(en, 'visit-note').textContent || LABELS.visit)); return; }
@@ -687,7 +716,7 @@ form.addEventListener('submit', async (event) => {
     if (!item && !rects(en).length) local.push(head + LABELS.area);
     else if (item && !entryReady(en)) local.push(head + (item.dataset.flow === '1' ? LABELS.flow : item.dataset.needle === '1' ? (needleTotal(en) > 0 ? LABELS.needle : LABELS.needleCount) : item.dataset.cream === '1' && !ev(en, 'cream') ? LABELS.cream : item.dataset.count === '1' ? LABELS.count : LABELS.parts));
   });
-  if (!body.date || !body.time) local.push(LABELS.slot);
+  if (!manual && (!body.date || !body.time)) local.push(LABELS.slot);
   if (!body.name.trim()) local.push(LABELS.name);
   if (!body.kana.trim()) local.push(LABELS.kana);
   if (!body.birthDate) local.push(LABELS.birthDate);
@@ -707,6 +736,13 @@ form.addEventListener('submit', async (event) => {
       document.querySelector('#done').hidden = false;
       document.querySelector('#my-bookings').hidden = true;
       if (changing) document.querySelector('#done-title').textContent = 'ご予約を変更しました';
+      if (manual) {
+        document.querySelector('#done-title').textContent = 'ご予約の申請を受け付けました';
+        document.querySelector('#done-when').textContent = 'スタッフが内容を確認し、LINE でご予約の日時をご連絡します。ご予約はまだ確定していません。';
+        document.querySelector('#done-mail').textContent = data.lined ? 'LINE に、申請の内容をお送りしました。' : '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       // ご来院前のお願い：選んだ日曜メニューの案内（タトゥー・アートメイクは産毛の案内）
       const before = document.querySelector('#done-before');
       const notes = [...new Set(list.map((en) => (isRemoval(en) ? before?.dataset.shave || '' : itemOf(en)?.dataset.note || '')).filter(Boolean))];

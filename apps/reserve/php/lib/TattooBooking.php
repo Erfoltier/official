@@ -1360,12 +1360,9 @@ final class TattooBooking
         return self::liffUrl() !== '' ? self::liffUrl() : self::pageUrl();
     }
 
-    /** 予約申請フォームのカレンダーに日曜の予約のボタンを出す日（受付日時のある今日以降の日。案内を出す設定のときだけ。院長 12/3） */
-    public static function intakeDates(): array
+    /** 受付日時のある今日以降の日（日曜の予約ページの「その他」の希望日に出す） */
+    public static function openDates(): array
     {
-        if (self::intakeLink() === '') {
-            return [];
-        }
         $today = now_in_clinic()['date'];
         $out = [];
         foreach (self::settings()['slots'] as $line) {
@@ -1376,6 +1373,12 @@ final class TattooBooking
         }
         ksort($out);
         return array_keys($out);
+    }
+
+    /** 予約申請フォームのカレンダーに日曜の予約のボタンを出す日（受付日時のある今日以降の日。案内を出す設定のときだけ。院長 12/3） */
+    public static function intakeDates(): array
+    {
+        return self::intakeLink() === '' ? [] : self::openDates();
     }
 
     public static function liffUrl(): string
@@ -2942,6 +2945,123 @@ final class TattooBooking
             '',
             $p['publicName'],
         ], fn($l) => $l !== null));
+    }
+
+    // ---- メニューにないご希望（その他）：予約にせず、予約申請の受付箱へ入れてスタッフが手で対応する（院長 12/7） ----
+
+    public static function request(array $in, string $ip, ?int $nowMs = null): array
+    {
+        $nowMs ??= (int) floor(microtime(true) * 1000);
+        $s = self::settings();
+        if (!self::open($s)) {
+            return ['ok' => false, 'error' => 'closed'];
+        }
+        if (trim((string) ($in['website'] ?? '')) !== '') {
+            return ['ok' => true];
+        }
+        $str = fn(string $k, int $max) => mb_substr(js_trim(normalize_width((string) ($in[$k] ?? ''))), 0, $max);
+        $f = ['name' => $str('name', 60), 'kana' => $str('kana', 60), 'birthDate' => $str('birthDate', 10), 'phone' => $str('phone', 20), 'email' => $str('email', 200), 'notes' => $str('notes', 400), 'referrer' => $str('referrer', 60), 'requestTime' => $str('requestTime', 50)];
+        $cv = in_array($in['clinicVisit'] ?? '', ['initial', 'returning'], true) ? $in['clinicVisit'] : '';
+        $date = $str('requestDate', 10);
+        $bad = [];
+        if ($cv === '') $bad[] = 'clinicVisit';
+        if ($f['name'] === '') $bad[] = 'name';
+        if ($f['kana'] === '') $bad[] = 'kana';
+        if (!is_date_string($f['birthDate']) || $f['birthDate'] >= now_in_clinic()['date']) $bad[] = 'birthDate';
+        if (!preg_match('/^0\d{9,10}$/', digits_only($f['phone']))) $bad[] = 'phone';
+        if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) $bad[] = 'email';
+        if ($date !== '' && !in_array($date, self::openDates(), true)) $bad[] = 'slot';
+        if (empty($in['agree'])) $bad[] = 'agree';
+        // ご希望の一覧（その他は書いた内容、メニューは名前）
+        $wishes = [];
+        $hasOther = false;
+        foreach (array_slice(is_array($in['entries'] ?? null) ? $in['entries'] : [], 0, 6) as $e) {
+            if (!is_array($e)) {
+                continue;
+            }
+            $k = (string) ($e['kind'] ?? '');
+            if ($k === 'other') {
+                $t = mb_substr(js_trim(normalize_width((string) ($e['text'] ?? ''))), 0, 500);
+                if ($t !== '') {
+                    $wishes[] = 'その他：' . $t;
+                    $hasOther = true;
+                }
+                continue;
+            }
+            $name = match (true) {
+                $k === 'tattoo' => 'タトゥー除去',
+                $k === 'artmake' => 'アートメイク除去',
+                str_starts_with($k, 'm:') => (string) (self::item(substr($k, 2), $s)['name'] ?? ''),
+                default => '',
+            };
+            if ($name !== '') {
+                $part = mb_substr(js_trim(normalize_width((string) ($e['part'] ?? ''))), 0, 60);
+                $wishes[] = $name . (($e['sameDay'] ?? '') === '無' ? '（ご相談のみ）' : '') . ($part !== '' ? "（部位：{$part}）" : '');
+            }
+        }
+        if (!$hasOther) $bad[] = 'kind';
+        // LINE で開いた本人だけ（予約と同じ）
+        $uid = null;
+        if ($s['liffId'] !== '') {
+            try {
+                $uid = LineLink::verifyIdToken((string) ($in['idToken'] ?? ''), explode('-', $s['liffId'], 2)[0]);
+            } catch (StoreError) {
+                return ['ok' => false, 'error' => 'line_auth'];
+            }
+        }
+        if ($bad) {
+            return ['ok' => false, 'error' => 'invalid', 'fields' => $bad];
+        }
+        if (!rate_take([
+            ['tattooRate', hash('sha256', 'ip:' . $ip), [[3_600_000, 5], [86_400_000, 20]]],
+            ['tattooRate', hash('sha256', 'tel:' . digits_only($f['phone'])), [[86_400_000, 3]]],
+            ['tattooRate', '*', [[3_600_000, 60]]],
+        ], $nowMs)) {
+            return ['ok' => false, 'error' => 'rate_limited'];
+        }
+        $initial = $cv === 'initial';
+        $when = ($date !== '' ? format_date_ja($date) : '日曜日（いつでもよい・相談したい）') . ($f['requestTime'] !== '' ? '　' . $f['requestTime'] : '');
+        $text = implode("\n", array_filter([
+            '【日曜日のWeb予約・メニューにないご希望（手動対応）】',
+            '受診区分：' . ($initial ? '初診' : '再診'),
+            '希望日：' . $when,
+            'お名前：' . $f['name'] . '（' . $f['kana'] . '）',
+            '生年月日：' . $f['birthDate'],
+            '電話番号：' . $f['phone'],
+            'メールアドレス：' . $f['email'],
+            'ご希望：' . implode('／', $wishes),
+            $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+            $f['referrer'] !== '' ? '紹介者：' . $f['referrer'] : null,
+        ], fn($l) => $l !== null));
+        $rid = 'R' . gmdate('YmdHis', intdiv($nowMs, 1000)) . strtoupper(bin2hex(random_bytes(4)));
+        // 予約申請の受付箱に入れる（LINE の予約申請と同じ形。スタッフが見て予約を作るか LINE で返す）
+        Intake::store([
+            'eventId' => 'sunday_' . $rid, 'type' => 'reservation_intake', 'receivedAt' => gmdate('c', intdiv($nowMs, 1000)), 'requestId' => $rid,
+            'source' => $uid !== null ? ['type' => 'user', 'userId' => $uid] : ['type' => 'web'],
+            'message' => ['type' => 'text', 'text' => $text],
+            'intake' => [
+                'visitType' => $initial ? 'initial' : 'returning', 'preferredDate' => $date, 'timePreference' => '', 'timeNote' => $f['requestTime'],
+                'name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'],
+                ($initial ? 'initialTreatment' : 'returningTreatment') => '【日曜・手動対応】' . implode('／', $wishes),
+                ($initial ? 'initialNotes' : 'returningNotes') => $f['notes'],
+                'referrer' => $f['referrer'],
+            ],
+        ]);
+        $lined = false;
+        if ($uid !== null) {
+            [$lined] = Reminder::pushText($uid, implode("\n", [
+                "{$f['name']} 様",
+                '',
+                '日曜日のご予約の申請を受け付けました。',
+                'スタッフが内容を確認し、この LINE でご予約の日時をご連絡します。ご予約はまだ確定していません。',
+                '',
+                '希望日：' . $when,
+                'ご希望：' . implode('／', $wishes),
+                '',
+                Store::publicInfo()['publicName'],
+            ]));
+        }
+        return ['ok' => true, 'requestId' => $rid, 'lined' => (bool) $lined];
     }
 
     // ---- 予約の変更・取り消し（本人が LINE で開いた予約ページから。院長 11/29：日時だけ変更、取り消しも、予約時刻まで） ----

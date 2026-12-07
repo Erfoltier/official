@@ -43,7 +43,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261130-1';
+$v = '20261207-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -136,6 +136,7 @@ $v = '20261130-1';
 <?php foreach ($cats as $c): ?>
             <label class="pill"><input type="radio" name="cat" value="<?= $h($c) ?>"><span><?= $h($c) ?></span></label>
 <?php endforeach; ?>
+            <label class="pill"><input type="radio" name="cat" value="その他"><span>その他</span></label>
           </div>
           <p class="field-note" data-r="cat-note">分類を選ぶと、施術が出ます</p>
 <?php endif; ?>
@@ -153,11 +154,15 @@ $v = '20261130-1';
             <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="m:<?= $h($it['id']) ?>" data-first="<?= $it['first'] ? '1' : '' ?>" data-repeat="<?= $it['repeat'] ? '1' : '' ?>" data-note="<?= $h($it['note']) ?>" data-groups="<?= $h(json_encode($it['groups'], JSON_UNESCAPED_UNICODE)) ?>" data-count="<?= $it['count'] ? '1' : '' ?>" data-one="<?= $it['one'] ? '1' : '' ?>" data-pick-label="<?= $h($it['pickLabel']) ?>" data-flow="<?= $it['flow'] ? '1' : '' ?>" data-noinj="<?= $it['noInjection'] ? '1' : '' ?>" data-needle="<?= $it['needle'] ? '1' : '' ?>" data-cream="<?= $it['creamAsk'] ? '1' : '' ?>"><span><?= $h($it['name']) ?></span></label>
 <?php endif; ?>
 <?php endforeach; ?>
+            <label class="pill" data-cat="その他"><input type="radio" name="kind" value="other"><span>その他（メニューにない施術・ご相談）</span></label>
           </div>
 <?php if ($useCat): ?>
           </div>
 <?php endif; ?>
           <p class="field-note" data-r="item-note" hidden></p>
+          <!-- メニューにないご希望（院長 12/7：自由記載で受け、スタッフが手で対応する） -->
+          <label class="field" data-r="other-box" hidden><span>ご希望の内容 <em>必須</em></span><textarea name="otherText" rows="3" maxlength="500" placeholder="例：首のイボを取りたい、〇〇の施術を受けたい"></textarea></label>
+          <p class="field-note tt-other-note" data-r="other-note" hidden>メニューにないご希望は、スタッフが内容を確認して LINE でご連絡します。この時点ではご予約は確定しません。</p>
         </fieldset>
         <fieldset class="field" data-r="sameday-box">
           <legend>この施術の当日施術のご希望 <em>必須</em></legend>
@@ -269,6 +274,15 @@ $v = '20261130-1';
         </template>
         <button type="button" class="tt-add" id="add-entry">＋ 希望施術を追加</button>
         <p class="field-note tt-consult" id="consult-note" hidden><?= $h(TattooBooking::CONSULT_NOTICE) ?></p>
+      </section>
+
+      <section class="card" id="request-card" hidden>
+        <div class="section-heading">
+          <span class="step">2</span>
+          <div><h2>ご希望の日</h2><p>スタッフが確認して、LINE でご予約の日時をご連絡します</p></div>
+        </div>
+        <label class="field"><span>ご希望の日曜日</span><select name="requestDate" class="tt-select"><option value="">いつでもよい・相談したい</option><?php foreach (TattooBooking::openDates() as $d): ?><option value="<?= $h($d) ?>"><?= $h(format_date_ja($d)) ?></option><?php endforeach; ?></select></label>
+        <label class="field"><span>時間のご希望（任意）</span><input name="requestTime" maxlength="50" placeholder="例：午前中、11時以降"></label>
       </section>
 
       <section class="card" id="date-card" hidden>
