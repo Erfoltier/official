@@ -38,7 +38,7 @@ final class HomepageDays
     /**
      * ホームページに載っている月より先の国民の祝日（診療日がまだ確定していない日。院長 12/7）。
      * 予約申請フォームで選べるようにし、「後日ご予約の日の移動をお願いする場合がある」と添える。
-     * 年末年始（12/29〜1/3）と、もともと受け付ける曜日（水曜など）は入れない。フォームのカレンダーと同じ5か月先の月末まで
+     * 年末年始（12/29〜1/3）・日曜（日曜の予約は別の仕組み）・もともと受け付ける曜日（水曜など）・手で入れた特別診療日は入れない。フォームのカレンダーと同じ5か月先の月末まで
      */
     public static function tentativeDates(?string $today = null): array
     {
@@ -47,6 +47,7 @@ final class HomepageDays
         $from = $listed !== [] ? (new DateTimeImmutable(max($listed)))->modify('last day of this month')->format('Y-m-d') : $today;
         $until = (new DateTimeImmutable(substr($today, 0, 7) . '-01'))->modify('+5 months')->modify('last day of this month')->format('Y-m-d');
         $weekdays = Store::publicInfo()['intakeWeekdays'] ?? [];
+        $special = Store::publicInfo()['intakeSpecialDates'] ?? [];
         $out = [];
         for ($y = (int) substr($today, 0, 4); $y <= (int) substr($until, 0, 4); $y++) {
             foreach (array_keys(Holidays::of($y)) as $d) {
@@ -54,7 +55,8 @@ final class HomepageDays
                 if ($d <= $from || $d > $until || $d < $today || $md >= '12-29' || $md <= '01-03') {
                     continue;
                 }
-                if (in_array((int) (new DateTimeImmutable($d))->format('w'), $weekdays, true)) {
+                $w = (int) (new DateTimeImmutable($d))->format('w');
+                if ($w === 0 || in_array($w, $weekdays, true) || in_array($d, $special, true)) {
                     continue;
                 }
                 $out[] = $d;

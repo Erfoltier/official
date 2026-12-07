@@ -26,7 +26,9 @@ describe("患者向けの表示の設定", () => {
     expect(t[0]).toBe("2027-01-11");
     expect(t).toContain("2027-02-23");
     expect(t).not.toContain("2027-01-01");
-    expect(t.every((d) => new Date(`${d}T12:00:00+09:00`).getDay() !== 3 && d <= "2027-05-31")).toBe(true);
+    expect(t).toContain("2027-03-22"); // 春分の日（日曜）の振替休日
+    expect(t).not.toContain("2027-03-21"); // 日曜は日曜の予約の仕組み
+    expect(t.every((d) => ![0, 3].includes(new Date(`${d}T12:00:00+09:00`).getDay()) && d <= "2027-05-31")).toBe(true);
   });
 
   it("https 以外のアドレスは断る", async () => {
