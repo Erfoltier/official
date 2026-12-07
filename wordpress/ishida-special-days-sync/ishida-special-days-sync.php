@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const ISHIDA_SDS_SOURCE = 'https://monshin.ishidahihuka.jp/monshin/intake-special-days.php';
+const ISHIDA_SDS_SOURCE = 'https://monshin.ishidahihuka.jp/intake-special-days.php';
 const ISHIDA_SDS_OPTION = 'ishida_special_days_v1'; // WPCode の「特別診療日」のスニペットと同じ置き場所
 const ISHIDA_SDS_LOG    = 'ishida_special_days_sync_log';
 const ISHIDA_SDS_BACKUP = 'ishida_special_days_sync_backup';

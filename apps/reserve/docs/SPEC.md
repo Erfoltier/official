@@ -206,7 +206,7 @@
 - `HomepageDays`：設定の homepageUrl のトップを1日1回（cron/reminders.php）読み、「特別診療日」の欄の「M月D日（曜）」を拾う。meta `homepageSpecialDays`（url・checkedAt・dates・skipped・error）
 - 予約申請フォームで選べる日＝設定の曜日 ＋ intakeSpecialDates（手入力）＋ HomepageDays の今日以降の日（`HomepageDays::intakeDates()`、intake-config.php・DayPdfSender が使う）
 - 先の祝日（院長 12/7）：ホームページに載っている最後の月より先〜フォームのカレンダーの端（5か月先の月末）の国民の祝日（振替・国民の休日を含む。年末年始 12/29〜1/3・日曜・受付曜日・手入力の特別診療日は除く）を `HomepageDays::tentativeDates()` → intake-config の `tentativeDates` で「仮」として選べる。選ぶと「診療日の確定後に日の移動をお願いする場合がある」と出し、LINE の文の希望日に「（祝日・診療日未確定。後日の日の移動を了承）」が付く。予約表 PDF の送信日には入れない。ホームページ（WordPress）の特別診療日の設定は REST に出ていないので自動では書かない
-- ホームページへの自動記入（院長 12/7）：「設定 → 特別診療日」は WPCode のスニペットで、値は option `ishida_special_days_v1`（heading・month_1〜3_label/dates・note）。WordPress の追加機能 `wordpress/ishida-special-days-sync`（院長が管理画面からアップロード）が1日1回 `monshin/intake-special-days.php`（`HomepageDays::homepageMonths()`＝今月から3か月の祝日の候補＋手入力の特別診療日。祝日の計算は Holidays.php の1か所）を読み、3か月の並びが変わったときだけ、新しく入る月を書き、見出しを直し、LiteSpeed の控えを捨てる。すでに載っている月・注意書きは書き換えない（手直しを守る）。管理者だけの REST `ishida-special-days/v1/status`・`/sync`（dry=1 で書かずに確認）・`/undo`（1つ前に戻す）
+- ホームページへの自動記入（院長 12/7）：「設定 → 特別診療日」は WPCode のスニペットで、値は option `ishida_special_days_v1`（heading・month_1〜3_label/dates・note）。WordPress の追加機能 `wordpress/ishida-special-days-sync`（院長が管理画面からアップロード）が1日1回 `monshin/intake-special-days.php`（公開アドレスは https://monshin.ishidahihuka.jp/intake-special-days.php。`HomepageDays::homepageMonths()`＝今月から3か月の祝日の候補＋手入力の特別診療日。祝日の計算は Holidays.php の1か所）を読み、3か月の並びが変わったときだけ、新しく入る月を書き、見出しを直し、LiteSpeed の控えを捨てる。すでに載っている月・注意書きは書き換えない（手直しを守る）。管理者だけの REST `ishida-special-days/v1/status`・`/sync`（dry=1 で書かずに確認）・`/undo`（1つ前に戻す）
 
 ## カウンセリング（ゼオスキン）・ご来院
 
