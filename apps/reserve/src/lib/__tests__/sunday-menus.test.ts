@@ -808,6 +808,19 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await slots("item=tightening&visit=first")).slots[day]?.length ?? 0).toBeGreaterThan(0);
   });
 
+  it("水曜・祝日は出勤スタッフが誰も入っていなくてもメインと1番は取れる（シフト未定）。誰か入ったら名前どおり。日曜は名前どおり（院長 12/7）", async () => {
+    const out = await h.srv.php(`
+      $wed = '2026-12-16'; $sun = '2026-12-13';
+      return [
+        ClinicRules::laneOpen($wed, 'lane-main', []), ClinicRules::laneOpen($wed, 'lane-1', []), ClinicRules::laneOpen($wed, 'lane-3', []), ClinicRules::laneOpen($wed, 'lane-4', []),
+        ClinicRules::laneOpen($wed, 'lane-1', ['lane-main' => '増員']),
+        ClinicRules::laneOpen($wed, 'lane-1', ['lane-3' => '山田']), ClinicRules::laneOpen($wed, 'lane-3', ['lane-3' => '山田']),
+        ClinicRules::laneOpen($sun, 'lane-1', []), ClinicRules::laneOpen($sun, 'lane-main', []),
+      ];
+    `);
+    expect(out).toEqual([true, true, false, false, true, false, true, false, true]);
+  });
+
   it("日曜メニューは、モニターの方はまず4番でネオボ撮影（＋麻酔クリーム）15分、続けて施術。4番が埋まっていれば1番・3番で。タトゥーは撮影なし", async () => {
     const day = nextSunday();
     const c = await open(day);

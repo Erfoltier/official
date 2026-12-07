@@ -1212,7 +1212,7 @@ final class TattooBooking
     private static function laneBusy(string $date, string $lane): array
     {
         $busy = Store::busyMinutes($date, $lane);
-        if (ClinicRules::needsStaff($lane) && !self::staffed($date, $lane)) {
+        if (!self::staffed($date, $lane)) {
             $busy[] = [0, 24 * 60];
         }
         return $busy;
@@ -1221,7 +1221,7 @@ final class TattooBooking
     /** その日のそのレーンの「出勤スタッフ」の行に名前があるか（Todaysメモとは別の行。院長 12/7） */
     public static function staffed(string $date, string $lane): bool
     {
-        return trim((string) (Store::dayStaffOn($date)[$lane] ?? '')) !== '';
+        return ClinicRules::laneOpen($date, $lane, Store::dayStaffOn($date));
     }
 
     /** 機器の名前 → その機器を使う予約のメニュー（タトゥーの照射と日曜メニュー） */

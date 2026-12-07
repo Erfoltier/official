@@ -72,6 +72,7 @@ final class ClinicRules
      */
     public const BOOKING_RULES = [
         ['レーン', 'メインは医師のレーン（医師が対応する患者の一覧）。予約を受ける日は医師が必ずいるので、出勤スタッフの行が空欄でも入れる。メインの出勤スタッフの欄は増員の看護師で、予約には関係しない（院長 12/7）。', '組み込み済み'],
+        ['レーン', '水曜・祝日など普段の診療日は、出勤スタッフがまだ誰も入っていなくても（シフト未定）、メインと1番は予約を取ってよい。看護師が1人も出勤しない日はないため。誰か入ったら名前のあるレーンだけ（院長 12/7）。', '組み込み済み'],
         ['レーン', '1番・3番は、その日の予約表の「出勤スタッフ」の行に名前がある日だけ使う（Todaysメモは自由なメモで、判定には使わない。院長 12/7）。', '組み込み済み'],
         ['レーン', '4番はネオボ撮影・麻酔・ゼオスキンの説明だけ。4番が使えなければ撮影・麻酔は1番・3番で。', '組み込み済み'],
         ['レーン', 'レーンは「その人が対応する患者の一覧」、ベッドは「機械の置き場所」。看護師の施術（トーニング・脱毛・ピーリング・スタンプ注射・ダーマペンなど）は1番・3番。', '組み込み済み'],
@@ -196,6 +197,29 @@ final class ClinicRules
 
     /** 同じ時刻のまま中身を入れ替えてよいレーンの組（1番⇔3番。どちらでもよい施術だけ。院長 11/28） */
     public const SWAP_LANES = ['lane-1' => 'lane-3', 'lane-3' => 'lane-1'];
+
+    /**
+     * 水曜・祝日など普段の診療日で、出勤スタッフがまだ誰も入っていない（シフト未定）ときに使ってよいレーン。
+     * 看護師が1人も出勤しない日はないので、メインと1番は取ってよい（院長 12/7）。日曜は出勤スタッフの名前どおり
+     */
+    public const UNSCHEDULED_LANES = ['lane-1'];
+
+    /**
+     * その日にそのレーンへ予約を入れてよいか（出勤スタッフ）。$staff はその日の「レーン => 名前」。
+     * メインは医師なので常に可。ほかは名前があれば可。普段の診療日（日曜以外）で誰も名前がなければ、1番は可
+     */
+    public static function laneOpen(string $date, string $lane, array $staff): bool
+    {
+        if (!self::needsStaff($lane)) {
+            return true;
+        }
+        if (trim((string) ($staff[$lane] ?? '')) !== '') {
+            return true;
+        }
+        $anyone = array_filter($staff, fn($v, $l) => self::needsStaff((string) $l) && trim((string) $v) !== '', ARRAY_FILTER_USE_BOTH) !== [];
+        $sunday = (int) (new DateTimeImmutable($date . 'T12:00:00+09:00'))->format('w') === 0;
+        return !$anyone && !$sunday && in_array($lane, self::UNSCHEDULED_LANES, true);
+    }
 
     /** そのレーンに予約を入れるには、出勤スタッフの行に名前が要るか */
     public static function needsStaff(string $lane): bool
