@@ -60,6 +60,8 @@ interface Props {
   onCreateAt: (laneId: string, minute: number) => void;
   /** Todaysメモを保存する（成功したら true） */
   onSaveNote?: (laneId: string, text: string) => Promise<boolean>;
+  /** 出勤スタッフを保存する（成功したら true） */
+  onSaveStaff?: (laneId: string, text: string) => Promise<boolean>;
 }
 
 interface DragState {
@@ -101,6 +103,7 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
     onMove,
     onCreateAt,
     onSaveNote,
+    onSaveStaff,
   } = props;
   const { clinic } = bundle;
   // 診療時間の外に予約が入っていても見えるよう、表示する時間帯を1時間単位で広げる
@@ -484,6 +487,20 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
             <span className={styles.laneShort}>{lane.shortName}</span>
             <span className={styles.laneCount}>{activeCount}件</span>
           </div>
+        ))}
+        {/* 出勤スタッフ：名前があるレーンだけ自動の予約（日曜の Web 予約など）で使う。メインは医師なので名前がなくてもよい（院長 12/7） */}
+        <div className={styles.noteCorner}>
+          <span>出勤</span>
+          <span>スタッフ</span>
+        </div>
+        {laneData.map(({ lane }) => (
+          <DayNoteCell
+            key={`staff|${bundle.date}|${lane.id}`}
+            kind="staff"
+            laneName={lane.name}
+            text={bundle.dayStaff?.[lane.id] ?? ""}
+            onSave={onSaveStaff ? (t) => onSaveStaff(lane.id, t) : undefined}
+          />
         ))}
         <div className={styles.noteCorner}>
           <span>Todays</span>

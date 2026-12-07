@@ -287,6 +287,12 @@
   cursor: pointer;
 }
 
+.noteText[data-kind="staff"] {
+  -webkit-line-clamp: 1;
+  background: color-mix(in srgb, #d9ecff 75%, transparent);
+  font-weight: 700;
+}
+
 .noteText[data-empty] {
   background: transparent;
   color: var(--text-muted);

@@ -326,6 +326,12 @@ try {
     }
 
     // ---- Todaysメモ（日付×レーン。スタッフ全員） ----
+    // ---- 出勤スタッフ（日付×レーン。スタッフ全員。院長 12/7） ----
+    if ($p[0] === 'day-staff' && $n === 3 && $method === 'PUT') {
+        $s = $me();
+        $in = Http::readJson();
+        Http::json(Store::setDayStaff(V::date($p[1]), V::id($p[2]), V::str(is_array($in) ? ($in['text'] ?? null) : null, 400), $actor($s)));
+    }
     if ($p[0] === 'day-notes' && $n >= 2) {
         if ($method === 'GET' && $n === 2) {
             $me();

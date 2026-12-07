@@ -867,6 +867,8 @@ export interface DayBundle {
   stages: Stage[];
   /** Todaysメモ（レーンID → 本文）。書いてあるレーンだけ */
   dayNotes: Record<string, string>;
+  /** 出勤スタッフ（レーンID → 名前）。名前があるレーンだけ自動の予約で使う */
+  dayStaff?: Record<string, string>;
   /** 受付メモ（患者ID → 本文）。その日の進行状況など。患者情報のメモとは別 */
   receptionNotes: Record<string, string>;
   /** LINE の中で開く問診票の入口（予約確定の連絡文に入れる）。設定していなければ空 */

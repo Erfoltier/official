@@ -1100,6 +1100,8 @@ final class Store
             'patients' => array_values(array_filter(array_map(fn($id) => $patients[$id] ?? null, array_keys($pids)))),
             'stages' => self::sortedStages(),
             'dayNotes' => (object) self::dayNotesOn($date),
+            // 出勤スタッフ（日付×レーン。Todaysメモとは別の行。名前があるレーンだけ自動の予約で使う。院長 12/7）
+            'dayStaff' => (object) self::dayNotesOn($date, 'dayStaff'),
             // 予約確定の連絡文に入れる、LINE の中で開く問診票の入口（設定していなければ空）
             'questionnaireUrl' => LineLink::liffUrl(),
             'receptionNotes' => (object) self::receptionNotesOn($date, array_keys($pids)),
@@ -1131,11 +1133,11 @@ final class Store
 
     // ---- Todaysメモ（日付×レーン。カレンダーの始業時間より上に出す自由記載） ----
 
-    private static function dayNotesOn(string $date): array
+    private static function dayNotesOn(string $date, string $kind = 'dayNote'): array
     {
         $out = [];
         foreach (self::sortedLanes() as $l) {
-            $n = Db::i()->get('dayNote', "{$date}|{$l['id']}");
+            $n = Db::i()->get($kind, "{$date}|{$l['id']}");
             if (is_array($n) && ($n['text'] ?? '') !== '') {
                 $out[$l['id']] = $n['text'];
             }
@@ -1189,31 +1191,45 @@ final class Store
         return ['date' => $date, 'notes' => (object) self::dayNotesOn($date)];
     }
 
-    /** Todaysメモを書き換える（空で消す） */
-    public static function setDayNote(string $date, string $laneId, string $text, ?array $by = null): array
+    /** 出勤スタッフ（日付×レーン）。名前があるレーンだけ、自動の予約（日曜の Web 予約など）で使う（院長 12/7） */
+    public static function dayStaffOn(string $date): array
+    {
+        self::init();
+        return self::dayNotesOn($date, 'dayStaff');
+    }
+
+    /** 出勤スタッフを書き換える（空で消す） */
+    public static function setDayStaff(string $date, string $laneId, string $text, ?array $by = null): array
+    {
+        return self::setDayNote($date, $laneId, $text, $by, 'dayStaff');
+    }
+
+    /** Todaysメモを書き換える（空で消す）。$kind が dayStaff なら出勤スタッフ */
+    public static function setDayNote(string $date, string $laneId, string $text, ?array $by = null, string $kind = 'dayNote'): array
     {
         self::init();
         $lane = self::lanes()[$laneId] ?? null;
         if (!$lane) {
             throw new StoreError('not_found', 'レーンが見つかりません');
         }
-        $v = self::checkNote('Todaysメモ', $text, 1000);
+        $label = $kind === 'dayStaff' ? '出勤スタッフ' : 'Todaysメモ';
+        $v = self::checkNote($label, $text, $kind === 'dayStaff' ? 100 : 1000);
         $note = ['date' => $date, 'laneId' => $laneId, 'text' => $v, 'updatedAt' => now_iso()];
         if ($by) {
             $note['updatedBy'] = $by['name'];
         }
         $id = "{$date}|{$laneId}";
-        $prev = Db::i()->get('dayNote', $id);
+        $prev = Db::i()->get($kind, $id);
         if ((is_array($prev) ? ($prev['text'] ?? '') : '') === $v) {
             return $note;
         }
         if ($v !== '') {
-            Db::i()->put('dayNote', $id, $note);
+            Db::i()->put($kind, $id, $note);
         } else {
-            Db::i()->delete('dayNote', $id);
+            Db::i()->delete($kind, $id);
         }
         if ($by) {
-            Auth::audit($by, "Todaysメモ（{$date} {$lane['name']}）を" . ($v !== '' ? '変更' : '削除'));
+            Auth::audit($by, "{$label}（{$date} {$lane['name']}）を" . ($v !== '' ? '変更' : '削除'));
         }
         return $note;
     }

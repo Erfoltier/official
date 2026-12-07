@@ -3,8 +3,9 @@
 import { useState } from "react";
 import styles from "./calendar.module.css";
 
-/** Todaysメモの1マス（タップで書く。枠の外に出るか Ctrl+Enter で保存、Esc で取り消し） */
-export function DayNoteCell({ laneName, text, onSave }: { laneName: string; text: string; onSave?: (text: string) => Promise<boolean> }) {
+/** Todaysメモ・出勤スタッフの1マス（タップで書く。枠の外に出るか Ctrl+Enter で保存、Esc で取り消し） */
+export function DayNoteCell({ laneName, text, onSave, kind = "note" }: { laneName: string; text: string; onSave?: (text: string) => Promise<boolean>; kind?: "note" | "staff" }) {
+  const label = kind === "staff" ? "出勤スタッフ" : "Todaysメモ";
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text);
   const [saving, setSaving] = useState(false);
@@ -26,10 +27,10 @@ export function DayNoteCell({ laneName, text, onSave }: { laneName: string; text
           value={draft}
           autoFocus
           disabled={saving}
-          maxLength={1000}
-          rows={3}
-          aria-label={`${laneName}のTodaysメモ`}
-          placeholder="担当スタッフ・今日の注意点など"
+          maxLength={kind === "staff" ? 100 : 1000}
+          rows={kind === "staff" ? 1 : 3}
+          aria-label={`${laneName}の${label}`}
+          placeholder={kind === "staff" ? "出勤するスタッフの名前（休みの日は空のまま）" : "今日の注意点など"}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={save}
           onKeyDown={(e) => {
@@ -50,10 +51,11 @@ export function DayNoteCell({ laneName, text, onSave }: { laneName: string; text
       <button
         type="button"
         className={styles.noteText}
+        data-kind={kind}
         data-empty={!text || undefined}
         disabled={!onSave}
         title={text || undefined}
-        aria-label={`${laneName}のTodaysメモ${text ? "を編集" : "を入力"}`}
+        aria-label={`${laneName}の${label}${text ? "を編集" : "を入力"}`}
         onClick={() => {
           setDraft(text);
           setEditing(true);

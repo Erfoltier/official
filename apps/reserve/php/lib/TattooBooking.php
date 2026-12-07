@@ -1206,7 +1206,7 @@ final class TattooBooking
     }
 
     /**
-     * レーンの埋まっている時間。メイン以外（1番・3番など）は、その日の Todaysメモに出勤スタッフの名前が入っていなければ
+     * レーンの埋まっている時間。メイン以外（1番・3番など）は、その日の「出勤スタッフ」の行に名前が入っていなければ
      * 一日中埋まっている扱いにして、日曜の予約を入れない（院長 11/27）
      */
     private static function laneBusy(string $date, string $lane): array
@@ -1218,11 +1218,10 @@ final class TattooBooking
         return $busy;
     }
 
-    /** その日のそのレーンの Todaysメモに何か書いてあるか（出勤スタッフの名前） */
+    /** その日のそのレーンの「出勤スタッフ」の行に名前があるか（Todaysメモとは別の行。院長 12/7） */
     public static function staffed(string $date, string $lane): bool
     {
-        $notes = (array) Store::getDayNotes($date)['notes'];
-        return trim((string) ($notes[$lane] ?? '')) !== '';
+        return trim((string) (Store::dayStaffOn($date)[$lane] ?? '')) !== '';
     }
 
     /** 機器の名前 → その機器を使う予約のメニュー（タトゥーの照射と日曜メニュー） */

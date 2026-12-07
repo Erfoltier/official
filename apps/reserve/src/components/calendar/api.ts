@@ -53,6 +53,11 @@ export function putDayNote(date: string, laneId: string, text: string): Promise<
   return call(`/api/v1/day-notes/${encodeURIComponent(date)}/${encodeURIComponent(laneId)}`, { method: "PUT", body: JSON.stringify({ text }) });
 }
 
+/** 出勤スタッフを書き換える（空で消す）。名前があるレーンだけ自動の予約で使う */
+export function putDayStaff(date: string, laneId: string, text: string): Promise<{ text: string }> {
+  return call(`/api/v1/day-staff/${encodeURIComponent(date)}/${encodeURIComponent(laneId)}`, { method: "PUT", body: JSON.stringify({ text }) });
+}
+
 /** 整った控え（バックアップ）をサーバーに作る（院長・管理者） */
 export function createBackup(): Promise<{ file: string; bytes: number; integrity: string }> {
   return call(`/api/v1/admin/backup`, { method: "POST", body: JSON.stringify({ confirm: "BACKUP" }) });

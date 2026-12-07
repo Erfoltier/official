@@ -7,7 +7,7 @@ import { INACTIVE_STATUSES } from "@/lib/domain/types";
 import { offlineEnabled, refreshAhead, registerOfflineWorker, type OfflineBundle } from "@/lib/offline";
 import { addDays, clinicDateOf, formatDateJa, formatHm, minutesOfDay, nowInClinic, toIso } from "@/lib/domain/time";
 import { DEFAULT_PX_PER_MIN, MAX_PX_PER_MIN, MIN_PX_PER_MIN, clampScale } from "@/lib/calendar/scale";
-import { ApiError, fetchDay, fetchDayOnline, fetchIntake, fetchMe, logout, patchReservation, putDayNote, putReceptionNote, updatePatient } from "./api";
+import { ApiError, fetchDay, fetchDayOnline, fetchIntake, fetchMe, logout, patchReservation, putDayNote, putDayStaff, putReceptionNote, updatePatient } from "./api";
 import { DayGrid, type DayGridHandle, type MoveTarget } from "./DayGrid";
 import { DetailPanel } from "./DetailPanel";
 import { CreateDialog } from "./CreateDialog";
@@ -211,6 +211,26 @@ export function CalendarApp({ initialDate }: { initialDate: string }) {
 
   /** ドラッグで動かした予約（確認ダイアログで「はい」を押すまで保存しない） */
   const [pendingMove, setPendingMove] = useState<{ r: Reservation; to: MoveTarget } | null>(null);
+
+  /** 出勤スタッフを保存する（名前があるレーンだけ自動の予約で使う） */
+  const onSaveStaff = async (laneId: string, text: string): Promise<boolean> => {
+    if (!bundle) return false;
+    const date = bundle.date;
+    try {
+      const saved = await putDayStaff(date, laneId, text);
+      setBundle((b) => {
+        if (!b || b.date !== date) return b;
+        const dayStaff = { ...(b.dayStaff ?? {}) };
+        if (saved.text) dayStaff[laneId] = saved.text;
+        else delete dayStaff[laneId];
+        return { ...b, dayStaff };
+      });
+      return true;
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : "出勤スタッフを保存できませんでした", "error");
+      return false;
+    }
+  };
 
   const onSaveNote = async (laneId: string, text: string): Promise<boolean> => {
     if (!bundle) return false;
@@ -632,6 +652,7 @@ export function CalendarApp({ initialDate }: { initialDate: string }) {
             onMove={onMove}
             onCreateAt={(laneId, minute) => setCreateAt({ laneId, minute })}
             onSaveNote={onSaveNote}
+            onSaveStaff={onSaveStaff}
           />
         )}
         {bundle && selected && (

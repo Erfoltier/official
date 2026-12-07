@@ -27,7 +27,7 @@ const peel = { id: "peel0001", name: "マッサージピール", firstMinutes: 0
 async function staffAll(slots: string[]) {
   const days = [...new Set(slots.map((x) => x.slice(0, 10)))];
   await h.srv.php(`
-    foreach (${JSON.stringify(days)} as $d) foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayNote', "$d|$l", ['date' => $d, 'laneId' => $l, 'text' => 'スタッフ', 'updatedAt' => now_iso()]);
+    foreach (${JSON.stringify(days)} as $d) foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayStaff', "$d|$l", ['date' => $d, 'laneId' => $l, 'text' => 'スタッフ', 'updatedAt' => now_iso()]);
     return true;
   `);
 }
@@ -319,8 +319,10 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
   it("メイン以外のレーンは、その日の Todaysメモに出勤スタッフの名前がなければ日曜の予約を入れない。メインは名前がなくても入れる（院長 11/27）", async () => {
     const day = nextSunday(5);
     await open(day);
-    const note = (lane: string, text: string) => h.srv.php(`Store::setDayNote('${day}', '${lane}', '${text}'); return true;`);
-    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->delete('dayNote', '${day}|' . $l); return true;`);
+    const note = (lane: string, text: string) => h.srv.php(`Store::setDayStaff('${day}', '${lane}', '${text}'); return true;`);
+    // Todaysメモは判定に使わない（院長 12/7：出勤スタッフの行とは別）
+    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Store::setDayNote('${day}', $l, '休み・連絡事項'); return true;`);
+    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->delete('dayStaff', '${day}|' . $l); return true;`);
     // 1番・3番ともに名前なし → ピール（1番・3番）は出ない。ボトックス（メイン）は出る
     expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({});
     expect((await slots("item=botox01&visit=repeat")).slots).toEqual({ [day]: ["10:00"] });
@@ -730,7 +732,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const day2 = nextSunday(1);
     await c.patch("/clinic", { tattooSlots: [`${day2} 10:00-12:00`] });
     await staffAll([`${day2} 10:00-12:00`]);
-    await h.srv.php(`Db::i()->delete('dayNote', '${day2}|lane-1'); return true;`);
+    await h.srv.php(`Db::i()->delete('dayStaff', '${day2}|lane-1'); return true;`);
     expect((await book(person(day2, "10:00", { item: "laserhair", visit: "repeat", group: "0", parts: [laneIdx], cream: "no" }, "09017170002"))).status).toBe(201);
     const r2 = (await c.get(`/day?date=${day2}`)).reservations.find((x: any) => x.menuIds.includes("menu-s0000A1344"));
     expect(r2.laneId).toBe(L3);
