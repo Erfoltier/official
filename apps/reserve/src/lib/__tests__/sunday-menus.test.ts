@@ -784,6 +784,28 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(body.sheets[4].rows.length).toBeGreaterThan(100);
   });
 
+  it("点検 12/7：この治療が初めての炭酸ガス・リトゥオは送れる（診察は施術の中）。脱毛の予約は入れ替えで3番へ動かさない。初診のタイトニングは診察の枠が取れる", async () => {
+    const day = nextSunday(2);
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`, `${day} 13:00-15:00`], sundayMenus: presets.map((x: any) => (["co2frac", "re2o", "needlehair", "laserhair", "tightening"].includes(x.id) ? { ...x, enabled: true } : x)) });
+    await staffAll([`${day} 10:00-12:00`]);
+    await h.srv.php(`foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
+    const co2 = await book(person(day, (await slots("item=co2frac&visit=repeat&status=new&anesthesia=self&group=0&parts=0")).slots[day][0], { item: "co2frac", status: "new", anesthesiaType: "self", group: 0, parts: [0] }, "09019190001"));
+    expect(co2.status).toBe(201);
+    const re2o = await book(person(day, (await slots("item=re2o&visit=repeat&status=new&anesthesia=injection")).slots[day][0], { item: "re2o", status: "new", anesthesiaType: "injection" }, "09019190002"));
+    expect(re2o.status).toBe(201);
+    // 1番にレーザー脱毛 13:00〜13:30、3番は 13:30 から埋まっている → 針脱毛のために脱毛を3番へ動かさない
+    const p = await c.post("/patients", { name: "院内 太郎", kana: "インナイ タロウ", birthDate: "1980-01-01" });
+    const laser = await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: ["menu-s0000A1344"], startAt: toIso(day, 780), endAt: toIso(day, 810) });
+    await c.post("/reservations", { patientId: p.id, laneId: L3, menuIds: ["menu-s00009A192"], startAt: toIso(day, 810), endAt: toIso(day, 900) });
+    const ns = (await slots("item=needlehair&visit=repeat&countVio=0&countOther=240&sex=female&needleAnes=no")).slots[day] ?? [];
+    expect(ns).not.toContain("13:00");
+    expect((await c.get(`/day?date=${day}`)).reservations.find((x: any) => x.id === laser.id).laneId).toBe(L1);
+    // 初診のタイトニング（医師の診察だけ・メイン）
+    expect((await slots("item=tightening&visit=first")).slots[day]?.length ?? 0).toBeGreaterThan(0);
+  });
+
   it("日曜メニューは、モニターの方はまず4番でネオボ撮影（＋麻酔クリーム）15分、続けて施術。4番が埋まっていれば1番・3番で。タトゥーは撮影なし", async () => {
     const day = nextSunday();
     const c = await open(day);

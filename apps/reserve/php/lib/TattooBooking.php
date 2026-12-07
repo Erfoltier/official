@@ -1810,28 +1810,31 @@ final class TattooBooking
                 $byDate[$w['date']][] = [$w['start'], $w['end']];
             }
         }
-        $machine = self::machineMenus((string) ($it['machine'] ?? ''), $s);
+        // 機器を使う段か：再診の施術と、部位・本数で時間が決まる初診（説明に続けて照射）だけ。初診の診察だけ（タイトニングなど）は機器もその置き場所も関係ない（点検 12/7）
+        $mach = !$first || (self::variable($it) && empty($it['firstFixed'])) ? (string) ($it['machine'] ?? '') : '';
         // モニターの方は、施術の直前に4番（だめなら1番・3番）でネオボ撮影（＋麻酔クリーム）15分（日曜メニュー。タトゥー・アートメイクは顔でないので取らない）
         $monitor = self::isMonitor($first, $pick) && self::face($it);
         $four = $monitor ? self::fourLanes() : [];
         $neobo = $monitor ? self::neoboMenu() : '';
         $out = [];
-        $co2 = ($it['machine'] ?? '') === self::CO2;
+        $co2 = $mach === self::CO2;
         foreach ($byDate as $date => $windows) {
-            $machineBusy = self::machineBusyOf($date, (string) ($it['machine'] ?? ''), $s);
+            $machineBusy = self::machineBusyOf($date, $mach, $s);
             $picoBusy = $co2 ? self::machineBusyOf($date, self::PICO, $s) : [];
             $found = [];
             $forced = [];
             $freeAt = array_column($machineBusy, 1);
             // 置き場所でレーンが決まっている機器（レーザー脱毛は1番、針脱毛はなるべく3番）は、そのレーンの予約のうち
             // 1番・3番どちらでもよいものを相手のレーンへ入れ替えれば入る時刻も（入れ替えない時刻を優先。院長 11/28）
-            $swapOk = !$monitor && ClinicRules::isLaneRestricted((string) ($it['machine'] ?? ''));
+            $swapOk = !$monitor && ClinicRules::isLaneRestricted($mach);
             $modes = [];
-            foreach (self::lanesOn($date, $it[$k . 'LaneIds'], (string) ($it['machine'] ?? '')) as $l) {
+            // 入れ替えなしで入るレーンを先に、入れ替えはそのあと（空いているレーンがあるのに人の予約を動かさない。点検 12/7）
+            $onLanes = self::lanesOn($date, $it[$k . 'LaneIds'], $mach);
+            foreach ($onLanes as $l) {
                 $modes[] = [$l, false];
-                if ($swapOk) {
-                    $modes[] = [$l, true];
-                }
+            }
+            foreach ($swapOk ? $onLanes : [] as $l) {
+                $modes[] = [$l, true];
             }
             foreach ($modes as [$lane, $swap]) {
                 $swaps = $swap ? self::swappable($date, $lane) : [];
@@ -1898,7 +1901,7 @@ final class TattooBooking
                 }
             }
             // 優先するレーンが決まっている機器（針脱毛：なるべく3番）は、同じ来院の時刻なら先のレーン・入れ替えのないほうだけ残す
-            if (ClinicRules::isLaneRestricted((string) ($it['machine'] ?? ''))) {
+            if (ClinicRules::isLaneRestricted($mach)) {
                 $seen = [];
                 $found = array_values(array_filter($found, function ($c) use (&$seen) {
                     if (isset($seen[$c[0]])) {
@@ -1972,11 +1975,13 @@ final class TattooBooking
                             continue;
                         }
                         $moved = $extra !== [];
-                        if ($doctor && !$moved && self::overlaps($doctorBusy, $start, $start + self::DOCTOR_SLOT)) {
+                        // 施術そのものがメイン（医師）なら、診察はその施術の中（別に医師の枠は取らない。点検 12/7：取ると同じレーンに重なって送れなかった）
+                        $exam = $doctor && !$moved && $doctorLane !== $lane;
+                        if ($exam && self::overlaps($doctorBusy, $start, $start + self::DOCTOR_SLOT)) {
                             continue;
                         }
                         $segs = [[$lane, $it['repeatMenuId'], $start, $end, '施術'], ...$extra];
-                        if ($doctor && !$moved) {
+                        if ($exam) {
                             $segs[] = [$doctorLane, $it['doctorMenuId'], $start, $start + self::DOCTOR_SLOT, '医師の診察（施術の最初に重ねる）'];
                         }
                         $arrive = $start;
@@ -2321,12 +2326,13 @@ final class TattooBooking
             $segs = $slot[3] ?? null;
             try {
                 $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => self::sexOfPick($it, $pick)], self::ACTOR);
-                // 1番・3番どちらでもよい予約を、同じ時刻のまま相手のレーンへ入れ替えて場所を空ける（院長 11/28）
-                foreach ($slot[4] ?? [] as [$mid, , , $mver, $mto]) {
-                    Store::bookingUpdate($mid, ['laneId' => $mto, 'version' => $mver], ['id' => 'web-tattoo', 'name' => '日曜Web予約（1番・3番の入れ替え）']);
-                }
             } catch (StoreError $e) {
                 return ['ok' => false, 'error' => 'contact_us'];
+            }
+            // 1番・3番どちらでもよい予約を、同じ時刻のまま相手のレーンへ入れ替えて場所を空ける（院長 11/28）。
+            // 失敗したら全部元に戻す（例外のまま抜ける。点検 12/7）
+            foreach ($slot[4] ?? [] as [$mid, , , $mver, $mto]) {
+                Store::bookingUpdate($mid, ['laneId' => $mto, 'version' => $mver], ['id' => 'web-tattoo', 'name' => '日曜Web予約（1番・3番の入れ替え）']);
             }
             $memo = implode("\n", array_filter([
                 $it['name'] . '（Web予約・日曜）' . ($first ? '初診' : '再診') . "（{$len}分）",
@@ -2674,7 +2680,8 @@ final class TattooBooking
                         }
                     }
                     $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $st['machine']], ...array_map(fn($x) => [$x[0], [$x[1]], $x[2], $x[3], $x[4], $j, ''], $extra)];
-                    if ($st['with'] !== null && $extra === []) {
+                    // 医師の診察を重ねる段：施術がそのレーン（メイン）なら診察は施術の中（点検 12/7）
+                    if ($st['with'] !== null && $extra === [] && $st['with'][0] !== $lane) {
                         [$wl, $wm, $wlen, $wrole] = $st['with'];
                         if (!$free($wl, '', $start, $start + $wlen, $segs)) {
                             continue;

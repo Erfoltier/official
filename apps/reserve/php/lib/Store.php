@@ -1771,7 +1771,7 @@ final class Store
             $ok = true;
             foreach ($r['menuIds'] as $mid) {
                 $m = self::menus()[$mid] ?? null;
-                if ($m === null || !in_array($to, $m['laneIds'] ?? [], true)) {
+                if ($m === null || !in_array($to, $m['laneIds'] ?? [], true) || ClinicRules::fixesLane((string) ($m['name'] ?? ''))) {
                     $ok = false;
                 }
             }

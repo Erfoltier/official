@@ -177,6 +177,17 @@ final class ClinicRules
         return $lanes;
     }
 
+    /** 予約メニューの名前から、置き場所でレーンが決まる機器（脱毛・針・炭酸ガスなど）を使うか（1番・3番の入れ替えで動かさない。点検 12/7） */
+    public static function fixesLane(string $menuName): bool
+    {
+        foreach (self::MACHINES as $name => $r) {
+            if (($r['lanes'] !== null || $r['moveTo'] !== null) && self::usesMachine($menuName, $name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 置き場所でレーンが決まっている機器か（同じ時刻なら先のレーンに入れる。1番・3番の入れ替えで場所を空けてよい） */
     public static function isLaneRestricted(string $machine): bool
     {
