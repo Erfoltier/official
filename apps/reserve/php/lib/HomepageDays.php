@@ -36,27 +36,18 @@ final class HomepageDays
     }
 
     /**
-     * ホームページに載っている月より先の国民の祝日（診療日がまだ確定していない日。院長 12/7）。
-     * 予約申請フォームで選べるようにし、「後日ご予約の日の移動をお願いする場合がある」と添える。
-     * 年末年始（12/29〜1/3）・日曜（日曜の予約は別の仕組み）・もともと受け付ける曜日（水曜など）・手で入れた特別診療日は入れない。フォームのカレンダーと同じ5か月先の月末まで
+     * 特別診療日の候補になる国民の祝日（振替・国民の休日を含む）。院長 12/7
+     * 年末年始（12/29〜1/3）・日曜（日曜の予約は別の仕組み）・もともと受け付ける曜日（水曜など）は入れない
      */
-    public static function tentativeDates(?string $today = null): array
+    public static function holidayCandidates(string $from, string $until): array
     {
-        $today ??= now_in_clinic()['date'];
-        $listed = self::dates($today);
-        $from = $listed !== [] ? (new DateTimeImmutable(max($listed)))->modify('last day of this month')->format('Y-m-d') : $today;
-        $until = (new DateTimeImmutable(substr($today, 0, 7) . '-01'))->modify('+5 months')->modify('last day of this month')->format('Y-m-d');
         $weekdays = Store::publicInfo()['intakeWeekdays'] ?? [];
-        $special = Store::publicInfo()['intakeSpecialDates'] ?? [];
         $out = [];
-        for ($y = (int) substr($today, 0, 4); $y <= (int) substr($until, 0, 4); $y++) {
+        for ($y = (int) substr($from, 0, 4); $y <= (int) substr($until, 0, 4); $y++) {
             foreach (array_keys(Holidays::of($y)) as $d) {
                 $md = substr($d, 5);
-                if ($d <= $from || $d > $until || $d < $today || $md >= '12-29' || $md <= '01-03') {
-                    continue;
-                }
                 $w = (int) (new DateTimeImmutable($d))->format('w');
-                if ($w === 0 || in_array($w, $weekdays, true) || in_array($d, $special, true)) {
+                if ($d < $from || $d > $until || $md >= '12-29' || $md <= '01-03' || $w === 0 || in_array($w, $weekdays, true)) {
                     continue;
                 }
                 $out[] = $d;
@@ -64,6 +55,42 @@ final class HomepageDays
         }
         sort($out);
         return array_values(array_unique($out));
+    }
+
+    /**
+     * ホームページに載っている月より先の祝日（診療日がまだ確定していない日。院長 12/7）。
+     * 予約申請フォームで「仮」として選べるようにし、「後日ご予約の日の移動をお願いする場合がある」と添える。
+     * 手で入れた特別診療日は入れない。フォームのカレンダーと同じ5か月先の月末まで
+     */
+    public static function tentativeDates(?string $today = null): array
+    {
+        $today ??= now_in_clinic()['date'];
+        $listed = self::dates($today);
+        $from = $listed !== [] ? (new DateTimeImmutable(max($listed)))->modify('last day of this month')->modify('+1 day')->format('Y-m-d') : $today;
+        $until = (new DateTimeImmutable(substr($today, 0, 7) . '-01'))->modify('+5 months')->modify('last day of this month')->format('Y-m-d');
+        $special = Store::publicInfo()['intakeSpecialDates'] ?? [];
+        return array_values(array_filter(self::holidayCandidates(max($from, $today), $until), fn($d) => !in_array($d, $special, true)));
+    }
+
+    /**
+     * ホームページの「特別診療日の設定」に書く3か月分（今月から）。WordPress の追加機能 ishida-special-days-sync が毎日読む。
+     * 祝日の候補＋設定画面で手で入れた特別診療日。月ごと（'YYYY-MM' => [日付…]）
+     */
+    public static function homepageMonths(?string $today = null): array
+    {
+        $today ??= now_in_clinic()['date'];
+        $special = Store::publicInfo()['intakeSpecialDates'] ?? [];
+        $out = [];
+        for ($i = 0; $i < 3; $i++) {
+            $first = (new DateTimeImmutable(substr($today, 0, 7) . '-01'))->modify("+{$i} months");
+            $ym = $first->format('Y-m');
+            $days = [...self::holidayCandidates($first->format('Y-m-d'), $first->modify('last day of this month')->format('Y-m-d')),
+                ...array_filter($special, fn($d) => is_string($d) && str_starts_with($d, $ym . '-'))];
+            $days = array_values(array_unique($days));
+            sort($days);
+            $out[$ym] = $days;
+        }
+        return $out;
     }
 
     /** cron から：その日まだ読んでいなければ読む */
