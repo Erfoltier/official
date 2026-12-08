@@ -318,6 +318,8 @@ function syncInputs() {
   const ready = answered && list.length > 0 && list.every(entryReady);
   document.querySelector('#date-card').hidden = !ready;
   document.querySelector('#date-hint').hidden = ready || !answered;
+  // ①（ご希望の内容）がそろうまで、③（お客様の情報）・同意事項・予約するボタンも出さない（院長 12/9：入れ忘れに気づかず進まないように）
+  for (const id of ['#info-card', '#consent-card', '#submit-button']) document.querySelector(id).hidden = !ready;
   submit.textContent = changing ? 'この内容で変更する' : 'この内容で予約する';
   const key = !ready ? '' : singleMode() ? `s|${singleQuery(list[0])}` : `m|${JSON.stringify(planBody())}`;
   if (key !== loadedKey) {
@@ -382,6 +384,8 @@ function addEntry() {
   return node;
 }
 
+const sundayLink = /^https:\/\//.test(form.dataset.sundayLink || '') ? form.dataset.sundayLink : '';
+const sundayDates = (() => { try { return JSON.parse(form.dataset.sundayDates || '[]'); } catch { return []; } })();
 const tentativeDates = (() => { try { return JSON.parse(form.dataset.tentative || '[]'); } catch { return []; } })();
 
 function render() {
@@ -401,6 +405,16 @@ function render() {
     b.className = d === selected ? 'selected' : '';
     // 仮の祝日（診療日未確定。水曜・祝日の予約ページ。院長 12/7）
     if (tentativeDates.includes(d)) b.dataset.tentative = 'true';
+    // 日曜メニュー限定日：日曜日限定Web予約へ（予約申請フォームにあったもの。水曜・祝日のページ）
+    if (!ok && sundayLink && sundayDates.includes(d)) {
+      const a = document.createElement('a');
+      a.className = 'sunday-day';
+      a.href = sundayLink;
+      a.setAttribute('aria-label', `${ja(d)} 日曜日限定Web予約へ`);
+      a.innerHTML = `<b>${day}</b><small>日曜予約</small>`;
+      grid.append(a);
+      continue;
+    }
     b.setAttribute('aria-label', `${ja(d)}${ok ? '' : ' 選択不可'}`);
     b.addEventListener('click', () => { selected = d; render(); });
     grid.append(b);

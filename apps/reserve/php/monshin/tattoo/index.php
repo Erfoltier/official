@@ -39,6 +39,15 @@ try {
     }
     // 仮の祝日（診療日未確定。予約申請フォームと同じ）
     $tentative = $weekday ? HomepageDays::tentativeDates() : [];
+    // 日曜日限定Web予約への案内とカレンダーの日曜の日（予約申請フォームにあったもの。設定「予約申請フォームに日曜予約の案内を出す」でオン）
+    $sundayLink = '';
+    $sundayDates = [];
+    if ($weekday) {
+        TattooBooking::$weekday = false;
+        $sundayLink = TattooBooking::intakeLink();
+        $sundayDates = TattooBooking::intakeDates();
+        TattooBooking::$weekday = true;
+    }
     // 友だち追加のアドレス（LINE で開く設定のときだけ）
     $friendUrl = $liffId !== '' ? Reminder::friendUrl() : '';
 } catch (Throwable $e) {
@@ -49,6 +58,8 @@ try {
     $items = [];
     $menus = [];
     $tentative = [];
+    $sundayLink = '';
+    $sundayDates = [];
 }
 // メニューが多いときは、まず分類を選び、次にメニュー（院長 11/19）。並びは設定の順
 $useCat = TattooBooking::useCategories($menus);
@@ -56,7 +67,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $weekday ? '水曜・祝日のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261209-3';
+$v = '20261209-4';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -112,7 +123,7 @@ $v = '20261209-3';
       <div id="my-list"></div>
     </section>
 
-    <form id="tt-form" novalidate data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+    <form id="tt-form" novalidate data-sunday-link="<?= $h($sundayLink) ?>" data-sunday-dates="<?= $h(json_encode($sundayDates)) ?>" data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
       <section class="card tt-change" id="change-banner" hidden>
         <h2>ご予約の変更</h2>
         <p id="change-text"></p>
@@ -124,6 +135,9 @@ $v = '20261209-3';
           <span class="step">1</span>
           <div><h2>ご希望の内容</h2><p>ご希望の内容の量と範囲によって押さえる枠の時間が異なるため、ご案内できる時刻も変わることがあります。</p></div>
         </div>
+<?php if ($sundayLink !== ''): ?>
+        <a class="sunday-link" href="<?= $h($sundayLink) ?>"><span><b>日曜日限定Web予約はこちら</b><small>一部メニュー限定・その場でご予約が確定します</small></span><i aria-hidden="true">›</i></a>
+<?php endif; ?>
         <!-- 当院の美容皮膚科の初診・再診（水曜・祝日の LINE 予約申請フォームと同じ問い。院長 11/19）。予約の時間はここから決める -->
         <fieldset class="field">
           <legend>当院の美容皮膚科の受診 <em>必須</em></legend>
@@ -323,7 +337,7 @@ $v = '20261209-3';
         <p class="tt-empty" id="no-slots" hidden>ただいま、この内容でご予約いただける日時がありません。お手数ですが、LINE でご相談ください。</p>
       </section>
 
-      <section class="card">
+      <section class="card" id="info-card" hidden>
         <div class="section-heading">
           <span class="step">3</span>
           <div><h2>ご本人の情報</h2><p>ご予約の確認のため、正しくご入力ください</p></div>
@@ -342,7 +356,7 @@ $v = '20261209-3';
 <?php endif; ?>
       </section>
 
-      <section class="card tt-visit tt-consent">
+      <section class="card tt-visit tt-consent" id="consent-card" hidden>
         <h2 class="tt-consent-title">同意事項</h2>
         <p class="tt-consent-lead">以下の各項目をお読みの上、ご同意いただけましたらチェックを入れてください。</p>
         <div class="tt-consent-item">
@@ -372,7 +386,7 @@ $v = '20261209-3';
       </section>
 
       <div class="error-summary" id="error-summary" role="alert" hidden></div>
-      <button class="submit-button" type="submit" id="submit-button">この内容で予約する</button>
+      <button class="submit-button" type="submit" id="submit-button" hidden>この内容で予約する</button>
     </form>
 
     <section class="card centered" id="done" hidden>
