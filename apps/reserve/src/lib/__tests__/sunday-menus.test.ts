@@ -670,20 +670,21 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const base = { ...person(day, "10:00", {}, "09031313131"), item: "sagging", visit: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "有" };
     const noNotes = await book(base);
     expect(noNotes.status).toBe(422);
-    expect(noNotes.data.fields).toContain("notes");
-    expect((await book({ ...base, notes: "たるみが気になる" })).status).toBe(201);
+    expect(noNotes.data.fields).toContain("wish");
+    expect((await book({ ...base, wish: "たるみが気になる" })).status).toBe(201);
     expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 600), toIso(day, 620)]]);
-    const ret = { ...base, clinicVisit: "returning", phone: "09032323232", email: "o2@example.jp", notes: "ほうれい線" };
+    const ret = { ...base, clinicVisit: "returning", phone: "09032323232", email: "o2@example.jp", wish: "ほうれい線" };
     expect((await book({ ...ret, status: "continue", time: "10:20" })).status).toBe(422);
     expect((await book({ ...ret, status: "new", time: "10:20" })).status).toBe(201);
     // ご希望の内容に保険診療・保険適用の可能性（盛り上がったほくろなど）があれば予約しない（院長 12/8）
-    const ins = await book({ ...ret, status: "new", time: "10:40", phone: "09033333333", email: "o3@example.jp", notes: "盛り上がったほくろを取りたい" });
+    const ins = await book({ ...ret, status: "new", time: "10:40", phone: "09033333333", email: "o3@example.jp", wish: "盛り上がったほくろを取りたい" });
     expect(ins.data.error).toBe("insurance");
-    expect((await book({ ...ret, status: "new", time: "10:40", phone: "09033333334", email: "o4@example.jp", notes: "かゆみがある" })).data.error).toBe("insurance");
+    expect((await book({ ...ret, status: "new", time: "10:40", phone: "09033333334", email: "o4@example.jp", wish: "かゆみがある" })).data.error).toBe("insurance");
     // オフ（見本のまま）なら予約ページに出ず、案内は LINE のまま
     await c.patch("/clinic", { sundayMenus: [botox, other] });
     const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
     expect(page).not.toContain("その他（自由記載");
+    // その他を受け付けるときは、その他の直下に「ご希望の内容」の欄（院長 12/8）
     expect(page).not.toContain("メニューにないご希望"); // 決まったメニューだけ受ける（院長 12/8）
   });
 

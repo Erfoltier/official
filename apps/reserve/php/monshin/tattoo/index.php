@@ -43,7 +43,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261208-6';
+$v = '20261208-7';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -159,6 +159,7 @@ $v = '20261208-6';
 <?php endif; ?>
           <p class="field-note" data-r="item-note" hidden></p>
           <p class="tt-guard" data-r="item-notice" hidden></p>
+          <label class="field" data-r="wish-box" hidden><span>ご希望の内容 <em>必須</em></span><textarea name="wish" rows="3" maxlength="400" placeholder="ご希望の治療・お悩みなど"></textarea></label>
           <!-- 日曜メニュー限定日は決まったメニューだけ受ける。メニューにない希望の案内は出さない（院長 12/8）。その他を受け付けるときだけ、その他へ案内 -->
 <?php if (array_filter($items, fn($x) => !empty($x['freeText'])) !== []): ?>
           <p class="field-note tt-other-note">メニューにないご希望（たるみ治療など、治療機器が決まっていない方）は「その他」を選び、ご希望の内容をお書きください。</p>
@@ -310,7 +311,7 @@ $v = '20261208-6';
         <label class="field"><span>電話番号 <em>必須</em></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="例：09012345678"></label>
         <p class="tt-line" id="line-note" hidden>LINE で開いていただいたので、ご予約確定のご連絡はこの LINE にお送りします。</p>
         <label class="field"><span>メールアドレス <em>必須</em></span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="ご予約確定のメールをお送りします"></label>
-        <label class="field"><span id="notes-label">ご相談・お伝えしたいこと（任意）</span><textarea name="notes" rows="3" maxlength="400"></textarea></label>
+        <label class="field"><span>ご相談・お伝えしたいこと（任意）</span><textarea name="notes" rows="3" maxlength="400"></textarea></label>
         <div class="tt-guard" id="guard-box" role="note" hidden></div>
         <label class="tt-trap" aria-hidden="true">ウェブサイト<input name="website" tabindex="-1" autocomplete="off"></label>
 <?php if ($p['privacyUrl'] !== ''): ?>

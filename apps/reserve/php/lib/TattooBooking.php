@@ -1056,6 +1056,7 @@ final class TattooBooking
                     $f['email'] !== '' ? 'メール：' . $f['email'] : null,
                     $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                     $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
+                    ($f['wish'] ?? '') !== '' ? 'ご希望の内容（その他）：' . $f['wish'] : null,
                     $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
                     self::guardMemo($f),
                 ], fn($l) => $l !== null && $l !== ''));
@@ -2523,7 +2524,10 @@ final class TattooBooking
             'time' => $str('time', 5),
         ];
         // ご相談に保険診療の内容・保険適用の可能性・子連れの質問があれば、確定の連絡に案内を足し、予約メモに印を残す（院長 11/28）
-        $f['guard'] = InsuranceGuard::check($f['notes'] . "\n" . $f['part']);
+        // その他のご希望の内容（その他の直下の欄。院長 12/8）：1つの施術なら wish、いくつかなら施術ごとの wish
+        $wishes = [mb_substr(js_trim(normalize_width((string) ($in['wish'] ?? ''))), 0, 400), ...array_map(fn($e) => mb_substr(js_trim(normalize_width((string) ($e['wish'] ?? ''))), 0, 400), is_array($in['entries'] ?? null) ? array_filter($in['entries'], 'is_array') : [])];
+        $f['wish'] = implode('／', array_filter($wishes, fn($w) => $w !== ''));
+        $f['guard'] = InsuranceGuard::check($f['notes'] . "\n" . $f['part'] . "\n" . $f['wish']);
         // その他（自由記載）に保険診療の内容・保険適用の可能性（盛り上がったほくろなど）が書かれていたら予約しない（院長 12/8）
         $freeIds = array_column(array_filter($s['items'], fn($x) => !empty($x['freeText'])), 'id');
         $kinds = [(string) ($in['item'] ?? ''), ...array_map(fn($e) => str_starts_with((string) ($e['kind'] ?? ''), 'm:') ? substr((string) $e['kind'], 2) : '', is_array($in['entries'] ?? null) ? array_filter($in['entries'], 'is_array') : [])];
@@ -2639,13 +2643,13 @@ final class TattooBooking
                 return ['ok' => false, 'error' => 'invalid', 'fields' => [$e->getMessage()]];
             }
             // その他はご希望の内容が必須（院長 12/8）
-            if ($f['notes'] === '' && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
-                return ['ok' => false, 'error' => 'invalid', 'fields' => ['notes']];
+            if ($f['wish'] === '' && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
+                return ['ok' => false, 'error' => 'invalid', 'fields' => ['wish']];
             }
             return self::bookChain($entries, $f, $s, $uid);
         }
-        if ($item !== null && !empty($item['freeText']) && $f['notes'] === '') {
-            return ['ok' => false, 'error' => 'invalid', 'fields' => ['notes']];
+        if ($item !== null && !empty($item['freeText']) && $f['wish'] === '') {
+            return ['ok' => false, 'error' => 'invalid', 'fields' => ['wish']];
         }
         if ($item !== null) {
             $pick = ['group' => $in['group'] ?? null, 'parts' => is_array($in['parts'] ?? null) ? $in['parts'] : [], 'count' => $in['count'] ?? null, 'status' => $in['status'] ?? null, 'anesthesia' => $in['anesthesiaType'] ?? null,
@@ -2709,7 +2713,8 @@ final class TattooBooking
                 $f['email'] !== '' ? 'メール：' . $f['email'] : null,
                 $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                 $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
-                $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                ($f['wish'] ?? '') !== '' ? 'ご希望の内容（その他）：' . $f['wish'] : null,
+                    $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
                     self::guardMemo($f),
             ]));
             $patientId = $pat['patient']['id'];
@@ -2796,7 +2801,8 @@ final class TattooBooking
                 $f['email'] !== '' ? 'メール：' . $f['email'] : null,
                 $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
                 $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
-                $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                ($f['wish'] ?? '') !== '' ? 'ご希望の内容（その他）：' . $f['wish'] : null,
+                    $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
                     self::guardMemo($f),
             ]));
             $patientId = $pat['patient']['id'];
@@ -2819,7 +2825,8 @@ final class TattooBooking
                             $f['part'] !== '' ? '部位：' . $f['part'] : null,
                             $f['email'] !== '' ? 'メール：' . $f['email'] : null,
                             $uid !== null ? '確定の連絡：LINE（予約ページを LINE で開いて予約）' : null,
-                            $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+                            ($f['wish'] ?? '') !== '' ? 'ご希望の内容（その他）：' . $f['wish'] : null,
+                    $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
                     self::guardMemo($f),
                         ])),
                         'lineUserId' => $uid,

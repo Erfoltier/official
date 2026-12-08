@@ -3,7 +3,7 @@
 const form = document.querySelector('#tt-form');
 // ご相談・部位の記入から、保険診療などの案内をその場で出す（院長 11/28。言葉と文は php/lib/InsuranceGuard.php）
 try {
-  window.insuranceGuard?.attach(JSON.parse(document.querySelector('#guard-rules')?.textContent || '[]'), () => [...form.querySelectorAll('textarea[name="notes"], input[name="part"], input[name^="part__"]')], document.querySelector('#guard-box'), form);
+  window.insuranceGuard?.attach(JSON.parse(document.querySelector('#guard-rules')?.textContent || '[]'), () => [...form.querySelectorAll('textarea[name="notes"], input[name="part"], input[name^="part__"], textarea[name^="wish"]')], document.querySelector('#guard-box'), form);
 } catch (_) { /* 案内が出せなくても予約はできる */ }
 const grid = document.querySelector('#calendar-grid');
 const title = document.querySelector('#calendar-title');
@@ -117,10 +117,6 @@ function demoBody() {
   return form.dataset.preview ? { preview: form.dataset.preview, all: form.dataset.all || '' } : {};
 }
 
-/** その他（ご希望の内容が必須）を選んでいるか */
-function needsFree() {
-  return entries().some((en) => itemOf(en)?.dataset.free === '1');
-}
 
 /** 施術ごとの内容がそろっているか（当日施術なしなら施術を選ぶだけ） */
 function entryReady(en) {
@@ -146,7 +142,7 @@ function entryReady(en) {
 function entryBody(en) {
   const item = itemOf(en);
   const isoItem = itemOf(en)?.dataset.iso === '1';
-  const b = { kind: kindOf(en), sameDay: sameDay(en), status: ev(en, 'status'), part: isoItem ? '' : ev(en, 'part'), ...(isoItem ? { weight: ev(en, 'weight'), lastBlood: ev(en, 'lastBlood') } : {}) };
+  const b = { kind: kindOf(en), sameDay: sameDay(en), status: ev(en, 'status'), part: isoItem || itemOf(en)?.dataset.free === '1' ? '' : ev(en, 'part'), ...(isoItem ? { weight: ev(en, 'weight'), lastBlood: ev(en, 'lastBlood') } : {}), ...(itemOf(en)?.dataset.free === '1' ? { wish: ev(en, 'wish') } : {}) };
   if (sameDay(en) !== '有') return b;
   if (!item) return { ...b, rects: rects(en), color: ev(en, 'color'), anesthesia: ev(en, 'anesthesia') };
   return {
@@ -268,7 +264,10 @@ function syncEntry(en, index, total) {
   inputs(en, 'part')[0].placeholder = item ? '例：額・わき' : '例：左腕・眉';
   // イソトレチノイン：部位の代わりに体重と最後の採血の時期（院長 12/8）
   const iso = !!item && item.dataset.iso === '1';
-  R(en, 'part-box').hidden = iso;
+  // その他：ご希望の内容（必須）をその他の直下に出し、部位の欄は出さない（院長 12/8）
+  const free = !!item && item.dataset.free === '1';
+  R(en, 'wish-box').hidden = !free;
+  R(en, 'part-box').hidden = iso || free;
   R(en, 'iso-box').hidden = !iso;
   R(en, 'area-box').hidden = !isRemoval(en);
   R(en, 'color-box').hidden = kind !== 'tattoo';
@@ -310,9 +309,6 @@ function syncInputs() {
   list.forEach((en, i) => syncEntry(en, i, list.length));
   addButton.disabled = list.length >= MAX_ENTRIES;
   // 当日施術なし（相談のみ）の施術があるときは、カウンセリング料と最大15分の注意（当日施術の希望が1つもないとき）
-  // その他を選んだら、ご希望の内容を必須に（院長 12/8）
-  const notesLabel = document.querySelector('#notes-label');
-  if (notesLabel) notesLabel.innerHTML = needsFree() ? 'ご希望の内容 <em>必須</em><small class="field-note">（ご希望の治療・お悩みなど）</small>' : 'ご相談・お伝えしたいこと（任意）';
   const consultOnly = list.length > 0 && list.every((en) => sameDay(en) === '無');
   document.querySelector('#consult-note').hidden = !consultOnly;
   const ready = !!cv && list.length > 0 && list.every(entryReady);
@@ -441,7 +437,7 @@ function showErrors(list, heading = 'ご確認ください') {
 
 
 const LABELS = {
-  notes: 'その他を選んだ方は、ご希望の内容をお書きください',
+  wish: 'その他を選んだ方は、ご希望の内容をお書きください',
   iso: '体重（数字）と最後の採血の時期を入力してください',
   kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください', sameDay: '施術ごとに当日施術のご希望（有・無）を選んでください', entries: 'ご希望の施術を選び直してください',
@@ -729,12 +725,12 @@ form.addEventListener('submit', async (event) => {
     if (!sameDay(en)) { local.push(head + LABELS.sameDay); return; }
     if (sameDay(en) === '有' && body.clinicVisit === 'returning' && !ev(en, 'status')) { local.push(head + LABELS.status); return; }
     if (en.dataset.ok !== '1') { local.push(head + (R(en, 'visit-note').textContent || LABELS.visit)); return; }
+    if (item?.dataset.free === '1' && !ev(en, 'wish').trim()) { local.push(head + LABELS.wish); return; }
     if (item?.dataset.iso === '1' && (!/^\d{2,3}(\.\d)?$/.test(ev(en, 'weight').normalize('NFKC').trim()) || !ev(en, 'lastBlood').trim())) { local.push(head + LABELS.iso); return; }
     if (sameDay(en) === '無' || !body.clinicVisit) return;
     if (!item && !rects(en).length) local.push(head + LABELS.area);
     else if (item && !entryReady(en)) local.push(head + (item.dataset.flow === '1' ? LABELS.flow : item.dataset.needle === '1' ? (needleTotal(en) > 0 ? LABELS.needle : LABELS.needleCount) : item.dataset.cream === '1' && !ev(en, 'cream') ? LABELS.cream : item.dataset.count === '1' ? LABELS.count : LABELS.parts));
   });
-  if (needsFree() && !body.notes.trim()) local.push(LABELS.notes);
   if (!body.date || !body.time) local.push(LABELS.slot);
   if (!body.name.trim()) local.push(LABELS.name);
   if (!body.kana.trim()) local.push(LABELS.kana);
