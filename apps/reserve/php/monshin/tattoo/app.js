@@ -141,7 +141,7 @@ function entryReady(en) {
 /** 送るときの施術1つの内容 */
 function entryBody(en) {
   const item = itemOf(en);
-  const isoItem = itemOf(en)?.dataset.iso === '1';
+  const isoItem = itemOf(en)?.dataset.iso === '1' && visitOf(en) === 'first';
   const b = { kind: kindOf(en), sameDay: sameDay(en), status: ev(en, 'status'), part: isoItem || itemOf(en)?.dataset.free === '1' ? '' : ev(en, 'part'), ...(isoItem ? { weight: ev(en, 'weight'), lastBlood: ev(en, 'lastBlood') } : {}), ...(itemOf(en)?.dataset.free === '1' ? { wish: ev(en, 'wish') } : {}) };
   if (sameDay(en) !== '有') return b;
   if (!item) return { ...b, rects: rects(en), color: ev(en, 'color'), anesthesia: ev(en, 'anesthesia') };
@@ -263,7 +263,8 @@ function syncEntry(en, index, total) {
   }
   inputs(en, 'part')[0].placeholder = item ? '例：額・わき' : '例：左腕・眉';
   // イソトレチノイン：部位の代わりに体重と最後の採血の時期（院長 12/8）
-  const iso = !!item && item.dataset.iso === '1';
+  // 再診（この治療が初めてでない方）には聞かない（院長 12/9）
+  const iso = !!item && item.dataset.iso === '1' && visitOf(en) === 'first';
   // その他：ご希望の内容（必須）をその他の直下に出し、部位の欄は出さない（院長 12/8）
   const free = !!item && item.dataset.free === '1';
   R(en, 'wish-box').hidden = !free;
@@ -754,7 +755,7 @@ form.addEventListener('submit', async (event) => {
     if (sameDay(en) === '有' && body.clinicVisit === 'returning' && !ev(en, 'status')) { local.push(head + LABELS.status); return; }
     if (en.dataset.ok !== '1') { local.push(head + (R(en, 'visit-note').textContent || LABELS.visit)); return; }
     if (item?.dataset.free === '1' && !ev(en, 'wish').trim()) { local.push(head + LABELS.wish); return; }
-    if (item?.dataset.iso === '1' && (!/^\d{2,3}(\.\d)?$/.test(ev(en, 'weight').normalize('NFKC').trim()) || !ev(en, 'lastBlood').trim())) { local.push(head + LABELS.iso); return; }
+    if (item?.dataset.iso === '1' && visitOf(en) === 'first' && (!/^\d{2,3}(\.\d)?$/.test(ev(en, 'weight').normalize('NFKC').trim()) || !ev(en, 'lastBlood').trim())) { local.push(head + LABELS.iso); return; }
     if (sameDay(en) === '無' || !body.clinicVisit) return;
     if (!item && !rects(en).length) local.push(head + LABELS.area);
     else if (item && !entryReady(en)) local.push(head + (item.dataset.flow === '1' ? LABELS.flow : item.dataset.needle === '1' ? (needleTotal(en) > 0 ? LABELS.needle : LABELS.needleCount) : item.dataset.cream === '1' && !ev(en, 'cream') ? LABELS.cream : item.dataset.count === '1' ? LABELS.count : LABELS.parts));

@@ -2806,8 +2806,8 @@ final class TattooBooking
             if (!empty($item['creamAsk']) && !isset(self::YES_NO[(string) ($pick['cream'] ?? '')])) {
                 return ['ok' => false, 'error' => 'invalid', 'fields' => ['cream']];
             }
-            // イソトレチノインは体重と最後の採血の時期（院長 12/8）
-            if (!empty($item['askIso'])) {
+            // イソトレチノインは体重と最後の採血の時期（院長 12/8）。初めての方だけ（再診では聞かない。院長 12/9）
+            if (!empty($item['askIso']) && $visit === 'first') {
                 $iso = self::isoPick($in);
                 if ($iso === null) {
                     return ['ok' => false, 'error' => 'invalid', 'fields' => ['iso']];
@@ -3101,7 +3101,7 @@ final class TattooBooking
             }
             $pick['part'] = mb_substr(js_trim(normalize_width((string) ($e['part'] ?? ''))), 0, 60);
             // イソトレチノインは、当日施術の希望によらず体重と最後の採血の時期（院長 12/8）
-            if ($item !== null && !empty($item['askIso'])) {
+            if ($item !== null && !empty($item['askIso']) && $first) {
                 $iso = self::isoPick($e);
                 if ($iso === null) {
                     throw new StoreError('invalid', 'iso');

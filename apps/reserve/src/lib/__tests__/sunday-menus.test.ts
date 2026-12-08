@@ -781,7 +781,12 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const memo = await h.srv.php(`foreach (Db::i()->all('reservation') as $r) if (str_contains((string) ($r['memo'] ?? ''), 'イソトレ')) return $r['memo']; return '';`);
     expect(memo).toContain("体重：52kg");
     expect(memo).toContain("最後の採血：2026年10月頃");
-    // 当日施術なし（相談のみ）でも聞く
+    // 再診（この治療が初めてでない方）には聞かない（院長 12/9）
+    const rt = ((await slots("item=isotretinoin&visit=repeat&status=continue")).slots[day] ?? [])[0];
+    const rr = await book({ ...base, clinicVisit: "returning", status: "continue", time: rt, phone: "09071717173", email: "iso3@example.jp" });
+    expect(rr.data.fields ?? []).not.toContain("iso");
+    expect(rr.status).toBe(201);
+    // 当日施術なし（相談のみ）でも、初診なら聞く
     const consult = { ...person(day, "10:30", {}, "09071717172"), item: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "無", entries: [{ kind: "m:isotretinoin", sameDay: "無" }] };
     expect((await book(consult)).data.fields).toContain("iso");
     const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
