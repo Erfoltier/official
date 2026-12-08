@@ -43,7 +43,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261208-9';
+$v = '20261208-10';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -159,7 +159,7 @@ $v = '20261208-9';
 <?php endif; ?>
           <p class="field-note" data-r="item-note" hidden></p>
           <p class="tt-guard" data-r="item-notice" hidden></p>
-          <label class="field" data-r="wish-box" hidden><span>ご希望の内容 <em>必須</em></span><textarea name="wish" rows="8" maxlength="400" placeholder="ご希望の治療やお悩みをご記入ください。&#10;なお、保険診療のご相談（湿疹・かゆみ・盛り上がったほくろなど）は、恐れ入りますが別日の保険診療をご受診くださいますようお願いいたします。こちらのシステムではご予約をお受けできませんので、ご了承ください。"></textarea></label>
+          <label class="field" data-r="wish-box" hidden><span>ご希望の内容 <em>必須</em></span><textarea name="wish" rows="8" maxlength="400" placeholder="ご希望の治療やお悩みをご記入ください。&#10;なお、湿疹・かゆみ・水虫・稗粒腫・盛り上がったほくろなどは、恐れ入りますが別日の保険診療をご受診くださいますようお願いいたします。こちらのシステムではご予約をお受けできませんので、ご了承ください。"></textarea></label>
           <!-- 日曜メニュー限定日は決まったメニューだけ受ける。メニューにない希望の案内は出さない（院長 12/8）。その他を受け付けるときだけ、その他へ案内 -->
 <?php if (array_filter($items, fn($x) => !empty($x['freeText'])) !== []): ?>
           <p class="field-note tt-other-note">メニューにないご希望（たるみ治療など、治療機器が決まっていない方）は「その他」を選び、ご希望の内容をお書きください。</p>
