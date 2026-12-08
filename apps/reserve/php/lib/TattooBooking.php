@@ -2093,7 +2093,44 @@ final class TattooBooking
             }
         }
         ksort($best);
-        return array_values($best);
+        return self::thin($date, $windows, array_values($best), $segsOf);
+    }
+
+    /** 来院の時刻の候補どうしは、この分より近ければ1つにする（17:40 と 17:50 のように並べない。院長 12/9） */
+    public const MIN_APART = 15;
+
+    /**
+     * 近すぎる時刻（MIN_APART 分未満）を1つにする。残すのは、前後の予約にくっつく端の多いほう（半端な空きを作らない）、同じなら早いほう
+     */
+    private static function thin(string $date, array $windows, array $list, callable $segsOf): array
+    {
+        $busy = [];
+        $score = function ($c) use (&$busy, $date, $windows, $segsOf): int {
+            $n = 0;
+            foreach ($segsOf($c) as [$l, $a, $b]) {
+                $busy[$l] ??= self::laneBusy($date, $l);
+                foreach (self::gaps($windows, $busy[$l]) as [$gs, $ge]) {
+                    if ($a >= $gs && $b <= $ge) {
+                        $n += (int) ($a === $gs) + (int) ($b === $ge);
+                    }
+                }
+            }
+            return $n;
+        };
+        $min = fn($c) => (int) substr($c[0], 0, 2) * 60 + (int) substr($c[0], 3, 2);
+        usort($list, fn($x, $y) => strcmp($x[0], $y[0]));
+        $out = [];
+        foreach ($list as $c) {
+            $k = count($out) - 1;
+            if ($k >= 0 && $min($c) - $min($out[$k]) < self::MIN_APART) {
+                if ($score($c) > $score($out[$k])) {
+                    $out[$k] = $c;
+                }
+                continue;
+            }
+            $out[] = $c;
+        }
+        return $out;
     }
 
     private static function tidy(string $date, array $windows, array $cands, callable $segsOf, array $forced = []): array
@@ -2167,7 +2204,7 @@ final class TattooBooking
         // 機器が空いたすぐ後の時刻を足して、時刻順に
         $all = [...$clean, ...array_values(array_filter($keep, fn($c) => !in_array($c[0], array_column($clean, 0), true)))];
         usort($all, fn($x, $y) => strcmp($x[0], $y[0]));
-        return $all;
+        return self::thin($date, $windows, $all, $segsOf);
     }
 
     /**

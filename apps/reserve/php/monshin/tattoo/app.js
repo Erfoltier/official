@@ -1,6 +1,8 @@
 // 日曜の Web 予約ページ。希望施術（タトゥー・アートメイク除去、院が許可した日曜メニュー）を1つ以上選び、
 // 当院の初診・再診と施術ごとの当日施術のご希望から、選べる日と来院の時刻を読み、予約する（院長 11/20：複数の施術・相談のみ）
 const form = document.querySelector('#tt-form');
+// 水曜・祝日のページでは「日曜日の」を付けない（院長 12/9）
+const dayWord = form?.dataset.weekday ? '' : '日曜日の';
 // ご相談・部位の記入から、保険診療などの案内をその場で出す（院長 11/28。言葉と文は php/lib/InsuranceGuard.php）
 try {
   window.insuranceGuard?.attach(JSON.parse(document.querySelector('#guard-rules')?.textContent || '[]'), () => [...form.querySelectorAll('textarea[name="notes"], input[name="part"], input[name^="part__"], textarea[name^="wish"]')], document.querySelector('#guard-box'), form);
@@ -180,11 +182,11 @@ function syncEntry(en, index, total) {
   let ok = true;
   if (sd === '有' && visit === 'first' && !firstOk) {
     note.textContent = cv === 'initial'
-      ? 'この施術の日曜日のご予約は、当院の美容皮膚科を受診したことのある方のみ承っております'
-      : 'この施術の日曜日のご予約は、継続・コース消化・モニターの方のみ承っております';
+      ? `この施術の${dayWord}ご予約は、当院の美容皮膚科を受診したことのある方のみ承っております`
+      : `この施術の${dayWord}ご予約は、継続・コース消化・モニターの方のみ承っております`;
     ok = false;
   } else if (sd === '有' && visit === 'repeat' && !repeatOk) {
-    note.textContent = 'この施術の日曜日のご予約は、はじめての方のみ承っております';
+    note.textContent = `この施術の${dayWord}ご予約は、はじめての方のみ承っております`;
     ok = false;
   } else if (sd === '有' && visit === 'first' && isRemoval(en)) {
     note.textContent = 'はじめての方は、照射の前にご説明（10分）があります';
@@ -470,7 +472,7 @@ const LABELS = {
   iso: '体重（数字）と最後の採血の時期を入力してください',
   kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください', sameDay: '施術ごとに当日施術のご希望（有・無）を選んでください', entries: 'ご希望の施術を選び直してください',
-  phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: '同意事項（ご来院前のお願い・日曜日のご来院について・料金規定）のすべてにチェックを入れてください', email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
+  phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: `同意事項（ご来院前のお願い・${dayWord ? '日曜日のご来院について・' : ''}料金規定）のすべてにチェックを入れてください`, email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
 };
 
 form.addEventListener('input', (e) => { if (!['time', 'name', 'kana', 'birthDate', 'phone', 'email', 'notes', 'agreeBefore', 'agreeVisit', 'agreeCancel', 'agreeAll'].includes(e.target.name)) syncInputs(); });
@@ -501,7 +503,7 @@ const showGate = (mode) => {
   gate.hidden = mode === '';
   if (mode === 'open') {
     document.querySelector('#gate-title').textContent = 'LINE で開いてください';
-    document.querySelector('#gate-text').textContent = 'ご予約確定のご連絡や、ご予約の変更・キャンセルを LINE で行うため、日曜日のご予約は LINE からお願いしております。下のボタンから LINE で開き、当院の LINE 公式アカウントを友だち追加してください。';
+    document.querySelector('#gate-text').textContent = `ご予約確定のご連絡や、ご予約の変更・キャンセルを LINE で行うため、${dayWord}ご予約は LINE からお願いしております。下のボタンから LINE で開き、当院の LINE 公式アカウントを友だち追加してください。`;
     document.querySelector('#gate-add').hidden = true;
     document.querySelector('#gate-again').hidden = true;
     document.querySelector('#gate-open').hidden = false;
@@ -837,7 +839,7 @@ form.addEventListener('submit', async (event) => {
     } else if (data.error === 'friend_required') {
       showErrors(['当院の LINE 公式アカウントの友だち追加をお願いします。追加してから、もう一度「この内容で予約する」を押してください']);
     } else if (data.error === 'line_required') {
-      showErrors(['日曜日のご予約は LINE からお願いしております。LINE で開き直してください']);
+      showErrors([`${dayWord}ご予約は LINE からお願いしております。LINE で開き直してください`]);
     } else if (data.error === 'line_auth') {
       showErrors(['LINE の確認ができませんでした。お手数ですが、LINE で開き直してください']);
     } else if (data.error === 'closed') {

@@ -1007,8 +1007,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const rs = (await c.get(`/day?date=${day}`)).reservations;
     expect(rs.find((r: any) => r.laneId === "lane-4")).toMatchObject({ menuIds: ["menu-s0000B6B52"] });
     expect(rs.find((r: any) => r.laneId === MAIN).memo).toContain("モニター");
-    // 継続の方は撮影なし（メインの空き 10:00〜10:15 は20分未満なので、どこに入れてもよい）
-    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:05", "10:25"]);
+    // 継続の方は撮影なし（メインの空き 10:00〜10:15 は20分未満。5分違いの時刻は並べず早いほう。院長 12/9）
+    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:25"]);
     // 4番が予約不可（埋まっている）なら1番で
     const p = await c.post("/patients", { name: "院内 太郎", kana: "インナイ タロウ", birthDate: "1980-01-01" });
     await c.post("/reservations", { patientId: p.id, laneId: "lane-4", menuIds: [CONSULT], startAt: toIso(day, 615), endAt: toIso(day, 720) });
@@ -1019,7 +1019,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     // タトゥー除去はネオボ（顔だけ）を使わないので、モニターでも撮影の枠は取らない（院長 11/20）
     const t = await slots(`area=5&visit=repeat&status=monitor`);
     expect(t.duration).toBe("約5分（照射）");
-    expect(t.slots[day]).toEqual(["10:00", "10:10", "10:35"]);
+    expect(t.slots[day]).toEqual(["10:00", "10:35"]); // 10分違いは並べない（院長 12/9）
     expect((await book({ ...person(day, "10:00", { item: "", kind: "tattoo", visit: "", clinicVisit: "returning", status: "monitor", rects: [[1, 5]] }, "09040000003") })).status).toBe(201);
     expect(await lanesOn(c, day, "lane-4")).toEqual([[toIso(day, 600), toIso(day, 615)], [toIso(day, 615), toIso(day, 720)]]);
     expect((await c.get(`/day?date=${day}`)).reservations.find((r: any) => r.memo.startsWith("タトゥー除去")).memo).toContain("モニター");
@@ -1032,13 +1032,13 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     // メインの空き：10:00〜10:15（15分）、10:30〜10:55（25分）、11:10〜12:00
     await at(615, 630);
     await at(655, 670);
-    // 再診10分：15分の空きは自由に（10:00・10:05）。25分の空きは前後どちらでも15分残る（10:30・10:45）
-    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:05", "10:30", "10:45", "11:10"]);
+    // 再診10分：15分の空きは自由に（ただし5分違いは並べず 10:00 だけ。院長 12/9）。25分の空きは前後どちらでも15分残る（10:30・10:45）
+    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:30", "10:45", "11:10"]);
     // 初診20分：25分の空きに入れると5分の半端が残るが、前後に予約があって医師がどのみち院内にいる時間（10:15〜11:10）の中なので出す（院長 11/28）
-    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30", "10:35", "11:10"]);
-    // 11:40〜12:00 も埋まると、11:10〜11:40 の空きも医師がいる時間の中：空きの最初（11:10）と最後（11:20）
+    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30", "11:10"]); // 5分違いの 10:35 は並べない（院長 12/9）
+    // 11:40〜12:00 も埋まると、11:10〜11:40 の空きも医師がいる時間の中：空きの最初（11:10）。10分違いの最後（11:20）は並べない（院長 12/9）
     await at(700, 720);
-    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30", "10:35", "11:10", "11:20"]);
+    expect((await slots("item=botox01&visit=first")).slots[day]).toEqual(["10:30", "11:10"]);
   });
 
   it("医師がいる時間（最初〜最後の予約）の外に半端な隙間を残す時刻は、今までどおり出さない", async () => {
