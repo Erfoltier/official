@@ -575,7 +575,9 @@ final class TattooBooking
                     'firstMinutes' => 15, 'firstLaneIds' => ['lane-main'], 'firstMenuId' => $menuByName('ピーリング【初診】') ?: (($byId['salicylic'] ?? $it)['firstMenuId'] ?? ''),
                     'repeatMinutes' => 20, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $menuByName('アマルフィーピール') ?: (($byId['salicylic'] ?? $it)['repeatMenuId'] ?? ''), 'machine' => '', 'note' => ''];
             }
-            if ($id === 'tapink') {
+            if ($id === 'hokuro') {
+                $it['notice'] = self::HOKURO_NOTICE;
+            } elseif ($id === 'tapink') {
                 $it['name'] = '美白のスタンプ注射';
             } elseif ($id === 'sunekos') {
                 $it['name'] = 'スネコスパフォルマ';
@@ -613,6 +615,12 @@ final class TattooBooking
         // 並び：多汗症ボトックスはボトックスのすぐ下、ミケランジェロは Fat X のすぐ下（院長 12/8）
         return self::placeAfter($out, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx'], fn($x) => $x['id']);
     }
+
+    /** その他でこれが書かれていたら予約しない（保険診療・保険適用の可能性。院長 12/8） */
+    public const GUARD_STOP = ['insurance', 'acne', 'maybe'];
+
+    /** ほくろ除去を選んだときに出す（院長 12/8） */
+    public const HOKURO_NOTICE = '盛り上がった・大きなほくろは保険診療の方をご受診ください。';
 
     /** 載せないメニュー（院長 12/8） */
     public const NOT_LISTED = ['tranestamp', 'miraclel'];
@@ -1183,6 +1191,7 @@ final class TattooBooking
                     'creamAsk' => !empty($it['creamAsk']),
                     'freeText' => !empty($it['freeText']),
                     'creamWait' => !empty($it['creamWait']),
+                    'notice' => (string) ($it['notice'] ?? ''),
                 ];
             }
         }
@@ -1355,6 +1364,8 @@ final class TattooBooking
             }
             $row['machine'] = mb_substr(js_trim((string) ($it['machine'] ?? '')), 0, 30);
             $row['note'] = mb_substr(js_trim(normalize_width((string) ($it['note'] ?? ''))), 0, 200);
+            // 選んだときに出す注意（ほくろ除去：盛り上がった・大きなほくろは保険診療へ。院長 12/8）
+            $row['notice'] = mb_substr(js_trim(normalize_width((string) ($it['notice'] ?? ''))), 0, 200);
             $row['category'] = mb_substr(js_trim(normalize_width((string) ($it['category'] ?? ''))), 0, 20);
             // モニターのときネオボ撮影の枠を取るか（顔のメニュー）。針脱毛の料金の概算を出すか（本数で決まるメニューだけ）
             $row['neobo'] = self::face([...$it, 'id' => $id]);
@@ -2485,6 +2496,12 @@ final class TattooBooking
         ];
         // ご相談に保険診療の内容・保険適用の可能性・子連れの質問があれば、確定の連絡に案内を足し、予約メモに印を残す（院長 11/28）
         $f['guard'] = InsuranceGuard::check($f['notes'] . "\n" . $f['part']);
+        // その他（自由記載）に保険診療の内容・保険適用の可能性（盛り上がったほくろなど）が書かれていたら予約しない（院長 12/8）
+        $freeIds = array_column(array_filter($s['items'], fn($x) => !empty($x['freeText'])), 'id');
+        $kinds = [(string) ($in['item'] ?? ''), ...array_map(fn($e) => str_starts_with((string) ($e['kind'] ?? ''), 'm:') ? substr((string) $e['kind'], 2) : '', is_array($in['entries'] ?? null) ? array_filter($in['entries'], 'is_array') : [])];
+        if (array_intersect($kinds, $freeIds) !== [] && array_intersect($f['guard'], self::GUARD_STOP) !== []) {
+            return ['ok' => false, 'error' => 'insurance'];
+        }
         // 日曜メニュー（タトゥー以外）を選んだとき
         $item = is_string($in['item'] ?? null) && $in['item'] !== '' ? self::item($in['item'], $s) : null;
         if (is_string($in['item'] ?? null) && $in['item'] !== '' && $item === null) {

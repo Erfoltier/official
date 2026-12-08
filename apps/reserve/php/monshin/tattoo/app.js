@@ -199,6 +199,12 @@ function syncEntry(en, index, total) {
   const itemNote = R(en, 'item-note');
   itemNote.textContent = item && item.dataset.note ? `ご来院前のお願い：${item.dataset.note}` : '';
   itemNote.hidden = itemNote.textContent === '';
+  // 選んだときの注意（ほくろ除去：盛り上がった・大きなほくろは保険診療へ。院長 12/8）
+  const itemNotice = R(en, 'item-notice');
+  if (itemNotice) {
+    itemNotice.textContent = item?.dataset.notice || '';
+    itemNotice.hidden = itemNotice.textContent === '';
+  }
   // 当日施術なし（相談のみ）なら、施術の細かい内容は聞かない
   const opts = R(en, 'options');
   opts.hidden = sd !== '有';
@@ -778,6 +784,8 @@ form.addEventListener('submit', async (event) => {
       showErrors((data.fields || []).map((f) => LABELS[f]).filter(Boolean), '入力されていない必須項目があります');
     } else if (data.error === 'rate_limited') {
       showErrors(['送信が続いたため、しばらく受け付けられません。時間をおいてお試しください']);
+    } else if (data.error === 'insurance') {
+      showErrors(['ご相談の内容が保険診療にあたる可能性があるため、このご予約はお受けできません。保険診療（予約不可、当日受付順）をご受診ください。ご不明な点は当院の LINE にお送りください']);
     } else if (data.error === 'contact_us') {
       showErrors(['ご予約を受け付けられませんでした。お手数ですが、当院の LINE からご連絡ください']);
     } else if (data.error === 'friend_required') {

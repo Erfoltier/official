@@ -676,6 +676,10 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const ret = { ...base, clinicVisit: "returning", phone: "09032323232", email: "o2@example.jp", notes: "ほうれい線" };
     expect((await book({ ...ret, status: "continue", time: "10:20" })).status).toBe(422);
     expect((await book({ ...ret, status: "new", time: "10:20" })).status).toBe(201);
+    // ご希望の内容に保険診療・保険適用の可能性（盛り上がったほくろなど）があれば予約しない（院長 12/8）
+    const ins = await book({ ...ret, status: "new", time: "10:40", phone: "09033333333", email: "o3@example.jp", notes: "盛り上がったほくろを取りたい" });
+    expect(ins.data.error).toBe("insurance");
+    expect((await book({ ...ret, status: "new", time: "10:40", phone: "09033333334", email: "o4@example.jp", notes: "かゆみがある" })).data.error).toBe("insurance");
     // オフ（見本のまま）なら予約ページに出ず、案内は LINE のまま
     await c.patch("/clinic", { sundayMenus: [botox, other] });
     const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
@@ -694,7 +698,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
         'mon' => [$p['spotmonitor']['flow'], $p['spotmonitor']['firstMinutes'], $p['spotmonitor']['firstLaneIds'], $p['spotmonitor']['repeatLaneIds'] === ['lane-1', 'lane-3'], $p['spotmonitor']['machine']],
         'end' => [$p['spotmonitorend']['firstLaneIds'], $p['spotmonitorend']['repeatMinutes'], $p['spotmonitorend']['repeatLaneIds'], $p['spotmonitorend']['flow']],
         'trane' => isset($p['tranestamp']) || isset($p['miraclel']), 'same' => count($again) === count($p),
-        'ids' => array_column(TattooBooking::presets(), 'id'),
+        'ids' => array_column(TattooBooking::presets(), 'id'), 'hokuro' => $p['hokuro']['notice'],
         'ord' => TattooBooking::order1208(['botox', 'sunekos', 'fatx', 'miraclel', 'hyperhidrosis', 'tranestamp', 'tcapeel', 'amalfi', 'juveacell', 'spotmonitor']),
         'peel' => array_values(array_map(fn($x) => $x['name'], array_filter(TattooBooking::presets(), fn($x) => $x['category'] === 'ピーリング')))];
     `);
@@ -705,6 +709,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(out.mon).toEqual([true, 20, ["lane-main"], true, "インナーフィル"]);
     expect(out.end).toEqual([[], 15, ["lane-main"], false]);
     expect(out.trane).toBe(false); // トラネキサム酸スタンプ・ミラクルLは載せない
+    expect(out.hokuro).toBe("盛り上がった・大きなほくろは保険診療の方をご受診ください。");
     const at = (id: string) => out.ids.indexOf(id);
     expect([at("hyperhidrosis") - at("botox"), at("michelangelo") - at("fatx")]).toEqual([1, 1]);
     // 注射・注入は院長の順（12/8）、一覧にない Fat X・ミケランジェロ・ピンクグローはその後ろ
