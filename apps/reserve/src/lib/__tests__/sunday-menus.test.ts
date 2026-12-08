@@ -693,7 +693,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
         'mich' => [$p['michelangelo']['firstMinutes'], $p['michelangelo']['repeatMinutes'], $p['michelangelo']['firstMenuId'] === $p['fatx']['firstMenuId'], $p['michelangelo']['repeatMenuId'] === $p['fatx']['repeatMenuId']],
         'mon' => [$p['spotmonitor']['flow'], $p['spotmonitor']['firstMinutes'], $p['spotmonitor']['firstLaneIds'], $p['spotmonitor']['repeatLaneIds'] === $p['tranestamp']['repeatLaneIds'], $p['spotmonitor']['machine']],
         'end' => [$p['spotmonitorend']['firstLaneIds'], $p['spotmonitorend']['repeatMinutes'], $p['spotmonitorend']['repeatLaneIds'], $p['spotmonitorend']['flow']],
-        'trane' => $p['tranestamp']['enabled'], 'same' => count($again) === count($p)];
+        'trane' => $p['tranestamp']['enabled'], 'same' => count($again) === count($p),
+        'peel' => array_values(array_map(fn($x) => $x['name'], array_filter(TattooBooking::presets(), fn($x) => $x['category'] === 'ピーリング')))];
     `);
     expect(out.names).toEqual(["美白のスタンプ注射", "スネコスパフォルマ", "ジュブアセル（看護師施術）", "ジュブアセル（医師施術）", "ミケランジェロ（脂肪溶解注射）", "シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）", "首のしわ（ヒアルロン酸か肌育注射）"]);
     expect(out.neck).toEqual([20, ["lane-main"], 20, ["lane-main"]]);
@@ -703,6 +704,9 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(out.end).toEqual([[], 15, ["lane-main"], false]);
     expect(out.trane).toBe(false);
     expect(out.same).toBe(true);
+    // TCAピーリングはなし、ピーリングの一番上は アマルフィー＋サリチル酸ピーリング
+    expect(out.peel[0]).toBe("アマルフィー＋サリチル酸ピーリング");
+    expect(out.peel).not.toContain("TCAピーリング");
   });
 
   it("ルビーフラクショナル：ピコ（2番ベッドの機械）。初診は看護師で30分、再診15分、モニターは4番で写真10分の後、麻酔クリームの希望は塗って40〜60分後に照射。Fat X・ミケランジェロは初診20分（院長 12/8）", async () => {

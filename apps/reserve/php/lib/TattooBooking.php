@@ -540,6 +540,7 @@ final class TattooBooking
      * - シミ・くすみ・肝斑の集中治療モニター：初診 メイン20分、再診は残りのスタンプ注射（トラネキサム酸スタンプと同じ：ネオボ・麻酔・看護師施術）。
      *   モニター終了後の経過診察はメイン医師15分（別のメニュー）
      * - トラネキサム酸スタンプ注射は患者の選択肢に出さない（オフのまま）
+     * - TCAピーリングはなし。ピーリングの一番上は アマルフィー＋サリチル酸ピーリング（初診 メイン15分、再診 看護師20分）
      */
     public static function menus1208(array $items): array
     {
@@ -549,6 +550,7 @@ final class TattooBooking
         $out = [];
         // ルビーフラクショナルは、すでにあれば（院長が直したものも）そのまま。なければ集中治療モニターの後に足す
         $rubyDone = false;
+        $amalfiDone = false;
         $menuByName = function (string $name) {
             foreach (Db::i()->all('menu') as $x) {
                 if (empty($x['deleted']) && ($x['name'] ?? '') === $name) {
@@ -561,6 +563,17 @@ final class TattooBooking
             $id = $it['id'];
             if (in_array($id, ['juveacelldr', 'michelangelo', 'spotmonitorend'], true) || ($id === 'rubyfrac' && $rubyDone)) {
                 continue; // 下で作り直す
+            }
+            // TCAピーリングはなし（院長 12/8）
+            if ($id === 'tcapeel') {
+                continue;
+            }
+            // ピーリングの一番上は アマルフィー＋サリチル酸ピーリング（院長 12/8）。すでにあればそのまま
+            if (!isset($byId['amalfisal']) && !$amalfiDone && ($it['category'] ?? '') === 'ピーリング') {
+                $amalfiDone = true;
+                $out[] = [...($byId['salicylic'] ?? $it), 'id' => 'amalfisal', 'name' => 'アマルフィー＋サリチル酸ピーリング', 'enabled' => false, 'category' => 'ピーリング',
+                    'firstMinutes' => 15, 'firstLaneIds' => ['lane-main'], 'firstMenuId' => $menuByName('ピーリング【初診】') ?: (($byId['salicylic'] ?? $it)['firstMenuId'] ?? ''),
+                    'repeatMinutes' => 20, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $menuByName('アマルフィーピール') ?: (($byId['salicylic'] ?? $it)['repeatMenuId'] ?? ''), 'machine' => '', 'note' => ''];
             }
             if ($id === 'tapink') {
                 $it['name'] = '美白のスタンプ注射';
