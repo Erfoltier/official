@@ -422,6 +422,12 @@ try {
         $s = $me();
         Http::json(Store::createPatient(Schema::createPatient(Http::readJson(65_536)), $actor($s)), 201);
     }
+    // 写真を撮った日の数で患者を探す（多い順）。months=0 は全期間
+    if ($route === 'GET patients/photo-days') {
+        $me();
+        $num = fn(?string $v, int $def) => $v === null ? $def : (preg_match('/^\d{1,4}$/', $v) ? (int) $v : throw new InputError());
+        Http::json(['items' => Store::patientsByPhotoDays(V::int($num($q('min'), 1), 1, 9999), V::int($num($q('months'), 0), 0, 600))]);
+    }
     if ($route === 'GET patients/merge') {
         $manager();
         Http::json(Store::previewMerge(V::id($q('keep')), V::id($q('dup'))));

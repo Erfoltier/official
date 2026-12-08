@@ -1462,3 +1462,20 @@ details:not([open]) > summary.histTitle {
   border-radius: 8px;
   scroll-margin-top: 16px;
 }
+
+/* 写真を撮った日の数で探す */
+.photoSearch {
+  margin: 8px 0 4px;
+}
+.photoForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 14px;
+}
+.photoDays {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

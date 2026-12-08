@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Patient } from "@/lib/domain/types";
-import { ApiError, createPatient, searchPatients } from "@/components/calendar/api";
+import { ApiError, createPatient, fetchPatientsByPhotoDays, searchPatients, type PhotoDaysItem } from "@/components/calendar/api";
 import styles from "./patients.module.css";
 import { patientPath } from "@/lib/paths";
 
@@ -17,6 +17,24 @@ export function PatientsApp() {
   const [draft, setDraft] = useState<{ name: string; kana: string; birthDate: string; phone: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** 写真を撮った日の数で探す（開いているときだけ）。期間は全期間か直近○か月 */
+  const [photo, setPhoto] = useState<{ min: string; all: boolean; months: string } | null>(null);
+  const [photoItems, setPhotoItems] = useState<PhotoDaysItem[] | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoMin = Number(photo?.min);
+  const photoMonths = Number(photo?.months);
+  const photoValid = !!photo && Number.isInteger(photoMin) && photoMin >= 1 && (photo.all || (Number.isInteger(photoMonths) && photoMonths >= 1 && photoMonths <= 600));
+  const runPhoto = async () => {
+    if (!photo || !photoValid) return;
+    setPhotoBusy(true);
+    try {
+      setPhotoItems(await fetchPatientsByPhotoDays(photoMin, photo.all ? 0 : photoMonths));
+    } catch {
+      setPhotoItems([]);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const register = async () => {
     if (!draft || !draft.name.trim()) return;
@@ -110,6 +128,74 @@ export function PatientsApp() {
         aria-label="患者を検索"
         autoFocus
       />
+      <div className={styles.photoSearch}>
+        {photo ? (
+          <form
+            className={styles.photoForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runPhoto();
+            }}
+          >
+            <span>写真を撮った日が</span>
+            <input className={styles.input} style={{ width: "5em" }} type="number" min={1} inputMode="numeric" value={photo.min} onChange={(e) => setPhoto({ ...photo, min: e.target.value })} aria-label="写真を撮った日の数" />
+            <span>日以上</span>
+            <select className={styles.input} style={{ width: "auto" }} value={photo.all ? "all" : "recent"} onChange={(e) => setPhoto({ ...photo, all: e.target.value === "all" })} aria-label="期間">
+              <option value="all">全期間</option>
+              <option value="recent">直近</option>
+            </select>
+            {!photo.all && (
+              <>
+                <input className={styles.input} style={{ width: "5em" }} type="number" min={1} max={600} inputMode="numeric" value={photo.months} onChange={(e) => setPhoto({ ...photo, months: e.target.value })} aria-label="直近の月数" />
+                <span>か月</span>
+              </>
+            )}
+            <button type="submit" className={styles.primary} disabled={!photoValid || photoBusy}>
+              {photoBusy ? "探しています…" : "探す"}
+            </button>
+            <button
+              type="button"
+              className={styles.btn}
+              onClick={() => {
+                setPhoto(null);
+                setPhotoItems(null);
+              }}
+            >
+              閉じる
+            </button>
+          </form>
+        ) : (
+          <button type="button" className={styles.btn} onClick={() => setPhoto({ min: "3", all: true, months: "12" })}>
+            写真を撮った日の数で探す
+          </button>
+        )}
+      </div>
+      {photoItems ? (
+        <>
+          <p className={styles.muted}>
+            写真を撮った日が{photoMin}日以上の患者（{photo?.all ? "全期間" : `直近${photoMonths}か月`}・多い順・{photoItems.length}人）。同じ日に何枚撮っても1日と数えます
+          </p>
+          <ul className={styles.list}>
+            {photoItems.map(({ patient: p, days, firstDate, lastDate }) => (
+              <li key={p.id}>
+                <Link href={patientPath(p.id)}>
+                  <span className={styles.listName}>
+                    {p.caution && <span className={styles.caution}>!</span>}
+                    {p.name}
+                  </span>
+                  <span className={styles.muted}>{p.kana}</span>
+                  <span className={styles.photoDays}>{days}日</span>
+                  <span className={styles.muted}>
+                    {firstDate.replace(/-/g, "/")}〜{lastDate.replace(/-/g, "/")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {photoItems.length === 0 && <li className={styles.muted}>該当する患者がいません</li>}
+          </ul>
+        </>
+      ) : (
+      <>
       <p className={styles.muted}>{query ? "検索結果" : "最近登録・更新した患者"}</p>
       <ul className={styles.list}>
         {items?.map((p) => (
@@ -133,6 +219,8 @@ export function PatientsApp() {
         ))}
         {items && items.length === 0 && <li className={styles.muted}>該当する患者がいません</li>}
       </ul>
+      </>
+      )}
     </div>
   );
 }

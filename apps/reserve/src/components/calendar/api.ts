@@ -307,6 +307,20 @@ export async function searchPatients(q: string, signal?: AbortSignal): Promise<P
   return r.items;
 }
 
+export interface PhotoDaysItem {
+  patient: Patient;
+  /** 写真を撮った日の数（同じ日に何枚撮っても1日） */
+  days: number;
+  firstDate: string;
+  lastDate: string;
+}
+
+/** 写真を撮った日が min 日以上の患者（多い順）。months=0 は全期間、1 以上は直近 months か月 */
+export async function fetchPatientsByPhotoDays(min: number, months: number, signal?: AbortSignal): Promise<PhotoDaysItem[]> {
+  const r = await call<{ items: PhotoDaysItem[] }>(`/api/v1/patients/photo-days?min=${min}&months=${months}`, { signal });
+  return r.items;
+}
+
 export function createPatient(body: {
   name: string;
   kana?: string;

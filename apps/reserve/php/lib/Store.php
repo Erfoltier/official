@@ -2398,6 +2398,40 @@ final class Store
         return "file.{$ext}";
     }
 
+    /**
+     * 写真（画像）を撮った日の数が $min 日以上の患者を、多い順に返す（院長 12/8）。
+     * 同じ日に何枚撮っても1日。院のパソコンで保存した写真も、ネオボワールなど機器から届いた写真も数える（削除した写真は数えない）。
+     * $months が 1 以上なら、今日から $months か月前の日以降に撮った日だけを数える
+     */
+    public static function patientsByPhotoDays(int $min, int $months = 0, int $limit = 500): array
+    {
+        $since = $months > 0 ? (new DateTimeImmutable(now_in_clinic()['date'] . 'T00:00:00+09:00'))->modify("-{$months} month")->format('Y-m-d') : '';
+        $days = [];
+        foreach (Db::i()->all('file') as $f) {
+            if (($f['kind'] ?? '') !== 'image' || !empty($f['deleted']) || !empty($f['purged'])) {
+                continue;
+            }
+            $d = (string) ($f['date'] ?? '');
+            if (!is_date_string($d) || ($since !== '' && $d < $since)) {
+                continue;
+            }
+            $days[(string) $f['patientId']][$d] = true;
+        }
+        $patients = self::patients();
+        $out = [];
+        foreach ($days as $pid => $set) {
+            $p = $patients[$pid] ?? null;
+            if (!$p || !empty($p['deleted']) || count($set) < $min) {
+                continue;
+            }
+            $dates = array_keys($set);
+            sort($dates);
+            $out[] = ['patient' => $p, 'days' => count($dates), 'firstDate' => $dates[0], 'lastDate' => end($dates)];
+        }
+        usort($out, fn($a, $b) => $b['days'] <=> $a['days'] ?: strcmp($b['lastDate'], $a['lastDate']));
+        return array_slice($out, 0, $limit);
+    }
+
     public static function listFiles(string $patientId, ?string $date = null): array
     {
         $out = array_values(array_filter(
