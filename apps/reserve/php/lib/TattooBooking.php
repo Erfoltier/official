@@ -624,8 +624,23 @@ final class TattooBooking
     public static function order1208(array $order): array
     {
         $order = array_values(array_filter($order, fn($k) => !in_array($k, self::NOT_LISTED, true) && $k !== 'tcapeel'));
-        return self::placeAfter($order, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx', 'juveacelldr' => 'juveacell', 'rubyfrac' => 'spotmonitor', 'spotmonitorend' => 'rubyfrac', 'amalfisal' => '@peel'], fn($x) => $x);
+        $order = self::placeAfter($order, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx', 'rubyfrac' => 'spotmonitor', 'spotmonitorend' => 'rubyfrac', 'amalfisal' => '@peel'], fn($x) => $x);
+        // 注射・注入は院長の決めた順（12/8）。院長の一覧にないもの（Fat X・ミケランジェロ・ピンクグロー）はその後ろ
+        $seq = [...self::INJECTION_ORDER, 'fatx', 'michelangelo', 'pinkglow'];
+        $at = null;
+        foreach ($order as $i => $k) {
+            if (in_array($k, $seq, true)) {
+                $at ??= $i;
+            }
+        }
+        $rest = array_values(array_filter($order, fn($k) => !in_array($k, $seq, true)));
+        $at = $at === null ? count($rest) : count(array_filter(array_slice($order, 0, $at), fn($k) => !in_array($k, $seq, true)));
+        array_splice($rest, $at, 0, $seq);
+        return $rest;
     }
+
+    /** 注射・注入の並び（院長 12/8） */
+    public const INJECTION_ORDER = ['tapink', 'fillroad', 'sunekos', 're2o', 'juveacelldr', 'juveacell', 'botox', 'hyperhidrosis', 'babycollagen', 'hyaluronic', 'juvelook'];
 
     /** $list の中で、$moves の各キーを値のすぐ下へ動かす（なければその位置に足す。'@peel' はピーリングの先頭＝アマルフィーの前） */
     private static function placeAfter(array $list, array $moves, callable $key): array
