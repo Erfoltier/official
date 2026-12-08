@@ -178,7 +178,8 @@ export function PatientsApp() {
           <ul className={styles.list}>
             {photoItems.map(({ patient: p, days, firstDate, lastDate }) => (
               <li key={p.id}>
-                <Link href={patientPath(p.id)}>
+                {/* 絞り込んだ一覧を残したまま見比べられるよう、患者は新しいタブで開く */}
+                <Link href={patientPath(p.id)} target="_blank" rel="noopener">
                   <span className={styles.listName}>
                     {p.caution && <span className={styles.caution}>!</span>}
                     {p.name}
