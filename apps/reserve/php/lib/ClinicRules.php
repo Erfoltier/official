@@ -132,11 +132,14 @@ final class ClinicRules
         foreach ($s['items'] as $it) {
             $sunday[] = [$it['name'], !empty($it['enabled']) ? 'オン' : 'オフ', (string) ($it['machine'] ?? ''), implode('・', $it['firstLaneIds'] ?? []), (string) ($it['firstMinutes'] ?? ''), implode('・', $it['repeatLaneIds'] ?? []), (string) ($it['repeatMinutes'] ?: '部位・本数で決まる'), (string) ($it['note'] ?? '')];
         }
+        $chart = TattooBooking::menuChart($s);
         $json = fn(string $f) => json_decode((string) file_get_contents(__DIR__ . '/rules/' . $f), true) ?: [];
         return [
             ['name' => 'LANE RESERVE｜予約のルール', 'rows' => $rules],
             ['name' => 'LANE RESERVE｜機器とレーン', 'rows' => [...$machines, [''], ...$lanes, [''], ['1番・3番の入れ替え：どちらでもよい予約は同じ時刻のまま入れ替えてよい']]],
             ['name' => 'LANE RESERVE｜日曜メニュー', 'rows' => $sunday],
+            ['name' => 'LANE RESERVE｜メニュー別の枠とレーン', 'rows' => $chart[0]],
+            ['name' => 'LANE RESERVE｜メニュー別の時間の流れ', 'rows' => $chart[1]],
             ['name' => 'LANE RESERVE｜メニュー照合', 'rows' => $json('menu-map.json')],
             ['name' => 'LANE RESERVE｜LINE対応マニュアル', 'rows' => $json('line-manual.json')],
         ];

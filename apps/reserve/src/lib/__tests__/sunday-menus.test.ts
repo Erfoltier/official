@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- テストでは応答の JSON をそのまま調べる */
+import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { addDays, nowInClinic, toIso } from "@/lib/domain/time";
 import { withPhp } from "./php/server";
@@ -779,11 +780,16 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(res.status).toBe(200);
     const body = (res as any).data ?? (await (res as any).json?.());
     const names = body.sheets.map((x: any) => x.name);
-    expect(names).toEqual(["LANE RESERVE｜予約のルール", "LANE RESERVE｜機器とレーン", "LANE RESERVE｜日曜メニュー", "LANE RESERVE｜メニュー照合", "LANE RESERVE｜LINE対応マニュアル"]);
+    expect(names).toEqual(["LANE RESERVE｜予約のルール", "LANE RESERVE｜機器とレーン", "LANE RESERVE｜日曜メニュー", "LANE RESERVE｜メニュー別の枠とレーン", "LANE RESERVE｜メニュー別の時間の流れ", "LANE RESERVE｜メニュー照合", "LANE RESERVE｜LINE対応マニュアル"]);
     const all = JSON.stringify(body.sheets);
     expect(all).not.toMatch(/Air/);
     expect(all).toContain("ハイフと脱毛は別の機械");
-    expect(body.sheets[4].rows.length).toBeGreaterThan(100);
+    expect(body.sheets[6].rows.length).toBeGreaterThan(100);
+    // メニュー別の枠とレーン・時間の流れ（院長 12/8）：全メニューの行があり、レーンの印と5分のマスが入る
+    const [table, chart] = [body.sheets[3].rows, body.sheets[4].rows];
+    expect(table.find((r: string[]) => r[1] === "ボトックス注射" && r[3] === "初診")?.slice(4, 7)).toEqual(["20分", "0〜20分：メイン＝診察＋施術", "◎"]);
+    expect(chart.find((r: string[]) => r[1] === "ボトックス注射" && r[3] === "初診")?.slice(4, 9)).toEqual(["メ", "メ", "メ", "メ", ""]);
+    if (process.env.CHART_OUT) writeFileSync(process.env.CHART_OUT, JSON.stringify([table, chart]));
   });
 
   it("点検 12/7：この治療が初めての炭酸ガス・リトゥオは送れる（診察は施術の中）。脱毛の予約は入れ替えで3番へ動かさない。初診のタイトニングは診察の枠が取れる", async () => {

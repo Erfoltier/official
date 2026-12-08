@@ -1543,6 +1543,124 @@ final class TattooBooking
     }
 
     /** モニターのときネオボ撮影の枠を取るメニューか（顔のメニュー。保存前の一覧は見本の分け方） */
+    /**
+     * 予約枠時間一覧の「メニュー別の枠とレーン」「メニュー別の時間の流れ」（院長 12/8）。予約の決め方（planItem・planFlow・plan）と同じ値から作る。患者の情報は無い。
+     * 1行＝メニュー×区分。段＝[レーンの候補（優先順）, 来院からの開始分, 終了分, 何の枠]。時間が部位・本数で決まるものは最初の部位・最小の本数の例
+     * @return array{0: list<list<string>>, 1: list<list<string>>}
+     */
+    public static function menuChart(?array $s = null): array
+    {
+        $s ??= self::settings();
+        $short = fn(string $l) => ['lane-main' => 'メ', 'lane-1' => '1', 'lane-3' => '3', 'lane-4' => '4'][$l] ?? $l;
+        $name = fn(string $l) => ['lane-main' => 'メイン', 'lane-1' => '1番', 'lane-3' => '3番', 'lane-4' => '4番'][$l] ?? $l;
+        $ex = fn(array $it) => ['group' => 0, 'parts' => [0], 'count' => max(1, (int) ($it['countPerMinute'] ?? 1))];
+        $rows = [];
+        // タトゥー・アートメイク
+        if ($s['laneId'] !== '') {
+            $x = self::EXPLAIN_MINUTES;
+            $on = $s['enabled'] && ($s['tattooOn'] || $s['artmakeOn']) ? 'オン' : 'オフ';
+            $rows[] = [$s['removalCategory'], 'タトゥー除去・アートメイク除去', $on, '初診', '面積で決まる（例15分）', (string) $s['machine'],
+                [[[$s['explainLaneId'] ?: $s['laneId']], 0, $x, '説明（レーザーを使わないので機器を使っている時間に重ねてよい）'], [[$s['laneId']], $x, $x + 15, '照射']], ''];
+            $rows[] = [$s['removalCategory'], 'タトゥー除去・アートメイク除去', $on, '再診', '面積で決まる（例15分）', (string) $s['machine'], [[[$s['laneId']], 0, 15, '照射']], ''];
+        }
+        foreach ($s['items'] as $it) {
+            $on = ($it['enabled'] ?? true) !== false ? 'オン' : 'オフ';
+            $cat = (string) ($it['category'] ?? '');
+            $mach = (string) ($it['machine'] ?? '');
+            $var = self::variable($it);
+            $note = $mach === self::CO2 ? '2番ベッドでピコを使っている時間は3番へ移し、医師の枠をメインに足す' : '';
+            // 初診
+            if (($it['firstLaneIds'] ?? []) !== [] && ((int) ($it['firstMinutes'] ?? 0) > 0 || $var)) {
+                $len = self::itemMinutes($it, true, $ex($it)) ?? (int) ($it['firstMinutes'] ?? 0);
+                $useM = $var && empty($it['firstFixed']) ? $mach : '';
+                $rows[] = [$cat, $it['name'], $on, '初診', $var && empty($it['firstFixed']) ? "部位・本数で決まる（例{$len}分）" : "{$len}分", $useM,
+                    [[ClinicRules::lanes($it['firstLaneIds'], $useM), 0, $len, '診察＋施術']], $note];
+            }
+            if (($it['repeatLaneIds'] ?? []) === []) {
+                continue;
+            }
+            $lanes = ClinicRules::lanes($it['repeatLaneIds'], $mach);
+            if (!self::isFlow($it)) {
+                $len = self::itemMinutes($it, false, $ex($it)) ?? (int) ($it['repeatMinutes'] ?? 0);
+                if ($len > 0) {
+                    $rows[] = [$cat, $it['name'], $on, '再診', $var ? "部位・本数で決まる（例{$len}分）" : "{$len}分", $mach, [[$lanes, 0, $len, '施術']], $note];
+                }
+                continue;
+            }
+            // 麻酔つきの注入
+            $four = array_values(array_unique([...($it['anesLaneIds'] ?? []), ...self::FOUR_LANES]));
+            $doc = ($it['doctorLaneId'] ?? '') !== '' ? $it['doctorLaneId'] : ($it['firstLaneIds'][0] ?? '');
+            $docNote = $doc !== '' && ($it['doctorMenuId'] ?? '') !== '' ? "この治療が初めての方は、施術の最初の" . self::DOCTOR_SLOT . "分に{$name($doc)}で医師の診察を重ねる（施術がメインなら施術の中で）" : '';
+            $vars = [['cream', '院内の麻酔クリーム'], ['injection', '麻酔の注射'], ['none', '麻酔なし・ご自身で塗ってくる']];
+            if (self::face($it)) {
+                $vars[] = ['monitor', 'モニタープログラム中'];
+            }
+            foreach ($vars as [$k, $label]) {
+                $pick = $ex($it) + ['status' => $k === 'monitor' ? 'monitor' : 'continue', 'anesthesia' => $k === 'monitor' ? 'cream' : $k];
+                $len = self::itemMinutes($it, false, $pick);
+                if ($len === null || $len < 1) {
+                    continue;
+                }
+                $segs = [];
+                $t0 = 0;
+                if ($k === 'monitor') {
+                    $segs[] = [$four, 0, self::NEOBO_SLOT, 'ネオボ撮影＋頬麻酔'];
+                    $t0 = self::NEOBO_SLOT;
+                } elseif ($k === 'cream') {
+                    $segs[] = [$four, 0, self::CREAM_SLOT, '麻酔クリーム'];
+                    $t0 = self::CREAM_SLOT + self::WAITS[0];
+                }
+                $segs[] = [$lanes, $t0, $t0 + $len, '施術'];
+                $wait = $k === 'cream' ? '麻酔クリームの後、' . min(self::WAITS) . '〜' . max(self::WAITS) . '分待って施術（来院から施術まで' . (self::CREAM_SLOT + self::WAITS[0]) . '分の例）' : '';
+                $rows[] = [$cat, $it['name'], $on, "再診（{$label}）", ($it['partGroups'] ?? []) !== [] ? "範囲で決まる（例{$len}分）" : "{$len}分", $mach, $segs, implode('。', array_filter([$wait, $docNote, $note], fn($t) => $t !== ''))];
+            }
+        }
+        $allLanes = ['lane-main', 'lane-1', 'lane-3', 'lane-4'];
+        $table = [['分類', 'メニュー', '受付', '区分', '施術の時間', '流れ（来院からの分：レーン＝何の枠。レーンは優先する順）', ...array_map($name, $allLanes), '出勤スタッフが要るレーン', '機器（各1台）', '注意']];
+        $maxEnd = 0;
+        foreach ($rows as [$cat, $nm, $on, $kind, $time, $mach, $segs, $note]) {
+            $flow = [];
+            $mark = array_fill_keys($allLanes, '');
+            $staff = [];
+            foreach ($segs as [$ls, $a, $b, $what]) {
+                $flow[] = "{$a}〜{$b}分：" . implode('→', array_map($name, $ls)) . "＝{$what}";
+                foreach (array_values($ls) as $i => $l) {
+                    if (array_key_exists($l, $mark)) {
+                        $sym = str_contains($what, '施術') || str_contains($what, '照射') ? ($i === 0 ? '◎' : '○') : (str_contains($what, '説明') ? '説' : '麻');
+                        $mark[$l] = $mark[$l] === '' ? $sym : $mark[$l] . $sym;
+                    }
+                    if (ClinicRules::needsStaff($l)) {
+                        $staff[$name($l)] = true;
+                    }
+                }
+                $maxEnd = max($maxEnd, $b);
+            }
+            $table[] = [$cat, $nm, $on, $kind, $time, implode("\n", $flow), ...array_values($mark), implode('・', array_keys($staff)) ?: '要らない（メインは医師）', $mach, $note];
+        }
+        $table[] = [''];
+        $table[] = ['記号', '◎＝施術の第一候補のレーン　○＝第一候補が埋まっているとき・出勤のない日に使うレーン　麻＝麻酔・撮影の枠（4番→1番→3番の空いているほう）　説＝説明の枠'];
+        $table[] = ['共通', '空きの最初、または後ろに予約がある空きの最後にそろえる（隙間を作らない）。同じ機器をほかのレーンで使っている時間には入れず、空いたすぐ後の時刻も出す。1番・3番どちらでもよい予約は、機器の都合で同じ時刻のまま入れ替えることがある。初診は今日から' . self::FIRST_VISIT_MONTHS . 'か月先まで'];
+        // 時間の流れ（5分ごとのマス。マスの字はレーン：メ＝メイン、1・3・4＝番号、1/3＝どちらか空いているほう）
+        $ticks = range(0, (int) (ceil(min($maxEnd, 180) / 5) * 5) - 5, 5);
+        $chart = [['分類', 'メニュー', '受付', '区分', ...array_map(fn($t) => "{$t}分", $ticks)]];
+        foreach ($rows as [$cat, $nm, $on, $kind, , , $segs]) {
+            $cells = [];
+            foreach ($ticks as $t) {
+                $here = [];
+                foreach ($segs as [$ls, $a, $b, $what]) {
+                    if ($t >= $a && $t < $b) {
+                        $here[] = implode('/', array_map($short, $ls)) . (str_contains($what, '施術') || str_contains($what, '照射') ? '' : (str_contains($what, '説明') ? '説' : '麻'));
+                    }
+                }
+                $cells[] = implode('+', $here);
+            }
+            $chart[] = [$cat, $nm, $on, $kind, ...$cells];
+        }
+        $chart[] = [''];
+        $chart[] = ['見方', '1マス＝5分（来院した時刻が0分）。字はそのマスで使うレーン：メ＝メイン（医師）、1・3・4＝その番号のレーン、1/3＝左を優先して空いているほう。「麻」＝麻酔・撮影、「説」＝説明。空白のマス＝待ち時間（麻酔が効くのを待つ）'];
+        return [$table, $chart];
+    }
+
     public static function face(array $it): bool
     {
         return array_key_exists('neobo', $it) ? $it['neobo'] !== false : !in_array($it['id'] ?? '', self::NOT_FACE, true);
