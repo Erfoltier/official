@@ -74,14 +74,82 @@ final class TattooBooking
     public static bool $demoAll = true;
     private static string $demoMessage = '';
 
+    /** 水曜・祝日の予約ページ（院長 12/9）。予約の決め方は日曜と同じで、日付・受付時間・メニューのオンオフ・時間の候補の出し方が違う */
+    public static bool $weekday = false;
+    public const WEEKDAY_HOURS = '10:00-18:30';
+
     public static function settings(): array
     {
         $s = self::baseSettings();
+        if (self::$weekday) {
+            $s = self::weekdayOf($s);
+        }
         if (self::$demo) {
             $s = self::previewOf($s, self::$demoAll);
             $s['liffId'] = '';
         }
         return $s;
+    }
+
+    /** 水曜・祝日の形：日付は受付曜日（水曜）・特別診療日・仮の祝日（日曜メニュー限定日を除く）、受付時間は設定、メニューは水曜・祝日のスイッチ */
+    private static function weekdayOf(array $s): array
+    {
+        $c = Store::clinic();
+        $s['weekday'] = true;
+        $s['enabled'] = true;
+        $s['tattooOn'] = !empty($c['weekdayTattooOn']);
+        $s['artmakeOn'] = !empty($c['weekdayArtmakeOn']);
+        $s['items'] = array_map(fn($it) => ['enabled' => !empty($it['weekdayEnabled'])] + array_diff_key($it, ['enabled' => 1]), $s['items']);
+        $s['slots'] = self::weekdaySlots($s['slots']);
+        // 公開（予約申請フォームと入れ替え）したら、予約申請フォームの LIFF で開く
+        $s['liffId'] = !empty($c['weekdayLive']) ? (string) (config()['intake']['liff_id'] ?? '') : '';
+        return $s;
+    }
+
+    /** 水曜・祝日の受付時間帯（[[開始分, 終了分], ...]） */
+    public static function weekdayWindows(): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/', (string) (Store::clinic()['weekdayHours'] ?? '') ?: self::WEEKDAY_HOURS) as $l) {
+            if (preg_match('/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/', trim($l), $m)) {
+                $a = (int) $m[1] * 60 + (int) $m[2];
+                $b = (int) $m[3] * 60 + (int) $m[4];
+                if ($b > $a) {
+                    $out[] = [$a, $b];
+                }
+            }
+        }
+        return $out ?: [[600, 1110]];
+    }
+
+    /** 水曜・祝日の受付日：今日から5か月先の月末まで。日曜メニュー限定日（日曜の受付日時の日）は除く */
+    public static function weekdayDates(array $sundaySlots = [], ?string $today = null): array
+    {
+        $today ??= now_in_clinic()['date'];
+        $until = (new DateTimeImmutable(substr($today, 0, 7) . '-01'))->modify('+5 months')->modify('last day of this month')->format('Y-m-d');
+        $sunday = array_map(fn($l) => substr((string) $l, 0, 10), $sundaySlots);
+        $weekdays = Store::publicInfo()['intakeWeekdays'] ?? [3];
+        $dates = [...HomepageDays::intakeDates(), ...HomepageDays::tentativeDates($today)];
+        for ($d = new DateTimeImmutable($today); $d->format('Y-m-d') <= $until; $d = $d->modify('+1 day')) {
+            if (in_array((int) $d->format('w'), $weekdays, true)) {
+                $dates[] = $d->format('Y-m-d');
+            }
+        }
+        $dates = array_values(array_unique(array_filter($dates, fn($x) => $x >= $today && $x <= $until && !in_array($x, $sunday, true))));
+        sort($dates);
+        return $dates;
+    }
+
+    private static function weekdaySlots(array $sundaySlots): array
+    {
+        $hm = fn(int $m) => sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+        $out = [];
+        foreach (self::weekdayDates($sundaySlots) as $d) {
+            foreach (self::weekdayWindows() as [$a, $b]) {
+                $out[] = "{$d} {$hm($a)}-{$hm($b)}";
+            }
+        }
+        return $out;
     }
 
     private static function baseSettings(): array
@@ -1047,7 +1115,7 @@ final class TattooBooking
                 $job = $jobs[$j];
                 $e = $job['entry'];
                 $memo = implode("\n", array_filter([
-                    $job['label'] . '（Web予約・日曜）' . ($job['consult'] ? '' : ($e['first'] ? '初診' : (($e['pick']['status'] ?? '') === 'monitor' ? 'モニター' : '再診'))),
+                    $job['label'] . self::webTag() . ($job['consult'] ? '' : ($e['first'] ? '初診' : (($e['pick']['status'] ?? '') === 'monitor' ? 'モニター' : '再診'))),
                     $role . '（' . self::hm($a) . '〜' . self::hm($b) . '）',
                     $e !== null ? self::entryText($e) : null,
                     ($job['note'] ?? '') !== '' ? $job['note'] : null,
@@ -1395,6 +1463,8 @@ final class TattooBooking
             $row['notice'] = mb_substr(js_trim(normalize_width((string) ($it['notice'] ?? ''))), 0, 200);
             // 部位の代わりに体重と最後の採血の時期を聞く（イソトレチノイン。院長 12/8）
             $row['askIso'] = !empty($it['askIso']);
+            // 水曜・祝日の予約ページで受け付けるか（日曜とは別のスイッチ。院長 12/9）
+            $row['weekdayEnabled'] = !empty($it['weekdayEnabled']);
             $row['category'] = mb_substr(js_trim(normalize_width((string) ($it['category'] ?? ''))), 0, 20);
             // モニターのときネオボ撮影の枠を取るか（顔のメニュー）。針脱毛の料金の概算を出すか（本数で決まるメニューだけ）
             $row['neobo'] = self::face([...$it, 'id' => $id]);
@@ -1973,8 +2043,63 @@ final class TattooBooking
      * $segsOf：候補 → その予約で埋まる [レーン, 開始分, 終了分] の一覧
      * @param list<array> $cands
      */
+    /** 水曜・祝日の時間の候補の間隔（分）。20分のメニューが多いため（院長 12/8） */
+    public const WEEKDAY_STEP = 20;
+    /** 水曜・祝日で、予約の前後に残してよい空き（0分か、この分以上。院長 12/8） */
+    public const WEEKDAY_MIN_LEFT = 30;
+
+    /** 水曜・祝日だけ：空き [gs, ge) に $len 分が入る、受付の始まり $ws から20分ごとの時刻 */
+    private static function gridStarts(int $gs, int $ge, int $ws, int $len): array
+    {
+        if (!self::$weekday) {
+            return [];
+        }
+        $out = [];
+        for ($t = $ws + (int) (ceil(max(0, $gs - $ws) / self::WEEKDAY_STEP) * self::WEEKDAY_STEP); $t + $len <= $ge; $t += self::WEEKDAY_STEP) {
+            $out[] = $t;
+        }
+        return $out;
+    }
+
+    /**
+     * 水曜・祝日の候補の絞り込み（院長 12/8）：予約の前後に残る空きが、それぞれ0分か30分以上になる時刻だけ。
+     * もともと1つしか入らない短い空きは、どちらかの端にくっつけば出す。機器が空いたすぐ後の時刻（$forced）は出す
+     */
+    private static function tidyWeekday(string $date, array $windows, array $cands, callable $segsOf, array $forced): array
+    {
+        $busy = [];
+        $best = [];
+        foreach ($cands as $c) {
+            $ok = true;
+            foreach ($segsOf($c) as [$l, $a, $b]) {
+                $busy[$l] ??= self::laneBusy($date, $l);
+                foreach (self::gaps($windows, $busy[$l]) as [$gs, $ge]) {
+                    if ($a < $gs || $b > $ge) {
+                        continue;
+                    }
+                    $left = $a - $gs;
+                    $right = $ge - $b;
+                    $fine = fn(int $x) => $x === 0 || $x >= self::WEEKDAY_MIN_LEFT;
+                    $short = $ge - $gs < ($b - $a) + self::WEEKDAY_MIN_LEFT;
+                    if (!(($fine($left) && $fine($right)) || ($short && ($left === 0 || $right === 0)))) {
+                        $ok = false;
+                    }
+                }
+            }
+            $arrive = (int) substr($c[0], 0, 2) * 60 + (int) substr($c[0], 3, 2);
+            if ($ok || in_array($arrive, $forced, true)) {
+                $best[$c[0]] ??= $c;
+            }
+        }
+        ksort($best);
+        return array_values($best);
+    }
+
     private static function tidy(string $date, array $windows, array $cands, callable $segsOf, array $forced = []): array
     {
+        if (self::$weekday) {
+            return self::tidyWeekday($date, $windows, $cands, $segsOf, $forced);
+        }
         // 機器が空いたすぐ後の時刻（$forced：来院の分）は、隙間が残っても出す（院長 11/28：トーニングが終わる11時からタトゥーを取れるように）
         $keep = [];
         // ほかの予約があって医師が院内にいる時間（最初の予約〜最後の予約）の中に収まる時刻も、隙間が残っても出す。
@@ -2269,6 +2394,8 @@ final class TattooBooking
                         continue;
                     }
                     $starts = $ge < $we ? [$gs, $ge - $len] : [$gs];
+                    // 水曜・祝日：前づめでなくてよい。くっつく時刻に加えて、受付の始まりから20分ごとの時刻も（院長 12/8）
+                    $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $len)];
                     if ($monitor || $creamPre) {
                         $starts[] = max($gs, $ws + ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT + self::WAITS[0] : 0));
                     }
@@ -2388,6 +2515,7 @@ final class TattooBooking
                     }
                     // 空きの最初・最後に加えて、麻酔・撮影が受付の始まりより前になってしまうときは、受付の始まりに麻酔をして待ったあとの時刻
                     $starts = $ge < $we ? [$gs, $ge - $treat] : [$gs];
+                    $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $treat)];
                     if ($pre !== null) {
                         $starts[] = max($gs, $ws + $pre[0] + $waits[0]);
                     }
@@ -2647,10 +2775,17 @@ final class TattooBooking
             if ($f['wish'] === '' && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
                 return ['ok' => false, 'error' => 'invalid', 'fields' => ['wish']];
             }
+            // 水曜・祝日のその他は、予約を取らずにご相談の申請として受ける（院長 12/8：一番確実な方法）
+            if (self::$weekday && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
+                return self::requestOther($in, $f, $uid);
+            }
             return self::bookChain($entries, $f, $s, $uid);
         }
         if ($item !== null && !empty($item['freeText']) && $f['wish'] === '') {
             return ['ok' => false, 'error' => 'invalid', 'fields' => ['wish']];
+        }
+        if (self::$weekday && $item !== null && !empty($item['freeText'])) {
+            return self::requestOther($in, $f, $uid);
         }
         if ($item !== null) {
             $pick = ['group' => $in['group'] ?? null, 'parts' => is_array($in['parts'] ?? null) ? $in['parts'] : [], 'count' => $in['count'] ?? null, 'status' => $in['status'] ?? null, 'anesthesia' => $in['anesthesiaType'] ?? null,
@@ -2704,7 +2839,7 @@ final class TattooBooking
             }
             $x = self::EXPLAIN_MINUTES;
             $memo = implode("\n", array_filter([
-                ($kind === 'artmake' ? 'アートメイク除去' : 'タトゥー除去') . '（Web予約・日曜）' . ($first ? '初診' : ($monitor ? 'モニター' : '再診')),
+                ($kind === 'artmake' ? 'アートメイク除去' : 'タトゥー除去') . self::webTag() . ($first ? '初診' : ($monitor ? 'モニター' : '再診')),
                 ...$f['clinicLines'],
                 ($f['part'] !== '' ? '部位：' . $f['part'] . '／' : '') . '面積：' . self::num($area) . 'cm²（照射' . $treat . '分）',
                 $kind === 'tattoo' && $color !== '' ? '色：' . ($color === 'black' ? '黒のみ' : 'カラーあり') : null,
@@ -2736,7 +2871,7 @@ final class TattooBooking
                     'menuIds' => $s['explainMenuId'] !== '' ? [$s['explainMenuId']] : [$s['menuId']],
                     'startAt' => to_iso($f['date'], $start - $x),
                     'endAt' => to_iso($f['date'], $start),
-                    'memo' => "タトゥー除去の初診説明（Web予約・日曜）\n照射はこのあと" . self::hm($start) . 'から（' . $treat . '分）',
+                    'memo' => "タトゥー除去の初診説明" . self::webTag() . "\n照射はこのあと" . self::hm($start) . 'から（' . $treat . '分）',
                     'lineUserId' => $uid,
                 ], self::ACTOR);
             }
@@ -2791,7 +2926,7 @@ final class TattooBooking
                 Store::bookingUpdate($mid, ['laneId' => $mto, 'version' => $mver], ['id' => 'web-tattoo', 'name' => '日曜Web予約（1番・3番の入れ替え）']);
             }
             $memo = implode("\n", array_filter([
-                $it['name'] . '（Web予約・日曜）' . ($first ? '初診' : '再診') . "（{$len}分）",
+                $it['name'] . self::webTag() . ($first ? '初診' : '再診') . "（{$len}分）",
                 ...($f['clinicLines'] ?? []),
                 $what !== '' ? (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：') . $what : null,
                 ...self::needleLines($it, $pick),
@@ -2809,7 +2944,7 @@ final class TattooBooking
             $patientId = $pat['patient']['id'];
             // 麻酔つきの注入：麻酔・撮影・医師の診察・施術の枠をそれぞれ予約に（予約申請と同じく、モニターは必ず「モニター」と書く）
             if ($segs !== null) {
-                $head = $it['name'] . '（Web予約・日曜）' . (($pick['status'] ?? '') === 'monitor' ? 'モニター' : '再診') . "\n" . $what;
+                $head = $it['name'] . self::webTag() . (($pick['status'] ?? '') === 'monitor' ? 'モニター' : '再診') . "\n" . $what;
                 $r = null;
                 usort($segs, fn($x, $y) => $x[2] <=> $y[2]);
                 $treatEnd = $start;
@@ -3193,10 +3328,14 @@ final class TattooBooking
                 $pre += $st0['len'];
             }
             foreach ($first['lanes'] as $lane) {
-                foreach (self::gaps($windows, $laneBusy($lane)) as [$gs, $ge, , $we]) {
+                foreach (self::gaps($windows, $laneBusy($lane)) as [$gs, $ge, $ws, $we]) {
                     $starts[] = $gs;
                     if ($ge < $we && $ge - $first['len'] >= $gs) {
                         $starts[] = $ge - $first['len'];
+                    }
+                    // 水曜・祝日：20分ごとの時刻も（最初の段の始まり＝来院の時刻）
+                    foreach (self::gridStarts($gs, $ge, $ws, $first['len']) as $g) {
+                        $starts[] = $g;
                     }
 
                 }
@@ -3241,6 +3380,11 @@ final class TattooBooking
     }
 
     private static function mailSubject(string $kind, string $itemName = ''): string
+    {
+        return self::forDay(self::mailSubjectRaw($kind, $itemName));
+    }
+
+    private static function mailSubjectRaw(string $kind, string $itemName = ''): string
     {
         if ($kind === 'multi') {
             return '【' . Store::publicInfo()['publicName'] . '】日曜日のご予約を承りました';
@@ -3308,6 +3452,85 @@ final class TattooBooking
     }
 
     public static function mailBody(array $f, string $channel = 'mail'): string
+    {
+        return self::forDay(self::mailBodyRaw($f, $channel), (string) ($f['date'] ?? ''));
+    }
+
+    /**
+     * 水曜・祝日の予約の文に直す（院長 12/9）：日曜のご来院の案内（裏の扉など）を外し、「日曜日」の言葉を消す。
+     * 仮の祝日（診療日未確定）の予約には、日の移動をお願いする場合があることを添える
+     */
+    public static function forDay(string $text, string $date = ''): string
+    {
+        if (!self::$weekday) {
+            return $text;
+        }
+        $text = (string) preg_replace("/【日曜日のご来院について】\n(?:[^\n]+\n)*\n?/u", '', $text);
+        $text = str_replace(['タトゥー・アートメイク除去は日曜日の診療です。ほかの美容皮膚科の診療日（水曜・祝日）とは異なりますのでご注意ください。', '日曜日のご予約', '（日曜日）', self::webTag()], ['', 'ご予約', '', '（Web予約・水曜祝日）'], $text);
+        if ($date !== '' && in_array($date, HomepageDays::tentativeDates(), true)) {
+            $text = (string) preg_replace('/^(日時：[^\n]*)$/mu', '$1' . "\n" . self::TENTATIVE_NOTE, $text, 1);
+        }
+        return (string) preg_replace("/\n{3,}/", "\n\n", $text);
+    }
+
+    /**
+     * 水曜・祝日のその他：予約は取らず、予約申請の受付箱（Intake）にご相談の申請として入れる。院内で読んで、保険の日へのご案内か予約かを決める（院長 12/8）。
+     * 本人には「申請を受け付けました。当院からご連絡します」と送る（デモでは送らない）
+     */
+    private static function requestOther(array $in, array $f, ?string $uid): array
+    {
+        $rid = 'R' . gmdate('YmdHis') . strtoupper(bin2hex(random_bytes(4)));
+        $initial = ($in['clinicVisit'] ?? '') === 'initial';
+        $wish = 'その他：' . $f['wish'];
+        $text = implode("\n", array_filter([
+            '【美容皮膚科・ご相談の申請（Web予約ページ・その他）】',
+            '受診区分：' . ($initial ? '初診' : '再診'),
+            '希望日時：' . format_date_ja($f['date']) . ' ' . $f['time'],
+            'お名前：' . $f['name'] . '（' . $f['kana'] . '）',
+            '生年月日：' . $f['birthDate'],
+            '電話：' . $f['phone'],
+            $f['email'] !== '' ? 'メール：' . $f['email'] : null,
+            'ご希望の内容：' . $f['wish'],
+            $f['notes'] !== '' ? 'ご相談：' . $f['notes'] : null,
+        ]));
+        Intake::store([
+            'eventId' => 'intake_' . $rid, 'type' => 'reservation_intake', 'receivedAt' => gmdate('c'), 'requestId' => $rid,
+            'source' => ['type' => 'user', 'userId' => (string) ($uid ?? '')],
+            'message' => ['type' => 'text', 'text' => $text],
+            'intake' => [
+                'visitType' => $initial ? 'initial' : 'returning', 'preferredDate' => $f['date'], 'timePreference' => '', 'timeNote' => 'ご希望の時刻 ' . $f['time'] . '（Web予約ページ）',
+                'name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'gender' => (string) ($in['gender'] ?? ''),
+                ($initial ? 'initialTreatment' : 'returningTreatment') => $wish, ($initial ? 'initialNotes' : 'returningNotes') => $f['notes'],
+            ],
+            'via' => 'weekday-page', 'status' => 'submitted',
+        ]);
+        $msg = implode("\n", [
+            "{$f['name']} 様", '',
+            'ご相談の申請を受け付けました。まだご予約は確定していません。',
+            '内容を確認のうえ、当院からご連絡いたします。', '',
+            'ご希望の日時：' . format_date_ja($f['date']) . ' ' . $f['time'],
+            'ご希望の内容：' . $f['wish'], '',
+            Store::publicInfo()['publicName'],
+        ]);
+        self::$demoMessage = self::$demo ? $msg : '';
+        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, $msg) : [false];
+        $sent = false;
+        if (!$lined && $f['email'] !== '' && !self::$demo) {
+            [$sent] = Reminder::mailReady() ? Reminder::sendText($f['email'], '【' . Store::publicInfo()['publicName'] . '】ご相談の申請を受け付けました', $msg) : [false];
+        }
+        return ['ok' => true, 'request' => true, 'requestId' => $rid, 'date' => $f['date'], 'time' => $f['time'], 'lined' => (bool) $lined, 'mailed' => (bool) $sent];
+    }
+
+    /** 予約メモの見出しに付ける印 */
+    private static function webTag(): string
+    {
+        return self::$weekday ? '（Web予約・水曜祝日）' : '（Web予約・日曜）';
+    }
+
+    /** 仮の祝日の予約に添える（予約申請フォームと同じ趣旨） */
+    public const TENTATIVE_NOTE = 'この日は先の祝日のため、まだ診療日が確定していません。診療日の確定後に、ご予約の日の移動をお願いする場合があります。';
+
+    private static function mailBodyRaw(array $f, string $channel = 'mail'): string
     {
         $p = Store::publicInfo();
         // 承りましたのすぐ後に、問診票の入口（askQuestionnaire の方だけ。LINE の問診票は氏名・電話番号などを入力済みで開く）
@@ -3443,6 +3666,10 @@ final class TattooBooking
 
     private static function created(array $in, array $by): array
     {
+        // 水曜・祝日の仮の祝日（診療日未確定）の予約は、予約メモに印（院長 12/7）
+        if (self::$weekday && isset($in['startAt']) && in_array(clinic_date_of((string) $in['startAt']), HomepageDays::tentativeDates(), true)) {
+            $in['memo'] = trim((string) ($in['memo'] ?? '') . "\n仮の祝日（診療日未確定。日の移動をお願いする場合あり）");
+        }
         $m = Store::bookingCreate($in, $by);
         self::$made[] = $m['id'];
         return $m;
@@ -3498,7 +3725,7 @@ final class TattooBooking
         $names = [];
         foreach ($rs as $r) {
             $first = explode("\n", (string) ($r['memo'] ?? ''))[0];
-            $n = trim((string) preg_replace('/（Web予約・日曜）.*$/u', '', $first));
+            $n = trim((string) preg_replace('/（Web予約・(?:日曜|水曜祝日)）.*$/u', '', $first));
             if ($n !== '' && !in_array($n, $names, true)) {
                 $names[] = $n;
             }

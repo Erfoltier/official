@@ -21,7 +21,7 @@ if ($uri === '/monshin' || str_starts_with($uri, '/monshin/')) {
         return true;
     }
     // オンラインカウンセリングの Web 予約ページ（画面・受け口は PHP、ほかは静的ファイル）
-    if (preg_match('#^/monshin/(cs|tattoo)/(index\.php|api\.php|app\.js|styles\.css)?$#', $uri, $m)) {
+    if (preg_match('#^/monshin/(cs|tattoo|weekday)/(index\.php|api\.php|app\.js|styles\.css)?$#', $uri, $m)) {
         $dir = $m[1];
         $name = ($m[2] ?? '') !== '' ? $m[2] : 'index.php';
         if (str_ends_with($name, '.php')) {

@@ -7,6 +7,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../lib/bootstrap.php';
 
+// 水曜・祝日の予約ページ（../weekday/ から開く。院長 12/9）：同じ画面を水曜・祝日の形で出す
+$weekday = defined('TT_WEEKDAY');
+TattooBooking::$weekday = $weekday;
+$base = $weekday ? '../tattoo/' : './';
+
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
@@ -19,6 +24,8 @@ try {
     $p = Store::publicInfo();
     // 設定画面のプレビュー：受け付けがオフでも開く（?all=1 ならオフのメニューも）。予約は送れない
     $preview = TattooBooking::previewValid((string) ($_GET['preview'] ?? ''));
+    // 水曜・祝日は、公開（予約申請フォームと入れ替え）するまでスタッフのデモでしか開かない
+    $weekdayLive = !empty(Store::clinic()['weekdayLive']);
     $s = $preview ? TattooBooking::previewSettings(($_GET['all'] ?? '') === '1') : TattooBooking::settings();
     $open = TattooBooking::open($s);
     $tattooOn = TattooBooking::ready($s);
@@ -27,6 +34,11 @@ try {
     $items = TattooBooking::publicItems($s);
     $menus = TattooBooking::publicMenus($s);
     $liffId = TattooBooking::settings()['liffId'];
+    if ($weekday && !$weekdayLive && !$preview) {
+        $open = false;
+    }
+    // 仮の祝日（診療日未確定。予約申請フォームと同じ）
+    $tentative = $weekday ? HomepageDays::tentativeDates() : [];
     // 友だち追加のアドレス（LINE で開く設定のときだけ）
     $friendUrl = $liffId !== '' ? Reminder::friendUrl() : '';
 } catch (Throwable $e) {
@@ -36,14 +48,15 @@ try {
     $open = $tattooOn = $kindTattoo = $kindArtmake = false;
     $items = [];
     $menus = [];
+    $tentative = [];
 }
 // メニューが多いときは、まず分類を選び、次にメニュー（院長 11/19）。並びは設定の順
 $useCat = TattooBooking::useCategories($menus);
 $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
-$pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
+$pageTitle = $weekday ? '水曜・祝日のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261208-11';
+$v = '20261209-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -53,7 +66,7 @@ $v = '20261208-11';
   <meta name="robots" content="noindex">
   <title><?= $h($pageTitle) ?></title>
   <link rel="stylesheet" href="../intake/styles.css?v=<?= $v ?>">
-  <link rel="stylesheet" href="./styles.css?v=<?= $v ?>">
+  <link rel="stylesheet" href="<?= $base ?>styles.css?v=<?= $v ?>">
 </head>
 <body>
   <main class="shell">
@@ -62,7 +75,11 @@ $v = '20261208-11';
         <img src="../intake/assets/clinic-mark.png" alt="">
         <span><b><?= $h($p['publicName']) ?></b><small><?= $h($p['publicNameEn']) ?></small></span>
       </div>
-<?php if ($items !== []): ?>
+<?php if ($weekday): ?>
+      <p class="eyebrow">RESERVATION</p>
+      <h1>水曜・祝日のご予約</h1>
+      <p>このページは<strong>美容皮膚科の水曜・祝日・特別診療日</strong>のご予約です。保険診療のご予約はできません。</p>
+<?php elseif ($items !== []): ?>
       <p class="eyebrow">SUNDAY RESERVATION</p>
       <h1>日曜日のご予約</h1>
       <p>このページは<strong>日曜日の診療</strong>のご予約です。ほかの美容皮膚科の診療日（水曜・祝日）とは異なり、<strong>メニューを限定</strong>しています。ご予約いただけるのは、下に表示しているメニューのみです。</p>
@@ -74,7 +91,7 @@ $v = '20261208-11';
     </header>
 
 <?php if (!$open): ?>
-    <div class="notice" role="note"><strong>現在、日曜日のご予約は受け付けておりません。</strong></div>
+    <div class="notice" role="note"><strong><?= $weekday ? '現在、このページではご予約を受け付けておりません。' : '現在、日曜日のご予約は受け付けておりません。' ?></strong></div>
 <?php else: ?>
 <?php if ($preview): ?>
     <div class="notice tt-preview" role="note"><strong>プレビュー（院のスタッフ用）</strong><span>患者さんに見える画面のデモです。最後の「予約する」まで操作できますが、予約表には入らず、LINE・メールも送りません。<?= ($_GET['all'] ?? '') === '1' ? 'オフのメニューも出しています。' : 'オンのメニューだけを出しています。' ?>日時は、受付日時と今の空きのとおりに出ます。</span></div>
@@ -91,11 +108,11 @@ $v = '20261208-11';
 <?php endif; ?>
     <section class="card tt-mine" id="my-bookings" hidden>
       <h2>ご予約の確認・変更・取り消し</h2>
-      <p class="tt-mine-note">日曜日のご予約の日時・内容の変更と、取り消しができます（ご予約の時刻まで）。</p>
+      <p class="tt-mine-note"><?= $weekday ? 'ご予約' : '日曜日のご予約' ?>の日時・内容の変更と、取り消しができます（ご予約の時刻まで）。</p>
       <div id="my-list"></div>
     </section>
 
-    <form id="tt-form" novalidate<?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+    <form id="tt-form" novalidate data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
       <section class="card tt-change" id="change-banner" hidden>
         <h2>ご予約の変更</h2>
         <p id="change-text"></p>
@@ -295,6 +312,7 @@ $v = '20261208-11';
         <div class="calendar-weekdays" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
         <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="ご希望の日"></div>
         <p class="selected-date" id="selected-date">日付を選んでください</p>
+        <p class="tentative-note" id="tentative-note" hidden></p>
         <p class="field-note" id="duration-note" hidden></p>
         <div class="choice-grid four" id="times" role="radiogroup" aria-label="ご来院の時刻"></div>
         <p class="tt-empty" id="no-slots" hidden>ただいま、この内容でご予約いただける日時がありません。お手数ですが、LINE でご相談ください。</p>
@@ -331,12 +349,14 @@ $v = '20261208-11';
 <?php endif; ?>
           <p>・<?= TattooBooking::strongHtml(TattooBooking::CONSULT_NOTICE) ?></p>
         </div>
+<?php if (!$weekday): /* 裏の扉・到着の連絡は日曜だけ（院長 12/9） */ ?>
         <div class="tt-consent-item">
           <label class="tt-agree-head"><input type="checkbox" name="agreeVisit" value="1" data-agree><em>必須</em><b>日曜日のご来院について</b></label>
 <?php foreach (TattooBooking::VISIT_NOTICE as $line): ?>
           <p>・<?= TattooBooking::strongHtml($line) ?></p>
 <?php endforeach; ?>
         </div>
+<?php endif; ?>
         <div class="tt-consent-item">
           <label class="tt-agree-head"><input type="checkbox" name="agreeCancel" value="1" data-agree><em>必須</em><b>キャンセル・日程変更にかかる料金規定</b></label>
 <?php foreach (TattooBooking::CANCEL_POLICY as $line): ?>
@@ -363,10 +383,12 @@ $v = '20261208-11';
           <p><?= $h(TattooBooking::NO_MAKEUP) ?></p>
           <p id="done-before" style="white-space:pre-line" data-shave="<?= $h(TattooBooking::SHAVE_NOTICE_PAGE) ?>"<?= $tattooOn ? '' : ' hidden' ?>><?= $tattooOn ? $h(TattooBooking::SHAVE_NOTICE_PAGE) : '' ?></p>
         </div>
+<?php if (!$weekday): ?>
         <h3>日曜日のご来院について</h3>
 <?php foreach (TattooBooking::VISIT_NOTICE as $line): ?>
         <p><?= $h($line) ?></p>
 <?php endforeach; ?>
+<?php endif; ?>
         <h3>キャンセル・日程変更にかかる料金規定</h3>
 <?php foreach (TattooBooking::CANCEL_POLICY as $line): ?>
         <p><?= $h($line) ?></p>
@@ -383,7 +405,7 @@ $v = '20261208-11';
 <?php endif; ?>
     <script type="application/json" id="guard-rules"><?= json_encode(InsuranceGuard::forPage(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
     <script src="../assets/insurance-guard.js?v=<?= $v ?>"></script>
-    <script type="module" src="./app.js?v=<?= $v ?>" data-liff="<?= $h($liffId) ?>"></script>
+    <script type="module" src="<?= $base ?>app.js?v=<?= $v ?>" data-liff="<?= $h($liffId) ?>"></script>
 <?php endif; ?>
   </main>
 </body>

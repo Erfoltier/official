@@ -20,9 +20,15 @@ try {
     // デモ（院長 12/8）：スタッフ用のプレビューの印があるときだけ。オフのメニューも選べ、予約は最後まで進むが、何も残さず送らない
     $rawBody = $method === 'POST' ? (string) file_get_contents('php://input', false, null, 0, 20_000) : '';
     $pv = $method === 'POST' ? (json_decode($rawBody, true, 8)['preview'] ?? '') : ($_GET['preview'] ?? '');
+    // 水曜・祝日の予約ページ（../weekday/api.php から。院長 12/9）
+    TattooBooking::$weekday = defined('TT_WEEKDAY');
     if (is_string($pv) && $pv !== '' && TattooBooking::previewValid($pv)) {
         TattooBooking::$demo = true;
         TattooBooking::$demoAll = ($method === 'POST' ? (json_decode($rawBody, true, 8)['all'] ?? '') : ($_GET['all'] ?? '')) === '1';
+    }
+    // 水曜・祝日は、公開するまでスタッフのデモでしか使えない
+    if (TattooBooking::$weekday && !TattooBooking::$demo && empty(Store::clinic()['weekdayLive'])) {
+        $out(403, ['ok' => false, 'error' => 'closed']);
     }
     // 選べる時刻（GET の条件から）。予約の変更では、元の予約を空いているものとして同じ計算をする（院長 11/29）
     $slotsFor = function (array $q): array {

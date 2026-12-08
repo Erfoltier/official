@@ -377,6 +377,8 @@ function addEntry() {
   return node;
 }
 
+const tentativeDates = (() => { try { return JSON.parse(form.dataset.tentative || '[]'); } catch { return []; } })();
+
 function render() {
   if (!cursor) cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   title.textContent = `${cursor.getFullYear()}年 ${cursor.getMonth() + 1}月`;
@@ -392,6 +394,8 @@ function render() {
     b.textContent = String(day);
     b.disabled = !ok;
     b.className = d === selected ? 'selected' : '';
+    // 仮の祝日（診療日未確定。水曜・祝日の予約ページ。院長 12/7）
+    if (tentativeDates.includes(d)) b.dataset.tentative = 'true';
     b.setAttribute('aria-label', `${ja(d)}${ok ? '' : ' 選択不可'}`);
     b.addEventListener('click', () => { selected = d; render(); });
     grid.append(b);
@@ -400,7 +404,12 @@ function render() {
   const cur = iso(cursor).slice(0, 7);
   document.querySelector('#prev-month').disabled = !months.some((m) => m < cur);
   document.querySelector('#next-month').disabled = !months.some((m) => m > cur);
-  selectedLabel.textContent = selected ? `ご希望日：${ja(selected)}` : '日付を選んでください';
+  selectedLabel.textContent = selected ? `ご希望日：${ja(selected)}${tentativeDates.includes(selected) ? ' 祝日（診療日未確定）' : ''}` : '日付を選んでください';
+  const tn = document.querySelector('#tentative-note');
+  if (tn) {
+    tn.textContent = form.dataset.tentativeNote || '';
+    tn.hidden = !tentativeDates.includes(selected);
+  }
   const checked = form.querySelector('input[name="time"]:checked')?.value;
   times.replaceChildren();
   for (const t of slots[selected] || []) {
@@ -751,6 +760,20 @@ form.addEventListener('submit', async (event) => {
       document.querySelector('#done').hidden = false;
       document.querySelector('#my-bookings').hidden = true;
       if (changing) document.querySelector('#done-title').textContent = 'ご予約を変更しました';
+      // その他（水曜・祝日）：予約ではなくご相談の申請として受け付けた（院長 12/8）
+      if (data.request) {
+        document.querySelector('#done-title').textContent = 'ご相談の申請を受け付けました';
+        document.querySelector('#done-when').textContent = `ご希望の日時：${ja(body.date)} ${body.time}。まだご予約は確定していません。内容を確認のうえ、当院からご連絡いたします。`;
+        document.querySelector('#done-mail').textContent = '';
+        if (data.demo) {
+          const box = document.querySelector('#demo-result');
+          box.querySelector('[data-r="segs"]').textContent = '（予約表には入れず、予約申請の受付箱に入ります）';
+          box.querySelector('[data-r="msg"]').textContent = data.demoMessage || '';
+          box.hidden = false;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       // ご来院前のお願い：選んだ日曜メニューの案内（タトゥー・アートメイクは産毛の案内）
       const before = document.querySelector('#done-before');
       const notes = [...new Set(list.map((en) => (isRemoval(en) ? before?.dataset.shave || '' : itemOf(en)?.dataset.note || '')).filter(Boolean))];

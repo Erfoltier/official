@@ -406,6 +406,28 @@ final class Store
         // 照射が使う機器の名前（同じ名前の日曜メニューと時間が重ならないようにする）
         // 日曜メニューのうち、タトゥー除去・アートメイク除去をそれぞれ受け付けるか
         // 予約申請フォームの希望日時に、日曜の予約ページへの案内を出すか（院長 11/26：日曜をやるときだけオン）
+        // 水曜・祝日の予約ページ（院長 12/9）：タトゥー・アートメイク除去を受けるか、公開しているか
+        foreach (['weekdayTattooOn', 'weekdayArtmakeOn', 'weekdayLive'] as $k) {
+            if (array_key_exists($k, $input)) {
+                $next[$k] = (bool) $input[$k];
+            }
+        }
+        // 水曜・祝日の受付時間（1行に「10:00-18:30」。昼休みがあれば2行）
+        if (array_key_exists('weekdayHours', $input)) {
+            $lines = [];
+            foreach (preg_split('/\R/u', normalize_width((string) $input['weekdayHours'])) as $l) {
+                $l = preg_replace('/\s+|〜|~|～/u', '-', trim($l));
+                $l = preg_replace('/-+/', '-', (string) $l);
+                if ($l === '') {
+                    continue;
+                }
+                if (!preg_match('/^([01]?\d|2[0-3]):[0-5]\d-([01]?\d|2[0-3]):[0-5]\d$/', $l)) {
+                    throw new StoreError('invalid', '水曜・祝日の受付時間は「10:00-18:30」の形で1行ずつ入れてください');
+                }
+                $lines[] = $l;
+            }
+            $next['weekdayHours'] = implode("\n", array_slice($lines, 0, 4));
+        }
         foreach (['tattooKindOn', 'artmakeKindOn', 'sundayIntakeLink'] as $k) {
             if (array_key_exists($k, $input)) {
                 $next[$k] = (bool) $input[$k];
