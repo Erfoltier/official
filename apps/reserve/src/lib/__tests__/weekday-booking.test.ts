@@ -8,7 +8,7 @@ const h = withPhp({ each: true });
 const MAIN = "lane-main";
 const CONSULT = "menu-s0000BB7B7";
 const BOTOX_RE = "menu-s00009A18E";
-const botox = { id: "botox01", name: "ボトックス注射", firstMinutes: 20, firstLaneIds: [MAIN], firstMenuId: CONSULT, repeatMinutes: 20, repeatLaneIds: [MAIN], repeatMenuId: BOTOX_RE, machine: "", note: "", enabled: false, weekdayEnabled: true };
+const botox = { id: "botox01", name: "ボトックス注射", firstMinutes: 20, firstLaneIds: [MAIN], firstMenuId: CONSULT, repeatMinutes: 15, repeatLaneIds: [MAIN], repeatMenuId: BOTOX_RE, machine: "", note: "", enabled: false, weekdayEnabled: true };
 
 function nextWed(offset = 0): string {
   let d = addDays(nowInClinic().date, 3 + offset * 7);
@@ -58,6 +58,11 @@ describe("水曜・祝日の予約ページ", () => {
     expect(s).not.toContain("10:40");
     expect(s).toContain("11:00");
     expect(s).toContain("11:40");
+    // 短い空き（11:40〜12:00 の20分に15分）は始まりの時刻だけ。5分違いの時刻を並べない（院長 12/9）
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 620), endAt: toIso(day, 700) });
+    const z = (await api("item=botox01&visit=repeat&status=continue")).slots[day] ?? [];
+    expect(z).toContain("11:40");
+    expect(z).not.toContain("11:45");
   });
 
   it("日曜メニュー限定日は水曜・祝日のページに出さない。日曜のスイッチとは別（院長 12/9）", async () => {

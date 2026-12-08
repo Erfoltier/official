@@ -2063,7 +2063,7 @@ final class TattooBooking
 
     /**
      * 水曜・祝日の候補の絞り込み（院長 12/8）：予約の前後に残る空きが、それぞれ0分か30分以上になる時刻だけ。
-     * もともと1つしか入らない短い空きは、どちらかの端にくっつけば出す。機器が空いたすぐ後の時刻（$forced）は出す
+     * もともと1つしか入らない短い空きは、空きの始まりにくっつく時刻だけ出す。機器が空いたすぐ後の時刻（$forced）は出す
      */
     private static function tidyWeekday(string $date, array $windows, array $cands, callable $segsOf, array $forced): array
     {
@@ -2081,7 +2081,8 @@ final class TattooBooking
                     $right = $ge - $b;
                     $fine = fn(int $x) => $x === 0 || $x >= self::WEEKDAY_MIN_LEFT;
                     $short = $ge - $gs < ($b - $a) + self::WEEKDAY_MIN_LEFT;
-                    if (!(($fine($left) && $fine($right)) || ($short && ($left === 0 || $right === 0)))) {
+                    // もともと1つしか入らない短い空きは、空きの始まりにくっつく時刻だけ（17:40 と 17:45 のように5分違いを並べない。院長 12/9）
+                    if (!(($fine($left) && $fine($right)) || ($short && $left === 0))) {
                         $ok = false;
                     }
                 }
