@@ -56,7 +56,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $weekday ? '水曜・祝日のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261209-2';
+$v = '20261209-3';
 ?>
 <!doctype html>
 <html lang="ja">
