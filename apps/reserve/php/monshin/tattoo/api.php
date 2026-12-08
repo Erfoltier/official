@@ -17,6 +17,13 @@ $out = function (int $status, array $body): never {
 try {
     Store::init();
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    // デモ（院長 12/8）：スタッフ用のプレビューの印があるときだけ。オフのメニューも選べ、予約は最後まで進むが、何も残さず送らない
+    $rawBody = $method === 'POST' ? (string) file_get_contents('php://input', false, null, 0, 20_000) : '';
+    $pv = $method === 'POST' ? (json_decode($rawBody, true, 8)['preview'] ?? '') : ($_GET['preview'] ?? '');
+    if (is_string($pv) && $pv !== '' && TattooBooking::previewValid($pv)) {
+        TattooBooking::$demo = true;
+        TattooBooking::$demoAll = ($method === 'POST' ? (json_decode($rawBody, true, 8)['all'] ?? '') : ($_GET['all'] ?? '')) === '1';
+    }
     // 選べる時刻（GET の条件から）。予約の変更では、元の予約を空いているものとして同じ計算をする（院長 11/29）
     $slotsFor = function (array $q): array {
         $area = is_numeric($q['area'] ?? null) ? (float) $q['area'] : 0.0;
@@ -69,8 +76,7 @@ try {
     if ($origin !== '' && $origin !== $self && !LineLink::testMode()) {
         $out(403, ['ok' => false, 'error' => 'forbidden']);
     }
-    $raw = (string) file_get_contents('php://input', false, null, 0, 20_000);
-    $in = json_decode($raw, true, 8);
+    $in = json_decode($rawBody, true, 8);
     if (!is_array($in)) {
         $out(400, ['ok' => false, 'error' => 'invalid_json']);
     }
@@ -80,6 +86,9 @@ try {
     }
     // 本人の予約の確認・日時の変更・取り消し（LINE で開いた本人だけ。院長 11/29）
     $act = (string) ($in['action'] ?? '');
+    if (TattooBooking::$demo && $act !== '') {
+        $out(403, ['ok' => false, 'error' => 'demo']); // デモでは本人の予約の変更・取り消しはしない
+    }
     if (in_array($act, ['mine', 'changeSlots', 'change', 'cancel', 'changeLoad', 'changeQuery', 'changeFull'], true)) {
         $tok = (string) ($in['idToken'] ?? '');
         $bid = (string) ($in['bookingId'] ?? '');
@@ -102,7 +111,7 @@ try {
         }
         $out(($r['ok'] ?? false) ? 200 : 409, $r);
     }
-    $r = TattooBooking::book($in, (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $r = TattooBooking::$demo ? TattooBooking::demoBook($in, (string) ($_SERVER['REMOTE_ADDR'] ?? '')) : TattooBooking::book($in, (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
     $status = $r['ok'] ? 201 : match ($r['error']) {
         'invalid' => 422, 'slot_taken' => 409, 'rate_limited' => 429, 'closed' => 403, 'line_auth' => 401, default => 409,
     };

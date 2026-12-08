@@ -43,7 +43,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261208-1';
+$v = '20261208-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -77,7 +77,7 @@ $v = '20261208-1';
     <div class="notice" role="note"><strong>現在、日曜日のご予約は受け付けておりません。</strong></div>
 <?php else: ?>
 <?php if ($preview): ?>
-    <div class="notice tt-preview" role="note"><strong>プレビュー（院のスタッフ用）</strong><span>患者さんに見える画面です。ここからは予約できません。<?= ($_GET['all'] ?? '') === '1' ? 'オフのメニューも出しています。' : 'オンのメニューだけを出しています。' ?>日時は、受付日時と今の空きのとおりに出ます。</span></div>
+    <div class="notice tt-preview" role="note"><strong>プレビュー（院のスタッフ用）</strong><span>患者さんに見える画面のデモです。最後の「予約する」まで操作できますが、予約表には入らず、LINE・メールも送りません。<?= ($_GET['all'] ?? '') === '1' ? 'オフのメニューも出しています。' : 'オンのメニューだけを出しています。' ?>日時は、受付日時と今の空きのとおりに出ます。</span></div>
 <?php endif; ?>
 <?php if ($liffId !== '' && !$preview): ?>
     <section class="card tt-gate" id="line-gate" hidden>
@@ -95,7 +95,7 @@ $v = '20261208-1';
       <div id="my-list"></div>
     </section>
 
-    <form id="tt-form" novalidate<?= $preview ? ' data-preview="1"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+    <form id="tt-form" novalidate<?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
       <section class="card tt-change" id="change-banner" hidden>
         <h2>ご予約の変更</h2>
         <p id="change-text"></p>
@@ -349,6 +349,7 @@ $v = '20261208-1';
       <p class="tt-q" id="done-q" hidden><?= $h(TattooBooking::QUESTIONNAIRE_ASK) ?><a class="submit-button" id="done-q-link" href="#" target="_blank" rel="noopener">問診票を回答する</a></p>
       <p id="done-when"></p>
       <p id="done-mail"></p>
+      <div class="notice tt-preview" id="demo-result" hidden style="text-align:left"><strong>デモの結果（スタッフ用）</strong><span>入るはずだった予約表の枠：</span><pre data-r="segs" style="white-space:pre-wrap;margin:0"></pre><span>患者さんに届くはずの LINE の文：</span><pre data-r="msg" style="white-space:pre-wrap;margin:0;font-family:inherit;font-size:.8rem"></pre></div>
       <div class="tt-visit">
         <div class="shave-notice">
           <h3>ご来院前のお願い</h3>

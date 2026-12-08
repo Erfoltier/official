@@ -109,6 +109,14 @@ function visitOf(en) {
 }
 const sameDay = (en) => ev(en, 'sameDay');
 
+/** デモ（スタッフ用のプレビュー）のときだけ、印を付けて送る（院長 12/8） */
+function demoQuery() {
+  return form.dataset.preview ? `&preview=${encodeURIComponent(form.dataset.preview)}&all=${form.dataset.all || ''}` : '';
+}
+function demoBody() {
+  return form.dataset.preview ? { preview: form.dataset.preview, all: form.dataset.all || '' } : {};
+}
+
 /** その他（ご希望の内容が必須）を選んでいるか */
 function needsFree() {
   return entries().some((en) => itemOf(en)?.dataset.free === '1');
@@ -230,7 +238,7 @@ function syncEntry(en, index, total) {
     en.dataset.estKey = estKey;
     showEstimate(en, '');
     if (estKey) {
-      fetch(`./api.php?${estKey}`, { cache: 'no-store' })
+      fetch(`./api.php?${estKey}${demoQuery()}`, { cache: 'no-store' })
         .then((r) => r.json())
         .then((d) => { if (en.dataset.estKey === estKey) showEstimate(en, typeof d.estimate === 'string' ? d.estimate : ''); })
         .catch(() => {});
@@ -311,7 +319,7 @@ async function load() {
   let price = 0;
   let duration = '';
   try {
-    const url = singleMode() ? `./api.php?${singleQuery(list[0])}` : `./api.php?plan=${encodeURIComponent(JSON.stringify(planBody()))}`;
+    const url = (singleMode() ? `./api.php?${singleQuery(list[0])}` : `./api.php?plan=${encodeURIComponent(JSON.stringify(planBody()))}`) + demoQuery();
     // 変更中は、元の予約を空いているものとして読む（本人の LINE で）
     const data = changing
       ? await post({ action: 'changeQuery', bookingId: changing.id, query: url.split('?')[1] })
@@ -652,7 +660,6 @@ function syncCats(en) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (form.dataset.preview) { showErrors(['プレビューのため、予約は送れません']); return; }
   const fd = new FormData(form);
   const body = Object.fromEntries(['clinicVisit', 'insuranceHistory', 'referrer', 'name', 'kana', 'birthDate', 'phone', 'email', 'notes', 'website'].map((k) => [k, String(fd.get(k) || '')]));
   body.lineName = lineName;
@@ -711,7 +718,7 @@ form.addEventListener('submit', async (event) => {
   submit.disabled = true;
   submit.textContent = '送信中…';
   try {
-    const res = await fetch('./api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch('./api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, ...demoBody() }) });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) {
       form.hidden = true;
@@ -734,6 +741,15 @@ form.addEventListener('submit', async (event) => {
       if (data.questionnaire) {
         document.querySelector('#done-q-link').href = data.questionnaire;
         document.querySelector('#done-q').hidden = false;
+      }
+      // デモ：入るはずだった枠と、患者さんに届くはずの文を出す（予約表には入っていない）
+      if (data.demo) {
+        document.querySelector('#done-title').textContent = 'デモ：ここまでで予約は完了の画面です（予約表には入っていません）';
+        document.querySelector('#done-mail').textContent = '';
+        const box = document.querySelector('#demo-result');
+        box.querySelector('[data-r="segs"]').textContent = (data.demoSegments || []).join('\n') || '（枠なし）';
+        box.querySelector('[data-r="msg"]').textContent = data.demoMessage || '（連絡の文なし）';
+        box.hidden = false;
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;

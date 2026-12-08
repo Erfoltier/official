@@ -447,14 +447,14 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       $n = TattooBooking::normalizeItems($p, $lanes, $menus);
       return ['count' => count($n), 'on' => count(array_filter($n, fn($x) => $x['enabled'])), 'noCat' => array_values(array_map(fn($x) => $x['id'], array_filter($n, fn($x) => $x['category'] === ''))), 'cats' => array_values(array_unique(array_column($n, 'category'))), 'oral' => in_array('oral', array_column($n, 'id'), true), 'qruby' => in_array('qruby', array_column($n, 'id'), true)];
     `);
-    expect(out.count).toBe(39);
+    expect(out.count).toBe(42); // 12/8：ジュブアセル医師施術・ミケランジェロ・モニター終了後の経過診察を足した
     expect(out.on).toBe(0);
     expect(out.noCat).toEqual([]);
     expect(out.oral).toBe(false);
     expect(out.qruby).toBe(false);
     expect(out.cats).toEqual(expect.arrayContaining(["注射・注入", "除去・美白・レーザー", "ピーリング", "ダーマペン", "脱毛", "たるみ", "薄毛", "ゼオスキン", "内服"]));
   });
-  it("プレビュー：設定を読めるスタッフに渡す印で、受け付けがオフでも患者の画面を開ける。オフのメニューも出せる。予約は送れない", async () => {
+  it("プレビュー：設定を読めるスタッフに渡す印で、受け付けがオフでも患者の画面を開ける。オフのメニューも出せる。デモで最後まで操作できる（何も残さない）", async () => {
     const day = nextSunday();
     const c = await open(day, { tattooEnabled: false, sundayMenus: [botox, { ...peel, enabled: false }] });
     // 設定の画面には、予約ページのアドレスがあるときだけプレビューのアドレスを渡す（この試験の環境にはない）
@@ -470,7 +470,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(on).toContain("プレビュー（院のスタッフ用）");
     expect(on).toContain('value="m:botox01"');
     expect(on).not.toContain('value="m:peel0001"');
-    expect(on).toContain('data-preview="1"');
+    expect(on).toContain('data-preview="'); // 12/8 からはデモ（最後まで操作でき、何も残さない）
     // オフも含めて
     const all = await page(`?preview=${token}&all=1`);
     expect(all).toContain('value="m:peel0001"');
@@ -561,7 +561,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       $ids = array_column($p, 'id');
       return ['sag' => array_column($sag, 'name'), 'fat' => [$fat['name'], $fat['category']], 'gone' => array_values(array_intersect(['mouthsag', 'ponyorin'], $ids))];
     `);
-    expect(out.sag).toEqual(["ハイフ", "たるみマリオネットライン集中治療（ハイフ＋ヒアルロン酸＋ぽにょりん割引セット）", "首のしわ治療（ヒアルロン酸・肌育注射など）"]); // その他は「その他」の分類へ（院長 12/8）
+    expect(out.sag).toEqual(["ハイフ", "たるみマリオネットライン集中治療（ハイフ＋ヒアルロン酸＋ぽにょりん割引セット）", "首のしわ（ヒアルロン酸か肌育注射）"]); // 12/8 名前を変えた。その他は「その他」の分類へ（院長 12/8）
     expect(out.fat).toEqual(["Fat X（脂肪溶解注射）", "注射・注入"]);
     expect(out.gone).toEqual([]);
   });
@@ -681,6 +681,48 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
     expect(page).not.toContain("その他（自由記載");
     expect(page).not.toContain("メニューにないご希望"); // 決まったメニューだけ受ける（院長 12/8）
+  });
+
+  it("院長 12/8 のメニューの直し：表示名・首のしわ・ジュブアセル医師／看護師・ミケランジェロ・集中治療モニター（再診はスタンプ注射、終了後の経過診察は別）。トラネキサム酸スタンプはオフ", async () => {
+    const out = await h.srv.php(`
+      $p = array_column(TattooBooking::presets(), null, 'id');
+      $again = array_column(TattooBooking::menus1208(TattooBooking::presets()), null, 'id');
+      return ['names' => [$p['tapink']['name'], $p['sunekos']['name'], $p['juveacell']['name'], $p['juveacelldr']['name'], $p['michelangelo']['name'], $p['spotmonitorend']['name'], $p['neckwrinkle']['name']],
+        'neck' => [$p['neckwrinkle']['firstMinutes'], $p['neckwrinkle']['firstLaneIds'], $p['neckwrinkle']['repeatMinutes'], $p['neckwrinkle']['repeatLaneIds']],
+        'dr' => [$p['juveacelldr']['repeatLaneIds'], $p['juveacelldr']['machine'], $p['juveacell']['repeatLaneIds'], $p['juveacell']['machine']],
+        'mich' => [$p['michelangelo']['firstMinutes'], $p['michelangelo']['repeatMinutes'], $p['michelangelo']['firstMenuId'] === $p['fatx']['firstMenuId'], $p['michelangelo']['repeatMenuId'] === $p['fatx']['repeatMenuId']],
+        'mon' => [$p['spotmonitor']['flow'], $p['spotmonitor']['firstMinutes'], $p['spotmonitor']['firstLaneIds'], $p['spotmonitor']['repeatLaneIds'] === $p['tranestamp']['repeatLaneIds'], $p['spotmonitor']['machine']],
+        'end' => [$p['spotmonitorend']['firstLaneIds'], $p['spotmonitorend']['repeatMinutes'], $p['spotmonitorend']['repeatLaneIds'], $p['spotmonitorend']['flow']],
+        'trane' => $p['tranestamp']['enabled'], 'same' => count($again) === count($p)];
+    `);
+    expect(out.names).toEqual(["美白のスタンプ注射", "スネコスパフォルマ", "ジュブアセル（看護師施術）", "ジュブアセル（医師施術）", "ミケランジェロ（脂肪溶解注射）", "シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）", "首のしわ（ヒアルロン酸か肌育注射）"]);
+    expect(out.neck).toEqual([20, ["lane-main"], 20, ["lane-main"]]);
+    expect(out.dr).toEqual([["lane-main"], "", ["lane-1", "lane-3"], "インナーフィル"]);
+    expect(out.mich).toEqual([30, 15, true, true]);
+    expect(out.mon).toEqual([true, 20, ["lane-main"], true, "インナーフィル"]);
+    expect(out.end).toEqual([[], 15, ["lane-main"], false]);
+    expect(out.trane).toBe(false);
+    expect(out.same).toBe(true);
+  });
+
+  it("デモ（スタッフ用のプレビューの印）：オフのメニューも選べ、最後まで予約できるが、予約表に入らず LINE・メールも送らない（院長 12/8）", async () => {
+    const day = nextSunday(5);
+    const c = await open(day, { sundayMenus: [botox, { ...peel, enabled: false }] });
+    const token = await h.srv.php(`return TattooBooking::previewToken();`);
+    // 印がないと、オフのメニューは選べない
+    expect((await slots("item=peel0001&visit=repeat")).slots[day]).toBeUndefined();
+    const demoSlots = (await slots(`item=peel0001&visit=repeat&preview=${token}&all=1`)).slots[day];
+    expect(demoSlots).toContain("10:00");
+    const before = (await c.get(`/day?date=${day}`)).reservations.length;
+    const r = await book({ ...person(day, "10:00", {}, "09041414141"), preview: token, all: "1" });
+    expect(r.status).toBe(201);
+    expect(r.data).toMatchObject({ ok: true, demo: true });
+    expect(r.data.demoSegments.length).toBeGreaterThan(0);
+    expect((await c.get(`/day?date=${day}`)).reservations.length).toBe(before);
+    // 偽の印では動かない
+    expect((await book({ ...person(day, "10:00", {}, "09041414142"), preview: "1999999999.abcdefghijklmnopqrstuvwx", all: "1" })).status).not.toBe(201);
+    // ページ：プレビューの印があればデモの案内
+    expect(await (await fetch(`${h.srv.base}/monshin/tattoo/?preview=${token}&all=1`)).text()).toContain("予約表には入らず");
   });
 
   it("タトゥーは、ピコが空いたすぐ後（トーニングが終わる時刻）から取れる。隙間が残ってもよい。初診の説明はピコを使っている時間に重ねてよい（院長 11/28）", async () => {

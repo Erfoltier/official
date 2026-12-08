@@ -66,7 +66,25 @@ final class TattooBooking
     /** 予約ページ（除去するものを選ぶ前にも出す）の文 */
     public const SHAVE_NOTICE_PAGE = '照射する部分の毛は、ご来院前にご自身で剃ってきてください（眉のアートメイクの方は、照射する部分の眉毛も剃ってください）。';
 
+    /**
+     * デモ（院長 12/8）：スタッフ用のプレビューの印があるときだけ。オフのメニューも受け付けたことにし、予約は最後まで進めるが、
+     * 書いたものはすべて元に戻し、LINE・メールは送らない（demoBook）。LINE で開く決まりも外す
+     */
+    public static bool $demo = false;
+    public static bool $demoAll = true;
+    private static string $demoMessage = '';
+
     public static function settings(): array
+    {
+        $s = self::baseSettings();
+        if (self::$demo) {
+            $s = self::previewOf($s, self::$demoAll);
+            $s['liffId'] = '';
+        }
+        return $s;
+    }
+
+    private static function baseSettings(): array
     {
         $c = Store::clinic();
         return [
@@ -494,7 +512,7 @@ final class TattooBooking
             }
         }
         unset($it);
-        return self::reshapeSagging(array_map(fn($it) => $it + ['category' => self::PRESET_CATEGORY[$it['id']] ?? ''], $out));
+        return self::menus1208(self::reshapeSagging(array_map(fn($it) => $it + ['category' => self::PRESET_CATEGORY[$it['id']] ?? ''], $out)));
     }
 
     /**
@@ -512,6 +530,57 @@ final class TattooBooking
         'firstMinutes' => 20, 'firstLaneIds' => ['lane-main'], 'repeatMinutes' => 0, 'repeatLaneIds' => [], 'repeatMenuId' => '',
         'partGroups' => [], 'pickOne' => false, 'pickLabel' => '', 'freeText' => true, 'enabled' => false, 'firstFixed' => false, 'firstBase' => 0, 'countPerMinute' => 0, 'machine' => '', 'note' => '',
     ];
+
+    /**
+     * 院長 12/8 のメニューの直し（見本と本番の保存済みの一覧の両方に使う。何度かけても同じ。オン・オフは足したものだけオフ）：
+     * - TAピンク → 美白のスタンプ注射、スネコス → スネコスパフォルマ（表示名）
+     * - 首のしわ（ヒアルロン酸か肌育注射）：初診 医師20分、再診 医師20分
+     * - ジュブアセルは看護師施術（1番・3番、インナーフィル）と医師施術（メイン、機械なし）
+     * - ミケランジェロ（脂肪溶解注射）：Fat X と同じ決まり
+     * - シミ・くすみ・肝斑の集中治療モニター：初診 メイン20分、再診は残りのスタンプ注射（トラネキサム酸スタンプと同じ：ネオボ・麻酔・看護師施術）。
+     *   モニター終了後の経過診察はメイン医師15分（別のメニュー）
+     * - トラネキサム酸スタンプ注射は患者の選択肢に出さない（オフのまま）
+     */
+    public static function menus1208(array $items): array
+    {
+        [, $menus] = Store::laneAndMenuIds();
+        $m = fn(string $id) => in_array($id, $menus, true) ? $id : '';
+        $byId = array_column($items, null, 'id');
+        $out = [];
+        foreach ($items as $it) {
+            $id = $it['id'];
+            if (in_array($id, ['juveacelldr', 'michelangelo', 'spotmonitorend'], true)) {
+                continue; // 下で作り直す
+            }
+            if ($id === 'tapink') {
+                $it['name'] = '美白のスタンプ注射';
+            } elseif ($id === 'sunekos') {
+                $it['name'] = 'スネコスパフォルマ';
+            } elseif ($id === 'neckwrinkle') {
+                $it = [...$it, 'name' => '首のしわ（ヒアルロン酸か肌育注射）', 'firstMinutes' => 20, 'firstLaneIds' => ['lane-main'],
+                    'repeatMinutes' => 20, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $it['repeatMenuId'] ?? '' ?: $m('menu-s00009A0D8')];
+            } elseif ($id === 'juveacell') {
+                $it['name'] = 'ジュブアセル（看護師施術）';
+            } elseif ($id === 'tranestamp') {
+                $it['enabled'] = false;
+            } elseif ($id === 'spotmonitor' && isset($byId['tranestamp'])) {
+                $t = $byId['tranestamp'];
+                $it = [...$it, 'flow' => true, 'repeatMinutes' => 0, 'repeatLaneIds' => $t['repeatLaneIds'], 'repeatMenuId' => $t['repeatMenuId'], 'machine' => $t['machine'],
+                    'creamMinutes' => $t['creamMinutes'], 'injectionMinutes' => $t['injectionMinutes'], 'anesLaneIds' => $t['anesLaneIds'],
+                    'creamMenuId' => $t['creamMenuId'], 'neoboMenuId' => $t['neoboMenuId'], 'doctorMenuId' => $t['doctorMenuId'], 'doctorLaneId' => $t['doctorLaneId']];
+            }
+            $out[] = $it;
+            if ($id === 'juveacell') {
+                $out[] = [...$it, 'id' => 'juveacelldr', 'name' => 'ジュブアセル（医師施術）', 'enabled' => false, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-s0000D14AA'), 'machine' => ''];
+            } elseif ($id === 'fatx') {
+                $out[] = [...$it, 'id' => 'michelangelo', 'name' => 'ミケランジェロ（脂肪溶解注射）', 'enabled' => false];
+            } elseif ($id === 'spotmonitor') {
+                $out[] = [...$it, 'id' => 'spotmonitorend', 'name' => 'シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）', 'enabled' => false, 'flow' => false,
+                    'firstMinutes' => 0, 'firstLaneIds' => [], 'firstMenuId' => '', 'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-x028'), 'machine' => ''];
+            }
+        }
+        return $out;
+    }
 
     public static function reshapeSagging(array $items): array
     {
@@ -883,10 +952,11 @@ final class TattooBooking
         }
         $f += ['kind' => 'multi', 'jobs' => $jobs, 'segs' => $result['segs'], 'end' => $result['end']];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
-        [$lined] = $uid !== null ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
+        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
+        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
         $sent = false;
         if (!$lined && $f['email'] !== '') {
-            [$sent] = Reminder::mailReady() ? Reminder::sendText($f['email'], self::mailSubject('multi'), self::mailBody($f)) : [false];
+            [$sent] = Reminder::mailReady() && !self::$demo ? Reminder::sendText($f['email'], self::mailSubject('multi'), self::mailBody($f)) : [false];
         }
         return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::chainDurationText($jobs), 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : ''];
     }
@@ -1443,7 +1513,11 @@ final class TattooBooking
     /** プレビューで見る設定：受け付けをオンにしたことにする。$all ならオフのメニューも出す */
     public static function previewSettings(bool $all): array
     {
-        $s = self::settings();
+        return self::previewOf(self::settings(), $all);
+    }
+
+    private static function previewOf(array $s, bool $all): array
+    {
         $s['enabled'] = true;
         if ($all) {
             $s['tattooOn'] = $s['artmakeOn'] = true;
@@ -2456,10 +2530,11 @@ final class TattooBooking
         $f += ['kind' => $kind, 'visit' => $visit, 'area' => $area, 'anesthesia' => $anesthesia, 'end' => $result['end']];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
         // 確定の連絡：LINE で開いた人は LINE へ（送れなければメールがあればメール）。それ以外はメール
-        [$lined] = $uid !== null ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
+        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
+        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
         $sent = false;
         if (!$lined && $f['email'] !== '') {
-            [$sent] = Reminder::mailReady() ? Reminder::sendText($f['email'], self::mailSubject($kind), self::mailBody($f)) : [false];
+            [$sent] = Reminder::mailReady() && !self::$demo ? Reminder::sendText($f['email'], self::mailSubject($kind), self::mailBody($f)) : [false];
         }
         return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::durationText($treat, $first), 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : ''];
     }
@@ -2563,10 +2638,11 @@ final class TattooBooking
         }
         $f += ['kind' => 'menu', 'item' => $it, 'visit' => $first ? 'first' : 'repeat', 'end' => $result['end'], 'pick' => $pick];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
-        [$lined] = $uid !== null ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
+        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
+        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
         $sent = false;
         if (!$lined && $f['email'] !== '') {
-            [$sent] = Reminder::mailReady() ? Reminder::sendText($f['email'], self::mailSubject('menu', $it['name']), self::mailBody($f)) : [false];
+            [$sent] = Reminder::mailReady() && !self::$demo ? Reminder::sendText($f['email'], self::mailSubject('menu', $it['name']), self::mailBody($f)) : [false];
         }
         return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::itemDurationText($it, $first, $pick), 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : ''];
     }
@@ -3240,6 +3316,34 @@ final class TattooBooking
         foreach ($rs as $r) {
             Store::bookingUpdate($r['id'], ['status' => 'cancelled', 'memo' => trim((string) ($r['memo'] ?? '') . "\n" . $note), 'version' => $r['version']], ['id' => 'web-tattoo', 'name' => '日曜Web予約（本人が予約ページで）']);
         }
+    }
+
+    /**
+     * デモの予約（院長 12/8）：いつもの予約と同じ決め方で最後まで進め、入るはずだった枠と患者に届くはずの文を返す。
+     * 書いたものはすべて元に戻す（予約表・記録に残らない）。LINE・メールは送らない
+     */
+    public static function demoBook(array $in, string $ip): array
+    {
+        self::$demoMessage = '';
+        try {
+            Db::i()->transaction(function () use ($in, $ip) {
+                $r = self::book($in, $ip);
+                $lanes = array_column(Store::sortedLanes(), 'name', 'id');
+                $menus = array_column(Store::sortedMenus(), 'name', 'id');
+                $segs = [];
+                foreach (self::$made as $rid) {
+                    $x = Db::i()->get('reservation', $rid);
+                    if (is_array($x)) {
+                        $segs[] = self::hm(minutes_of_day($x['startAt'])) . '〜' . self::hm(minutes_of_day($x['endAt'])) . '　' . ($lanes[$x['laneId']] ?? $x['laneId']) . '　' . implode('・', array_map(fn($id) => $menus[$id] ?? $id, (array) ($x['menuIds'] ?? [])));
+                    }
+                }
+                sort($segs);
+                throw new TattooRollback($r + ['demo' => true, 'demoSegments' => $segs, 'demoMessage' => self::$demoMessage]);
+            });
+        } catch (TattooRollback $e) {
+            return $e->result;
+        }
+        return ['ok' => false, 'error' => 'closed'];
     }
 
     /** 日時を変えるときに選べる時刻：日付 => ["10:00", ...]（元の予約は空いているものとして計算し、元に戻す） */

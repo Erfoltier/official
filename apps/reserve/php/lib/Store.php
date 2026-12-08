@@ -995,12 +995,12 @@ final class Store
         return $items;
     }
 
-    private static function sortedLanes(): array
+    public static function sortedLanes(): array
     {
         return self::byOrder(self::lanes());
     }
 
-    private static function sortedMenus(): array
+    public static function sortedMenus(): array
     {
         return self::byOrder(self::menus());
     }
