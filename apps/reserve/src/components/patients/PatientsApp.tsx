@@ -17,7 +17,7 @@ export function PatientsApp() {
   const [draft, setDraft] = useState<{ name: string; kana: string; birthDate: string; phone: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /** 写真を撮った日の数で探す（開いているときだけ）。期間は全期間か直近○か月 */
+  /** 経過写真回数絞り込み（開いているときだけ）。回数＝写真を撮った日の数。期間は全期間か直近○か月 */
   const [photo, setPhoto] = useState<{ min: string; all: boolean; months: string } | null>(null);
   const [photoItems, setPhotoItems] = useState<PhotoDaysItem[] | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -137,9 +137,9 @@ export function PatientsApp() {
               void runPhoto();
             }}
           >
-            <span>写真を撮った日が</span>
-            <input className={styles.input} style={{ width: "5em" }} type="number" min={1} inputMode="numeric" value={photo.min} onChange={(e) => setPhoto({ ...photo, min: e.target.value })} aria-label="写真を撮った日の数" />
-            <span>日以上</span>
+            <span>経過写真</span>
+            <input className={styles.input} style={{ width: "5em" }} type="number" min={1} inputMode="numeric" value={photo.min} onChange={(e) => setPhoto({ ...photo, min: e.target.value })} aria-label="経過写真の回数" />
+            <span>回以上</span>
             <select className={styles.input} style={{ width: "auto" }} value={photo.all ? "all" : "recent"} onChange={(e) => setPhoto({ ...photo, all: e.target.value === "all" })} aria-label="期間">
               <option value="all">全期間</option>
               <option value="recent">直近</option>
@@ -166,14 +166,14 @@ export function PatientsApp() {
           </form>
         ) : (
           <button type="button" className={styles.btn} onClick={() => setPhoto({ min: "3", all: true, months: "12" })}>
-            写真を撮った日の数で探す
+            経過写真回数絞り込み
           </button>
         )}
       </div>
       {photoItems ? (
         <>
           <p className={styles.muted}>
-            写真を撮った日が{photoMin}日以上の患者（{photo?.all ? "全期間" : `直近${photoMonths}か月`}・多い順・{photoItems.length}人）。同じ日に何枚撮っても1日と数えます
+            経過写真が{photoMin}回以上の患者（{photo?.all ? "全期間" : `直近${photoMonths}か月`}・多い順・{photoItems.length}人）。同じ日に何枚撮っても1回と数えます
           </p>
           <ul className={styles.list}>
             {photoItems.map(({ patient: p, days, firstDate, lastDate }) => (
@@ -184,7 +184,7 @@ export function PatientsApp() {
                     {p.name}
                   </span>
                   <span className={styles.muted}>{p.kana}</span>
-                  <span className={styles.photoDays}>{days}日</span>
+                  <span className={styles.photoDays}>{days}回</span>
                   <span className={styles.muted}>
                     {firstDate.replace(/-/g, "/")}〜{lastDate.replace(/-/g, "/")}
                   </span>
