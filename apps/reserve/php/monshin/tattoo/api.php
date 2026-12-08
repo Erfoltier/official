@@ -49,7 +49,7 @@ try {
             $it = TattooBooking::item($itemId);
             // 部位ごと：group（何番目の区分）・parts（何番目の部位をカンマ区切り）、本数：count
             $pick = ['group' => $q['group'] ?? null, 'parts' => array_filter(explode(',', (string) ($q['parts'] ?? '')), 'is_numeric'), 'count' => $q['count'] ?? null, 'status' => $q['status'] ?? null, 'anesthesia' => $q['anesthesia'] ?? null,
-                'sex' => $q['sex'] ?? null, 'needleAnes' => $q['needleAnes'] ?? null, 'countVio' => $q['countVio'] ?? null, 'countOther' => $q['countOther'] ?? null];
+                'sex' => $q['sex'] ?? null, 'needleAnes' => $q['needleAnes'] ?? null, 'countVio' => $q['countVio'] ?? null, 'countOther' => $q['countOther'] ?? null, 'cream' => $q['cream'] ?? null];
             if ($it && !empty($it['needle'])) {
                 $pick['count'] = array_sum(TattooBooking::needleCounts($pick));
             }

@@ -547,9 +547,19 @@ final class TattooBooking
         $m = fn(string $id) => in_array($id, $menus, true) ? $id : '';
         $byId = array_column($items, null, 'id');
         $out = [];
+        // ルビーフラクショナルは、すでにあれば（院長が直したものも）そのまま。なければ集中治療モニターの後に足す
+        $rubyDone = false;
+        $menuByName = function (string $name) {
+            foreach (Db::i()->all('menu') as $x) {
+                if (empty($x['deleted']) && ($x['name'] ?? '') === $name) {
+                    return (string) $x['id'];
+                }
+            }
+            return '';
+        };
         foreach ($items as $it) {
             $id = $it['id'];
-            if (in_array($id, ['juveacelldr', 'michelangelo', 'spotmonitorend'], true)) {
+            if (in_array($id, ['juveacelldr', 'michelangelo', 'spotmonitorend'], true) || ($id === 'rubyfrac' && $rubyDone)) {
                 continue; // 下で作り直す
             }
             if ($id === 'tapink') {
@@ -563,6 +573,8 @@ final class TattooBooking
                 $it['name'] = 'ジュブアセル（看護師施術）';
             } elseif ($id === 'tranestamp') {
                 $it['enabled'] = false;
+            } elseif ($id === 'fatx') {
+                $it['firstMinutes'] = 20; // Fat X・ミケランジェロとも初診20分（院長 12/8）
             } elseif ($id === 'spotmonitor' && isset($byId['tranestamp'])) {
                 $t = $byId['tranestamp'];
                 $it = [...$it, 'flow' => true, 'repeatMinutes' => 0, 'repeatLaneIds' => $t['repeatLaneIds'], 'repeatMenuId' => $t['repeatMenuId'], 'machine' => $t['machine'],
@@ -574,12 +586,33 @@ final class TattooBooking
                 $out[] = [...$it, 'id' => 'juveacelldr', 'name' => 'ジュブアセル（医師施術）', 'enabled' => false, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-s0000D14AA'), 'machine' => ''];
             } elseif ($id === 'fatx') {
                 $out[] = [...$it, 'id' => 'michelangelo', 'name' => 'ミケランジェロ（脂肪溶解注射）', 'enabled' => false];
-            } elseif ($id === 'spotmonitor') {
+            } elseif ($id === 'spotmonitor' && !isset($byId['rubyfrac'])) {
+                $rubyDone = true;
+                $out[] = self::rubyFrac($m, $menuByName);
+            }
+            if ($id === 'spotmonitor') {
                 $out[] = [...$it, 'id' => 'spotmonitorend', 'name' => 'シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）', 'enabled' => false, 'flow' => false,
                     'firstMinutes' => 0, 'firstLaneIds' => [], 'firstMenuId' => '', 'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-x028'), 'machine' => ''];
             }
         }
         return $out;
+    }
+
+    /**
+     * ルビーフラクショナル（院長 12/8）：ディスカバリーピコプラス（Qスイッチルビーと同じ機械・2番ベッド）。
+     * 初診は看護師のレーン（1番・3番）で診察15分＋照射15分＝30分（機械は30分押さえる）、再診は看護師の照射15分。
+     * モニターの方は照射の前に4番（閉まっていれば1番・3番）で写真撮影10分。麻酔クリームは希望の方だけ（1回2,750円別途）、塗って40〜60分後に照射
+     */
+    private static function rubyFrac(callable $m, callable $byName): array
+    {
+        return [
+            'id' => 'rubyfrac', 'name' => 'ルビーフラクショナル', 'enabled' => false, 'category' => '除去・美白・レーザー',
+            'firstMinutes' => 30, 'firstLaneIds' => ['lane-1', 'lane-3'], 'firstMenuId' => $byName('ルビーフラクショナル【初診】'), 'firstMachine' => true,
+            'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $byName('ルビーフラクショナル'),
+            'machine' => self::PICO, 'note' => '', 'partGroups' => [], 'countPerMinute' => 0, 'maxMinutes' => 0, 'flow' => false,
+            'creamAsk' => true, 'creamWait' => true, 'creamMenuId' => $m(self::MEMO), 'anesLaneIds' => ['lane-4'],
+            'neoboMinutes' => 10, 'neoboMenuId' => $m('menu-mwx5fmxh-af0877'),
+        ];
     }
 
     public static function reshapeSagging(array $items): array
@@ -836,6 +869,8 @@ final class TattooBooking
     public const YES_NO = ['no' => '希望しない', 'yes' => '希望する'];
     /** 麻酔は約両手面積あたり（ホームページ「医療脱毛」：麻酔クリーム〈レーザー脱毛のみ〉税抜2,500円・局所麻酔注射〈針脱毛のみ〉税抜5,000円）。税込 */
     public const CREAM_YEN = 2750;
+    /** 麻酔クリームを塗って待つメニュー（ルビーフラクショナル）で、希望したときにその場で出す（院長 12/8） */
+    public const CREAM_WAIT_NOTICE = '麻酔クリームをご希望の方は、ご来院後に麻酔クリームを塗り、効いてくるまで1時間前後、待合室でお待ちいただく必要があります。ご来院の時刻は麻酔クリームを塗る時刻です。麻酔クリームは1回2,750円（税込）が別途かかります。';
     public const INJECTION_YEN = 5500;
     public const ESTIMATE_NOTE = '料金は仮の概算です。当日の診察によって異なる場合があります。';
 
@@ -1037,6 +1072,9 @@ final class TattooBooking
             return [];
         }
         $yes = ($pick['cream'] ?? '') === 'yes';
+        if (!empty($it['creamWait'])) {
+            return ['麻酔クリーム：' . ($yes ? '希望する（1回' . number_format(self::CREAM_YEN) . '円・税込。塗って1時間前後お待ちいただいてから施術）' : '希望しない')];
+        }
         return ['麻酔クリーム：' . ($yes ? '希望する（約両手面積あたり' . number_format(self::CREAM_YEN) . '円・税込）' : '希望しない')];
     }
 
@@ -1062,6 +1100,7 @@ final class TattooBooking
                     'needle' => !empty($it['needle']),
                     'creamAsk' => !empty($it['creamAsk']),
                     'freeText' => !empty($it['freeText']),
+                    'creamWait' => !empty($it['creamWait']),
                 ];
             }
         }
@@ -1242,6 +1281,13 @@ final class TattooBooking
             $row['creamAsk'] = !empty($it['creamAsk']);
             // ご希望の内容を「ご相談・お伝えしたいこと」に必ず書いてもらう（その他。院長 12/8）
             $row['freeText'] = !empty($it['freeText']);
+            // 初診でも機器を使う（ルビーフラクショナル：看護師の診察に続けて照射。院長 12/8）
+            $row['firstMachine'] = !empty($it['firstMachine']);
+            // モニターの写真撮影の時間（0 ならネオボ撮影＋頬麻酔の15分。ルビーフラクショナルは10分）
+            $nm = (int) ($it['neoboMinutes'] ?? 0);
+            $row['neoboMinutes'] = $nm > 0 && $nm <= 60 && $nm % 5 === 0 ? $nm : 0;
+            // 麻酔クリームを希望したら、塗って40〜60分後に施術（ルビーフラクショナル。院長 12/8）
+            $row['creamWait'] = !empty($it['creamAsk']) && !empty($it['creamWait']);
             // 初診は医師の診察だけ（部位・本数によらず初診の時間。黒ずみトーニング。院長 11/21）
             $row['firstFixed'] = !empty($it['firstFixed']);
             // 初診の施術に足す土台の時間（説明とは別。黒ずみトーニング：照射は1部位10分＝土台5分＋部位5分）
@@ -1325,6 +1371,10 @@ final class TattooBooking
                 // 初診で機器を使うのは、部位・本数で時間が決まるもの（脱毛など：説明に続けて照射）だけ。ほかの初診は医師の診察。
                 // 初診の予約には施術のメニューも入るので、施術のメニューがあれば初診（説明）のメニューは数えない（脱毛の説明はレーザー・針で共通のため）
                 if (!self::isFlow($it) && self::variable($it) && empty($it['firstFixed']) && ($it['repeatMenuId'] ?? '') === '') {
+                    $ids[] = $it['firstMenuId'];
+                }
+                // 初診でも機器を使うメニュー（ルビーフラクショナル。院長 12/8）
+                if (!empty($it['firstMachine']) && ($it['firstMenuId'] ?? '') !== '') {
                     $ids[] = $it['firstMenuId'];
                 }
                 $ids[] = $it['repeatMenuId'];
@@ -1631,6 +1681,18 @@ final class TattooBooking
     }
 
     /** モニターのネオボ撮影（＋麻酔クリーム）に付けるメニュー */
+    /** モニターの撮影の時間（メニューで決まっていればその時間、なければネオボ撮影＋頬麻酔の15分） */
+    private static function neoboLen(array $it): int
+    {
+        return (int) ($it['neoboMinutes'] ?? 0) > 0 ? (int) $it['neoboMinutes'] : self::NEOBO_SLOT;
+    }
+
+    /** モニターの撮影に付けるメニュー：撮影の時間を決めたメニュー（ルビーフラクショナルの写真撮影10分）はそのメニュー、ほかはネオボ撮影 */
+    private static function photoMenu(array $it): string
+    {
+        return !self::isFlow($it) && (int) ($it['neoboMinutes'] ?? 0) > 0 && ($it['neoboMenuId'] ?? '') !== '' ? (string) $it['neoboMenuId'] : self::neoboMenu();
+    }
+
     private static function neoboMenu(): string
     {
         [, $menus] = Store::laneAndMenuIds();
@@ -2030,11 +2092,14 @@ final class TattooBooking
             }
         }
         // 機器を使う段か：再診の施術と、部位・本数で時間が決まる初診（説明に続けて照射）だけ。初診の診察だけ（タイトニングなど）は機器もその置き場所も関係ない（点検 12/7）
-        $mach = !$first || (self::variable($it) && empty($it['firstFixed'])) ? (string) ($it['machine'] ?? '') : '';
+        $mach = !$first || (self::variable($it) && empty($it['firstFixed'])) || !empty($it['firstMachine']) ? (string) ($it['machine'] ?? '') : '';
         // モニターの方は、施術の直前に4番（だめなら1番・3番）でネオボ撮影（＋麻酔クリーム）15分（日曜メニュー。タトゥー・アートメイクは顔でないので取らない）
         $monitor = self::isMonitor($first, $pick) && self::face($it);
-        $four = $monitor ? self::fourLanes() : [];
-        $neobo = $monitor ? self::neoboMenu() : '';
+        // 麻酔クリームを希望したら、塗って40〜60分後に施術（ルビーフラクショナル。院長 12/8）
+        $creamPre = !empty($it['creamWait']) && ($pick['cream'] ?? '') === 'yes' && ($it['creamMenuId'] ?? '') !== '';
+        $neoboLen = self::neoboLen($it);
+        $four = $monitor || $creamPre ? self::fourLanes($it['anesLaneIds'] ?? []) : [];
+        $neobo = $monitor ? self::photoMenu($it) : '';
         $out = [];
         $co2 = $mach === self::CO2;
         foreach ($byDate as $date => $windows) {
@@ -2081,8 +2146,8 @@ final class TattooBooking
                         continue;
                     }
                     $starts = $ge < $we ? [$gs, $ge - $len] : [$gs];
-                    if ($monitor) {
-                        $starts[] = max($gs, $ws + self::NEOBO_SLOT);
+                    if ($monitor || $creamPre) {
+                        $starts[] = max($gs, $ws + ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT + self::WAITS[0] : 0));
                     }
                     // 同じ機器をほかのレーンで使っている間は入れないので、その機器が空いたすぐ後も候補に（院長 11/21：ピコはタトゥー・シミ取り・トーニングで共用）
                     foreach ($machineBusy as [, $be]) {
@@ -2101,13 +2166,28 @@ final class TattooBooking
                         }
                         $arrive = $start;
                         $segs = $extra !== [] ? [[$lane, $it[$k . 'MenuId'], $start, $start + $len, '施術'], ...$extra] : null;
-                        if ($monitor) {
-                            $arrive = $start - self::NEOBO_SLOT;
-                            $nl = self::freeLane($date, $windows, $four, $arrive, $start);
-                            if ($nl === null) {
+                        if ($monitor || $creamPre) {
+                            // 施術の前の枠（写真撮影 → 麻酔クリーム → 40〜60分待つ）を、4番（だめなら1番・3番）の空きで逆算する
+                            $pre = null;
+                            foreach ($creamPre ? self::WAITS : [0] as $wait) {
+                                $c0 = $start - $wait - ($creamPre ? self::CREAM_SLOT : 0);
+                                $arr = $c0 - ($monitor ? $neoboLen : 0);
+                                $nl = $monitor ? self::freeLane($date, $windows, $four, $arr, $c0) : null;
+                                $cl = $creamPre ? self::freeLane($date, $windows, $four, $c0, $c0 + self::CREAM_SLOT) : null;
+                                if (($monitor && $nl === null) || ($creamPre && $cl === null)) {
+                                    continue;
+                                }
+                                $pre = [$arr, array_values(array_filter([
+                                    $monitor ? [$nl, $neobo, $arr, $c0, $neoboLen === self::NEOBO_SLOT ? 'ネオボ撮影（＋麻酔クリーム）' : '写真撮影'] : null,
+                                    $creamPre ? [$cl, $it['creamMenuId'], $c0, $c0 + self::CREAM_SLOT, '麻酔クリーム'] : null,
+                                ]))];
+                                break;
+                            }
+                            if ($pre === null) {
                                 continue;
                             }
-                            $segs = [[$nl, $neobo, $arrive, $start, 'ネオボ撮影（＋麻酔クリーム）'], [$lane, $it[$k . 'MenuId'], $start, $start + $len, '施術'], ...$extra];
+                            $arrive = $pre[0];
+                            $segs = [...$pre[1], [$lane, $it[$k . 'MenuId'], $start, $start + $len, '施術'], ...$extra];
                         }
                         if ($date === $now['date'] && $arrive <= $now['minutes']) {
                             continue;
@@ -2826,11 +2906,18 @@ final class TattooBooking
             } else {
                 $k = $first ? 'first' : 'repeat';
                 $len = (int) self::itemMinutes($it, $first, $e['pick']);
+                $creamPre = !empty($it['creamWait']) && ($e['pick']['cream'] ?? '') === 'yes' && ($it['creamMenuId'] ?? '') !== '';
+                $anesFour = self::fourLanes($it['anesLaneIds'] ?? []);
                 if (self::isMonitor($first, $e['pick']) && self::face($it)) {
-                    $steps[] = ['lanes' => $four, 'menus' => [$neobo], 'len' => self::NEOBO_SLOT, 'role' => 'ネオボ撮影（＋麻酔クリーム）', 'machine' => '', 'waits' => [0], 'with' => null];
+                    $nlen = self::neoboLen($it);
+                    $steps[] = ['lanes' => $anesFour, 'menus' => [self::photoMenu($it) ?: $neobo], 'len' => $nlen, 'role' => $nlen === self::NEOBO_SLOT ? 'ネオボ撮影（＋麻酔クリーム）' : '写真撮影', 'machine' => '', 'waits' => [0], 'with' => null];
+                }
+                // 麻酔クリームを希望したら、塗って40〜60分後に施術（ルビーフラクショナル。院長 12/8）
+                if ($creamPre) {
+                    $steps[] = ['lanes' => $anesFour, 'menus' => [$it['creamMenuId']], 'len' => self::CREAM_SLOT, 'role' => '麻酔クリーム', 'machine' => '', 'waits' => self::WAITS, 'with' => null];
                 }
                 $uses = $first && self::variable($it) && empty($it['firstFixed']);
-                $steps[] = ['lanes' => $it[$k . 'LaneIds'], 'menus' => array_values(array_unique(array_filter([$it[$k . 'MenuId'], $uses ? $it['repeatMenuId'] : '']))), 'len' => $len, 'role' => $first ? '初診' : '施術', 'machine' => !$first || $uses ? (string) ($it['machine'] ?? '') : '', 'waits' => [0], 'with' => null];
+                $steps[] = ['lanes' => $it[$k . 'LaneIds'], 'menus' => array_values(array_unique(array_filter([$it[$k . 'MenuId'], $uses ? $it['repeatMenuId'] : '']))), 'len' => $len, 'role' => $first ? '初診' : '施術', 'machine' => !$first || $uses || !empty($it['firstMachine']) ? (string) ($it['machine'] ?? '') : '', 'waits' => [0], 'with' => null];
             }
             $jobs[] = ['label' => $e['label'], 'entry' => $e, 'consult' => false, 'steps' => $steps, 'note' => $jobs === [] ? $consultNote : ''];
         }

@@ -447,7 +447,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       $n = TattooBooking::normalizeItems($p, $lanes, $menus);
       return ['count' => count($n), 'on' => count(array_filter($n, fn($x) => $x['enabled'])), 'noCat' => array_values(array_map(fn($x) => $x['id'], array_filter($n, fn($x) => $x['category'] === ''))), 'cats' => array_values(array_unique(array_column($n, 'category'))), 'oral' => in_array('oral', array_column($n, 'id'), true), 'qruby' => in_array('qruby', array_column($n, 'id'), true)];
     `);
-    expect(out.count).toBe(42); // 12/8：ジュブアセル医師施術・ミケランジェロ・モニター終了後の経過診察を足した
+    expect(out.count).toBe(43); // 12/8：ジュブアセル医師施術・ミケランジェロ・モニター終了後の経過診察を足した
     expect(out.on).toBe(0);
     expect(out.noCat).toEqual([]);
     expect(out.oral).toBe(false);
@@ -698,11 +698,56 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(out.names).toEqual(["美白のスタンプ注射", "スネコスパフォルマ", "ジュブアセル（看護師施術）", "ジュブアセル（医師施術）", "ミケランジェロ（脂肪溶解注射）", "シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）", "首のしわ（ヒアルロン酸か肌育注射）"]);
     expect(out.neck).toEqual([20, ["lane-main"], 20, ["lane-main"]]);
     expect(out.dr).toEqual([["lane-main"], "", ["lane-1", "lane-3"], "インナーフィル"]);
-    expect(out.mich).toEqual([30, 15, true, true]);
+    expect(out.mich).toEqual([20, 15, true, true]);
     expect(out.mon).toEqual([true, 20, ["lane-main"], true, "インナーフィル"]);
     expect(out.end).toEqual([[], 15, ["lane-main"], false]);
     expect(out.trane).toBe(false);
     expect(out.same).toBe(true);
+  });
+
+  it("ルビーフラクショナル：ピコ（2番ベッドの機械）。初診は看護師で30分、再診15分、モニターは4番で写真10分の後、麻酔クリームの希望は塗って40〜60分後に照射。Fat X・ミケランジェロは初診20分（院長 12/8）", async () => {
+    const day = nextSunday(6);
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    const p0 = presets.find((x: any) => x.id === "rubyfrac");
+    expect(p0).toMatchObject({ firstMinutes: 30, firstLaneIds: [L1, L3], repeatMinutes: 15, machine: "ディスカバリーピコプラス", creamAsk: true, creamWait: true, neoboMinutes: 10, firstMachine: true });
+    expect([presets.find((x: any) => x.id === "fatx").firstMinutes, presets.find((x: any) => x.id === "michelangelo").firstMinutes]).toEqual([20, 20]);
+    const memo = "menu-s000099DC1";
+    const ruby = { ...p0, enabled: true, firstMenuId: CONSULT, repeatMenuId: PEEL, creamMenuId: memo, neoboMenuId: "" };
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: "ディスカバリーピコプラス", tattooSlots: [`${day} 10:00-13:00`], sundayMenus: [botox, ruby] });
+    await staffAll([`${day} 10:00-13:00`]);
+    // 初診：看護師のレーンで30分
+    expect((await book({ ...person(day, "10:00", {}, "09051515151"), item: "rubyfrac", visit: "first", cream: "no" })).status).toBe(201);
+    expect(await lanesOn(c, day, L1)).toEqual([[toIso(day, 600), toIso(day, 630)]]);
+    // ピコを使っている間（初診の30分）は、3番でも照射を入れない
+    const rs = ((await slots("item=rubyfrac&visit=repeat&status=continue&cream=no")).slots[day] ?? []);
+    for (const t of rs) expect(t >= "10:30").toBe(true);
+    // 麻酔クリームの希望：来院（塗る時刻）から照射まで40〜60分あく
+    const at = ((await slots("item=rubyfrac&visit=repeat&status=continue&cream=yes")).slots[day] ?? [])[0];
+    expect(at).toBeTruthy();
+    const r = await book({ ...person(day, at, {}, "09051515152"), item: "rubyfrac", visit: "", clinicVisit: "returning", status: "continue", cream: "yes" });
+    expect(r.status).toBe(201);
+    const four = await lanesOn(c, day, "lane-4");
+    expect(four.length).toBe(1);
+    const creamEnd = four[0][1];
+    const treat = [...(await lanesOn(c, day, L1)), ...(await lanesOn(c, day, L3))].map((x) => x[0]).filter((x) => x >= creamEnd).sort();
+    const gap = (Date.parse(treat[0]) - Date.parse(creamEnd)) / 60000;
+    expect(gap >= 40 && gap <= 60).toBe(true);
+    // ページ：麻酔クリームの料金と、待合室でお待ちいただく案内
+    const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
+    expect(page).toContain("1時間前後、待合室でお待ちいただく");
+    expect(page).toContain('data-creamwait="1"');
+  });
+
+  it("ルビーフラクショナルのモニター：照射の前に4番で写真撮影10分（院長 12/8）", async () => {
+    const day = nextSunday(7);
+    const c = await h.srv.as("staff-admin");
+    const p0 = (await c.get("/settings")).clinic.sundayMenus.find((x: any) => x.id === "rubyfrac");
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, { ...p0, enabled: true, firstMenuId: CONSULT, repeatMenuId: PEEL, creamMenuId: "menu-s000099DC1", neoboMenuId: "" }] });
+    await staffAll([`${day} 10:00-12:00`]);
+    expect((await book({ ...person(day, "10:00", {}, "09061616161"), item: "rubyfrac", visit: "", clinicVisit: "returning", status: "monitor", cream: "no" })).status).toBe(201);
+    expect(await lanesOn(c, day, "lane-4")).toEqual([[toIso(day, 600), toIso(day, 610)]]);
+    expect(await lanesOn(c, day, L1)).toEqual([[toIso(day, 610), toIso(day, 625)]]);
   });
 
   it("デモ（スタッフ用のプレビューの印）：オフのメニューも選べ、最後まで予約できるが、予約表に入らず LINE・メールも送らない（院長 12/8）", async () => {

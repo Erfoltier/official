@@ -231,6 +231,11 @@ function syncEntry(en, index, total) {
   R(en, 'count-box').hidden = !(item && item.dataset.count === '1' && item.dataset.needle !== '1');
   R(en, 'needle-box').hidden = !(item && item.dataset.needle === '1');
   R(en, 'cream-box').hidden = !(item && item.dataset.cream === '1');
+  // ルビーフラクショナル：麻酔クリームは別料金。希望したら、塗って1時間前後お待ちいただくことをその場で出す（院長 12/8）
+  const creamWait = !!item && item.dataset.creamwait === '1';
+  const fee = R(en, 'cream-fee');
+  if (fee) fee.textContent = creamWait ? fee.dataset.wait : fee.dataset.hair;
+  R(en, 'cream-wait-note').hidden = !(creamWait && ev(en, 'cream') === 'yes');
   // 針脱毛の料金の概算：性別・本数・局所麻酔注射がそろったら、日時を選べるかに関係なくすぐ出す（院長 11/20）
   const needleReady = !!item && item.dataset.needle === '1' && sd === '有' && needleTotal(en) > 0 && !!ev(en, 'sex') && !!ev(en, 'needleAnes');
   const estKey = needleReady ? `item=${encodeURIComponent(item.value.slice(2))}&visit=repeat&countVio=${intOf(en, 'countVio')}&countOther=${intOf(en, 'countOther')}&sex=${encodeURIComponent(ev(en, 'sex'))}&needleAnes=${encodeURIComponent(ev(en, 'needleAnes'))}` : '';
