@@ -369,7 +369,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(body).not.toContain("（日曜日）");
     expect(body).not.toContain("所要時間：");
     expect(body).not.toContain("までにお願いします");
-    expect(body).toContain("【ご来院前のお願い】\nお顔の診察や施術を受ける方は、当日はノーメイクでお越しください。ファンデーションを軽く拭き取っても残りがあると、レーザーの照射に悪影響があります。\n当日はメイクを落としやすい状態でお越しください。");
+    expect(body).toContain("【ご来院前のお願い】\nお顔の診察や施術を受ける方は、当日はノーメイクでお越しください。化粧水や色のつかないスキンケアは可能です。ファンデーションを軽く拭き取っても残りがあると、レーザーの照射に悪影響があります。\n当日はメイクを落としやすい状態でお越しください。");
     expect(body).toContain("美容皮膚科予約済の方専用入口");
     expect(body).toContain("【キャンセル・日程変更にかかる料金規定】");
     expect(body).toContain("アクセス：https://example.jp/clinic/access/");
