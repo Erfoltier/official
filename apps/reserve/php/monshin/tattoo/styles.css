@@ -89,3 +89,7 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 .tt-change{border:2px solid #c98a3a}.tt-change h2{margin:0 0 6px;font-size:1.05rem}
 /* 同意事項の大事なところ：濃い赤茶＋薄いピンクのマーカー（院長 12/8） */
 .tt-consent-item p strong{color:#a4473f;font-weight:800;background:linear-gradient(transparent 58%,#f8d9d2 58%);padding:0 1px}
+/* 初診・再診の文字を大きく（院長 12/9）。答えるまでの案内 */
+.tt-visit>span{font-size:1.12rem;font-weight:800}
+.tt-visit>span small{font-weight:400}
+.tt-step-hint{margin:10px 0 0;padding:10px 12px;border-left:4px solid #c98a3a;background:#fff7ea;border-radius:8px;font-size:.84rem;line-height:1.6;color:#5a4630}

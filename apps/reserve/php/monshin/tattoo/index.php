@@ -56,7 +56,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $weekday ? '水曜・祝日のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261209-1';
+$v = '20261209-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -128,8 +128,8 @@ $v = '20261209-1';
         <fieldset class="field">
           <legend>当院の美容皮膚科の受診 <em>必須</em></legend>
           <div class="choice-grid two tt-two">
-            <label class="pill"><input type="radio" name="clinicVisit" value="initial"><span>初診<small class="tt-pill-sub">美容皮膚科がはじめて</small></span></label>
-            <label class="pill"><input type="radio" name="clinicVisit" value="returning"><span>再診<small class="tt-pill-sub">受診したことがある</small></span></label>
+            <label class="pill tt-visit"><input type="radio" name="clinicVisit" value="initial"><span>初診<small class="tt-pill-sub">美容皮膚科がはじめて</small></span></label>
+            <label class="pill tt-visit"><input type="radio" name="clinicVisit" value="returning"><span>再診<small class="tt-pill-sub">受診したことがある</small></span></label>
           </div>
         </fieldset>
         <div id="initial-box" hidden>
@@ -143,6 +143,9 @@ $v = '20261209-1';
           <label class="field"><span>紹介者名（任意）</span><input name="referrer" maxlength="60" placeholder="紹介者がいる場合のみ"></label>
         </div>
 
+        <!-- 初診・再診（初診なら保険通院歴も）に答えるまで、施術とカレンダーは出さない（院長 12/9：答え忘れて「カレンダーがない」とならないように） -->
+        <p class="tt-step-hint" id="visit-hint">まず「初診」か「再診」を選んでください。初診の方は保険通院歴もお答えください。そのあとに、ご希望の施術とカレンダーが出ます。</p>
+        <div id="entries-wrap" hidden>
         <div id="entries"></div>
         <template id="entry-tpl">
           <div class="tt-entry">
@@ -296,6 +299,8 @@ $v = '20261209-1';
           </div>
         </template>
         <button type="button" class="tt-add" id="add-entry">＋ 希望施術を追加</button>
+        </div>
+        <p class="tt-step-hint" id="date-hint" hidden>ご希望の施術と「当日施術のご希望」を選ぶと、ご予約の日時を選ぶカレンダーが出ます。</p>
         <p class="field-note tt-consult" id="consult-note" hidden><?= $h(TattooBooking::CONSULT_NOTICE) ?></p>
       </section>
 

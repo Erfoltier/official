@@ -305,14 +305,19 @@ const planBody = () => ({ clinicVisit: val('clinicVisit'), entries: entries().ma
 function syncInputs() {
   const cv = val('clinicVisit');
   document.querySelector('#initial-box').hidden = cv !== 'initial';
+  // 初診・再診（初診なら保険通院歴も）に答えるまで、施術とカレンダーは出さない（院長 12/9）
+  const answered = cv === 'returning' || (cv === 'initial' && !!val('insuranceHistory'));
+  document.querySelector('#entries-wrap').hidden = !answered;
+  document.querySelector('#visit-hint').hidden = answered;
   const list = entries();
   list.forEach((en, i) => syncEntry(en, i, list.length));
   addButton.disabled = list.length >= MAX_ENTRIES;
   // 当日施術なし（相談のみ）の施術があるときは、カウンセリング料と最大15分の注意（当日施術の希望が1つもないとき）
   const consultOnly = list.length > 0 && list.every((en) => sameDay(en) === '無');
   document.querySelector('#consult-note').hidden = !consultOnly;
-  const ready = !!cv && list.length > 0 && list.every(entryReady);
+  const ready = answered && list.length > 0 && list.every(entryReady);
   document.querySelector('#date-card').hidden = !ready;
+  document.querySelector('#date-hint').hidden = ready || !answered;
   submit.textContent = changing ? 'この内容で変更する' : 'この内容で予約する';
   const key = !ready ? '' : singleMode() ? `s|${singleQuery(list[0])}` : `m|${JSON.stringify(planBody())}`;
   if (key !== loadedKey) {
