@@ -731,6 +731,9 @@ export function saveClinic(
       | "sundayOrder"
       | "removalCategory"
       | "sundayIntakeLink"
+      | "weekdayTattooOn"
+      | "weekdayArtmakeOn"
+      | "weekdayHours"
     >
   >,
 ): Promise<DayBundle["clinic"]> {

@@ -755,6 +755,11 @@ export interface ClinicSettings {
   /** 予約申請フォームの希望日時に、日曜の予約ページへの案内を出す */
   sundayIntakeLink?: boolean;
   artmakeKindOn?: boolean;
+  /** 水曜・祝日の予約ページ（院長 12/9）：タトゥー・アートメイク除去を受けるか、受付時間（1行に 10:00-18:30）、公開しているか */
+  weekdayTattooOn?: boolean;
+  weekdayArtmakeOn?: boolean;
+  weekdayHours?: string;
+  weekdayLive?: boolean;
   /** タトゥーの照射に使う機器の名前。同じ名前の日曜メニューと同じ時刻に入れない */
   tattooMachine?: string;
   /** 日曜の予約ページで、タトゥー以外に患者が選べるメニュー（院が日曜の受付を許可したもの） */
@@ -801,6 +806,8 @@ export interface SundayMenu {
   needle?: boolean;
   /** 麻酔クリームの有無を聞くか（レーザー脱毛） */
   creamAsk?: boolean;
+  /** 水曜・祝日の予約ページで受け付けるか（日曜とは別のスイッチ。院長 12/9） */
+  weekdayEnabled?: boolean;
   /** 初診は医師の診察だけ（部位・本数によらず初診の時間） */
   firstFixed?: boolean;
   /** 初診の施術に足す土台の時間（分。説明とは別） */

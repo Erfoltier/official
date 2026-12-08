@@ -206,6 +206,16 @@
 - デモ（院長 12/8）：プレビューの印（`previewToken`、2時間）で開いた予約ページは、最後の「予約する」まで操作できる。api.php が印を確かめて `TattooBooking::$demo`（settings はプレビューの形・LINE で開く決まりを外す）→ `demoBook` が同じ決め方で予約を作り、入るはずの枠と LINE の文を返して全部元に戻す。LINE・メールは送らない。デモでは本人の予約の変更・取り消しの操作は断る
 - ルビーフラクショナル（院長 12/8。`rubyfrac`、`TattooBooking::rubyFrac`）：機械はディスカバリーピコプラス（2番ベッド。ピコの言葉に「ルビー」を足した）。初診は1番・3番で30分（診察15＋照射15。`firstMachine`＝初診も機械を30分押さえる）、再診15分。モニターは照射の前に4番（だめなら1番・3番）で写真撮影10分（`neoboMinutes`・`neoboMenuId`＝経過撮影）。麻酔クリーム希望（`creamAsk`＋`creamWait`）なら4番で10分塗って40〜60分後に照射、1回2,750円、その場で待合室で1時間前後待つ案内（`CREAM_WAIT_NOTICE`）。予約メニュー「ルビーフラクショナル【初診】」「ルビーフラクショナル」（1番・3番）を本番に作った。Fat X・ミケランジェロは初診20分
 
+## 水曜・祝日の予約ページ（院長 12/9。公開前）
+
+- 場所：`monshin/weekday/`（index.php・api.php は `TT_WEEKDAY` を決めて `../tattoo/` の画面・受け口をそのまま使う）。`TattooBooking::$weekday` で、設定（`weekdayOf`）・時間の候補・文面が水曜・祝日の形になる
+- 日付：受付曜日（水曜）＋特別診療日（ホームページ・手入力）＋先の祝日（仮）。日曜メニュー限定日（日曜の受付日時の日）は除く。5か月先の月末まで（`weekdayDates`）。受付時間は `clinic.weekdayHours`（初期 10:00-18:30、1行1つ）
+- メニュー：日曜とは別のスイッチ `weekdayEnabled`（設定の一覧の「水祝」）、タトゥー・アートメイク除去は `weekdayTattooOn`・`weekdayArtmakeOn`。並び順は日曜と共通
+- 時間の候補（院長 12/8）：くっつく時刻（空きの最初・後ろに予約がある空きの最後・機器が空いたすぐ後）＋受付の始まりから20分ごと（`gridStarts`）。前後に残る空きが0分か30分以上の時刻だけ（`tidyWeekday`。もともと1つしか入らない短い空きは端にくっつけば可）
+- 文面：日曜のご来院の案内（裏の扉・到着の連絡）を出さない、「日曜」の言葉を消す、予約メモの印は（Web予約・水曜祝日）、仮の祝日には日の移動をお願いする場合がある旨（`forDay`・`created`）
+- その他：予約を取らず、予約申請の受付箱（Intake、type reservation_intake、via weekday-page）にご相談の申請として入れ、本人に「申請を受け付けました」（`requestOther`）。保険診療の言葉があれば受けない
+- 公開前（`clinic.weekdayLive` がオフ）は、ページも受け口もプレビューの印（デモ）がないと開かない。公開の手順：①予約申請フォームの LIFF（config intake.liff_id）のエンドポイントを LINE Developers で https://monshin.ishidahihuka.jp/weekday/ に変える ②控えを取って weekdayLive をオンにする（LINE で開いた方だけ予約できる）。戻すときは逆の順
+
 ## 特別診療日（ホームページから）
 
 - `HomepageDays`：設定の homepageUrl のトップを1日1回（cron/reminders.php）読み、「特別診療日」の欄の「M月D日（曜）」を拾う。meta `homepageSpecialDays`（url・checkedAt・dates・skipped・error）

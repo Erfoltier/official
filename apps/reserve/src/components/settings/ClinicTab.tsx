@@ -564,6 +564,11 @@ export function TattooCard({
     }
   };
   const [artmakeOn, setArtmakeOn] = useState(clinic.artmakeKindOn !== false);
+  // 水曜・祝日の予約ページ（院長 12/9）：日曜とは別のスイッチと受付時間
+  const [wTattoo, setWTattoo] = useState(!!clinic.weekdayTattooOn);
+  const [wArtmake, setWArtmake] = useState(!!clinic.weekdayArtmakeOn);
+  const [wHours, setWHours] = useState(clinic.weekdayHours ?? "10:00-18:30");
+  const badHours = wHours.split(/\n+/).map((l) => l.trim()).filter(Boolean).find((l) => !/^\d{1,2}:\d{2}\s*[-〜～~]\s*\d{1,2}:\d{2}$/.test(l));
   const [order, setOrder] = useState<string[]>(clinic.sundayOrder ?? []);
   const [removalCategory, setRemovalCategory] = useState(clinic.removalCategory ?? "");
   const [busy, setBusy] = useState(false);
@@ -597,6 +602,9 @@ export function TattooCard({
         sundayMenus: items,
         sundayOrder: fullOrder(order, items),
         removalCategory: removalCategory.trim(),
+        weekdayTattooOn: wTattoo,
+        weekdayArtmakeOn: wArtmake,
+        weekdayHours: wHours.trim(),
       });
       await onChanged();
       notify("日曜の Web 予約の設定を保存しました");
@@ -650,6 +658,24 @@ export function TattooCard({
           </span>
         )}
       </div>
+      <div className={styles.field} style={{ marginTop: 6 }}>
+        <span style={{ fontWeight: 700 }}>水曜・祝日の予約ページ{clinic.weekdayLive ? "（公開中）" : "（公開前：予約申請フォームと入れ替えるまで、下のデモでだけ開けます）"}</span>
+        <span className={styles.hint}>一覧の「水祝」のスイッチをオンにしたメニューだけが出ます（日曜とは別）。日付は水曜・特別診療日・先の祝日（仮）で、日曜メニュー限定日は除きます。時刻は、前後の予約にくっつく時刻と、受付の始まりから20分ごとの時刻のうち、前後に半端な空き（30分未満）が残らないものだけ。その他はご相談の申請として受けます（予約はしません）。</span>
+        <label className={styles.field}>
+          <span>水曜・祝日の受付時間（1行に1つ。例：10:00-18:30。昼休みがあれば2行）</span>
+          <textarea className={styles.input} value={wHours} rows={2} onChange={(ev) => setWHours(ev.target.value)} disabled={!canEdit} />
+        </label>
+        {info?.preview && (
+          <span className={styles.sundayMove}>
+            <button type="button" onClick={() => window.open(`${(info.preview ?? "").replace("/tattoo/", "/weekday/")}&all=1`, "wd-preview", "width=430,height=880")}>
+              水曜・祝日のデモ（オフも含めて）
+            </button>
+            <button type="button" onClick={() => window.open((info.preview ?? "").replace("/tattoo/", "/weekday/"), "wd-preview", "width=430,height=880")}>
+              水曜・祝日のデモ（水祝オンだけ）
+            </button>
+          </span>
+        )}
+      </div>
       {info?.preview && <p className={styles.hint}>プレビューは保存した設定で出ます（変えたら先に保存）。最後の「予約する」まで操作できますが、予約表には入らず、LINE・メールも送りません（デモ）。スマホで確かめるときは、開いた画面のアドレスをスマホに送ってください（2時間有効）。</p>}
       {info?.sheet && (info.sheet.at || info.sheet.error) && (
         <p className={styles.hint} data-invalid={info.sheet.error ? true : undefined}>
@@ -663,6 +689,8 @@ export function TattooCard({
           title: "タトゥー除去",
           on: tattooOn,
           setOn: setTattooOn,
+          wOn: wTattoo,
+          setWOn: setWTattoo,
           about: `［${removalCategory.trim() || "除去・美白・レーザー"}］時間は面積で自動（初診は説明10分を足す）`,
           warn: tattooOn && missing,
           detail: (
@@ -741,11 +769,14 @@ export function TattooCard({
           title: "アートメイク除去",
           on: artmakeOn,
           setOn: setArtmakeOn,
+          wOn: wArtmake,
+          setWOn: setWArtmake,
           about: `［${removalCategory.trim() || "除去・美白・レーザー"}］時間は面積で自動（眉は左右の合計）`,
           warn: artmakeOn && missing,
           detail: <p className={styles.hint}>照射・初診説明のレーンとカレンダーでの表示名・機器は、タトゥー除去と共通です（タトゥー除去の設定で変えます）。</p>,
         },
       ]} />
+      {badHours && <p className={styles.hint} data-invalid>水曜・祝日の受付時間は「10:00-18:30」の形で1行ずつ入れてください（「{badHours}」）。</p>}
       <p className={styles.hint} data-invalid={bad || badLiff || badItem || missing || (enabled && mail === false) || undefined}>
         {badItem
           ? badItem
@@ -763,7 +794,7 @@ export function TattooCard({
       </p>
       {canEdit && (
         <div className={styles.actions}>
-          <button className={styles.primary} onClick={save} disabled={!!bad || badLiff || !!badItem || missing || busy}>
+          <button className={styles.primary} onClick={save} disabled={!!bad || badLiff || !!badItem || missing || !!badHours || busy}>
             保存
           </button>
         </div>
@@ -928,7 +959,7 @@ function SundayMenusEditor({
   lanes: Lane[];
   menus: Menu[];
   canEdit: boolean;
-  fixed: { key: string; title: string; on: boolean; setOn: (on: boolean) => void; about: string; warn: boolean; detail: ReactNode }[];
+  fixed: { key: string; title: string; on: boolean; setOn: (on: boolean) => void; wOn: boolean; setWOn: (on: boolean) => void; about: string; warn: boolean; detail: ReactNode }[];
   order: string[];
   setOrder: (next: string[]) => void;
 }) {
@@ -1188,12 +1219,15 @@ function SundayMenusEditor({
   const [sel, setSel] = useState<string>(fixed[0]?.key ?? "");
   const [drag, setDrag] = useState<string | null>(null);
   const unsorted = [
-    ...fixed.map((f) => ({ key: f.key, title: f.title, on: f.on, setOn: f.setOn, summary: f.about, warn: f.warn, detail: f.detail })),
+    ...fixed.map((f) => ({ key: f.key, title: f.title, on: f.on, setOn: f.setOn, wOn: f.wOn, setWOn: f.setWOn, summary: f.about, warn: f.warn, detail: f.detail })),
     ...items.map((it, i) => ({
       key: it.id,
       title: it.name.trim() || `日曜メニュー ${i + 1}`,
       on: it.enabled,
       setOn: (on: boolean) => put(i, { enabled: on }),
+      // 水曜・祝日の予約ページのスイッチ（院長 12/9）
+      wOn: !!it.weekdayEnabled,
+      setWOn: (on: boolean) => put(i, { weekdayEnabled: on }),
       summary: `${it.category?.trim() ? `［${it.category.trim()}］` : ""}${summary(it)}`,
       warn: it.enabled && !!sundayMenuProblem(it, i),
       detail: itemDetail(it, i),
@@ -1226,7 +1260,7 @@ function SundayMenusEditor({
           <option key={c} value={c} />
         ))}
       </datalist>
-      <p className={styles.hint}>行をドラッグすると、予約ページに出る順を並べ替えられます。分類は、いちばん上にあるメニューの分類から順に出ます。</p>
+      <p className={styles.hint}>「日」は日曜の予約ページ、「水祝」は水曜・祝日の予約ページに出すかのスイッチです。行をドラッグすると、予約ページに出る順を並べ替えられます（日曜・水曜祝日で共通）。分類は、いちばん上にあるメニューの分類から順に出ます。</p>
       <div className={styles.sundayMaster}>
         <ul className={styles.sundayList} aria-label="日曜メニュー">
           {rows.map((r) => (
@@ -1242,7 +1276,8 @@ function SundayMenusEditor({
               onDragEnd={() => setDrag(null)}
             >
               {canEdit && <span className={styles.sundayGrip} aria-hidden="true">⋮⋮</span>}
-              <Switch on={r.on} onChange={r.setOn} label={r.title} disabled={!canEdit} />
+              <span className={styles.sundaySw} title="日曜の予約ページ">日<Switch on={r.on} onChange={r.setOn} label={`${r.title}（日曜）`} disabled={!canEdit} /></span>
+              <span className={styles.sundaySw} title="水曜・祝日の予約ページ">水祝<Switch on={r.wOn} onChange={r.setWOn} label={`${r.title}（水曜・祝日）`} disabled={!canEdit} /></span>
               <button type="button" className={styles.sundayRow} onClick={() => setSel(r.key)} aria-current={r.key === selKey || undefined}>
                 <strong>{r.title}</strong>
                 <span className={styles.sundaySummary}>{r.summary}</span>
