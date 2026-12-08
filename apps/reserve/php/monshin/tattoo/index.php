@@ -158,8 +158,10 @@ $v = '20261208-1';
           </div>
 <?php endif; ?>
           <p class="field-note" data-r="item-note" hidden></p>
-          <!-- メニューにないご希望：その他があれば「その他」、なければ LINE のメッセージで（院長 12/7・12/8） -->
-          <p class="field-note tt-other-note"><?= array_filter($items, fn($x) => !empty($x['freeText'])) !== [] ? 'メニューにないご希望（たるみ治療など、治療機器が決まっていない方）は「その他」を選び、ご希望の内容をお書きください。' : 'メニューにないご希望は、当院の LINE にメッセージでご相談ください。' ?></p>
+          <!-- 日曜メニュー限定日は決まったメニューだけ受ける。メニューにない希望の案内は出さない（院長 12/8）。その他を受け付けるときだけ、その他へ案内 -->
+<?php if (array_filter($items, fn($x) => !empty($x['freeText'])) !== []): ?>
+          <p class="field-note tt-other-note">メニューにないご希望（たるみ治療など、治療機器が決まっていない方）は「その他」を選び、ご希望の内容をお書きください。</p>
+<?php endif; ?>
         </fieldset>
         <fieldset class="field" data-r="sameday-box">
           <legend>この施術の当日施術のご希望 <em>必須</em></legend>

@@ -680,7 +680,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.patch("/clinic", { sundayMenus: [botox, other] });
     const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
     expect(page).not.toContain("その他（自由記載");
-    expect(page).toContain("当院の LINE にメッセージでご相談ください");
+    expect(page).not.toContain("メニューにないご希望"); // 決まったメニューだけ受ける（院長 12/8）
   });
 
   it("タトゥーは、ピコが空いたすぐ後（トーニングが終わる時刻）から取れる。隙間が残ってもよい。初診の説明はピコを使っている時間に重ねてよい（院長 11/28）", async () => {
