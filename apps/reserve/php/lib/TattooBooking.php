@@ -575,6 +575,9 @@ final class TattooBooking
                     'firstMinutes' => 15, 'firstLaneIds' => ['lane-main'], 'firstMenuId' => $menuByName('ピーリング【初診】') ?: (($byId['salicylic'] ?? $it)['firstMenuId'] ?? ''),
                     'repeatMinutes' => 20, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $menuByName('アマルフィーピール') ?: (($byId['salicylic'] ?? $it)['repeatMenuId'] ?? ''), 'machine' => '', 'note' => ''];
             }
+            if ($id === 'isotretinoin') {
+                $it['askIso'] = true;
+            }
             if ($id === 'hokuro') {
                 $it['notice'] = self::HOKURO_NOTICE;
             } elseif ($id === 'tapink') {
@@ -1087,12 +1090,13 @@ final class TattooBooking
     }
 
     /** 希望施術1つの選んだ内容（部位・本数・面積・麻酔など）。予約メモ・確定の連絡に書く */
-    private static function entryText(array $e): string
+    private static function entryText(array $e, bool $memo = true): string
     {
         $it = $e['item'];
         $pick = $e['pick'];
+        $iso = $memo && $it !== null ? self::isoLines($it, $pick) : [];
         if (!$e['sameDay']) {
-            return '当日施術の希望：無（ご相談のみ）' . ($pick['part'] !== '' ? '／部位：' . $pick['part'] : '');
+            return implode('／', ['当日施術の希望：無（ご相談のみ）', ...($pick['part'] !== '' ? ['部位：' . $pick['part']] : []), ...$iso]);
         }
         if ($it === null) {
             return implode('／', array_filter([
@@ -1111,6 +1115,7 @@ final class TattooBooking
             ...self::needleLines($it, $pick),
             ...self::creamLines($it, $pick),
             $pick['part'] !== '' ? '部位：' . $pick['part'] : null,
+            ...$iso,
         ]));
     }
 
@@ -1155,6 +1160,26 @@ final class TattooBooking
         ];
     }
 
+    /** イソトレチノイン：体重（kg）と最後の採血の時期。そろっていなければ null（院長 12/8） */
+    public static function isoPick(array $src): ?array
+    {
+        $w = normalize_width(js_trim((string) ($src['weight'] ?? '')));
+        $b = mb_substr(js_trim(normalize_width((string) ($src['lastBlood'] ?? ''))), 0, 40);
+        if (!preg_match('/^\d{2,3}(\.\d)?$/', $w) || (float) $w < 20 || (float) $w > 250 || $b === '') {
+            return null;
+        }
+        return ['weight' => $w, 'lastBlood' => $b];
+    }
+
+    /** 予約メモに書く、イソトレチノインの体重・最後の採血（確定の連絡には書かない） */
+    private static function isoLines(array $it, array $pick): array
+    {
+        if (empty($it['askIso']) || !isset($pick['iso'])) {
+            return [];
+        }
+        return ['体重：' . $pick['iso']['weight'] . 'kg', '最後の採血：' . $pick['iso']['lastBlood']];
+    }
+
     /** 予約メモ・確定の連絡に書く、レーザー脱毛の麻酔クリームの希望 */
     private static function creamLines(array $it, array $pick): array
     {
@@ -1192,6 +1217,7 @@ final class TattooBooking
                     'freeText' => !empty($it['freeText']),
                     'creamWait' => !empty($it['creamWait']),
                     'notice' => (string) ($it['notice'] ?? ''),
+                    'askIso' => !empty($it['askIso']),
                 ];
             }
         }
@@ -1366,6 +1392,8 @@ final class TattooBooking
             $row['note'] = mb_substr(js_trim(normalize_width((string) ($it['note'] ?? ''))), 0, 200);
             // 選んだときに出す注意（ほくろ除去：盛り上がった・大きなほくろは保険診療へ。院長 12/8）
             $row['notice'] = mb_substr(js_trim(normalize_width((string) ($it['notice'] ?? ''))), 0, 200);
+            // 部位の代わりに体重と最後の採血の時期を聞く（イソトレチノイン。院長 12/8）
+            $row['askIso'] = !empty($it['askIso']);
             $row['category'] = mb_substr(js_trim(normalize_width((string) ($it['category'] ?? ''))), 0, 20);
             // モニターのときネオボ撮影の枠を取るか（顔のメニュー）。針脱毛の料金の概算を出すか（本数で決まるメニューだけ）
             $row['neobo'] = self::face([...$it, 'id' => $id]);
@@ -2638,6 +2666,14 @@ final class TattooBooking
             if (!empty($item['creamAsk']) && !isset(self::YES_NO[(string) ($pick['cream'] ?? '')])) {
                 return ['ok' => false, 'error' => 'invalid', 'fields' => ['cream']];
             }
+            // イソトレチノインは体重と最後の採血の時期（院長 12/8）
+            if (!empty($item['askIso'])) {
+                $iso = self::isoPick($in);
+                if ($iso === null) {
+                    return ['ok' => false, 'error' => 'invalid', 'fields' => ['iso']];
+                }
+                $pick['iso'] = $iso;
+            }
             return self::bookItem($item, $visit === 'first', $f, $s, $uid, $pick);
         }
         $treat = self::treatMinutes($area);
@@ -2754,6 +2790,7 @@ final class TattooBooking
                 $what !== '' ? (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：') . $what : null,
                 ...self::needleLines($it, $pick),
                 ...self::creamLines($it, $pick),
+                ...self::isoLines($it, $pick),
                 $first && self::variable($it) && empty($it['firstFixed']) && (int) $it['firstMinutes'] > 0 ? "初診の説明：{$it['firstMinutes']}分（この予約の最初）" : null,
                 $f['part'] !== '' ? '部位（患者の記入）：' . $f['part'] : null,
                 $f['email'] !== '' ? 'メール：' . $f['email'] : null,
@@ -2920,6 +2957,14 @@ final class TattooBooking
                 }
             }
             $pick['part'] = mb_substr(js_trim(normalize_width((string) ($e['part'] ?? ''))), 0, 60);
+            // イソトレチノインは、当日施術の希望によらず体重と最後の採血の時期（院長 12/8）
+            if ($item !== null && !empty($item['askIso'])) {
+                $iso = self::isoPick($e);
+                if ($iso === null) {
+                    throw new StoreError('invalid', 'iso');
+                }
+                $pick['iso'] = $iso;
+            }
             $out[] = ['kind' => $kind, 'item' => $item, 'first' => $first, 'sameDay' => $sameDay === '有', 'pick' => $pick, 'area' => $area, 'label' => $label];
         }
         return $out;
@@ -3275,7 +3320,7 @@ final class TattooBooking
                 $b = max(array_column($mine, 3));
                 $lines[] = '・' . self::hm($a) . '〜' . self::hm($b) . ' ' . ($job['consult'] ? $job['label'] : $job['label'] . (($job['entry']['first'] ?? false) ? '（初診）' : ''));
                 if ($job['entry'] !== null && $job['entry']['sameDay']) {
-                    $t = self::entryText($job['entry']);
+                    $t = self::entryText($job['entry'], false);
                     if ($t !== '') {
                         $lines[] = '　' . $t;
                     }

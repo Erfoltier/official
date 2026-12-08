@@ -145,7 +145,8 @@ function entryReady(en) {
 /** 送るときの施術1つの内容 */
 function entryBody(en) {
   const item = itemOf(en);
-  const b = { kind: kindOf(en), sameDay: sameDay(en), status: ev(en, 'status'), part: ev(en, 'part') };
+  const isoItem = itemOf(en)?.dataset.iso === '1';
+  const b = { kind: kindOf(en), sameDay: sameDay(en), status: ev(en, 'status'), part: isoItem ? '' : ev(en, 'part'), ...(isoItem ? { weight: ev(en, 'weight'), lastBlood: ev(en, 'lastBlood') } : {}) };
   if (sameDay(en) !== '有') return b;
   if (!item) return { ...b, rects: rects(en), color: ev(en, 'color'), anesthesia: ev(en, 'anesthesia') };
   return {
@@ -265,6 +266,10 @@ function syncEntry(en, index, total) {
     if (noInj) inj.querySelector('input').checked = false;
   }
   inputs(en, 'part')[0].placeholder = item ? '例：額・わき' : '例：左腕・眉';
+  // イソトレチノイン：部位の代わりに体重と最後の採血の時期（院長 12/8）
+  const iso = !!item && item.dataset.iso === '1';
+  R(en, 'part-box').hidden = iso;
+  R(en, 'iso-box').hidden = !iso;
   R(en, 'area-box').hidden = !isRemoval(en);
   R(en, 'color-box').hidden = kind !== 'tattoo';
   R(en, 'rect1').hidden = kind !== 'artmake';
@@ -437,6 +442,7 @@ function showErrors(list, heading = 'ご確認ください') {
 
 const LABELS = {
   notes: 'その他を選んだ方は、ご希望の内容をお書きください',
+  iso: '体重（数字）と最後の採血の時期を入力してください',
   kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください', sameDay: '施術ごとに当日施術のご希望（有・無）を選んでください', entries: 'ご希望の施術を選び直してください',
   phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: '同意事項（ご来院前のお願い・日曜日のご来院について・料金規定）のすべてにチェックを入れてください', email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
@@ -723,6 +729,7 @@ form.addEventListener('submit', async (event) => {
     if (!sameDay(en)) { local.push(head + LABELS.sameDay); return; }
     if (sameDay(en) === '有' && body.clinicVisit === 'returning' && !ev(en, 'status')) { local.push(head + LABELS.status); return; }
     if (en.dataset.ok !== '1') { local.push(head + (R(en, 'visit-note').textContent || LABELS.visit)); return; }
+    if (item?.dataset.iso === '1' && (!/^\d{2,3}(\.\d)?$/.test(ev(en, 'weight').normalize('NFKC').trim()) || !ev(en, 'lastBlood').trim())) { local.push(head + LABELS.iso); return; }
     if (sameDay(en) === '無' || !body.clinicVisit) return;
     if (!item && !rects(en).length) local.push(head + LABELS.area);
     else if (item && !entryReady(en)) local.push(head + (item.dataset.flow === '1' ? LABELS.flow : item.dataset.needle === '1' ? (needleTotal(en) > 0 ? LABELS.needle : LABELS.needleCount) : item.dataset.cream === '1' && !ev(en, 'cream') ? LABELS.cream : item.dataset.count === '1' ? LABELS.count : LABELS.parts));

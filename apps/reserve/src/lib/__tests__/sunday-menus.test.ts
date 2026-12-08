@@ -765,6 +765,29 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(await lanesOn(c, day, L1)).toEqual([[toIso(day, 610), toIso(day, 625)]]);
   });
 
+  it("イソトレチノイン：部位の代わりに体重と最後の採血の時期を聞く（必須）。予約メモに残し、確定の連絡には書かない（院長 12/8）", async () => {
+    const day = nextSunday(8);
+    const c = await h.srv.as("staff-admin");
+    const iso = (await c.get("/settings")).clinic.sundayMenus.find((x: any) => x.id === "isotretinoin");
+    expect(iso.askIso).toBe(true);
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, { ...iso, enabled: true, firstMenuId: CONSULT, repeatMenuId: BOTOX_RE }] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const base = { ...person(day, "10:00", {}, "09071717171"), item: "isotretinoin", visit: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "有" };
+    const no = await book(base);
+    expect(no.status).toBe(422);
+    expect(no.data.fields).toContain("iso");
+    expect((await book({ ...base, weight: "52", lastBlood: "2026年10月頃" })).status).toBe(201);
+    const memo = await h.srv.php(`foreach (Db::i()->all('reservation') as $r) if (str_contains((string) ($r['memo'] ?? ''), 'イソトレ')) return $r['memo']; return '';`);
+    expect(memo).toContain("体重：52kg");
+    expect(memo).toContain("最後の採血：2026年10月頃");
+    // 当日施術なし（相談のみ）でも聞く
+    const consult = { ...person(day, "10:30", {}, "09071717172"), item: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "無", entries: [{ kind: "m:isotretinoin", sameDay: "無" }] };
+    expect((await book(consult)).data.fields).toContain("iso");
+    const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
+    expect(page).toContain('data-iso="1"');
+    expect(page).toContain("最後の採血の時期");
+  });
+
   it("デモ（スタッフ用のプレビューの印）：オフのメニューも選べ、最後まで予約できるが、予約表に入らず LINE・メールも送らない（院長 12/8）", async () => {
     const day = nextSunday(5);
     const c = await open(day, { sundayMenus: [botox, { ...peel, enabled: false }] });
