@@ -1588,14 +1588,15 @@ final class TattooBooking
     public static function inVisit(array $v): bool
     {
         $s = self::settings();
-        $ids = array_filter([$s['menuId'], $s['explainMenuId']], fn($x) => $x !== '');
-        if ($ids !== [] && array_intersect($ids, $v['menuIds'] ?? []) !== []) {
-            return true;
-        }
-        // 日曜メニュー：同じメニューを平日にも使うので、日曜の来院のときだけ
+        // 裏の扉・到着の連絡などの案内は日曜（日曜メニュー限定日）だけ。水曜・祝日は表のシャッターが開いているので出さない（院長 12/9）。
+        // タトゥー除去も水曜・祝日の来院なら出さない
         $date = (string) ($v['date'] ?? substr((string) ($v['arrivalAt'] ?? ''), 0, 10));
         if (!is_date_string($date) || (new DateTimeImmutable($date))->format('w') !== '0') {
             return false;
+        }
+        $ids = array_filter([$s['menuId'], $s['explainMenuId']], fn($x) => $x !== '');
+        if ($ids !== [] && array_intersect($ids, $v['menuIds'] ?? []) !== []) {
+            return true;
         }
         $items = [];
         foreach (array_filter($s['items'], fn($it) => ($it['enabled'] ?? true) !== false) as $it) {

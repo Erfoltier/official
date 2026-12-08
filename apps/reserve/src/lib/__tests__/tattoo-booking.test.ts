@@ -324,7 +324,9 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
   });
 
   it("リマインドは、タトゥー除去のメニューが入った来院にだけ日曜のご来院の案内を足す", async () => {
-    const day = addDays(nowInClinic().date, 5);
+    // 日曜の来院の案内は日曜だけ（院長 12/9）。5日以上先の日曜
+    let day = addDays(nowInClinic().date, 5);
+    while (new Date(`${day}T00:00:00Z`).getUTCDay() !== 0) day = addDays(day, 1);
     await open(day);
     const out = await h.srv.php(`
       $p = ['name' => '除去 花子'];
@@ -337,5 +339,17 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(out[0]).toContain("【日曜日のご来院について】");
     expect(out[0]).toContain("美容皮膚科予約済の方専用入口");
     expect(out[1]).not.toContain("日曜日のご来院");
+  });
+});
+
+describe("日曜の来院の案内（院長 12/9）", () => {
+  it("裏の扉・到着の連絡の案内は日曜だけ。水曜・祝日のタトゥー除去には付けない", async () => {
+    const out = await h.srv.php(`
+      $s = TattooBooking::settings();
+      Store::updateClinic(['tattooEnabled' => true, 'tattooLaneId' => 'lane-main', 'tattooMenuId' => 'menu-s0000C1A4E'], ['id' => 'system', 'name' => 'test']);
+      $sun = new DateTimeImmutable('next sunday'); $wed = new DateTimeImmutable('next wednesday');
+      return [TattooBooking::inVisit(['date' => $sun->format('Y-m-d'), 'menuIds' => ['menu-s0000C1A4E']]), TattooBooking::inVisit(['date' => $wed->format('Y-m-d'), 'menuIds' => ['menu-s0000C1A4E']])];
+    `);
+    expect(out).toEqual([true, false]);
   });
 });
