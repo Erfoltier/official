@@ -503,14 +503,14 @@ final class TattooBooking
      * オン・オフとレーンは今の設定のまま。見本と本番の保存済みの一覧の両方に使う
      */
     /**
-     * その他（自由記載・ご希望の治療機器が未決定の方）。たるみ治療・外用剤もここ（院長 12/8）。
-     * 当院の初診と、再診で「この治療は初めて」の方だけ（再診の時間なし）。メイン。治療のご相談20分・外用剤のみ15分。ご希望の内容は必須
+     * その他（自由記載・ご希望の治療機器が未決定の方）。たるみ治療もここ（院長 12/8）。
+     * 当院の初診と、再診で「この治療は初めて」の方だけ（再診の時間なし）。メイン20分。ご希望の内容は必須。
+     * 日曜の予約ページには出さない（院長 12/8。受付オフ）。外用剤のみの予約は取らない方針なので選択肢にしない
      */
     public const OTHER_ITEM = [
         'name' => 'その他（自由記載・ご希望の治療機器が未決定の方）',
-        'firstMinutes' => 0, 'firstLaneIds' => ['lane-main'], 'repeatMinutes' => 0, 'repeatLaneIds' => [], 'repeatMenuId' => '',
-        'partGroups' => [['name' => 'ご希望', 'parts' => [['name' => '治療のご相談（たるみ治療など、治療機器が未決定）', 'minutes' => 20], ['name' => '外用剤のみ', 'minutes' => 15]]]],
-        'pickOne' => true, 'pickLabel' => 'ご希望', 'freeText' => true, 'firstFixed' => false, 'firstBase' => 0, 'countPerMinute' => 0, 'machine' => '', 'note' => '',
+        'firstMinutes' => 20, 'firstLaneIds' => ['lane-main'], 'repeatMinutes' => 0, 'repeatLaneIds' => [], 'repeatMenuId' => '',
+        'partGroups' => [], 'pickOne' => false, 'pickLabel' => '', 'freeText' => true, 'enabled' => false, 'firstFixed' => false, 'firstBase' => 0, 'countPerMinute' => 0, 'machine' => '', 'note' => '',
     ];
 
     public static function reshapeSagging(array $items): array

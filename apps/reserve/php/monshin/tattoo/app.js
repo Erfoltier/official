@@ -288,7 +288,7 @@ function syncInputs() {
   // 当日施術なし（相談のみ）の施術があるときは、カウンセリング料と最大15分の注意（当日施術の希望が1つもないとき）
   // その他を選んだら、ご希望の内容を必須に（院長 12/8）
   const notesLabel = document.querySelector('#notes-label');
-  if (notesLabel) notesLabel.innerHTML = needsFree() ? 'ご希望の内容 <em>必須</em><small class="field-note">（ご希望の治療・お悩み・外用剤の名前など）</small>' : 'ご相談・お伝えしたいこと（任意）';
+  if (notesLabel) notesLabel.innerHTML = needsFree() ? 'ご希望の内容 <em>必須</em><small class="field-note">（ご希望の治療・お悩みなど）</small>' : 'ご相談・お伝えしたいこと（任意）';
   const consultOnly = list.length > 0 && list.every((en) => sameDay(en) === '無');
   document.querySelector('#consult-note').hidden = !consultOnly;
   const ready = !!cv && list.length > 0 && list.every(entryReady);
