@@ -136,7 +136,7 @@ $v = '20261209-4';
           <div><h2>ご希望の内容</h2><p>ご希望の内容の量と範囲によって押さえる枠の時間が異なるため、ご案内できる時刻も変わることがあります。</p></div>
         </div>
 <?php if ($sundayLink !== ''): ?>
-        <a class="sunday-link" href="<?= $h($sundayLink) ?>"><span><b>日曜日限定Web予約はこちら</b><small>一部メニュー限定・その場でご予約が確定します</small></span><i aria-hidden="true">›</i></a>
+        <a class="sunday-link" href="<?= $h($sundayLink) ?>"><span><b>日曜日限定Web予約はこちら</b><small>一部メニュー限定</small></span><i aria-hidden="true">›</i></a>
 <?php endif; ?>
         <!-- 当院の美容皮膚科の初診・再診（水曜・祝日の LINE 予約申請フォームと同じ問い。院長 11/19）。予約の時間はここから決める -->
         <fieldset class="field">
