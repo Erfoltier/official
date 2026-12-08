@@ -650,7 +650,7 @@ export function TattooCard({
           </span>
         )}
       </div>
-      {info?.preview && <p className={styles.hint}>プレビューは保存した設定で出ます（変えたら先に保存）。プレビューからは予約できません。</p>}
+      {info?.preview && <p className={styles.hint}>プレビューは保存した設定で出ます（変えたら先に保存）。最後の「予約する」まで操作できますが、予約表には入らず、LINE・メールも送りません（デモ）。スマホで確かめるときは、開いた画面のアドレスをスマホに送ってください（2時間有効）。</p>}
       {info?.sheet && (info.sheet.at || info.sheet.error) && (
         <p className={styles.hint} data-invalid={info.sheet.error ? true : undefined}>
           予約枠時間一覧（スプレッドシート）：{info.sheet.at ? `最後に取り込んだ日時 ${new Date(info.sheet.at).toLocaleString("ja-JP")}。` : ""}
