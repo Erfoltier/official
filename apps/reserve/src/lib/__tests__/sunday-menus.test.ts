@@ -628,7 +628,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       expect(t + 20 <= 690 || t >= 710).toBe(true);
     }
   });
-  it("ほくろ除去も炭酸ガスレーザー：ピコを使っている間は3番へ（医師の枠をメインに）。ほくろの名の予約とはピコの施術を重ねない（院長 11/27）", async () => {
+  it("ほくろ除去も炭酸ガスレーザー。2番ベッドが使えない時（ピコ・2番ベッドの炭酸ガス）は1番ベッドの炭酸ガス（フラクショナルなし）で、医師の枠をメインに（院長 11/27・12/8）", async () => {
     const day = nextSunday(4);
     const c = await h.srv.as("staff-admin");
     const presets = (await c.get("/settings")).clinic.sundayMenus;
@@ -639,11 +639,22 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: "ディスカバリーピコプラス", tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, toning, hokuro, co2] });
     await staffAll([`${day} 10:00-12:00`]);
     const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09013131313" });
-    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    // 3番の看護師がピコ（2番ベッド）10:00〜10:20 → ほくろ除去は1番（1番ベッドの炭酸ガス）、医師はメイン
+    await c.post("/reservations", { patientId: p.id, laneId: L3, menuIds: [PEEL], startAt: toIso(day, 600), endAt: toIso(day, 620) });
     expect((await slots("item=hokuro&visit=first&group=0&parts=0")).slots[day]).toContain("10:00");
     expect((await book(person(day, "10:00", { item: "hokuro", visit: "first", group: "0", parts: [0] }, "09077770002"))).status).toBe(201);
-    expect(await lanesOn(c, day, L3)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+    expect(await lanesOn(c, day, L1)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
     expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+    // 2番ベッドで炭酸ガスフラクショナル 11:00〜11:15（メイン）→ ほくろ除去は1番ベッドで同じ時刻に（別の機器）。医師はメインが埋まっているので、メインと重ならない時刻だけ
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [co2.repeatMenuId], startAt: toIso(day, 660), endAt: toIso(day, 675) });
+    const toMin = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+    for (const t of ((await slots("item=hokuro&visit=first&group=0&parts=0")).slots[day] ?? []).map(toMin)) {
+      expect(t + 15 <= 660 || t >= 675).toBe(true);
+    }
+    // 1番ベッドの炭酸ガスでのほくろ除去（1番）は、2番ベッドの炭酸ガスフラクショナルを止めない
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [hokuro.firstMenuId], startAt: toIso(day, 675), endAt: toIso(day, 690) });
+    expect((await slots("item=co2frac&visit=repeat&status=continue&anesthesia=self&group=0&parts=0")).slots[day]).toContain("11:15");
+    expect(await h.srv.php(`return [ClinicRules::lanes(['lane-main'], ClinicRules::CO2, 'ほくろ除去'), ClinicRules::machineAt(ClinicRules::CO2, 'ほくろ除去', 'lane-1'), ClinicRules::machineAt(ClinicRules::CO2, '炭酸ガスフラクショナル', 'lane-1')];`)).toEqual([["lane-main", "lane-1"], "炭酸ガス（1番ベッド）", "炭酸ガス"]);
   });
 
   it("タトゥーは、ピコが空いたすぐ後（トーニングが終わる時刻）から取れる。隙間が残ってもよい。初診の説明はピコを使っている時間に重ねてよい（院長 11/28）", async () => {

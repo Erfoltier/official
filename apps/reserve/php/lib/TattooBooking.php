@@ -121,6 +121,7 @@ final class TattooBooking
     public const GENTLEMAX = ClinicRules::GENTLEMAX;
     public const PICO = ClinicRules::PICO;
     public const CO2 = ClinicRules::CO2;
+    public const CO2_SMALL = ClinicRules::CO2_SMALL;
     public const BED2_LANE = ClinicRules::MAIN;
     public const CO2_MOVE_LANE = ClinicRules::MACHINES[ClinicRules::CO2]['moveTo'];
     /** 針脱毛の確定の連絡・予約ページの「ご来院前のお願い」（院長 11/28） */
@@ -1193,7 +1194,7 @@ final class TattooBooking
      * その日に施術できるレーン：機器の置き場所で絞る（ClinicRules::lanes）。ただし1番・3番の片方にしか看護師がいない日は、
      * 置き場所で決まっている機器（レーザー脱毛・針脱毛）もその看護師のレーンに入れる（看護師が1番・3番を行き来すればよい。院長 11/28）
      */
-    private static function lanesOn(string $date, array $lanes, string $machine): array
+    private static function lanesOn(string $date, array $lanes, string $machine, string $name = ''): array
     {
         if (ClinicRules::isLaneRestricted($machine)) {
             $pair = array_keys(ClinicRules::SWAP_LANES);
@@ -1202,7 +1203,7 @@ final class TattooBooking
                 return [$staffed[0]];
             }
         }
-        return ClinicRules::lanes($lanes, $machine);
+        return ClinicRules::lanes($lanes, $machine, $name);
     }
 
     /**
@@ -1263,6 +1264,16 @@ final class TattooBooking
         if ($machine === '') {
             return [];
         }
+        // 炭酸ガスは2台：1番ベッド（ほくろ除去だけ）と2番ベッド。1番で入っている炭酸ガスの予約は1番ベッドの機器（院長 12/8）
+        if ($machine === self::CO2 || $machine === self::CO2_SMALL) {
+            $small = ClinicRules::MACHINES[self::CO2_SMALL]['lanes'];
+            [$lanes] = Store::laneAndMenuIds();
+            $busy = [];
+            foreach ($machine === self::CO2_SMALL ? $small : array_diff($lanes, $small) as $l) {
+                $busy = [...$busy, ...Store::busyMinutesForMenus($date, self::machineMenus(self::CO2, $s), $l)];
+            }
+            return $busy;
+        }
         $busy = Store::busyMinutesForMenus($date, self::machineMenus($machine, $s));
         if ($machine === self::PICO) {
             $busy = [...$busy, ...Store::busyMinutesForMenus($date, self::machineMenus(self::CO2, $s), self::BED2_LANE)];
@@ -1275,14 +1286,16 @@ final class TattooBooking
      * ピコを使っている時は3番へ動かす：3番が空いていて、医師（メイン）も空いている時だけ（医師の枠を足す）
      * 戻り値：入れられない → null、入れられる → 足す枠（[] か メインの医師の枠1つ）
      */
-    private static function co2Fits(string $lane, int $a, int $b, array $picoBusy, array $mainBusy, array $it): ?array
+    private static function co2Fits(string $lane, int $a, int $b, array $picoBusy, array $mainBusy, array $it, array $bed2Busy = []): ?array
     {
         $pico = self::overlaps($picoBusy, $a, $b);
         if ($lane === self::BED2_LANE) {
             return $pico ? null : [];
         }
-        if ($lane === self::CO2_MOVE_LANE) {
-            if (!$pico || self::overlaps($mainBusy, $a, $b)) {
+        // ほくろ除去を1番ベッドの炭酸ガスで：2番ベッドが使えない時（ピコか2番ベッドの炭酸ガスと重なる）だけ。医師（メイン）が空いていること（院長 12/8）
+        $small = in_array($lane, ClinicRules::MACHINES[self::CO2_SMALL]['lanes'], true) && ClinicRules::usesMachine((string) ($it['name'] ?? ''), self::CO2_SMALL);
+        if ($small || $lane === self::CO2_MOVE_LANE) {
+            if ((!$pico && !($small && self::overlaps($bed2Busy, $a, $b))) || self::overlaps($mainBusy, $a, $b)) {
                 return null;
             }
             // 医師の枠のメニュー：その施術の医師の診察メニュー、なければ炭酸ガスフラクショナルの医師の診察メニュー
@@ -1295,7 +1308,7 @@ final class TattooBooking
                     }
                 }
             }
-            return [[self::BED2_LANE, $menu, $a, $b, '医師（2番ベッドでピコを使うため3番で炭酸ガス）']];
+            return [[self::BED2_LANE, $menu, $a, $b, $small ? '医師（2番ベッドが使えないため1番ベッドの炭酸ガスでほくろ除去）' : '医師（2番ベッドでピコを使うため3番で炭酸ガス）']];
         }
         return [];
     }
@@ -1568,18 +1581,19 @@ final class TattooBooking
             $cat = (string) ($it['category'] ?? '');
             $mach = (string) ($it['machine'] ?? '');
             $var = self::variable($it);
-            $note = $mach === self::CO2 ? '2番ベッドでピコを使っている時間は3番へ移し、医師の枠をメインに足す' : '';
+            $small = $mach === self::CO2 && ClinicRules::usesMachine((string) $it['name'], self::CO2_SMALL);
+            $note = $mach === self::CO2 ? ($small ? '2番ベッドでピコ・炭酸ガスを使っている時間は1番ベッドの炭酸ガス（フラクショナルなし）で行い、医師の枠をメインに足す' : '2番ベッドでピコを使っている時間は3番へ移し、医師の枠をメインに足す') : '';
             // 初診
             if (($it['firstLaneIds'] ?? []) !== [] && ((int) ($it['firstMinutes'] ?? 0) > 0 || $var)) {
                 $len = self::itemMinutes($it, true, $ex($it)) ?? (int) ($it['firstMinutes'] ?? 0);
                 $useM = $var && empty($it['firstFixed']) ? $mach : '';
                 $rows[] = [$cat, $it['name'], $on, '初診', $var && empty($it['firstFixed']) ? "部位・本数で決まる（例{$len}分）" : "{$len}分", $useM,
-                    [[ClinicRules::lanes($it['firstLaneIds'], $useM), 0, $len, '診察＋施術']], $note];
+                    [[ClinicRules::lanes($it['firstLaneIds'], $useM, (string) $it['name']), 0, $len, '診察＋施術']], $note];
             }
             if (($it['repeatLaneIds'] ?? []) === []) {
                 continue;
             }
-            $lanes = ClinicRules::lanes($it['repeatLaneIds'], $mach);
+            $lanes = ClinicRules::lanes($it['repeatLaneIds'], $mach, (string) $it['name']);
             if (!self::isFlow($it)) {
                 $len = self::itemMinutes($it, false, $ex($it)) ?? (int) ($it['repeatMinutes'] ?? 0);
                 if ($len > 0) {
@@ -1946,7 +1960,9 @@ final class TattooBooking
             $swapOk = !$monitor && ClinicRules::isLaneRestricted($mach);
             $modes = [];
             // 入れ替えなしで入るレーンを先に、入れ替えはそのあと（空いているレーンがあるのに人の予約を動かさない。点検 12/7）
-            $onLanes = self::lanesOn($date, $it[$k . 'LaneIds'], $mach);
+            $onLanes = self::lanesOn($date, $it[$k . 'LaneIds'], $mach, (string) ($it['name'] ?? ''));
+            $bed2Busy = $co2 ? $machineBusy : [];
+            $baseBusy = $machineBusy;
             foreach ($onLanes as $l) {
                 $modes[] = [$l, false];
             }
@@ -1959,6 +1975,9 @@ final class TattooBooking
                     continue;
                 }
                 $laneBusyNow = self::laneBusy($date, $lane);
+                // 1番でのほくろ除去は1番ベッドの炭酸ガス（別の機器）の空きで見る（院長 12/8）
+                $machineBusy = $co2 ? self::machineBusyOf($date, ClinicRules::machineAt($mach, (string) ($it['name'] ?? ''), $lane), $s) : $baseBusy;
+                $freeAt = array_column($machineBusy, 1);
                 if ($swap) {
                     // 入れ替えられる予約の時間を外す
                     foreach ($swaps as [, $sa, $sb]) {
@@ -1988,7 +2007,7 @@ final class TattooBooking
                             continue;
                         }
                         // 炭酸ガス（ほくろ）：2番ベッドでピコを使っている時は3番へ（医師の枠をメインに）
-                        $extra = $co2 ? self::co2Fits($lane, $start, $start + $len, $picoBusy, self::laneBusy($date, self::BED2_LANE), $it) : [];
+                        $extra = $co2 ? self::co2Fits($lane, $start, $start + $len, $picoBusy, self::laneBusy($date, self::BED2_LANE), $it, $bed2Busy) : [];
                         if ($extra === null) {
                             continue;
                         }
@@ -2068,7 +2087,10 @@ final class TattooBooking
             $co2 = ($it['machine'] ?? '') === self::CO2;
             $picoBusy = $co2 ? self::machineBusyOf($date, self::PICO, $s) : [];
             $found = [];
-            foreach (ClinicRules::lanes($it['repeatLaneIds'], (string) ($it['machine'] ?? '')) as $lane) {
+            $bed2Busy = $co2 ? $machineBusy : [];
+            $baseBusy = $machineBusy;
+            foreach (ClinicRules::lanes($it['repeatLaneIds'], (string) ($it['machine'] ?? ''), (string) ($it['name'] ?? '')) as $lane) {
+                $machineBusy = $co2 ? self::machineBusyOf($date, ClinicRules::machineAt(self::CO2, (string) ($it['name'] ?? ''), $lane), $s) : $baseBusy;
                 foreach (self::gaps($windows, $busy($lane)) as [$gs, $ge, $ws, $we]) {
                     if ($ge - $gs < $treat) {
                         continue;
@@ -2087,7 +2109,7 @@ final class TattooBooking
                             continue;
                         }
                         // 炭酸ガス：2番ベッドでピコを使っている時は3番へ（医師の枠をメインに足す。診察もその中）
-                        $extra = $co2 ? self::co2Fits($lane, $start, $end, $picoBusy, $busy(self::BED2_LANE), $it) : [];
+                        $extra = $co2 ? self::co2Fits($lane, $start, $end, $picoBusy, $busy(self::BED2_LANE), $it, $bed2Busy) : [];
                         if ($extra === null) {
                             continue;
                         }
@@ -2782,8 +2804,11 @@ final class TattooBooking
                 }
                 $st = $jobs[$j]['steps'][$k];
                 $end = $start + $st['len'];
-                foreach (self::lanesOn($date, $st['lanes'], $st['machine']) as $lane) {
-                    if (!$free($lane, $st['machine'], $start, $end, $placed)) {
+                $iname = (string) ($jobs[$j]['entry']['item']['name'] ?? '');
+                foreach (self::lanesOn($date, $st['lanes'], $st['machine'], $iname) as $lane) {
+                    // 1番でのほくろ除去は1番ベッドの炭酸ガス（院長 12/8）
+                    $mAt = ClinicRules::machineAt($st['machine'], $iname, $lane);
+                    if (!$free($lane, $mAt, $start, $end, $placed)) {
                         continue;
                     }
                     $extra = [];
@@ -2791,12 +2816,13 @@ final class TattooBooking
                         // ピコを使っている時間（予約済み＋この予約で置いたもの）
                         $picoBusy = [...$machineBusy(self::PICO), ...array_map(fn($g) => [$g[2], $g[3]], array_filter($placed, fn($g) => $g[6] === self::PICO))];
                         $mainBusy = [...$laneBusy(self::BED2_LANE), ...array_map(fn($g) => [$g[2], $g[3]], array_filter($placed, fn($g) => $g[0] === self::BED2_LANE))];
-                        $extra = self::co2Fits($lane, $start, $end, $picoBusy, $mainBusy, $jobs[$j]['entry']['item'] ?? []);
+                        $bed2Busy = [...$machineBusy(self::CO2), ...array_map(fn($g) => [$g[2], $g[3]], array_filter($placed, fn($g) => $g[6] === self::CO2))];
+                        $extra = self::co2Fits($lane, $start, $end, $picoBusy, $mainBusy, $jobs[$j]['entry']['item'] ?? [], $bed2Busy);
                         if ($extra === null) {
                             continue;
                         }
                     }
-                    $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $st['machine']], ...array_map(fn($x) => [$x[0], [$x[1]], $x[2], $x[3], $x[4], $j, ''], $extra)];
+                    $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $mAt], ...array_map(fn($x) => [$x[0], [$x[1]], $x[2], $x[3], $x[4], $j, ''], $extra)];
                     // 医師の診察を重ねる段：施術がそのレーン（メイン）なら診察は施術の中（点検 12/7）
                     if ($st['with'] !== null && $extra === [] && $st['with'][0] !== $lane) {
                         [$wl, $wm, $wlen, $wrole] = $st['with'];

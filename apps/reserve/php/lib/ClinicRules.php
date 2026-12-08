@@ -17,6 +17,8 @@ final class ClinicRules
     public const GENTLEMAX = 'ジェントルマックスプロ';
     public const PICO = 'ディスカバリーピコプラス';
     public const CO2 = '炭酸ガス';
+    /** 1番ベッドの炭酸ガスレーザー（フラクショナルの機能なし）。ほくろ除去だけに使える（院長 12/8） */
+    public const CO2_SMALL = '炭酸ガス（1番ベッド）';
     public const INNERFILL = 'インナーフィル';
     public const NEEDLE = '針脱毛の機器';
     public const HIFU = 'ハイフ';
@@ -41,7 +43,10 @@ final class ClinicRules
         self::PICO => ['lanes' => null, 'words' => ['シミ'], 'bed' => self::MAIN, 'moveTo' => null, 'except' => []],
         // 2番ベッドに設置：ほくろ除去・炭酸ガスフラクショナル。ピコを使っている間は3番へ動かす（院長 11/27）
         // 「炭酸ガスフラクショナル麻酔」は麻酔クリームの時間なので使わない
-        self::CO2 => ['lanes' => null, 'words' => ['ほくろ', '炭酸ガス'], 'bed' => self::MAIN, 'moveTo' => 'lane-3', 'except' => ['麻酔']],
+        // ほくろ除去は1番ベッドの炭酸ガス（フラクショナルなし）でもできるので、2番ベッドが使えない時は3番でなく1番へ（院長 12/8）
+        self::CO2 => ['lanes' => null, 'words' => ['ほくろ', '炭酸ガス'], 'bed' => self::MAIN, 'moveTo' => 'lane-3', 'moveToFor' => ['ほくろ' => 'lane-1'], 'except' => ['麻酔']],
+        // 1番ベッドに設置：フラクショナルの機能のない炭酸ガス。ほくろ除去だけ。2番ベッドの炭酸ガスとは別の機器（同じ時刻に使える。院長 12/8）
+        self::CO2_SMALL => ['lanes' => ['lane-1'], 'words' => ['ほくろ'], 'bed' => null, 'moveTo' => null, 'except' => ['麻酔']],
         // スタンプ注射の機械：フィルロード・トラネ+ピンク・ピンクグロー・トラネキサム酸スタンプ注射・ジュブアセル（看護師施術）・リジュラン（看護師施術、導入予定）。
         // 手打ちは使わない。局所麻酔注射のときは麻酔のあとすぐ施術（クリームのような待ちはない。院長 11/28）
         // 針脱毛：機器は1台。なるべく3番、だめなら1番（1番にあとからレーザー脱毛が入る余力を残すため。院長 11/28）
@@ -57,7 +62,8 @@ final class ClinicRules
     public const MACHINE_NOTES = [
         self::GENTLEMAX => '1番ベッド。レーザー脱毛・レーザーシャワー・タイトニングレーザー',
         self::PICO => '2番ベッド。タトゥー除去・アートメイク除去・シミ（ルビーも）・黒ずみトーニング',
-        self::CO2 => '2番ベッド（3番へ移動できる）。ほくろ除去・炭酸ガスフラクショナル。ピコを使っている間は3番で、医師の枠をメインにも取る',
+        self::CO2 => '2番ベッド（3番へ移動できる）。ほくろ除去・炭酸ガスフラクショナル。2番ベッドでピコを使っている間、フラクショナルは3番、ほくろ除去は1番ベッドの炭酸ガスで（医師の枠をメインにも取る）',
+        self::CO2_SMALL => '1番ベッド。フラクショナルの機能のない炭酸ガス。ほくろ除去だけ。2番ベッドが使えない時（ピコ・2番ベッドの炭酸ガスと重なる時）に使う',
         self::INNERFILL => 'スタンプ注射：フィルロード・トラネ+ピンク・ピンクグロー・トラネキサム酸スタンプ・ジュブアセル看護師・リジュラン看護師（手打ちは使わない）',
         self::NEEDLE => '針脱毛。なるべく3番、だめなら1番（1番にレーザー脱毛の余力を残す）',
         self::HIFU => 'ハイフ。脱毛の機械とは別',
@@ -80,7 +86,8 @@ final class ClinicRules
         ['レーン', '1番・3番どちらでもよい予約は、同じ時刻のまま入れ替えて、レーザー脱毛を1番・針脱毛を3番に入れる。', '組み込み済み'],
         ['機器', '機器はどれも1台。同じ機器は、レーンが違っても同じ時刻に入れない（機器の表）。予約メニューの名前からも機器を見分ける（院内で入れた予約とも重ねない）。', '組み込み済み'],
         ['機器', 'ハイフと脱毛は別の機械。別のレーンなら同じ時刻でよい。', '組み込み済み'],
-        ['機器', 'ピコと炭酸ガスは2番ベッド。ピコを使っている間の炭酸ガス（ほくろ除去も）は3番へ動かし、医師の枠をメインにも取る。メインで炭酸ガスの間はピコを使わない。', '組み込み済み'],
+        ['機器', 'ピコと炭酸ガスは2番ベッド。ピコを使っている間の炭酸ガスフラクショナルは3番へ動かし、医師の枠をメインにも取る。メインで炭酸ガスの間はピコを使わない。', '組み込み済み'],
+        ['機器', '1番ベッドにもフラクショナルの機能のない炭酸ガスがある（別の機器）。ほくろ除去はメイン（2番ベッド）が第一。2番ベッドでピコ（看護師の黒ずみトーニングなど）や炭酸ガスを使っていて重なる時は、1番ベッドで行い、医師の枠をメインにも取る（院長 12/8）。', '組み込み済み'],
         ['機器', '機器のない施術（ピーリングなど。薬剤がたくさんある）は、1番・3番で同じ時刻でよい。', '組み込み済み'],
         ['麻酔', 'モニターはネオボ撮影＋頬麻酔の後40〜60分で施術。ネオボの枠に頬麻酔が含まれるので、別に麻酔クリームの枠は取らない。', '組み込み済み'],
         ['麻酔', '炭酸ガスフラクショナル・ダーマペン・ヴェルヴェット・スーパーヴェルヴェットは、麻酔クリーム10分の後40〜60分で施術。', '組み込み済み'],
@@ -165,7 +172,7 @@ final class ClinicRules
     }
 
     /** その機器で施術できるレーン：置き場所で絞り、動かせる機器はベッドのレーンがあれば動かす先も足す */
-    public static function lanes(array $lanes, string $machine): array
+    public static function lanes(array $lanes, string $machine, string $menuName = ''): array
     {
         $r = self::MACHINES[$machine] ?? null;
         if ($r === null) {
@@ -175,10 +182,25 @@ final class ClinicRules
             // 機器のルールの順（優先する順）に、メニューのレーンにあるものだけ
             $lanes = array_values(array_filter($r['lanes'], fn($l) => in_array($l, $lanes, true)));
         }
-        if ($r['moveTo'] !== null && in_array($r['bed'], $lanes, true) && !in_array($r['moveTo'], $lanes, true)) {
-            $lanes[] = $r['moveTo'];
+        $moveTo = $r['moveTo'];
+        foreach ($r['moveToFor'] ?? [] as $w => $l) {
+            if ($menuName !== '' && str_contains($menuName, $w)) {
+                $moveTo = $l;
+            }
+        }
+        if ($moveTo !== null && in_array($r['bed'], $lanes, true) && !in_array($moveTo, $lanes, true)) {
+            $lanes[] = $moveTo;
         }
         return $lanes;
+    }
+
+    /** そのレーンで実際に使う機器：1番でのほくろ除去は1番ベッドの炭酸ガス（院長 12/8）。ほかはそのまま */
+    public static function machineAt(string $machine, string $menuName, string $lane): string
+    {
+        if ($machine === self::CO2 && in_array($lane, self::MACHINES[self::CO2_SMALL]['lanes'], true) && self::usesMachine($menuName, self::CO2_SMALL)) {
+            return self::CO2_SMALL;
+        }
+        return $machine;
     }
 
     /** 予約メニューの名前から、置き場所でレーンが決まる機器（脱毛・針・炭酸ガスなど）を使うか（1番・3番の入れ替えで動かさない。点検 12/7） */
