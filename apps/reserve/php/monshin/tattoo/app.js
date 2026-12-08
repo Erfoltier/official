@@ -442,6 +442,8 @@ form.addEventListener('change', (e) => {
   const base = String(e.target.name || '').split('__')[0];
   if (en && base === 'group') renderParts(en);
   if (en && base === 'cat') syncCats(en);
+  // 初診・再診を変えたら、再診だけのメニュー（モニター終了後の経過診察など）を出し直す
+  if (base === 'clinicVisit') entries().forEach(syncCats);
   syncInputs();
 });
 // 「すべてに同意しました」を入れると各項目にもチェック。各項目がそろえば「すべて」にもチェック
@@ -643,8 +645,18 @@ document.querySelector('#change-stop')?.addEventListener('click', () => location
 
 // 分類を選ぶと、その分類の施術だけを出す（ほかの分類で選んでいた施術は外す）
 function syncCats(en) {
+  // 初診の方には、再診だけのメニュー（モニター終了後の経過診察・お薬の再診など）を出さない（院長 12/8）
+  const initial = val('clinicVisit') === 'initial';
+  const repeatOnly = (l) => { const i = l.querySelector('input'); return i?.value.startsWith('m:') && i.dataset.first !== '1'; };
   const cats = R(en, 'cats');
-  if (!cats) return;
+  if (!cats) {
+    R(en, 'kinds').querySelectorAll('label[data-cat]').forEach((l) => {
+      l.hidden = initial && repeatOnly(l);
+      const input = l.querySelector('input');
+      if (l.hidden && input.checked) input.checked = false;
+    });
+    return;
+  }
   const cat = ev(en, 'cat');
   const sub = R(en, 'sub');
   sub.hidden = !cat;
@@ -656,7 +668,7 @@ function syncCats(en) {
     if (lab) sub.style.setProperty('--arrow', `${lab.offsetLeft - sub.offsetLeft + lab.offsetWidth / 2 - 8}px`);
   }
   R(en, 'kinds').querySelectorAll('label[data-cat]').forEach((l) => {
-    const show = l.dataset.cat === cat;
+    const show = l.dataset.cat === cat && !(initial && repeatOnly(l));
     l.hidden = !show;
     const input = l.querySelector('input');
     if (!show && input.checked) input.checked = false;

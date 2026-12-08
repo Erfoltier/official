@@ -696,7 +696,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
         'trane' => $p['tranestamp']['enabled'], 'same' => count($again) === count($p),
         'peel' => array_values(array_map(fn($x) => $x['name'], array_filter(TattooBooking::presets(), fn($x) => $x['category'] === 'ピーリング')))];
     `);
-    expect(out.names).toEqual(["美白のスタンプ注射", "スネコスパフォルマ", "ジュブアセル（看護師施術）", "ジュブアセル（医師施術）", "ミケランジェロ（脂肪溶解注射）", "シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）", "首のしわ（ヒアルロン酸か肌育注射）"]);
+    expect(out.names).toEqual(["美白のスタンプ注射", "スネコスパフォルマ", "ジュブアセル（看護師施術）", "ジュブアセル（医師施術）", "ミケランジェロ（脂肪溶解注射）", "モニター終了後の経過診察", "首のしわ（ヒアルロン酸か肌育注射）"]);
     expect(out.neck).toEqual([20, ["lane-main"], 20, ["lane-main"]]);
     expect(out.dr).toEqual([["lane-main"], "", ["lane-1", "lane-3"], "インナーフィル"]);
     expect(out.mich).toEqual([20, 15, true, true]);

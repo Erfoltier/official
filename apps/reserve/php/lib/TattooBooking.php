@@ -604,7 +604,7 @@ final class TattooBooking
                 $out[] = self::rubyFrac($m, $menuByName);
             }
             if ($id === 'spotmonitor') {
-                $out[] = [...$it, 'id' => 'spotmonitorend', 'name' => 'シミ・くすみ・肝斑の集中治療モニター（終了後の経過診察）', 'enabled' => false, 'flow' => false,
+                $out[] = [...$it, 'id' => 'spotmonitorend', 'name' => 'モニター終了後の経過診察', 'enabled' => false, 'flow' => false,
                     'firstMinutes' => 0, 'firstLaneIds' => [], 'firstMenuId' => '', 'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-x028'), 'machine' => ''];
             }
         }
