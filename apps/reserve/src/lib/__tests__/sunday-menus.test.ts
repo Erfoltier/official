@@ -215,7 +215,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await staffAll([`${day} 10:00-13:00`]);
     const presets = (await c.get("/settings")).clinic.sundayMenus;
     expect(presets.find((x: any) => x.id === "fillroad")).toMatchObject({ flow: true, creamMinutes: 20, injectionMinutes: 20, anesLaneIds: ["lane-4"], repeatLaneIds: [L1, L3], machine: "インナーフィル" });
-    expect(presets.find((x: any) => x.id === "tranestamp")).toMatchObject({ creamMinutes: 20, injectionMinutes: 20 });
+    expect(presets.find((x: any) => x.id === "pinkglow")).toMatchObject({ creamMinutes: 20, injectionMinutes: 20 }); // トラネキサム酸スタンプは載せない（12/8）。同じスタンプ注射のピンクグローで確かめる
     expect(presets.find((x: any) => x.id === "juveacell")).toMatchObject({ creamMinutes: 30, injectionMinutes: 30 });
     expect(presets.find((x: any) => x.id === "re2o")).toMatchObject({ creamMinutes: 30, injectionMinutes: 30, repeatLaneIds: [MAIN] });
     // 施術の時間が空ならオンにできない
@@ -447,7 +447,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       $n = TattooBooking::normalizeItems($p, $lanes, $menus);
       return ['count' => count($n), 'on' => count(array_filter($n, fn($x) => $x['enabled'])), 'noCat' => array_values(array_map(fn($x) => $x['id'], array_filter($n, fn($x) => $x['category'] === ''))), 'cats' => array_values(array_unique(array_column($n, 'category'))), 'oral' => in_array('oral', array_column($n, 'id'), true), 'qruby' => in_array('qruby', array_column($n, 'id'), true)];
     `);
-    expect(out.count).toBe(43); // 12/8：ジュブアセル医師施術・ミケランジェロ・モニター終了後の経過診察を足した
+    expect(out.count).toBe(41); // 12/8：トラネキサム酸スタンプ・ミラクルL・TCA を載せない // 12/8：ジュブアセル医師施術・ミケランジェロ・モニター終了後の経過診察を足した
     expect(out.on).toBe(0);
     expect(out.noCat).toEqual([]);
     expect(out.oral).toBe(false);
@@ -691,9 +691,11 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
         'neck' => [$p['neckwrinkle']['firstMinutes'], $p['neckwrinkle']['firstLaneIds'], $p['neckwrinkle']['repeatMinutes'], $p['neckwrinkle']['repeatLaneIds']],
         'dr' => [$p['juveacelldr']['repeatLaneIds'], $p['juveacelldr']['machine'], $p['juveacell']['repeatLaneIds'], $p['juveacell']['machine']],
         'mich' => [$p['michelangelo']['firstMinutes'], $p['michelangelo']['repeatMinutes'], $p['michelangelo']['firstMenuId'] === $p['fatx']['firstMenuId'], $p['michelangelo']['repeatMenuId'] === $p['fatx']['repeatMenuId']],
-        'mon' => [$p['spotmonitor']['flow'], $p['spotmonitor']['firstMinutes'], $p['spotmonitor']['firstLaneIds'], $p['spotmonitor']['repeatLaneIds'] === $p['tranestamp']['repeatLaneIds'], $p['spotmonitor']['machine']],
+        'mon' => [$p['spotmonitor']['flow'], $p['spotmonitor']['firstMinutes'], $p['spotmonitor']['firstLaneIds'], $p['spotmonitor']['repeatLaneIds'] === ['lane-1', 'lane-3'], $p['spotmonitor']['machine']],
         'end' => [$p['spotmonitorend']['firstLaneIds'], $p['spotmonitorend']['repeatMinutes'], $p['spotmonitorend']['repeatLaneIds'], $p['spotmonitorend']['flow']],
-        'trane' => $p['tranestamp']['enabled'], 'same' => count($again) === count($p),
+        'trane' => isset($p['tranestamp']) || isset($p['miraclel']), 'same' => count($again) === count($p),
+        'ids' => array_column(TattooBooking::presets(), 'id'),
+        'ord' => TattooBooking::order1208(['botox', 'sunekos', 'fatx', 'miraclel', 'hyperhidrosis', 'tranestamp', 'tcapeel', 'amalfi', 'juveacell', 'spotmonitor']),
         'peel' => array_values(array_map(fn($x) => $x['name'], array_filter(TattooBooking::presets(), fn($x) => $x['category'] === 'ピーリング')))];
     `);
     expect(out.names).toEqual(["美白のスタンプ注射", "スネコスパフォルマ", "ジュブアセル（看護師施術）", "ジュブアセル（医師施術）", "ミケランジェロ（脂肪溶解注射）", "モニター終了後の経過診察", "首のしわ（ヒアルロン酸か肌育注射）"]);
@@ -702,7 +704,10 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(out.mich).toEqual([20, 15, true, true]);
     expect(out.mon).toEqual([true, 20, ["lane-main"], true, "インナーフィル"]);
     expect(out.end).toEqual([[], 15, ["lane-main"], false]);
-    expect(out.trane).toBe(false);
+    expect(out.trane).toBe(false); // トラネキサム酸スタンプ・ミラクルLは載せない
+    const at = (id: string) => out.ids.indexOf(id);
+    expect([at("hyperhidrosis") - at("botox"), at("michelangelo") - at("fatx")]).toEqual([1, 1]);
+    expect(out.ord).toEqual(["botox", "hyperhidrosis", "sunekos", "fatx", "michelangelo", "amalfisal", "amalfi", "juveacell", "juveacelldr", "spotmonitor", "rubyfrac", "spotmonitorend"]);
     expect(out.same).toBe(true);
     // TCAピーリングはなし、ピーリングの一番上は アマルフィー＋サリチル酸ピーリング
     expect(out.peel[0]).toBe("アマルフィー＋サリチル酸ピーリング");

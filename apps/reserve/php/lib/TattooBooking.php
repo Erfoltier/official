@@ -608,7 +608,61 @@ final class TattooBooking
                     'firstMinutes' => 0, 'firstLaneIds' => [], 'firstMenuId' => '', 'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-x028'), 'machine' => ''];
             }
         }
-        return $out;
+        // トラネキサム酸スタンプ注射・ミラクルL注射は載せない（院長 12/8。モニターの再診の流れはトラネキサム酸スタンプから写したあと）
+        $out = array_values(array_filter($out, fn($x) => !in_array($x['id'], self::NOT_LISTED, true)));
+        // 並び：多汗症ボトックスはボトックスのすぐ下、ミケランジェロは Fat X のすぐ下（院長 12/8）
+        return self::placeAfter($out, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx'], fn($x) => $x['id']);
+    }
+
+    /** 載せないメニュー（院長 12/8） */
+    public const NOT_LISTED = ['tranestamp', 'miraclel'];
+
+    /**
+     * 予約ページの並び順（設定の sundayOrder）を 12/8 の決まりに合わせる：載せないものを外し、
+     * 多汗症ボトックスはボトックスの下、ミケランジェロは Fat X の下、足したメニューは元のメニューの下に
+     */
+    public static function order1208(array $order): array
+    {
+        $order = array_values(array_filter($order, fn($k) => !in_array($k, self::NOT_LISTED, true) && $k !== 'tcapeel'));
+        return self::placeAfter($order, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx', 'juveacelldr' => 'juveacell', 'rubyfrac' => 'spotmonitor', 'spotmonitorend' => 'rubyfrac', 'amalfisal' => '@peel'], fn($x) => $x);
+    }
+
+    /** $list の中で、$moves の各キーを値のすぐ下へ動かす（なければその位置に足す。'@peel' はピーリングの先頭＝アマルフィーの前） */
+    private static function placeAfter(array $list, array $moves, callable $key): array
+    {
+        foreach ($moves as $k => $after) {
+            $cur = null;
+            foreach ($list as $i => $x) {
+                if ($key($x) === $k) {
+                    $cur = $x;
+                    unset($list[$i]);
+                }
+            }
+            $list = array_values($list);
+            if ($cur === null) {
+                if (!is_string($list[0] ?? null)) {
+                    continue; // メニューの一覧で、ないものは足さない
+                }
+                $cur = $k;
+            }
+            $keys = array_map($key, $list);
+            if ($after === '@peel') {
+                $pos = array_search('amalfi', $keys, true);
+                if ($pos === false) {
+                    $list[] = $cur;
+                    continue;
+                }
+                array_splice($list, $pos, 0, [$cur]);
+                continue;
+            }
+            $pos = array_search($after, $keys, true);
+            if ($pos === false) {
+                $list[] = $cur;
+                continue;
+            }
+            array_splice($list, $pos + 1, 0, [$cur]);
+        }
+        return $list;
     }
 
     /**
