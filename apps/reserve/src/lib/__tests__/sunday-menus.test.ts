@@ -561,7 +561,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       $ids = array_column($p, 'id');
       return ['sag' => array_column($sag, 'name'), 'fat' => [$fat['name'], $fat['category']], 'gone' => array_values(array_intersect(['mouthsag', 'ponyorin'], $ids))];
     `);
-    expect(out.sag).toEqual(["ハイフ", "たるみマリオネットライン集中治療（ハイフ＋ヒアルロン酸＋ぽにょりん割引セット）", "首のしわ治療（ヒアルロン酸・肌育注射など）", "その他（自由記載）"]);
+    expect(out.sag).toEqual(["ハイフ", "たるみマリオネットライン集中治療（ハイフ＋ヒアルロン酸＋ぽにょりん割引セット）", "首のしわ治療（ヒアルロン酸・肌育注射など）"]); // その他は「その他」の分類へ（院長 12/8）
     expect(out.fat).toEqual(["Fat X（脂肪溶解注射）", "注射・注入"]);
     expect(out.gone).toEqual([]);
   });
@@ -655,6 +655,32 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [hokuro.firstMenuId], startAt: toIso(day, 675), endAt: toIso(day, 690) });
     expect((await slots("item=co2frac&visit=repeat&status=continue&anesthesia=self&group=0&parts=0")).slots[day]).toContain("11:15");
     expect(await h.srv.php(`return [ClinicRules::lanes(['lane-main'], ClinicRules::CO2, 'ほくろ除去'), ClinicRules::machineAt(ClinicRules::CO2, 'ほくろ除去', 'lane-1'), ClinicRules::machineAt(ClinicRules::CO2, '炭酸ガスフラクショナル', 'lane-1')];`)).toEqual([["lane-main", "lane-1"], "炭酸ガス（1番ベッド）", "炭酸ガス"]);
+  });
+
+  it("その他（自由記載・治療機器が未決定）：たるみ治療・外用剤もここ。初診と再診（この治療は初めて）だけ、メインで相談20分・外用剤のみ15分、ご希望の内容は必須（院長 12/8）", async () => {
+    const day = nextSunday(5);
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    const other = presets.find((x: any) => x.id === "sagging");
+    expect(other).toMatchObject({ name: "その他（自由記載・ご希望の治療機器が未決定の方）", category: "その他", freeText: true, repeatLaneIds: [] });
+    const menu = await h.srv.php(`return TattooBooking::presets()[array_search('sagging', array_column(TattooBooking::presets(), 'id'))]['firstMenuId'];`);
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, { ...other, enabled: true, firstMenuId: menu || CONSULT }] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const base = { ...person(day, "10:00", {}, "09031313131"), item: "sagging", visit: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "有", group: 0, parts: [1] };
+    // ご希望の内容がないと送れない
+    const noNotes = await book(base);
+    expect(noNotes.status).toBe(422);
+    expect(noNotes.data.fields).toContain("notes");
+    // 外用剤のみ：メイン15分
+    expect((await book({ ...base, notes: "ハイドロキノンがほしい" })).status).toBe(201);
+    expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 600), toIso(day, 615)]]);
+    // 再診で継続の方は受けない。この治療は初めての方は相談20分
+    const ret = { ...base, clinicVisit: "returning", phone: "09032323232", email: "o2@example.jp", parts: [0], notes: "たるみが気になる" };
+    expect((await book({ ...ret, status: "continue", time: "10:15" })).status).toBe(422);
+    expect((await book({ ...ret, status: "new", time: "10:15" })).status).toBe(201);
+    expect((await lanesOn(c, day, MAIN)).slice(-1)).toEqual([[toIso(day, 615), toIso(day, 635)]]);
+    // ページ：メニューにない希望は「その他」へ
+    expect(await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text()).toContain("「その他」を選び");
   });
 
   it("タトゥーは、ピコが空いたすぐ後（トーニングが終わる時刻）から取れる。隙間が残ってもよい。初診の説明はピコを使っている時間に重ねてよい（院長 11/28）", async () => {

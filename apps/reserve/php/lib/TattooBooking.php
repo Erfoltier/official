@@ -502,6 +502,17 @@ final class TattooBooking
      * → 首のしわ治療（ヒアルロン酸・肌育注射など）→ その他（自由記載）。口元たるみ集中治療・ぽにょりんはセットにまとめて消す。
      * オン・オフとレーンは今の設定のまま。見本と本番の保存済みの一覧の両方に使う
      */
+    /**
+     * その他（自由記載・ご希望の治療機器が未決定の方）。たるみ治療・外用剤もここ（院長 12/8）。
+     * 当院の初診と、再診で「この治療は初めて」の方だけ（再診の時間なし）。メイン。治療のご相談20分・外用剤のみ15分。ご希望の内容は必須
+     */
+    public const OTHER_ITEM = [
+        'name' => 'その他（自由記載・ご希望の治療機器が未決定の方）',
+        'firstMinutes' => 0, 'firstLaneIds' => ['lane-main'], 'repeatMinutes' => 0, 'repeatLaneIds' => [], 'repeatMenuId' => '',
+        'partGroups' => [['name' => 'ご希望', 'parts' => [['name' => '治療のご相談（たるみ治療など、治療機器が未決定）', 'minutes' => 20], ['name' => '外用剤のみ', 'minutes' => 15]]]],
+        'pickOne' => true, 'pickLabel' => 'ご希望', 'freeText' => true, 'firstFixed' => false, 'firstBase' => 0, 'countPerMinute' => 0, 'machine' => '', 'note' => '',
+    ];
+
     public static function reshapeSagging(array $items): array
     {
         [, $menus] = Store::laneAndMenuIds();
@@ -509,7 +520,7 @@ final class TattooBooking
             // セット：初診30分（ヒアルロン酸の初診の枠）、再診30分（口元たるみ集中治療〈部分HIFU＋…〉の枠）。どちらも医師レーン（院長 11/20 確認）
             'marionette' => ['name' => 'たるみマリオネットライン集中治療（ハイフ＋ヒアルロン酸＋ぽにょりん割引セット）', 'repeatMinutes' => 30, 'repeatMenuId' => in_array('menu-x099', $menus, true) ? 'menu-x099' : ''],
             'neckwrinkle' => ['name' => '首のしわ治療（ヒアルロン酸・肌育注射など）'],
-            'sagging' => ['name' => 'その他（自由記載）'],
+            'sagging' => self::OTHER_ITEM,
         ];
         $byId = [];
         foreach ($items as $it) {
@@ -517,7 +528,7 @@ final class TattooBooking
                 continue;
             }
             if (isset($set[$it['id']])) {
-                $it = [...$it, ...$set[$it['id']], 'category' => 'たるみ'];
+                $it = [...$it, ...$set[$it['id']], 'category' => $it['id'] === 'sagging' ? 'その他' : 'たるみ'];
                 if ($it['id'] === 'marionette' && ($it['repeatLaneIds'] ?? []) === []) {
                     $it['repeatLaneIds'] = ['lane-main'];
                 }
@@ -980,6 +991,7 @@ final class TattooBooking
                     'noInjection' => self::isFlow($it) && (int) ($it['injectionMinutes'] ?? 0) === 0,
                     'needle' => !empty($it['needle']),
                     'creamAsk' => !empty($it['creamAsk']),
+                    'freeText' => !empty($it['freeText']),
                 ];
             }
         }
@@ -1158,6 +1170,8 @@ final class TattooBooking
             $row['needle'] = $cpm > 0 && !empty($it['needle']);
             // 麻酔クリームの有無を聞くか（レーザー脱毛。院長 11/20）
             $row['creamAsk'] = !empty($it['creamAsk']);
+            // ご希望の内容を「ご相談・お伝えしたいこと」に必ず書いてもらう（その他。院長 12/8）
+            $row['freeText'] = !empty($it['freeText']);
             // 初診は医師の診察だけ（部位・本数によらず初診の時間。黒ずみトーニング。院長 11/21）
             $row['firstFixed'] = !empty($it['firstFixed']);
             // 初診の施術に足す土台の時間（説明とは別。黒ずみトーニング：照射は1部位10分＝土台5分＋部位5分）
@@ -2343,7 +2357,14 @@ final class TattooBooking
             } catch (StoreError $e) {
                 return ['ok' => false, 'error' => 'invalid', 'fields' => [$e->getMessage()]];
             }
+            // その他はご希望の内容が必須（院長 12/8）
+            if ($f['notes'] === '' && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
+                return ['ok' => false, 'error' => 'invalid', 'fields' => ['notes']];
+            }
             return self::bookChain($entries, $f, $s, $uid);
+        }
+        if ($item !== null && !empty($item['freeText']) && $f['notes'] === '') {
+            return ['ok' => false, 'error' => 'invalid', 'fields' => ['notes']];
         }
         if ($item !== null) {
             $pick = ['group' => $in['group'] ?? null, 'parts' => is_array($in['parts'] ?? null) ? $in['parts'] : [], 'count' => $in['count'] ?? null, 'status' => $in['status'] ?? null, 'anesthesia' => $in['anesthesiaType'] ?? null,
