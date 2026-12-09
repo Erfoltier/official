@@ -50,7 +50,7 @@ try {
     if ($weekday) {
         $sun = TattooBooking::under(false, fn() => $preview ? TattooBooking::previewSettings(($_GET['all'] ?? '') === '1') : TattooBooking::settings());
         if ($sun['enabled'] && $sundayDates !== []) {
-            $names = array_map(fn($m) => $m['item']['name'] ?? ($m['key'] === 'tattoo' ? 'タトゥー除去' : 'アートメイク除去'), TattooBooking::under(false, fn() => TattooBooking::publicMenus($sun)));
+            $names = array_map(fn($m) => $m['item']['name'] ?? ($m['key'] === 'tattoo' ? 'タトゥー除去' : 'アートメイク除去'), array_filter(TattooBooking::under(false, fn() => TattooBooking::publicMenus($sun)), fn($m) => empty($m['item']['freeText'])));
             $wk = ['日', '月', '火', '水', '木', '金', '土'];
             $sundayInfo = ['menus' => $names, 'dates' => array_map(fn($d) => (int) substr($d, 5, 2) . '/' . (int) substr($d, 8, 2) . '（' . $wk[(int) (new DateTimeImmutable($d))->format('w')] . '）', array_slice($sundayDates, 0, 6))];
             if ($names === []) {
