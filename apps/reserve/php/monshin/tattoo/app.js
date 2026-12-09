@@ -113,10 +113,11 @@ const sameDay = (en) => ev(en, 'sameDay');
 
 /** デモ（スタッフ用のプレビュー）のときだけ、印を付けて送る（院長 12/8） */
 function demoQuery() {
-  return form.dataset.preview ? `&preview=${encodeURIComponent(form.dataset.preview)}&all=${form.dataset.all || ''}` : '';
+  return (form.dataset.preview ? `&preview=${encodeURIComponent(form.dataset.preview)}&all=${form.dataset.all || ''}` : '') + (form.dataset.sundayOnly ? '&sunday=1' : '');
 }
+// 「日曜日限定Web予約はこちら」から開いたページは、日曜メニュー限定日だけ（院長 12/9）
 function demoBody() {
-  return form.dataset.preview ? { preview: form.dataset.preview, all: form.dataset.all || '' } : {};
+  return { ...(form.dataset.preview ? { preview: form.dataset.preview, all: form.dataset.all || '' } : {}), ...(form.dataset.sundayOnly ? { sunday: '1' } : {}) };
 }
 
 

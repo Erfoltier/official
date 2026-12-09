@@ -26,6 +26,8 @@ try {
     $preview = TattooBooking::previewValid((string) ($_GET['preview'] ?? ''));
     // 水曜・祝日は、公開（予約申請フォームと入れ替え）するまでスタッフのデモでしか開かない
     $weekdayLive = !empty(Store::clinic()['weekdayLive']);
+    // 「日曜日限定Web予約はこちら」から開いたとき：日曜メニュー限定日だけのページ（院長 12/9）
+    TattooBooking::$sundayOnly = ($_GET['sunday'] ?? '') === '1';
     TattooBooking::$entryLiff = TattooBooking::under($entryWeekday, fn() => TattooBooking::settings()['liffId']);
     // 水曜・祝日も受けるか（公開後かデモ）
     $weekday = in_array(true, TattooBooking::modes($preview), true);
@@ -44,19 +46,11 @@ try {
     $tentative = $weekday ? HomepageDays::tentativeDates() : [];
     // 日曜メニュー限定日（裏の扉・到着の連絡の案内は、この日を選んだときだけ）
     $sundayDates = TattooBooking::under(false, fn() => TattooBooking::openDates());
-    // 冒頭の「日曜日限定Web予約はこちら」（院長 12/9：3年間水曜・祝日だけだったので、日曜も診療していることを周知する）。
-    // 1本のページなので別のページには飛ばさず、開くと日曜に受けるメニューと日付を出す
-    $sundayInfo = [];
-    if ($weekday) {
-        $sun = TattooBooking::under(false, fn() => $preview ? TattooBooking::previewSettings(($_GET['all'] ?? '') === '1') : TattooBooking::settings());
-        if ($sun['enabled'] && $sundayDates !== []) {
-            $names = array_map(fn($m) => $m['item']['name'] ?? ($m['key'] === 'tattoo' ? 'タトゥー除去' : 'アートメイク除去'), array_filter(TattooBooking::under(false, fn() => TattooBooking::publicMenus($sun)), fn($m) => empty($m['item']['freeText'])));
-            $wk = ['日', '月', '火', '水', '木', '金', '土'];
-            $sundayInfo = ['menus' => $names, 'dates' => array_map(fn($d) => (int) substr($d, 5, 2) . '/' . (int) substr($d, 8, 2) . '（' . $wk[(int) (new DateTimeImmutable($d))->format('w')] . '）', array_slice($sundayDates, 0, 6))];
-            if ($names === []) {
-                $sundayInfo = [];
-            }
-        }
+    // 冒頭の「日曜日限定Web予約はこちら」（院長 12/9：3年間水曜・祝日だけだったので周知のため残す）。
+    // 押すと同じページを日曜メニュー限定日だけの形で開く（?sunday=1。日曜のメニューと日曜の日付だけ）
+    $sundayHref = '';
+    if ($weekday && $sundayDates !== [] && ($preview || TattooBooking::under(false, fn() => TattooBooking::settings())['enabled'])) {
+        $sundayHref = '?' . http_build_query(array_filter(['preview' => $preview ? (string) $_GET['preview'] : '', 'all' => $preview ? (string) ($_GET['all'] ?? '') : '', 'sunday' => '1'], fn($x) => $x !== ''));
     }
     // 友だち追加のアドレス（LINE で開く設定のときだけ）
     $friendUrl = $liffId !== '' ? Reminder::friendUrl() : '';
@@ -70,7 +64,7 @@ try {
     $tentative = [];
     $sundayDates = [];
     $weekday = false;
-    $sundayInfo = [];
+    $sundayHref = '';
 }
 // メニューが多いときは、まず分類を選び、次にメニュー（院長 11/19）。並びは設定の順
 $useCat = TattooBooking::useCategories($menus);
@@ -78,7 +72,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261209-8';
+$v = '20261209-9';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -134,7 +128,7 @@ $v = '20261209-8';
       <div id="my-list"></div>
     </section>
 
-    <form id="tt-form" novalidate<?= $weekday ? ' data-weekday="1"' : '' ?> data-sunday-dates="<?= $h(json_encode($sundayDates)) ?>" data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+    <form id="tt-form" novalidate<?= $weekday ? ' data-weekday="1"' : '' ?> data-sunday-dates="<?= $h(json_encode($sundayDates)) ?>" data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= TattooBooking::$sundayOnly ? ' data-sunday-only="1"' : '' ?><?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
       <section class="card tt-change" id="change-banner" hidden>
         <h2>ご予約の変更</h2>
         <p id="change-text"></p>
@@ -146,15 +140,8 @@ $v = '20261209-8';
           <span class="step">1</span>
           <div><h2>ご希望の内容</h2><p>ご希望の内容の量と範囲によって押さえる枠の時間が異なるため、ご案内できる時刻も変わることがあります。</p></div>
         </div>
-<?php if ($sundayInfo !== []): ?>
-        <details class="tt-sunday-info">
-          <summary class="sunday-link"><span><b>日曜日限定Web予約はこちら</b><small>一部メニュー限定</small></span><i aria-hidden="true">›</i></summary>
-          <div class="tt-sunday-body">
-            <p>当院は<strong>日曜日も一部のメニューで診療</strong>しています（水曜・祝日とは別の日です）。このページで、下の施術を選ぶとカレンダーに日曜日の日付も出ます。</p>
-            <p><b>日曜日にご予約いただける施術</b><br><?= $h(implode('、', $sundayInfo['menus'])) ?></p>
-            <p><b>次の日曜日の診療日</b><br><?= $h(implode('、', $sundayInfo['dates'])) ?></p>
-          </div>
-        </details>
+<?php if ($sundayHref !== ''): ?>
+        <a class="sunday-link" href="<?= $h($sundayHref) ?>"><span><b>日曜日限定Web予約はこちら</b><small>一部メニュー限定</small></span><i aria-hidden="true">›</i></a>
 <?php endif; ?>
         <!-- 当院の美容皮膚科の初診・再診（水曜・祝日の LINE 予約申請フォームと同じ問い。院長 11/19）。予約の時間はここから決める -->
         <fieldset class="field">

@@ -81,10 +81,14 @@ describe("水曜・祝日の予約ページ", () => {
     expect(page).toContain("美容皮膚科のご予約");
     expect(page).toContain("水曜だけ");
     expect(page).toContain("日曜だけ");
-    // 冒頭の「日曜日限定Web予約はこちら」は残す（別のページに飛ばず、開くと日曜のメニューと日付。院長 12/9）
-    expect(page).toContain("日曜日限定Web予約はこちら");
-    expect(page).toMatch(/日曜日にご予約いただける施術<\/b><br>[^<]*日曜だけ/);
-    expect(page).not.toMatch(/日曜日にご予約いただける施術<\/b><br>[^<]*水曜だけ/);
+    // 冒頭の「日曜日限定Web予約はこちら」は残す。押すと日曜メニュー限定日だけの形（?sunday=1。院長 12/9）
+    expect(page).toContain('href="?sunday=1"');
+    const sp = await (await fetch(`${h.srv.base}/monshin/tattoo/?sunday=1`)).text();
+    expect(sp).toContain("日曜日のご予約");
+    expect(sp).toContain("日曜だけ");
+    expect(sp).not.toContain("水曜だけ");
+    expect(sp).not.toContain("日曜日限定Web予約はこちら");
+    expect(Object.keys((await tt("item=botox01&visit=first&sunday=1")).slots)).toEqual([sun]);
   });
 
   it("時間の候補：前づめでなく、受付の始まりから20分ごと。前後の空きが0分か30分以上の時刻だけ（院長 12/8）", async () => {

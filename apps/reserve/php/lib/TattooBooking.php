@@ -119,8 +119,14 @@ final class TattooBooking
      * 1本のページ（院長 12/9）：日曜メニュー限定日と水曜・祝日を同じページで受ける。水曜・祝日は公開（weekdayLive）後か、スタッフのデモのときだけ。
      * 日付ごとに、その日の形（日曜か水曜・祝日か）の決め方で計算する
      */
+    /** 「日曜日限定Web予約はこちら」から開いたとき（?sunday=1）：日曜メニュー限定日だけ（院長 12/9） */
+    public static bool $sundayOnly = false;
+
     public static function modes(bool $preview = false): array
     {
+        if (self::$sundayOnly) {
+            return [false];
+        }
         return self::$demo || $preview || !empty(Store::clinic()['weekdayLive']) ? [false, true] : [false];
     }
 

@@ -23,6 +23,8 @@ try {
     // 1本のページ（院長 12/9）：日曜メニュー限定日と水曜・祝日を同じページで受け、日付ごとにその日の形で計算する。
     // 本人の確認は開いた入口の LIFF（/tattoo/ は日曜の LIFF、/weekday/ は公開後の予約申請フォームの LIFF）
     $entryWeekday = defined('TT_WEEKDAY');
+    // 「日曜日限定Web予約はこちら」から開いたページ（日曜メニュー限定日だけ）
+    TattooBooking::$sundayOnly = ($method === 'POST' ? (json_decode($rawBody, true, 8)['sunday'] ?? '') : ($_GET['sunday'] ?? '')) === '1';
     TattooBooking::$entryLiff = TattooBooking::under($entryWeekday, fn() => TattooBooking::settings()['liffId']);
     if (is_string($pv) && $pv !== '' && TattooBooking::previewValid($pv)) {
         TattooBooking::$demo = true;
