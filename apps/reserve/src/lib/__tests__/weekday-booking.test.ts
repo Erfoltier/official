@@ -44,7 +44,6 @@ describe("水曜・祝日の予約ページ", () => {
     // 日曜日のご来院について（裏の扉）は、日曜メニュー限定日を選ぶまで隠す
     expect(demo).toContain('id="visit-agree" hidden');
     expect(demo).toContain('id="done-visit" hidden');
-    expect(demo).not.toContain("日曜日限定Web予約はこちら");
     expect(demo).toContain("当日の施術/購入のご希望");
   });
 
@@ -82,6 +81,10 @@ describe("水曜・祝日の予約ページ", () => {
     expect(page).toContain("美容皮膚科のご予約");
     expect(page).toContain("水曜だけ");
     expect(page).toContain("日曜だけ");
+    // 冒頭の「日曜日限定Web予約はこちら」は残す（別のページに飛ばず、開くと日曜のメニューと日付。院長 12/9）
+    expect(page).toContain("日曜日限定Web予約はこちら");
+    expect(page).toMatch(/日曜日にご予約いただける施術<\/b><br>[^<]*日曜だけ/);
+    expect(page).not.toMatch(/日曜日にご予約いただける施術<\/b><br>[^<]*水曜だけ/);
   });
 
   it("時間の候補：前づめでなく、受付の始まりから20分ごと。前後の空きが0分か30分以上の時刻だけ（院長 12/8）", async () => {
