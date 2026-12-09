@@ -40,9 +40,48 @@ describe("水曜・祝日の予約ページ", () => {
     expect((await fetch(`${h.srv.base}/monshin/weekday/api.php?item=botox01&visit=first`)).status).toBe(403);
     const token = await h.srv.php(`return TattooBooking::previewToken();`);
     const demo = await (await fetch(`${h.srv.base}/monshin/weekday/?preview=${token}`)).text();
-    expect(demo).toContain("水曜・祝日のご予約");
-    expect(demo).not.toContain("日曜日のご来院について");
-    expect(demo).not.toContain("シャッター");
+    expect(demo).toContain("美容皮膚科のご予約");
+    // 日曜日のご来院について（裏の扉）は、日曜メニュー限定日を選ぶまで隠す
+    expect(demo).toContain('id="visit-agree" hidden');
+    expect(demo).toContain('id="done-visit" hidden');
+    expect(demo).not.toContain("日曜日限定Web予約はこちら");
+    expect(demo).toContain("当日の施術/購入のご希望");
+  });
+
+  it("1本のページ：選んだメニューを受け付ける日だけ出す。日曜メニュー限定日は日曜の決め方、水曜は水曜の決め方で予約（院長 12/9）", async () => {
+    const sun = (() => { let d = addDays(nowInClinic().date, 3); while (new Date(`${d}T00:00:00Z`).getUTCDay() !== 0) d = addDays(d, 1); return d; })();
+    const wed = nextWed();
+    const both = { ...botox, enabled: true, weekdayEnabled: true };
+    const sundayOnly = { ...botox, id: "sunonly1", name: "日曜だけ", enabled: true, weekdayEnabled: false };
+    const wedOnly = { ...botox, id: "wedonly1", name: "水曜だけ", enabled: false, weekdayEnabled: true };
+    const c = await setup({ tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: CONSULT, tattooSlots: [`${sun} 10:00-12:00`], sundayMenus: [both, sundayOnly, wedOnly] });
+    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayStaff', "${sun}|$l", ['date' => '${sun}', 'laneId' => $l, 'text' => 'スタッフ', 'updatedAt' => now_iso()]); return true;`);
+    const tt = (q: string) => fetch(`${h.srv.base}/monshin/tattoo/api.php?${q}`).then((r) => r.json()) as Promise<any>;
+    // 公開前：/tattoo/ は日曜だけ（今までどおり）
+    expect(Object.keys((await tt("item=botox01&visit=first")).slots)).toEqual([sun]);
+    expect(Object.keys((await tt("item=wedonly1&visit=first")).slots)).toEqual([]);
+    await c.patch("/clinic", { weekdayLive: true });
+    // 公開後：両方でオンなら日曜と水曜、片方だけならその日だけ
+    const bd = Object.keys((await tt("item=botox01&visit=first")).slots);
+    expect(bd).toContain(sun);
+    expect(bd).toContain(wed);
+    expect(Object.keys((await tt("item=sunonly1&visit=first")).slots)).toEqual([sun]);
+    const wd = Object.keys((await tt("item=wedonly1&visit=first")).slots);
+    expect(wd).toContain(wed);
+    expect(wd).not.toContain(sun);
+    // 予約は日の形で：日曜は日曜の印、水曜は水曜祝日の印
+    const tag = async (day: string) => {
+      const r = await h.srv.php(`TattooBooking::$entryLiff = ''; return TattooBooking::under(TattooBooking::modeOfDate('${day}'), fn() => TattooBooking::book(json_decode(base64_decode('${Buffer.from(JSON.stringify(person(day, (await tt("item=botox01&visit=first")).slots[day][0], {}, day === sun ? "09011112222" : "09033334444"))).toString("base64")}'), true), '127.0.0.9'));`) as any;
+      expect(r).toMatchObject({ ok: true });
+      return (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled")[0].memo as string;
+    };
+    expect(await tag(sun)).toContain("（Web予約・日曜）");
+    expect(await tag(wed)).toContain("（Web予約・水曜祝日）");
+    // ページ：両方のメニューを出し、日曜日限定の案内のリンクはない
+    const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
+    expect(page).toContain("美容皮膚科のご予約");
+    expect(page).toContain("水曜だけ");
+    expect(page).toContain("日曜だけ");
   });
 
   it("時間の候補：前づめでなく、受付の始まりから20分ごと。前後の空きが0分か30分以上の時刻だけ（院長 12/8）", async () => {

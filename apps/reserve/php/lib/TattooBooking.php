@@ -78,11 +78,20 @@ final class TattooBooking
     public static bool $weekday = false;
     public const WEEKDAY_HOURS = '10:00-18:30';
 
+    /**
+     * 開いた入口の LIFF（院長 12/9：1本のページ）。日曜の日も水曜・祝日の日も、開いた入口（/tattoo/ か /weekday/）の LIFF で本人を確かめる。
+     * null ならその形の LIFF（今までどおり）
+     */
+    public static ?string $entryLiff = null;
+
     public static function settings(): array
     {
         $s = self::baseSettings();
         if (self::$weekday) {
             $s = self::weekdayOf($s);
+        }
+        if (self::$entryLiff !== null) {
+            $s['liffId'] = self::$entryLiff;
         }
         if (self::$demo) {
             $s = self::previewOf($s, self::$demoAll);
@@ -103,6 +112,83 @@ final class TattooBooking
         $s['slots'] = self::weekdaySlots($s['slots']);
         // 公開（予約申請フォームと入れ替え）したら、予約申請フォームの LIFF で開く
         $s['liffId'] = !empty($c['weekdayLive']) ? (string) (config()['intake']['liff_id'] ?? '') : '';
+        return $s;
+    }
+
+    /**
+     * 1本のページ（院長 12/9）：日曜メニュー限定日と水曜・祝日を同じページで受ける。水曜・祝日は公開（weekdayLive）後か、スタッフのデモのときだけ。
+     * 日付ごとに、その日の形（日曜か水曜・祝日か）の決め方で計算する
+     */
+    public static function modes(bool $preview = false): array
+    {
+        return self::$demo || $preview || !empty(Store::clinic()['weekdayLive']) ? [false, true] : [false];
+    }
+
+    /** $wd の形（true：水曜・祝日）で $fn を計算する */
+    public static function under(bool $wd, callable $fn): mixed
+    {
+        $old = self::$weekday;
+        self::$weekday = $wd;
+        try {
+            return $fn();
+        } finally {
+            self::$weekday = $old;
+        }
+    }
+
+    /** 選べる時刻を、受け付ける形ごとに計算してまとめる（日付は形ごとに分かれている）。所要時間などは時刻の出た形のもの */
+    public static function across(callable $fn): array
+    {
+        $out = null;
+        $slots = [];
+        $open = false;
+        foreach (self::modes() as $wd) {
+            $r = self::under($wd, $fn);
+            $sl = (array) ($r['slots'] ?? []);
+            if ($out === null || ($slots === [] && $sl !== [])) {
+                $out = $r;
+            }
+            $slots += $sl;
+            $open = $open || !empty($r['open']);
+        }
+        ksort($slots);
+        if ($slots !== []) {
+            unset($out['error']);
+            $out['ok'] = true;
+        }
+        if (array_key_exists('open', $out)) {
+            $out['open'] = $open;
+        }
+        $out['slots'] = (object) $slots;
+        return $out;
+    }
+
+    /** 予約の日の形（true：水曜・祝日）。日曜メニュー限定日（日曜の受付日時の日）は日曜 */
+    public static function modeOfDate(string $date): bool
+    {
+        if (!in_array(true, self::modes(), true)) {
+            return false;
+        }
+        $sunday = self::under(false, fn() => self::openDates());
+        return !in_array($date, $sunday, true) && in_array($date, self::under(true, fn() => self::weekdayDates(self::baseSettings()['slots'])), true);
+    }
+
+    /** 予約ページに出す設定：受け付ける形のどれかでオンのメニュー・区分を出す */
+    public static function pageSettings(bool $preview = false, bool $all = false): array
+    {
+        $one = fn(bool $wd) => self::under($wd, fn() => $preview ? self::previewSettings($all) : self::settings());
+        $s = $one(false);
+        if (!in_array(true, self::modes($preview), true)) {
+            return $s;
+        }
+        $w = $one(true);
+        $sOn = (bool) $s['enabled'];
+        $wOn = array_column($w['items'], 'enabled', 'id');
+        $s['items'] = array_map(fn($it) => ['enabled' => ($sOn && ($it['enabled'] ?? true) !== false) || ($wOn[$it['id']] ?? false) !== false] + $it, $s['items']);
+        $s['tattooOn'] = ($sOn && $s['tattooOn']) || $w['tattooOn'];
+        $s['artmakeOn'] = ($sOn && $s['artmakeOn']) || $w['artmakeOn'];
+        $s['enabled'] = true;
+        $s['weekday'] = true;
         return $s;
     }
 
@@ -3960,7 +4046,7 @@ final class TattooBooking
         });
         $p = Store::publicInfo();
         Reminder::pushText($sub, implode("\n", array_filter([
-            '日曜日のご予約を取り消しました。',
+            'ご予約を取り消しました。',
             '',
             '日時：' . $r['when'],
             $r['label'] !== '' ? '内容：' . $r['label'] : null,

@@ -20,14 +20,16 @@ try {
     // デモ（院長 12/8）：スタッフ用のプレビューの印があるときだけ。オフのメニューも選べ、予約は最後まで進むが、何も残さず送らない
     $rawBody = $method === 'POST' ? (string) file_get_contents('php://input', false, null, 0, 20_000) : '';
     $pv = $method === 'POST' ? (json_decode($rawBody, true, 8)['preview'] ?? '') : ($_GET['preview'] ?? '');
-    // 水曜・祝日の予約ページ（../weekday/api.php から。院長 12/9）
-    TattooBooking::$weekday = defined('TT_WEEKDAY');
+    // 1本のページ（院長 12/9）：日曜メニュー限定日と水曜・祝日を同じページで受け、日付ごとにその日の形で計算する。
+    // 本人の確認は開いた入口の LIFF（/tattoo/ は日曜の LIFF、/weekday/ は公開後の予約申請フォームの LIFF）
+    $entryWeekday = defined('TT_WEEKDAY');
+    TattooBooking::$entryLiff = TattooBooking::under($entryWeekday, fn() => TattooBooking::settings()['liffId']);
     if (is_string($pv) && $pv !== '' && TattooBooking::previewValid($pv)) {
         TattooBooking::$demo = true;
         TattooBooking::$demoAll = ($method === 'POST' ? (json_decode($rawBody, true, 8)['all'] ?? '') : ($_GET['all'] ?? '')) === '1';
     }
     // 水曜・祝日は、公開するまでスタッフのデモでしか使えない
-    if (TattooBooking::$weekday && !TattooBooking::$demo && empty(Store::clinic()['weekdayLive'])) {
+    if ($entryWeekday && !TattooBooking::$demo && empty(Store::clinic()['weekdayLive'])) {
         $out(403, ['ok' => false, 'error' => 'closed']);
     }
     // 選べる時刻（GET の条件から）。予約の変更では、元の予約を空いているものとして同じ計算をする（院長 11/29）
@@ -71,7 +73,7 @@ try {
         return ['ok' => true, 'open' => $open, 'slots' => (object) TattooBooking::openTimes(TattooBooking::treatMinutes($area), $first), 'price' => TattooBooking::price($area), 'duration' => TattooBooking::durationText(TattooBooking::treatMinutes($area), $first), 'today' => now_in_clinic()['date']];
     };
     if ($method === 'GET') {
-        $out(200, $slotsFor($_GET));
+        $out(200, TattooBooking::across(fn() => $slotsFor($_GET)));
     }
     if ($method !== 'POST') {
         $out(405, ['ok' => false, 'error' => 'method_not_allowed']);
@@ -92,6 +94,8 @@ try {
     }
     // 本人の予約の確認・日時の変更・取り消し（LINE で開いた本人だけ。院長 11/29）
     $act = (string) ($in['action'] ?? '');
+    // 予約する日の形（日曜メニュー限定日か水曜・祝日か）で決める
+    $atDate = fn(callable $f) => TattooBooking::under(TattooBooking::modeOfDate((string) ($in['date'] ?? '')), $f);
     if (TattooBooking::$demo && $act !== '') {
         $out(403, ['ok' => false, 'error' => 'demo']); // デモでは本人の予約の変更・取り消しはしない
     }
@@ -101,23 +105,23 @@ try {
         try {
             $r = match ($act) {
                 'mine' => ['ok' => true, 'items' => TattooBooking::mine($tok)],
-                'changeSlots' => TattooBooking::changeSlots($tok, $bid),
-                'change' => TattooBooking::change($tok, $bid, (string) ($in['date'] ?? ''), (string) ($in['time'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? '')),
+                'changeSlots' => TattooBooking::across(fn() => TattooBooking::changeSlots($tok, $bid)),
+                'change' => $atDate(fn() => TattooBooking::change($tok, $bid, (string) ($in['date'] ?? ''), (string) ($in['time'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''))),
                 'cancel' => TattooBooking::cancel($tok, $bid),
                 // 内容も変える：元の予約の内容（フォームに入れる）・元の予約を空いているものとした空き時刻・新しい内容で取り直す
                 'changeLoad' => TattooBooking::changeLoad($tok, $bid),
                 'changeQuery' => (function () use ($tok, $bid, $in, $slotsFor) {
                     parse_str(substr((string) ($in['query'] ?? ''), 0, 9000), $q);
-                    return ['ok' => true, ...TattooBooking::withoutBooking($tok, $bid, fn() => $slotsFor($q))];
+                    return ['ok' => true, ...TattooBooking::withoutBooking($tok, $bid, fn() => TattooBooking::across(fn() => $slotsFor($q)))];
                 })(),
-                'changeFull' => TattooBooking::changeFull($tok, $bid, $in, (string) ($_SERVER['REMOTE_ADDR'] ?? '')),
+                'changeFull' => $atDate(fn() => TattooBooking::changeFull($tok, $bid, $in, (string) ($_SERVER['REMOTE_ADDR'] ?? ''))),
             };
         } catch (StoreError $e) {
             $out($e->codeName === 'forbidden' ? 401 : 409, ['ok' => false, 'error' => $e->codeName, 'message' => $e->getMessage()]);
         }
         $out(($r['ok'] ?? false) ? 200 : 409, $r);
     }
-    $r = TattooBooking::$demo ? TattooBooking::demoBook($in, (string) ($_SERVER['REMOTE_ADDR'] ?? '')) : TattooBooking::book($in, (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $r = $atDate(fn() => TattooBooking::$demo ? TattooBooking::demoBook($in, (string) ($_SERVER['REMOTE_ADDR'] ?? '')) : TattooBooking::book($in, (string) ($_SERVER['REMOTE_ADDR'] ?? '')));
     $status = $r['ok'] ? 201 : match ($r['error']) {
         'invalid' => 422, 'slot_taken' => 409, 'rate_limited' => 429, 'closed' => 403, 'line_auth' => 401, default => 409,
     };
