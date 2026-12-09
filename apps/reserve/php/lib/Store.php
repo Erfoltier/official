@@ -1037,9 +1037,10 @@ final class Store
     /** その日・そのレーンの予約（取り消し・来院なしを除く）の [開始分, 終了分]。日をまたぐ終わりは 24:00 */
     public static function busyMinutes(string $date, string $laneId): array
     {
+        $lanes = self::sameStaffLanes($date, $laneId);
         $out = [];
         foreach (self::reservationsOn($date) as $r) {
-            if ($r['laneId'] === $laneId && !self::inactive($r)) {
+            if (in_array($r['laneId'], $lanes, true) && !self::inactive($r)) {
                 $out[] = [minutes_of_day($r['startAt']), clinic_date_of($r['endAt']) > $date ? 24 * 60 : minutes_of_day($r['endAt'])];
             }
         }
@@ -1218,6 +1219,21 @@ final class Store
     {
         self::init();
         return self::dayNotesOn($date, 'dayStaff');
+    }
+
+    /**
+     * その日、このレーンと同じ人が受け持つレーン（このレーンを含む）。出勤スタッフに同じ名前を書いたレーンは1人分として扱い、
+     * 自動の予約（日曜の Web 予約・オンラインカウンセリング）でお互いの予約の時間を空けない（院長 12/9：上地が1番とオンラインカウンセリングを兼ねる）
+     */
+    public static function sameStaffLanes(string $date, string $laneId): array
+    {
+        $staff = self::dayNotesOn($date, 'dayStaff');
+        $key = fn($t) => (string) preg_replace('/\s+/u', '', (string) $t);
+        $me = $key($staff[$laneId] ?? '');
+        if ($me === '') {
+            return [$laneId];
+        }
+        return array_values(array_unique([$laneId, ...array_keys(array_filter($staff, fn($t) => $key($t) === $me))]));
     }
 
     /** 出勤スタッフを書き換える（空で消す） */

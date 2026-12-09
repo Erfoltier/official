@@ -234,6 +234,7 @@
 - 案内 URL：`https://liff.line.me/{LIFF ID}?type=counseling`
 
 ## オンラインカウンセリング（Web 予約）
+- 同じ人が兼ねる日（院長 12/9）：出勤スタッフに同じ名前を書いたレーンは、その日は1人分として扱う（`Store::sameStaffLanes`。空白は無視）。`busyMinutes` がお互いの予約を含めるので、オンラインカウンセリングと日曜の Web 予約でお互いの予約の時間を出さない。手入力の予約は止めない
 
 - 公開ページ：`https://monshin.…/cs/`（`php/monshin/cs/`。画面 index.php・受け口 api.php）。CSP の frame-ancestors で `OnlineCs::FRAME_ANCESTORS`（いまは https://simiclair.myshopify.com）だけ iframe を許す。お客様向けの文言に「医師」「診察」「患者」を使わない
 - 設定（院の情報 →「オンラインカウンセリング（Web予約）」）：`onlineCsEnabled`（既定 false）・`onlineCsLaneId`・`onlineCsSlots`（「YYYY-MM-DD HH:MM-HH:MM」の行。行を消せば閉じる）

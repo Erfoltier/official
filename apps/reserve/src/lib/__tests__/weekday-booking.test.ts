@@ -54,7 +54,7 @@ describe("水曜・祝日の予約ページ", () => {
     const sundayOnly = { ...botox, id: "sunonly1", name: "日曜だけ", enabled: true, weekdayEnabled: false };
     const wedOnly = { ...botox, id: "wedonly1", name: "水曜だけ", enabled: false, weekdayEnabled: true };
     const c = await setup({ tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: CONSULT, tattooSlots: [`${sun} 10:00-12:00`], sundayMenus: [both, sundayOnly, wedOnly] });
-    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayStaff', "${sun}|$l", ['date' => '${sun}', 'laneId' => $l, 'text' => 'スタッフ', 'updatedAt' => now_iso()]); return true;`);
+    await h.srv.php(`foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayStaff', "${sun}|$l", ['date' => '${sun}', 'laneId' => $l, 'text' => 'スタッフ' . $l, 'updatedAt' => now_iso()]); return true;`);
     const tt = (q: string) => fetch(`${h.srv.base}/monshin/tattoo/api.php?${q}`).then((r) => r.json()) as Promise<any>;
     // 公開前：/tattoo/ は日曜だけ（今までどおり）
     expect(Object.keys((await tt("item=botox01&visit=first")).slots)).toEqual([sun]);

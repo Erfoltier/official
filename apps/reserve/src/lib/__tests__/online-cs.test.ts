@@ -90,4 +90,20 @@ describe("オンラインカウンセリングの Web 予約", () => {
     expect(out.sent[0][1]).toContain("通話リクエスト");
     expect(out.sent[0][1]).not.toMatch(/医師|診察|患者/);
   });
+
+  it("出勤スタッフに同じ名前を書いたレーンは1人分：もう片方の予約の時間は出さない（院長 12/9：上地が1番とオンラインカウンセリングを兼ねる）", async () => {
+    const day = addDays(nowInClinic().date, 3);
+    const c0 = await h.srv.as("staff-admin");
+    const ol = (await c0.post("/lanes", { name: "オンラインカウンセリング" })).id as string;
+    const c = await open(day, { onlineCsLaneId: ol });
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120000" });
+    await c.post("/reservations", { patientId: p.id, laneId: "lane-1", menuIds: ["menu-s00009A18A"], startAt: toIso(day, 840), endAt: toIso(day, 870) });
+    // 名前がなければ別の人：1番の予約は関係ない
+    expect((await slots()).slots[day]).toEqual(["14:00", "14:15", "14:30", "14:45"]);
+    await h.srv.php(`Store::setDayStaff('${day}', 'lane-1', '上地'); Store::setDayStaff('${day}', '${ol}', ' 上地 '); return true;`);
+    expect((await slots()).slots[day]).toEqual(["14:30", "14:45"]);
+    // 1番の側も、オンラインカウンセリングの予約の時間を空けない
+    expect(await h.srv.php(`return Store::busyMinutes('${day}', 'lane-1');`)).toEqual([[840, 870]]);
+    expect(await h.srv.php(`return Store::sameStaffLanes('${day}', 'lane-1');`)).toEqual(["lane-1", ol]);
+  });
 });

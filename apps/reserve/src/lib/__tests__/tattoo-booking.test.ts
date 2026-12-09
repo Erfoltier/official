@@ -14,7 +14,7 @@ const MENU = "menu-s000099DC1";
 async function staffAll(slots: string[]) {
   const days = [...new Set(slots.map((x) => x.slice(0, 10)))];
   await h.srv.php(`
-    foreach (${JSON.stringify(days)} as $d) foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayStaff', "$d|$l", ['date' => $d, 'laneId' => $l, 'text' => 'スタッフ', 'updatedAt' => now_iso()]);
+    foreach (${JSON.stringify(days)} as $d) foreach (Store::laneAndMenuIds()[0] as $l) Db::i()->put('dayStaff', "$d|$l", ['date' => $d, 'laneId' => $l, 'text' => 'スタッフ' . $l, 'updatedAt' => now_iso()]);
     return true;
   `);
 }
