@@ -47,10 +47,10 @@ try {
     // 日曜メニュー限定日（裏の扉・到着の連絡の案内は、この日を選んだときだけ）
     $sundayDates = TattooBooking::under(false, fn() => TattooBooking::openDates());
     // 冒頭の「日曜日限定Web予約はこちら」（院長 12/9：3年間水曜・祝日だけだったので周知のため残す）。
-    // 押すと同じページを日曜メニュー限定日だけの形で開く（?sunday=1。日曜のメニューと日曜の日付だけ）
+    // 押すと今の日曜日の予約ページと同じもの（?sunday=1。日曜のスイッチがオンのメニューと日曜の日付だけ）。デモでも全部のメニューは出さない
     $sundayHref = '';
     if ($weekday && $sundayDates !== [] && ($preview || TattooBooking::under(false, fn() => TattooBooking::settings())['enabled'])) {
-        $sundayHref = '?' . http_build_query(array_filter(['preview' => $preview ? (string) $_GET['preview'] : '', 'all' => $preview ? (string) ($_GET['all'] ?? '') : '', 'sunday' => '1'], fn($x) => $x !== ''));
+        $sundayHref = '?' . http_build_query(array_filter(['preview' => $preview ? (string) $_GET['preview'] : '', 'sunday' => '1'], fn($x) => $x !== ''));
     }
     // 友だち追加のアドレス（LINE で開く設定のときだけ）
     $friendUrl = $liffId !== '' ? Reminder::friendUrl() : '';
