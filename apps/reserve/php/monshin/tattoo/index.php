@@ -61,7 +61,7 @@ try {
 $useCat = TattooBooking::useCategories($menus);
 $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
-$pageTitle = $weekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
+$pageTitle = $weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $v = '20261209-7';
 ?>
@@ -82,7 +82,7 @@ $v = '20261209-7';
         <img src="../intake/assets/clinic-mark.png" alt="">
         <span><b><?= $h($p['publicName']) ?></b><small><?= $h($p['publicNameEn']) ?></small></span>
       </div>
-<?php if ($weekday): ?>
+<?php if ($weekday || $entryWeekday): ?>
       <p class="eyebrow">RESERVATION</p>
       <h1>美容皮膚科のご予約</h1>
       <p>このページは<strong>美容皮膚科（水曜・祝日・特別診療日と日曜日）</strong>のご予約です。<strong>日曜日はメニューを限定</strong>しているため、選んだ施術によってご予約できる日が変わります。保険診療のご予約はできません。</p>
