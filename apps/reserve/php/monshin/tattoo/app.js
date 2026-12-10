@@ -543,6 +543,16 @@ async function startLine() {
   if (!window.liff) { showGate('open'); return; }
   try {
     await window.liff.init({ liffId: id });
+    // 設定の確認（院長 12/10）：?check=scopes で開くと、この LIFF の許可（スコープ）とメッセージ送信の可否を画面の上に出す
+    if (new URLSearchParams(location.search).get('check') === 'scopes') {
+      let perm = '';
+      try { perm = (await window.liff.permission.query('chat_message.write')).state; } catch (e) { perm = `確認できず（${e?.message || e}）`; }
+      const box = document.createElement('div');
+      box.className = 'notice';
+      box.style.whiteSpace = 'pre-line';
+      box.textContent = `【LIFF の設定の確認】\nLINE アプリの中：${window.liff.isInClient() ? 'はい' : 'いいえ'}\nスコープ：${(window.liff.getContext()?.scopes || []).join(', ') || '（なし）'}\nメッセージ送信（chat_message.write）：${perm}`;
+      document.querySelector('main')?.prepend(box);
+    }
     if (!window.liff.isInClient() && !window.liff.isLoggedIn()) { showGate('open'); return; }
     idToken = window.liff.getIDToken() || '';
   } catch (_) {

@@ -3814,6 +3814,7 @@ final class TattooBooking
             'via' => 'weekday-page', 'status' => 'submitted',
         ]);
         $msg = implode("\n", [
+            '【その他のご相談の申請】',
             "{$f['name']} 様", '',
             'ご相談の申請を受け付けました。まだご予約は確定していません。',
             '内容を確認のうえ、当院からご連絡いたします。', '',
