@@ -336,11 +336,26 @@ function syncInputs() {
 }
 
 /** 今の選択で、選べる日時を読む */
+/** 空いている日時を読んでいる間：0.3秒より長くかかるときだけ、回る印と「探しています…」を出し、カレンダーを薄くする（院長 12/10） */
+let loadingTimer = 0;
+function showLoading(on) {
+  const box = document.querySelector('#slots-loading');
+  const cal = document.querySelector('#calendar-grid');
+  clearTimeout(loadingTimer);
+  if (on) {
+    loadingTimer = setTimeout(() => { if (box) box.hidden = false; cal?.classList.add('tt-dim'); }, 300);
+  } else {
+    if (box) box.hidden = true;
+    cal?.classList.remove('tt-dim');
+  }
+}
+
 async function load() {
   const key = loadedKey;
   const list = entries();
   let price = 0;
   let duration = '';
+  showLoading(true);
   try {
     const url = (singleMode() ? `./api.php?${singleQuery(list[0])}` : `./api.php?plan=${encodeURIComponent(JSON.stringify(planBody()))}`) + demoQuery();
     // 変更中は、元の予約を空いているものとして読む（本人の LINE で）
@@ -348,10 +363,12 @@ async function load() {
       ? await post({ action: 'changeQuery', bookingId: changing.id, query: url.split('?')[1] })
       : await (await fetch(url, { cache: 'no-store' })).json();
     if (key !== loadedKey) return;
+    showLoading(false);
     slots = data.slots && typeof data.slots === 'object' ? data.slots : {};
     price = Number(data.price) || 0;
     duration = typeof data.duration === 'string' ? data.duration : '';
   } catch (_) {
+    showLoading(false);
     slots = {};
   }
   const durationBox = document.querySelector('#duration-note');
