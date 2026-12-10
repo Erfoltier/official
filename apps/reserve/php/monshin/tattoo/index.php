@@ -42,6 +42,12 @@ try {
     if ($entryWeekday && !$weekdayLive && !$preview) {
         $open = false;
     }
+    // リッチメニューの「予約の変更・キャンセル」（院長 12/10）：?mine=1 で、予約の確認・変更・取り消しだけを出す（新しい予約の欄は出さない）
+    $mineOnly = ($_GET['mine'] ?? '') === '1' && $liffId !== '' && !$preview;
+    $canBook = $open;
+    if ($mineOnly) {
+        $open = true;
+    }
     // 仮の祝日（診療日未確定。予約申請フォームと同じ）
     $tentative = $weekday ? HomepageDays::tentativeDates() : [];
     // 日曜メニュー限定日（裏の扉・到着の連絡の案内は、この日を選んだときだけ）
@@ -65,14 +71,15 @@ try {
     $sundayDates = [];
     $weekday = false;
     $sundayHref = '';
+    $mineOnly = $canBook = false;
 }
 // メニューが多いときは、まず分類を選び、次にメニュー（院長 11/19）。並びは設定の順
 $useCat = TattooBooking::useCategories($menus);
 $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
-$pageTitle = $weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
+$pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261210-5';
+$v = '20261210-6';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -91,7 +98,11 @@ $v = '20261210-5';
         <img src="../intake/assets/clinic-mark.png" alt="">
         <span><b><?= $h($p['publicName']) ?></b><small><?= $h($p['publicNameEn']) ?></small></span>
       </div>
-<?php if ($weekday || $entryWeekday): ?>
+<?php if ($mineOnly): ?>
+      <p class="eyebrow">MY RESERVATION</p>
+      <h1>ご予約の確認・変更・キャンセル</h1>
+      <p>これからのご予約の確認と、取り消しができます。この予約ページでお取りいただいたご予約は、日時の変更もできます（ご予約の時刻まで）。</p>
+<?php elseif ($weekday || $entryWeekday): ?>
       <p class="eyebrow">RESERVATION</p>
       <h1>美容皮膚科のご予約</h1>
       <p>このページは<strong>美容皮膚科（水曜・祝日・特別診療日と日曜日）</strong>のご予約です。<strong>日曜日はメニューを限定</strong>しているため、選んだ施術によってご予約できる日が変わります。保険診療のご予約はできません。</p>
@@ -124,11 +135,13 @@ $v = '20261210-5';
 <?php endif; ?>
     <section class="card tt-mine" id="my-bookings" hidden>
       <h2>ご予約の確認・変更・取り消し</h2>
+<?php if (!$mineOnly): ?>
       <p class="tt-mine-note"><?= $weekday ? 'ご予約' : '日曜日のご予約' ?>の日時・内容の変更と、取り消しができます（ご予約の時刻まで）。</p>
+<?php endif; ?>
       <div id="my-list"></div>
     </section>
 
-    <form id="tt-form" novalidate<?= $weekday ? ' data-weekday="1"' : '' ?> data-sunday-dates="<?= $h(json_encode($sundayDates)) ?>" data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= TattooBooking::$sundayOnly ? ' data-sunday-only="1"' : '' ?><?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
+    <form id="tt-form" novalidate<?= $mineOnly ? ' data-mine="1"' . ($canBook ? ' data-can-book="1"' : '') : '' ?><?= $weekday ? ' data-weekday="1"' : '' ?> data-sunday-dates="<?= $h(json_encode($sundayDates)) ?>" data-tentative="<?= $h(json_encode($tentative)) ?>" data-tentative-note="<?= $h(TattooBooking::TENTATIVE_NOTE) ?>"<?= TattooBooking::$sundayOnly ? ' data-sunday-only="1"' : '' ?><?= $preview ? ' data-preview="' . $h((string) $_GET['preview']) . '" data-all="' . (($_GET['all'] ?? '') === '1' ? '1' : '') . '"' : '' ?><?= $liffId !== '' && !$preview ? ' data-gate="1" hidden' : '' ?>>
       <section class="card tt-change" id="change-banner" hidden>
         <h2>ご予約の変更</h2>
         <p id="change-text"></p>

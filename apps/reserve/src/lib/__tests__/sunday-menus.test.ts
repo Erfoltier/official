@@ -824,7 +824,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
   });
 
   it("イソトレチノイン：部位の代わりに体重と最後の採血の時期を聞く（必須）。予約メモに残し、確定の連絡には書かない（院長 12/8）", async () => {
-    const day = nextSunday(8);
+    const day = nextSunday(6); // 初診は2か月先まで（FIRST_VISIT_MONTHS）なので、それより近い日曜
     const c = await h.srv.as("staff-admin");
     const iso = (await c.get("/settings")).clinic.sundayMenus.find((x: any) => x.id === "isotretinoin");
     expect(iso.askIso).toBe(true);

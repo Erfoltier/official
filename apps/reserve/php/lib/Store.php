@@ -3251,7 +3251,114 @@ final class Store
                 $linked++;
             }
         }
-        return ['linked' => $linked];
+        return ['linked' => $linked + self::linkLinesFromIntakes($by)];
+    }
+
+    /**
+     * 予約に申請IDが付いていなくても、LINE の予約申請の記録と患者が合えば紐付ける（院長 12/10：スタッフが申請を見ながら手で入れた予約・Air のころの予約の取りこぼし）。
+     * 合うとは、生年月日が同じで、氏名・カナ・電話のどれかが同じ（requestLine と同じ確かめ）。合う LINE が1つに決まるときだけ。
+     * 未来の予約がある患者だけでなく、紐付けのない患者すべてが対象
+     */
+    public static function linkLinesFromIntakes(?array $by = null): int
+    {
+        self::init();
+        $key = fn($x) => search_key(fold_name_variants((string) $x));
+        $byBirth = [];
+        foreach (Intake::all() as $rec) {
+            $uid = (string) ($rec['source']['userId'] ?? '');
+            $f = is_array($rec['intake'] ?? null) ? $rec['intake'] : [];
+            $birth = (string) ($f['birthDate'] ?? '');
+            if (!preg_match('/^U[0-9a-f]{32}$/', $uid) || !is_date_string($birth)) {
+                continue;
+            }
+            $byBirth[$birth][] = ['uid' => $uid, 'name' => $key($f['name'] ?? ''), 'kana' => $key($f['kana'] ?? ''), 'phone' => digits_only((string) ($f['phone'] ?? ''))];
+        }
+        $linked = 0;
+        $now = now_iso();
+        foreach (self::patients() as $p) {
+            if (!empty($p['deleted']) || !empty($p['lineUserId']) || empty($p['birthDate']) || !isset($byBirth[$p['birthDate']])) {
+                continue;
+            }
+            $name = $key($p['name'] ?? '');
+            $kana = $key($p['kana'] ?? '');
+            $phone = digits_only((string) ($p['phone'] ?? ''));
+            $uids = [];
+            foreach ($byBirth[$p['birthDate']] as $c) {
+                if (($c['name'] !== '' && $c['name'] === $name) || ($c['kana'] !== '' && $c['kana'] === $kana) || ($c['phone'] !== '' && $c['phone'] === $phone)) {
+                    $uids[$c['uid']] = true;
+                }
+            }
+            if (count($uids) !== 1) {
+                continue;
+            }
+            try {
+                self::putPatient([...$p, 'lineUserId' => array_key_first($uids), 'version' => $p['version'] + 1, 'updatedAt' => $now]);
+                self::recordChange((string) $p['id'], ['LINE紐付け（LINE の予約申請の記録から自動）'], $now, $by ?? ['id' => 'system', 'name' => '予約申請からLINEを紐付け']);
+                $linked++;
+            } catch (Throwable $e) {
+                // 1人がだめでもほかは続ける（次の回で拾い直す）
+            }
+        }
+        return $linked;
+    }
+
+    /** この LINE が紐付いた患者（削除を除く）の id */
+    public static function patientsOfLine(string $uid): array
+    {
+        self::init();
+        $out = [];
+        foreach (self::patients() as $p) {
+            if (empty($p['deleted']) && ($p['lineUserId'] ?? '') === $uid && $uid !== '') {
+                $out[] = (string) $p['id'];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * 本人が LINE で開いた画面（予約の確認・問診票）で、カナ・生年月日・電話番号を入れて自分の患者情報に LINE を紐付ける（院長 12/10：
+     * 院内での直予約の方は申請の記録がなく、自動では紐付かないため）。3つとも合う患者が1人に決まるときだけ。
+     * ほかの LINE が紐付いている患者には触れない。回数制限あり（同じ LINE・全体）
+     * 戻り値：['ok' => true, 'name' => 氏名] か ['ok' => false, 'error' => 'notfound' | 'other_line']
+     */
+    public static function linkLineBySelf(string $uid, string $kana, string $birthDate, string $phone, ?int $nowMs = null): array
+    {
+        self::init();
+        $nowMs ??= (int) floor(microtime(true) * 1000);
+        if (!preg_match('/^U[0-9a-f]{32}$/', $uid)) {
+            throw new StoreError('forbidden', 'LINE で開いてください');
+        }
+        $k = search_key(fold_name_variants(normalize_width($kana)));
+        $birth = normalize_width(trim($birthDate));
+        $tel = digits_only(normalize_width($phone));
+        if ($k === '' || !is_date_string($birth) || strlen($tel) < 10) {
+            throw new StoreError('invalid', 'カナ・生年月日・電話番号をご入力ください');
+        }
+        $ok = rate_take([
+            ['lineSelfLink', hash('sha256', 'link:' . $uid), [[3_600_000, 5], [86_400_000, 10]]],
+            ['lineSelfLink', '*', [[3_600_000, 200]]],
+        ], $nowMs);
+        if (!$ok) {
+            throw new StoreError('locked', '入力が続いたため、しばらく確かめられません。お手数ですが、LINE のトークでご連絡ください');
+        }
+        $hits = [];
+        foreach (self::patients() as $p) {
+            if (empty($p['deleted']) && ($p['birthDate'] ?? '') === $birth && digits_only((string) ($p['phone'] ?? '')) === $tel
+                && search_key(fold_name_variants((string) ($p['kana'] ?? ''))) === $k) {
+                $hits[] = $p;
+            }
+        }
+        if (count($hits) !== 1) {
+            return ['ok' => false, 'error' => 'notfound'];
+        }
+        $p = $hits[0];
+        if (!empty($p['lineUserId'])) {
+            return $p['lineUserId'] === $uid ? ['ok' => true, 'name' => (string) $p['name']] : ['ok' => false, 'error' => 'other_line'];
+        }
+        $now = now_iso();
+        self::putPatient([...$p, 'lineUserId' => $uid, 'version' => $p['version'] + 1, 'updatedAt' => $now]);
+        self::recordChange((string) $p['id'], ['LINE紐付け（本人が LINE の画面でカナ・生年月日・電話番号を入力）'], $now, ['id' => 'line-self', 'name' => '本人（LINE の画面）']);
+        return ['ok' => true, 'name' => (string) $p['name']];
     }
 
     /**

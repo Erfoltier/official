@@ -605,6 +605,7 @@ async function startLine() {
     return;
   }
   showGate('');
+  if (form.dataset.mine) { form.hidden = true; loadVisits(); return; }
   loadMine();
 }
 startLine();
@@ -625,6 +626,73 @@ async function loadMine() {
   const items = Array.isArray(d.items) ? d.items : [];
   box.hidden = items.length === 0;
   fill(list, ...items.map(card));
+}
+const reloadList = () => (form.dataset.mine ? loadVisits() : loadMine());
+
+// ---- リッチメニューの「予約の変更・キャンセル」（?mine=1。院長 12/10） ----
+// Web の予約は今までどおり変更・取り消し、院内などほかの入口の予約は取り消しだけ。LINE が患者に紐付いていなければ、本人に確かめてもらう
+async function loadVisits() {
+  const box = document.querySelector('#my-bookings');
+  const list = document.querySelector('#my-list');
+  if (!box || !idToken) return;
+  box.hidden = false;
+  fill(list, el('p', { text: 'ご予約を確認しています…' }));
+  const d = await post({ action: 'visits' });
+  if (!d.ok) return fill(list, el('p', { class: 'tt-mine-err', text: d.message || '読み込めませんでした。お手数ですが、LINE のトークでご連絡ください。' }));
+  const items = Array.isArray(d.items) ? d.items : [];
+  const head = items.length ? null : el('p', { text: d.linked ? '現在、これからのご予約はありません。' : 'ご予約を表示するため、はじめに一度だけご本人の確認をお願いします。' });
+  fill(list, head, ...items.map((it) => (it.kind === 'visit' ? visitCard(it) : card(it))), linkBox(!d.linked));
+}
+/** 本人の確認（カナ・生年月日・電話番号）。紐付けがなければ開いた形、あれば「表示されないご予約がある方」から開く */
+function linkBox(open) {
+  const area = el('div', { class: 'tt-mine-area' });
+  const kana = el('input', { type: 'text', maxlength: '60', autocomplete: 'off', placeholder: '例：イシダ ハナコ' });
+  const birth = el('input', { type: 'date', min: '1900-01-01' });
+  const phone = el('input', { type: 'tel', maxlength: '20', inputmode: 'tel', placeholder: '例：09012345678' });
+  const go = el('button', { type: 'button', class: 'submit-button', text: '確認する', onclick: async (e) => {
+    if (!kana.value.trim() || !birth.value || !phone.value.trim()) return fill(area, el('p', { class: 'tt-mine-err', text: 'カナ・生年月日・電話番号をご入力ください。' }));
+    e.target.disabled = true;
+    const r = await post({ action: 'linkSelf', kana: kana.value, birthDate: birth.value, phone: phone.value });
+    e.target.disabled = false;
+    if (r.ok) { fill(area, el('p', { class: 'tt-mine-ok', text: `${r.name} 様のご登録を確認しました。` })); return setTimeout(loadVisits, 1500); }
+    fill(area, el('p', { class: 'tt-mine-err', text: r.error === 'other_line'
+      ? 'この方のご登録には、別の LINE が使われています。お手数ですが、LINE のトークでご連絡ください。'
+      : (r.message || 'ご登録の内容と一致しませんでした。ご来院時にお伝えいただいたカナ・生年月日・電話番号をお確かめください。分からないときは、LINE のトークでご連絡ください。') }));
+  } });
+  const fields = el('div', { class: 'tt-mine-link' },
+    el('p', { class: 'tt-mine-note', text: 'ご来院時にご登録いただいた内容をご入力ください（はじめの一度だけです。次からは自動で表示されます）。' }),
+    el('label', { class: 'field' }, el('span', { text: 'お名前（カナ）' }), kana),
+    el('label', { class: 'field' }, el('span', { text: '生年月日' }), birth),
+    el('label', { class: 'field' }, el('span', { text: '電話番号' }), phone),
+    go, area);
+  if (open) return fields;
+  fields.hidden = true;
+  const more = el('button', { type: 'button', class: 'secondary-button', text: '表示されないご予約がある方（ご家族の分など）', onclick: () => { fields.hidden = false; more.hidden = true; } });
+  return el('div', {}, more, fields);
+}
+/** 院内などで入ったご予約：取り消しだけ（日時の変更は LINE のトークで） */
+function visitCard(it) {
+  const area = el('div', { class: 'tt-mine-area' });
+  const msg = (text, bad = false) => fill(area, el('p', { class: bad ? 'tt-mine-err' : 'tt-mine-ok', text }));
+  const cancelBtn = el('button', { type: 'button', class: 'secondary-button', text: '取り消す', onclick: () => {
+    const reason = el('textarea', { class: 'tt-mine-reason', maxlength: '200', rows: '3', placeholder: '例：体調不良のため、仕事の都合がつかなくなったため など' });
+    const go = el('button', { type: 'button', class: 'submit-button tt-mine-danger', text: '取り消す', disabled: true, onclick: async (e) => {
+      if (!reason.value.trim()) return msg('キャンセルの理由をご入力ください。', true);
+      e.target.disabled = true;
+      const r = await post({ action: 'cancelVisit', ids: it.ids, reason: reason.value.trim() });
+      if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE のトークでご連絡ください。', true); }
+      await tellClinic(r.chatText);
+      msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
+      setTimeout(reloadList, 2500);
+    } });
+    reason.addEventListener('input', () => { go.disabled = !reason.value.trim(); });
+    fill(area, el('p', { text: 'このご予約を取り消しますか？' }), feeNote(it.fee, 'キャンセル'), el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason), go);
+  } });
+  return el('div', { class: 'tt-mine-card' },
+    el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜${it.name ? `　${it.name} 様` : ''}` }),
+    it.label ? el('p', { class: 'tt-mine-what', text: it.label }) : null,
+    el('p', { class: 'tt-mine-note', text: '日時の変更をご希望の方は、LINE のトークでご連絡ください。' }),
+    el('div', { class: 'tt-mine-btns' }, cancelBtn), area);
 }
 function card(it) {
   const area = el('div', { class: 'tt-mine-area' });
@@ -647,7 +715,7 @@ function card(it) {
             const r = await post({ action: 'change', bookingId: it.id, date: day, time: t });
             if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
             msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
-            setTimeout(loadMine, 2500);
+            setTimeout(reloadList, 2500);
           } }),
         );
       } })));
@@ -668,7 +736,7 @@ function card(it) {
         if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE でご連絡ください。', true); }
         await tellClinic(r.chatText);
         msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
-        setTimeout(loadMine, 2500);
+        setTimeout(reloadList, 2500);
       } });
     reason.addEventListener('input', () => { go.disabled = !reason.value.trim(); });
     fill(area,
@@ -686,7 +754,9 @@ function card(it) {
     fill(area);
     startChange(it, d);
   } });
-  return el('div', { class: 'tt-mine-card' }, el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜` }), el('p', { class: 'tt-mine-what', text: it.label }), el('div', { class: 'tt-mine-btns' }, changeBtn, fullBtn, cancelBtn), area);
+  // ?mine=1 で、予約の受け付けを止めているとき（フォームが使えない）は「内容も変更」を出さない
+  const full = form.dataset.mine && !form.dataset.canBook ? null : fullBtn;
+  return el('div', { class: 'tt-mine-card' }, el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜` }), el('p', { class: 'tt-mine-what', text: it.label }), el('div', { class: 'tt-mine-btns' }, changeBtn, full, cancelBtn), area);
 }
 
 // ---- 内容も変える（院長 11/29）：フォームに元の内容を入れ、空き時刻は元の予約を空いているものとして読む ----
@@ -725,6 +795,7 @@ function fillFrom(input) {
 }
 function startChange(it, d) {
   changing = { id: it.id };
+  form.hidden = false;
   fillFrom(d.input || {});
   document.querySelector('#change-text').textContent = `${dayJa(d.date)} ${d.time}〜 ${d.label} のご予約を変更します。内容と日時を選び直して、いちばん下の「この内容で変更する」を押してください。元のご予約は、変更が確定したときに取り消されます。`;
   const fee = document.querySelector('#change-fee');

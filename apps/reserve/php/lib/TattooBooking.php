@@ -4379,6 +4379,146 @@ final class TattooBooking
         return $out;
     }
 
+    /**
+     * リッチメニューの「予約の変更・キャンセル」（院長 12/10）：Web の予約に加えて、LINE が紐付いた患者の、どの入口で入った予約も出す。
+     * Web の予約は日時・内容の変更と取り消し、それ以外（院内・スタッフが入れた予約）は取り消しだけ（日時の変更は LINE のトークで）。
+     * 紐付けがない LINE には linked=false を返し、画面でカナ・生年月日・電話番号から紐付けてもらう
+     */
+    public static function visits(string $idToken): array
+    {
+        $sub = self::subOf($idToken);
+        $web = self::mine($idToken);
+        $webIds = [];
+        foreach (Db::i()->all('sundayBooking') as $b) {
+            if (($b['sub'] ?? null) === $sub && ($b['status'] ?? '') === 'booked') {
+                foreach ((array) ($b['ids'] ?? []) as $rid) {
+                    $webIds[(string) $rid] = true;
+                }
+            }
+        }
+        $items = array_map(fn($it) => ['kind' => 'web'] + $it, $web);
+        $groups = [];
+        $people = [];
+        $nowMs = (int) floor(microtime(true) * 1000);
+        foreach (Store::upcomingForLine($sub) as ['reservation' => $r, 'patient' => $p]) {
+            $people[(string) $p['id']] = true;
+            if (isset($webIds[$r['id']]) || strtotime((string) $r['startAt']) * 1000 <= $nowMs) {
+                continue;
+            }
+            $g = (string) $p['id'] . '|' . clinic_date_of((string) $r['startAt']);
+            $groups[$g]['patient'] = $p;
+            $groups[$g]['rs'][] = $r;
+        }
+        $menus = array_column(Store::sortedMenus(), 'name', 'id');
+        foreach ($groups as ['patient' => $p, 'rs' => $rs]) {
+            usort($rs, fn($a, $b) => strcmp((string) $a['startAt'], (string) $b['startAt']));
+            $names = [];
+            foreach ($rs as $r) {
+                foreach ((array) ($r['menuIds'] ?? []) as $mid) {
+                    $n = (string) ($menus[$mid] ?? '');
+                    if ($n !== '' && !in_array($n, $names, true)) {
+                        $names[] = $n;
+                    }
+                }
+            }
+            $date = clinic_date_of((string) $rs[0]['startAt']);
+            $made = min(array_map(fn($r) => (int) (strtotime((string) ($r['createdAt'] ?? '')) ?: 0) * 1000, $rs));
+            $items[] = ['kind' => 'visit', 'ids' => array_column($rs, 'id'), 'patientId' => (string) $p['id'], 'name' => (string) $p['name'], 'date' => $date,
+                'time' => self::hm(minutes_of_day((string) $rs[0]['startAt'])), 'label' => implode('・', $names), 'fee' => self::feeText($date, $made)];
+        }
+        usort($items, fn($x, $y) => strcmp($x['date'] . $x['time'], $y['date'] . $y['time']));
+        // 家族で1つの LINE を使っているときは、どなたの予約かを出す
+        if (count($people) < 2) {
+            foreach ($items as &$it) {
+                unset($it['name']);
+            }
+            unset($it);
+        }
+        foreach ($items as &$it) {
+            unset($it['patientId']);
+        }
+        unset($it);
+        return ['linked' => $people !== [] || self::lineLinked($sub), 'items' => $items];
+    }
+
+    /** この LINE が患者のだれかに紐付いているか */
+    private static function lineLinked(string $sub): bool
+    {
+        return Store::patientsOfLine($sub) !== [];
+    }
+
+    /** 本人が LINE の画面でカナ・生年月日・電話番号を入れて紐付ける（院長 12/10） */
+    public static function linkSelf(string $idToken, array $in): array
+    {
+        $sub = self::subOf($idToken);
+        return Store::linkLineBySelf($sub, (string) ($in['kana'] ?? ''), (string) ($in['birthDate'] ?? ''), (string) ($in['phone'] ?? ''));
+    }
+
+    /**
+     * Web 以外の予約（院内・スタッフが入れた予約）を本人が取り消す（院長 12/10）。同じ日の、その患者の予約をまとめて取り消す。
+     * 理由は必須、キャンセル料の決まりは Web の予約と同じ（前々日14時まで無料）
+     */
+    public static function cancelVisit(string $idToken, array $ids, string $reason = ''): array
+    {
+        $sub = self::subOf($idToken);
+        $reason = trim((string) preg_replace('/\s+/u', ' ', $reason));
+        if ($reason === '' || mb_strlen($reason) > 200) {
+            throw new StoreError('invalid', 'キャンセルの理由をご入力ください（200文字まで）');
+        }
+        $ids = array_values(array_unique(array_filter(array_map('strval', $ids))));
+        if ($ids === [] || count($ids) > 20) {
+            throw new StoreError('not_found', 'このご予約は見つかりません');
+        }
+        $r = Db::i()->transaction(function () use ($sub, $ids, $reason) {
+            $mine = [];
+            foreach (Store::upcomingForLine($sub) as ['reservation' => $x]) {
+                $mine[$x['id']] = $x;
+            }
+            $nowMs = (int) floor(microtime(true) * 1000);
+            $rs = [];
+            foreach ($ids as $id) {
+                $x = $mine[$id] ?? null;
+                if ($x === null || strtotime((string) $x['startAt']) * 1000 <= $nowMs) {
+                    throw new StoreError('not_found', 'このご予約は見つかりません（ご予約の時刻を過ぎた予約は取り消せません）');
+                }
+                $rs[] = $x;
+            }
+            usort($rs, fn($a, $b) => strcmp((string) $a['startAt'], (string) $b['startAt']));
+            $date = clinic_date_of((string) $rs[0]['startAt']);
+            $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
+            $fee = self::feeText($date, $made);
+            $menus = array_column(Store::sortedMenus(), 'name', 'id');
+            $names = array_values(array_unique(array_filter(array_map(fn($m) => (string) ($menus[$m] ?? ''), array_merge(...array_map(fn($x) => (array) ($x['menuIds'] ?? []), $rs))))));
+            foreach ($rs as $x) {
+                Store::bookingUpdate($x['id'], ['status' => 'cancelled', 'memo' => trim((string) ($x['memo'] ?? '') . "\n本人が LINE の予約の確認で取り消し" . ($fee !== '' ? "（キャンセル料：{$fee}）" : '（キャンセル料なし）') . "\nキャンセルの理由：{$reason}"), 'version' => $x['version']],
+                    ['id' => 'line-self', 'name' => '本人（LINE の予約の確認で取り消し）']);
+            }
+            return ['when' => format_date_ja($date) . ' ' . self::hm(minutes_of_day((string) $rs[0]['startAt'])), 'label' => implode('・', $names), 'fee' => $fee, 'reason' => $reason];
+        });
+        return self::cancelDone($sub, $r);
+    }
+
+    /** 取り消しのあと：本人の LINE に控えを送り、院へ送る文を返す */
+    private static function cancelDone(string $sub, array $r): array
+    {
+        $p = Store::publicInfo();
+        Reminder::pushText($sub, implode("\n", array_filter([
+            'ご予約を取り消しました。',
+            '',
+            '日時：' . $r['when'],
+            $r['label'] !== '' ? '内容：' . $r['label'] : null,
+            'キャンセルの理由：' . $r['reason'],
+            $r['fee'] !== '' ? "\nキャンセル料：{$r['fee']}がかかります。次回ご来院時にお支払いください。" : null,
+            '',
+            'またのご予約をお待ちしております。',
+            '',
+            $p['publicName'],
+        ], fn($l) => $l !== null)));
+        // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
+        $chat = implode("\n", array_filter(['【キャンセルしました（予約ページから）】', '日時：' . $r['when'], $r['label'] !== '' ? '内容：' . $r['label'] : null, '理由：' . $r['reason'], $r['fee'] !== '' ? "キャンセル料：{$r['fee']}" : null], fn($l) => $l !== null));
+        return ['ok' => true, 'chatText' => $chat] + $r;
+    }
+
     /** 元の予約を取り消す（変更・取り消しのとき）。メモに理由を足す */
     private static function cancelAll(array $rs, string $note): void
     {
@@ -4528,22 +4668,7 @@ final class TattooBooking
             Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'cancelled', 'cancelReason' => $reason]);
             return ['when' => $when, 'label' => self::labelOf($rs), 'fee' => $fee, 'reason' => $reason];
         });
-        $p = Store::publicInfo();
-        Reminder::pushText($sub, implode("\n", array_filter([
-            'ご予約を取り消しました。',
-            '',
-            '日時：' . $r['when'],
-            $r['label'] !== '' ? '内容：' . $r['label'] : null,
-            'キャンセルの理由：' . $r['reason'],
-            $r['fee'] !== '' ? "\nキャンセル料：{$r['fee']}がかかります。次回ご来院時にお支払いください。" : null,
-            '',
-            'またのご予約をお待ちしております。',
-            '',
-            $p['publicName'],
-        ], fn($l) => $l !== null)));
-        // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
-        $chat = implode("\n", array_filter(['【キャンセルしました（予約ページから）】', '日時：' . $r['when'], $r['label'] !== '' ? '内容：' . $r['label'] : null, '理由：' . $r['reason'], $r['fee'] !== '' ? "キャンセル料：{$r['fee']}" : null], fn($l) => $l !== null));
-        return ['ok' => true, 'chatText' => $chat] + $r;
+        return self::cancelDone($sub, $r);
     }
 }
 

@@ -101,12 +101,16 @@ try {
     if (TattooBooking::$demo && $act !== '') {
         $out(403, ['ok' => false, 'error' => 'demo']); // デモでは本人の予約の変更・取り消しはしない
     }
-    if (in_array($act, ['mine', 'changeSlots', 'change', 'cancel', 'changeLoad', 'changeQuery', 'changeFull'], true)) {
+    if (in_array($act, ['mine', 'visits', 'linkSelf', 'cancelVisit', 'changeSlots', 'change', 'cancel', 'changeLoad', 'changeQuery', 'changeFull'], true)) {
         $tok = (string) ($in['idToken'] ?? '');
         $bid = (string) ($in['bookingId'] ?? '');
         try {
             $r = match ($act) {
                 'mine' => ['ok' => true, 'items' => TattooBooking::mine($tok)],
+                // リッチメニューの「予約の変更・キャンセル」（院長 12/10）：どの入口の予約も。紐付けがなければ本人に入力してもらう
+                'visits' => ['ok' => true, ...TattooBooking::visits($tok)],
+                'linkSelf' => TattooBooking::linkSelf($tok, $in),
+                'cancelVisit' => TattooBooking::cancelVisit($tok, is_array($in['ids'] ?? null) ? $in['ids'] : [], (string) ($in['reason'] ?? '')),
                 'changeSlots' => TattooBooking::across(fn() => TattooBooking::changeSlots($tok, $bid)),
                 'change' => $atDate(fn() => TattooBooking::change($tok, $bid, (string) ($in['date'] ?? ''), (string) ($in['time'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''))),
                 'cancel' => TattooBooking::cancel($tok, $bid, (string) ($in['reason'] ?? '')),

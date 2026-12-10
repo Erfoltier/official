@@ -30,6 +30,11 @@ try {
     if ($action === 'context') {
         $out(200, ['ok' => true, ...LineLink::context($sub)]);
     }
+    // 予約が出ない方（LINE が患者に紐付いていない）：カナ・生年月日・電話番号で本人を確かめて紐付ける（院長 12/10）
+    if ($action === 'link') {
+        $r = Store::linkLineBySelf($sub, (string) ($in['kana'] ?? ''), (string) ($in['birthDate'] ?? ''), (string) ($in['phone'] ?? ''));
+        $out($r['ok'] ? 200 : 409, $r);
+    }
     if ($action === 'submit') {
         $answers = is_array($in['answers'] ?? null) ? $in['answers'] : [];
         $errors = LineLink::submit($sub, (string) ($in['reservationId'] ?? ''), $answers);

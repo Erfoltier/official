@@ -69,13 +69,37 @@ $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
   function list() {
     const items = ctx.items;
     if (items.length === 0) {
-      return show(el('div', { class: 'card' }, el('p', { text: 'ご予約が確定しましたら、こちらから問診票をご記入いただけます。' }), el('p', { class: 'muted', text: 'ご予約確定のご連絡後にもう一度開いてください。' })));
+      return show(el('div', { class: 'card' }, el('p', { text: 'ご予約が確定しましたら、こちらから問診票をご記入いただけます。' }), el('p', { class: 'muted', text: 'ご予約確定のご連絡後にもう一度開いてください。' })), linkCard());
     }
     if (items.length === 1) return items[0].done ? doneView(items[0]) : form(items[0]);
     show(el('p', { text: 'どのご予約の問診票を記入しますか？' }), ...items.map((it) => el('div', { class: 'card' },
       el('div', { text: `${when(it.startAt)}　${it.name} 様` }),
       it.done ? el('div', {}, el('p', { class: 'muted', text: '記入済みです（ご来院日まで修正できます）' }), el('button', { type: 'button', class: 'sub', onclick: () => form(it), text: '内容を確認・修正する' })) : el('button', { type: 'button', onclick: () => form(it), text: '記入する' }),
     )));
+  }
+
+  // ご予約があるのに出ない方（LINE が患者に紐付いていない）：カナ・生年月日・電話番号で本人を確かめる（院長 12/10）
+  function linkCard() {
+    const msg = el('p', { class: 'msg' });
+    const kana = el('input', { type: 'text', maxlength: '60', autocomplete: 'off', placeholder: '例：イシダ ハナコ' });
+    const birth = el('input', { type: 'date', min: '1900-01-01' });
+    const phone = el('input', { type: 'tel', maxlength: '20', inputmode: 'tel', placeholder: '例：09012345678' });
+    const go = el('button', { type: 'button', text: '確認する', onclick: async () => {
+      if (!kana.value.trim() || !birth.value || !phone.value.trim()) { msg.textContent = 'カナ・生年月日・電話番号をご入力ください。'; return; }
+      go.disabled = true;
+      const { data } = await api({ action: 'link', kana: kana.value, birthDate: birth.value, phone: phone.value });
+      go.disabled = false;
+      if (data.ok) { ctx = (await api({ action: 'context' })).data; return list(); }
+      msg.textContent = data.error === 'other_line'
+        ? 'この方のご登録には、別の LINE が使われています。お手数ですが、LINE のトークでご連絡ください。'
+        : (data.message || 'ご登録の内容と一致しませんでした。ご来院時にお伝えいただいたカナ・生年月日・電話番号をお確かめください。分からないときは、LINE のトークでご連絡ください。');
+    } });
+    return el('div', { class: 'card' },
+      el('p', { text: 'ご予約があるのに表示されない方は、ご本人の確認をお願いします（はじめの一度だけです）。' }),
+      el('span', { class: 'q', text: 'お名前（カナ）' }), kana,
+      el('span', { class: 'q', text: '生年月日' }), birth,
+      el('span', { class: 'q', text: '電話番号' }), phone,
+      msg, go);
   }
 
   function doneView(it) {
