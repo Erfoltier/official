@@ -1103,8 +1103,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
         ClinicRules::laneOpen($sun, 'lane-1', []), ClinicRules::laneOpen($sun, 'lane-main', []), ClinicRules::laneOpen($sun, 'lane-4', []),
       ];
     `);
-    // 4番は基本出勤するので、名前がなくても取れる（院長 12/10。水曜・祝日も日曜も）
-    expect(out).toEqual([true, true, false, true, true, false, true, false, true, true]);
+    // 4番は基本出勤するので、名前がなくても取れる（院長 12/10）。ただし日曜メニュー限定日は名前が入るまで取らない（4番なしの日もある）
+    expect(out).toEqual([true, true, false, true, true, false, true, false, true, false]);
   });
 
   it("日曜メニューは、モニターの方はまず4番でネオボ撮影（＋麻酔クリーム）15分、続けて施術。4番が埋まっていれば1番・3番で。タトゥーは撮影なし", async () => {

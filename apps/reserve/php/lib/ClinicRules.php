@@ -29,6 +29,8 @@ final class ClinicRules
      * ほかは予約表の「出勤スタッフ」の行に名前がある日だけ（院長 11/27・12/7）
      */
     public const STAFF_FREE_LANES = [self::MAIN, 'lane-4'];
+    /** 日曜メニュー限定日は、名前が要らないのはメインだけ（4番なしでやることもあるので、4番も名前が入るまで入れない。院長 12/10） */
+    public const SUNDAY_STAFF_FREE_LANES = [self::MAIN];
 
     /**
      * 機器（どれも1台なので、同じ機器は同じ時刻に重ねない）。
@@ -84,7 +86,7 @@ final class ClinicRules
         ['レーン', 'メインは医師のレーン（医師が対応する患者の一覧）。予約を受ける日は医師が必ずいるので、出勤スタッフの行が空欄でも入れる。メインの出勤スタッフの欄は増員の看護師で、予約には関係しない（院長 12/7）。', '組み込み済み'],
         ['レーン', '水曜・祝日など普段の診療日は、出勤スタッフがまだ誰も入っていなくても（シフト未定）、メインと1番は予約を取ってよい。看護師が1人も出勤しない日はないため。誰か入ったら名前のあるレーンだけ（院長 12/7）。', '組み込み済み'],
         ['レーン', '1番・3番は、その日の予約表の「出勤スタッフ」の行に名前がある日だけ使う（Todaysメモは自由なメモで、判定には使わない。院長 12/7）。', '組み込み済み'],
-        ['レーン', '4番は基本出勤するので、出勤スタッフの行に名前がなくても予約を入れる（水曜・祝日も日曜も。院長 12/10）。', '組み込み済み'],
+        ['レーン', '4番は基本出勤するので、水曜・祝日など普段の診療日は出勤スタッフの行に名前がなくても予約を入れる。日曜メニュー限定日は4番なしでやることもあるので、名前が入るまで入れない（院長 12/10）。', '組み込み済み'],
         ['レーン', '4番はネオボ撮影・麻酔・ゼオスキンの説明だけ。4番が使えなければ撮影・麻酔は1番・3番で。', '組み込み済み'],
         ['レーン', 'レーンは「その人が対応する患者の一覧」、ベッドは「機械の置き場所」。看護師の施術（トーニング・脱毛・ピーリング・スタンプ注射・ダーマペンなど）は1番・3番。', '組み込み済み'],
         ['レーン', '1番・3番の片方にしか看護師がいない日は、針脱毛・レーザー脱毛もその看護師のレーンに入れる（看護師が1番・3番を行き来する）。', '組み込み済み'],
@@ -137,7 +139,8 @@ final class ClinicRules
     {
         $lanes = [['レーン', '使い方', '出勤スタッフの名前（予約表の出勤スタッフの行）']];
         foreach ([self::MAIN => 'メイン：医師（医師の診察・医師施術の患者の一覧）', 'lane-1' => '1番：看護師の施術', 'lane-3' => '3番：看護師の施術', 'lane-4' => '4番：ネオボ撮影・麻酔・ゼオスキンの説明'] as $id => $use) {
-            $lanes[] = [$id, $use, self::needsStaff($id) ? '要る（ない日は入れない）' : '要らない'];
+            $sun = in_array($id, self::SUNDAY_STAFF_FREE_LANES, true) ? '要らない' : '要る';
+            $lanes[] = [$id, $use, (self::needsStaff($id) ? '要る（ない日は入れない）' : '要らない') . ($sun === '要る' && !self::needsStaff($id) ? '。日曜メニュー限定日は要る（4番なしの日もある）' : '')];
         }
         $machines = [['機器（各1台）', '施術できるレーン', '置き場所のベッド', '移動先', '予約メニューの名前の言葉', '機器を使わない言葉', '説明']];
         foreach (self::MACHINES as $name => $r) {
@@ -246,7 +249,7 @@ final class ClinicRules
      */
     public static function laneOpen(string $date, string $lane, array $staff): bool
     {
-        if (!self::needsStaff($lane)) {
+        if (!self::needsStaff($lane, $date)) {
             return true;
         }
         if (trim((string) ($staff[$lane] ?? '')) !== '') {
@@ -257,9 +260,26 @@ final class ClinicRules
         return !$anyone && !$sunday && in_array($lane, self::UNSCHEDULED_LANES, true);
     }
 
-    /** そのレーンに予約を入れるには、出勤スタッフの行に名前が要るか */
-    public static function needsStaff(string $lane): bool
+    /** そのレーンに予約を入れるには、出勤スタッフの行に名前が要るか（$date が日曜メニュー限定日なら4番も要る） */
+    public static function needsStaff(string $lane, string $date = ''): bool
     {
-        return $lane !== '' && !in_array($lane, self::STAFF_FREE_LANES, true);
+        return $lane !== '' && !in_array($lane, $date !== '' && self::sundayMenuDay($date) ? self::SUNDAY_STAFF_FREE_LANES : self::STAFF_FREE_LANES, true);
+    }
+
+    /** 日曜メニュー限定日か（日曜日、または日曜の Web 予約の受付日時がある日） */
+    public static function sundayMenuDay(string $date): bool
+    {
+        if (!is_date_string($date)) {
+            return false;
+        }
+        if ((int) (new DateTimeImmutable($date . 'T12:00:00+09:00'))->format('w') === 0) {
+            return true;
+        }
+        foreach ((array) (Store::clinic()['tattooSlots'] ?? []) as $line) {
+            if (str_starts_with((string) $line, $date . ' ')) {
+                return true;
+            }
+        }
+        return false;
     }
 }
