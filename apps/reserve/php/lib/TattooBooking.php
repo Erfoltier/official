@@ -1981,7 +1981,7 @@ final class TattooBooking
 
     /**
      * 麻酔・撮影の枠の良さ（院長 12/10：12時台が空いているのに 12:10・12:40 を出さない）。
-     * 4番の前後の予約にくっつく > 毎時ちょうど（00分） > 30分 > ほかの来院してよい分。同じなら待ちが45分に近いほう
+     * 4番の前後の予約にくっつく > 毎時ちょうど（00分） > 30分 > 15・45分 > ほかの来院してよい分。同じなら待ちが45分に近いほう
      */
     private static function preScore(string $date, string $lane, int $a, int $b, int $wait): float
     {
@@ -1989,7 +1989,27 @@ final class TattooBooking
         foreach (self::laneBusy($date, $lane) as [$bs, $be]) {
             $attach = $attach || $be === $a || $bs === $b;
         }
-        return ($attach ? 4 : 0) + ($a % 60 === 0 ? 2 : ($a % 30 === 0 ? 1 : 0)) - abs($wait - 45) / 100;
+        return ($attach ? 4 : 0) + ($a % 60 === 0 ? 2 : ($a % 30 === 0 ? 1 : ($a % 15 === 0 ? 0.5 : 0))) - abs($wait - 45) / 100;
+    }
+
+    /**
+     * 続いている受付時間帯をつなぐ（院長 12/10：日曜の「10:00-12:00」「12:00-15:00」で 12:00 に空きが切れ、12:00 の予約の手前にくっつく時刻が出なかった）
+     */
+    private static function mergeWindows(array $byDate): array
+    {
+        foreach ($byDate as $d => $ws) {
+            usort($ws, fn($x, $y) => $x[0] <=> $y[0]);
+            $out = [];
+            foreach ($ws as [$a, $b]) {
+                if ($out && $a <= $out[count($out) - 1][1]) {
+                    $out[count($out) - 1][1] = max($out[count($out) - 1][1], $b);
+                } else {
+                    $out[] = [$a, $b];
+                }
+            }
+            $byDate[$d] = $out;
+        }
+        return $byDate;
     }
 
     /** 来院してよい分にそろえた候補も足す（前後どちらにも） */
@@ -2472,7 +2492,7 @@ final class TattooBooking
         }
         $out = [];
         $machine = self::machineMenus($s['machine'], $s);
-        foreach ($byDate as $date => $windows) {
+        foreach (self::mergeWindows($byDate) as $date => $windows) {
             $busy = self::laneBusy($date, $s['laneId']);
             $nurseBusy = $s['explainLaneId'] !== '' ? self::laneBusy($date, $s['explainLaneId']) : null;
             $machineBusy = self::machineBusyOf($date, $s['machine'], $s);
@@ -2622,7 +2642,7 @@ final class TattooBooking
         $neobo = $monitor ? self::photoMenu($it) : '';
         $out = [];
         $co2 = $mach === self::CO2;
-        foreach ($byDate as $date => $windows) {
+        foreach (self::mergeWindows($byDate) as $date => $windows) {
             $machineBusy = self::machineBusyOf($date, $mach, $s);
             $picoBusy = $co2 ? self::machineBusyOf($date, self::PICO, $s) : [];
             $found = [];
@@ -2796,7 +2816,7 @@ final class TattooBooking
         $four = self::fourLanes($it['anesLaneIds'] ?? []);
         $anesPrefer = array_values(array_intersect($four, $it['anesLaneIds'] ?? []));
         $out = [];
-        foreach ($byDate as $date => $windows) {
+        foreach (self::mergeWindows($byDate) as $date => $windows) {
             $busy = fn(string $lane) => self::laneBusy($date, $lane);
             $machineBusy = self::machineBusyOf($date, (string) ($it['machine'] ?? ''), $s);
             $doctorBusy = $doctor ? $busy($doctorLane) : [];
@@ -3557,7 +3577,7 @@ final class TattooBooking
             }
         }
         $out = [];
-        foreach ($byDate as $date => $windows) {
+        foreach (self::mergeWindows($byDate) as $date => $windows) {
             $busy = [];
             $laneBusy = function (string $l) use (&$busy, $date) {
                 return $busy[$l] ??= self::laneBusy($date, $l);

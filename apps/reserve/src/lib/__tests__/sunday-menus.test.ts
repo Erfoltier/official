@@ -598,6 +598,14 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 655) });
     expect((await slots(q)).slots[day] ?? []).toEqual([]);
   });
+  it("受付日時が 10:00-11:00・11:00-12:00 と分かれていても1つの時間帯として計算する（11:00 の予約の手前にくっつく時刻も出す。院長 12/10）", async () => {
+    const day = nextSunday(11);
+    const c = await open(day, { tattooSlots: [`${day} 10:00-11:00`, `${day} 11:00-12:00`] });
+    const p = await c.post("/patients", { name: "院内 三郎", kana: "インナイ サブロウ", birthDate: "1980-01-01" });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 660), endAt: toIso(day, 720) });
+    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:20", "10:50"]);
+  });
   it("麻酔クリームは4番が出勤していれば4番。4番が埋まっている時刻は、待ち時間を変えて4番でできる時刻を出し、1番・3番は使わない（院長 12/10）", async () => {
     const day = nextSunday(9);
     const c = await h.srv.as("staff-admin");
