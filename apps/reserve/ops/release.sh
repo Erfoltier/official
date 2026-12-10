@@ -12,6 +12,19 @@ PKG=${3:-}
 DEPLOY_BUCKET=""
 PUBLIC_URL=""
 [ -f /srv/reserve/deploy.conf ] && . /srv/reserve/deploy.conf
+# 古い版を消す（今の版・これから入れる版と、新しい5つは残す。院長 12/10：消さずにためてディスク 20GB があふれた）
+prune() {
+  local cur keep n=0
+  cur=$(basename "$(dirname "$(readlink -f /srv/reserve/app)")")
+  for d in $(ls -1td /srv/reserve/releases/*/ 2>/dev/null); do
+    d=${d%/}; keep=$(basename "$d")
+    if [ "$keep" = "$cur" ] || [ "$keep" = "$R" ]; then continue; fi
+    n=$((n + 1))
+    [ "$n" -le 5 ] && continue
+    rm -rf "$d"
+  done
+}
+prune
 /srv/reserve/bin/backup "before-$R"
 REL=/srv/reserve/releases/$R
 if [ ! -d "$REL/app" ]; then
