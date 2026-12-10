@@ -101,12 +101,24 @@ const LABELS = {
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください',
   phone: '電話番号を半角数字で入力してください', email: 'メールアドレスを正しく入力してください',
   jointUseConsent: '個人情報の共同利用への同意が必要です', slot: 'ご希望の日時を選んでください',
+  lineName: 'LINEの表示名を入力してください',
 };
+// 事前カウンセリングシートの必須の問い（院長 12/10）
+for (const fs of document.querySelectorAll('[data-sheet][data-required]')) {
+  LABELS[`sheet_${fs.dataset.sheet}`] = `事前カウンセリングシート：「${fs.querySelector('legend').firstChild.textContent.trim()}」を選んでください`;
+}
+// かぶれたことが「ある」の方だけ、化粧品名や成分の欄
+const rashWhat = document.querySelector('#rash-what');
+form.addEventListener('change', (e) => {
+  if (e.target.name === 'sheet_rash' && rashWhat) rashWhat.hidden = e.target.value !== 'ある';
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const fd = new FormData(form);
   const body = Object.fromEntries(['name', 'kana', 'birthDate', 'phone', 'email', 'lineName', 'orderNo', 'website', 'jointUseConsent'].map((k) => [k, String(fd.get(k) || '')]));
+  body.sheet = {};
+  for (const [k, v] of fd.entries()) if (k.startsWith('sheet_')) body.sheet[k.slice(6)] = String(v);
   body.date = selected;
   body.time = String(fd.get('time') || '');
   const local = [];
@@ -116,6 +128,10 @@ form.addEventListener('submit', async (event) => {
   if (!body.birthDate) local.push(LABELS.birthDate);
   if (!/^0\d{9,10}$/.test(body.phone.replace(/[-ー\s]/g, ''))) local.push(LABELS.phone);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())) local.push(LABELS.email);
+  if (!body.lineName.trim()) local.push(LABELS.lineName);
+  for (const fs of document.querySelectorAll('[data-sheet][data-required]')) {
+    if (!body.sheet[fs.dataset.sheet]) local.push(LABELS[`sheet_${fs.dataset.sheet}`]);
+  }
   if (body.jointUseConsent !== 'agreed') local.push(LABELS.jointUseConsent);
   if (local.length) { showErrors(local); return; }
   errorBox.hidden = true;

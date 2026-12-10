@@ -138,6 +138,67 @@ final class OnlineCs
      * 予約を受け付ける。うまくいけば ['ok'=>true, 'date'=>..., 'time'=>..., 'mailed'=>bool]。
      * 入力の誤りは ['ok'=>false, 'error'=>'invalid', 'fields'=>[...]]、枠が埋まっていれば 'slot_taken'
      */
+    /**
+     * 事前カウンセリングシート（院長 12/10：予約とシートを1つに。シミクレールのページのシートと同じ質問。答えはいしだ皮フ科が見る＝予約のメモ）。
+     * [見出し, [[キー, 問い, 必須か, 選択肢（空なら自由記載）, 薄字の例・注意]]]
+     */
+    public const SHEET = [
+        ['肌のお悩み', [
+            ['concern', 'いちばん気になっていること', true, ['シミ・くすみ', 'ニキビ・毛穴', 'ハリ・しわ', '乾燥・ゆらぎ', 'その他'], ''],
+            ['sebum', '夕方になると、顔が皮脂でべたつきますか', true, ['べたつく', '部分的にべたつく（Tゾーンなど）', 'べたつかない', 'わからない'], ''],
+            ['detail', 'お悩みの詳細', false, [], '例：頬のシミが濃くなってきた、マスクで口まわりが荒れやすい など'],
+        ]],
+        ['今のスキンケア', [
+            ['cosme', 'お使いの化粧品（わかる範囲で）', false, [], "洗顔：\n化粧水：\n美容液："],
+            ['retinol', 'レチノールやビタミンC美容液を使ったことがありますか', true, ['今使っている', '以前使っていた', 'ない・わからない'], ''],
+            ['zo', 'ゼオスキンを使ったことがありますか', true, ['初めて', '使ったことがある', '今使っている'], ''],
+        ]],
+        ['ご使用にあたっての確認', [
+            ['rash', '化粧品でかぶれたり、赤くなったりしたことがありますか', true, ['ない', 'ある'], ''],
+            ['rashWhat', '「ある」の方：化粧品名や成分（わかる範囲で）', false, [], '「ある」の方：化粧品名や成分（わかる範囲で）'],
+            ['preg', '妊娠中・授乳中、またはその予定がありますか', true, ['いいえ', 'はい（妊娠中・授乳中・予定あり）'], 'ハイドロキノンやレチノールを含む商品は、妊娠中・授乳中はお使いいただけません。'],
+            ['budget', '1か月あたりのスキンケアのご予算', false, ['1万円未満', '1〜2万円', '2〜3万円', '3万円以上', '決めていない'], ''],
+            ['ask', 'そのほか、カウンセリングで聞きたいこと', false, [], ''],
+        ]],
+    ];
+
+    /** シートの答え（キー => 答え）と、足りない・おかしい項目（sheet_キー） */
+    public static function sheetOf(array $in): array
+    {
+        $ans = [];
+        $bad = [];
+        foreach (self::SHEET as [, $qs]) {
+            foreach ($qs as [$k, , $req, $opts]) {
+                $v = mb_substr(trim((string) preg_replace('/\r\n?/', "\n", (string) ($in['sheet'][$k] ?? ''))), 0, $opts === [] ? 1000 : 60);
+                if ($opts !== [] && $v !== '' && !in_array($v, $opts, true)) {
+                    $v = '';
+                }
+                if ($req && $v === '') {
+                    $bad[] = 'sheet_' . $k;
+                }
+                $ans[$k] = $v;
+            }
+        }
+        if (($ans['rash'] ?? '') !== 'ある') {
+            $ans['rashWhat'] = '';
+        }
+        return [$ans, $bad];
+    }
+
+    /** 予約のメモに残すシートの答え */
+    public static function sheetText(array $ans): string
+    {
+        $out = ['【事前カウンセリングシート】'];
+        foreach (self::SHEET as [, $qs]) {
+            foreach ($qs as [$k, $label]) {
+                if (($ans[$k] ?? '') !== '') {
+                    $out[] = ($k === 'rashWhat' ? 'かぶれた化粧品・成分' : $label) . '：' . str_replace("\n", ' ／ ', $ans[$k]);
+                }
+            }
+        }
+        return implode("\n", $out);
+    }
+
     public static function book(array $in, string $ip, ?int $nowMs = null): array
     {
         $nowMs ??= (int) floor(microtime(true) * 1000);
@@ -167,6 +228,10 @@ final class OnlineCs
         if (!is_date_string($f['birthDate']) || $f['birthDate'] >= now_in_clinic()['date'] || $f['birthDate'] < '1900-01-01') $bad[] = 'birthDate';
         if (!preg_match('/^0\d{9,10}$/', digits_only($f['phone']))) $bad[] = 'phone';
         if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) $bad[] = 'email';
+        // LINEの表示名は必須（シミクレール公式LINEからの通話のため。シートと同じ。院長 12/10）
+        if ($f['lineName'] === '') $bad[] = 'lineName';
+        [$sheet, $sheetBad] = self::sheetOf($in);
+        $bad = [...$bad, ...$sheetBad];
         if (($in['jointUseConsent'] ?? '') !== 'agreed') $bad[] = 'jointUseConsent';
         if (!is_date_string($f['date']) || !preg_match('/^\d{2}:\d{2}$/', $f['time'])) $bad[] = 'slot';
         if ($bad) {
@@ -180,7 +245,7 @@ final class OnlineCs
         if (!$ok) {
             return ['ok' => false, 'error' => 'rate_limited'];
         }
-        $result = Db::i()->transaction(function () use ($f, $s) {
+        $result = Db::i()->transaction(function () use ($f, $s, $sheet) {
             // 送る直前にもう一度、空いているか確かめる（書き込みの鍵を持ったまま）
             if (!in_array($f['time'], self::openSlots()[$f['date']] ?? [], true)) {
                 return ['ok' => false, 'error' => 'slot_taken'];
@@ -198,6 +263,7 @@ final class OnlineCs
                 $f['lineName'] !== '' ? 'LINEの表示名：' . $f['lineName'] : null,
                 '注文番号：' . ($f['orderNo'] !== '' ? $f['orderNo'] : 'なし'),
                 '共同利用の同意：あり（' . self::CONSENT_VERSION . '）',
+                self::sheetText($sheet),
             ]));
             $r = Store::bookingCreate([
                 'patientId' => $pat['patient']['id'],
@@ -238,8 +304,7 @@ final class OnlineCs
             '注文番号：' . ($f['orderNo'] !== '' ? $f['orderNo'] : 'なし'),
             '',
             '当日はご予約の時刻に、シミクレール公式LINEから「通話リクエスト」をお送りします。LINEアプリを最新版にし、明るい場所でお待ちください。',
-            'ご予約前に、事前カウンセリングシート（https://simiclair.myshopify.com/pages/counseling-sheet）のご入力をお願いします。',
-            'ご予約は上の日時で確定しています。シートのご入力だけで大丈夫です（シートのページで改めて日時を選ぶ必要はありません）。',
+            '事前カウンセリングシートのご回答も、ご予約とあわせてお預かりしました（改めてのご入力は不要です）。',
             'ご予約の変更・キャンセルは、シミクレールの LINE' . ($phone !== '' ? "、またはお電話（{$phone}）" : '') . 'でご連絡ください。',
             '',
             $p['publicName'],

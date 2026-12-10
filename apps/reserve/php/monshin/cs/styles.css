@@ -6,3 +6,6 @@
 .field-note{display:block;margin-top:4px;font-size:12px;color:#7a6f68}
 .joint-use a{color:inherit}
 .clinic-header h1{white-space:normal!important;max-width:none}
+
+.cs-sheet-group{font-size:.92rem;margin:20px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.cs-sheet-group:first-of-type{margin-top:4px}

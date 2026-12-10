@@ -237,6 +237,7 @@
 - 案内 URL：`https://liff.line.me/{LIFF ID}?type=counseling`
 
 ## オンラインカウンセリング（Web 予約）
+- 事前カウンセリングシート（院長 12/10）：予約ページの③に、シミクレールのサイトのシートと同じ問い（`OnlineCs::SHEET`：肌のお悩み・今のスキンケア・ご使用にあたっての確認）。必須の問いと LINE の表示名がそろわなければ予約しない。答えは予約のメモに【事前カウンセリングシート】としていしだ皮フ科が見る（共同利用の項目には入れない）。確定メールにシートの入力のお願いは書かず、「ご回答もお預かりしました」
 - 同じ人が兼ねる日（院長 12/9）：出勤スタッフに同じ名前を書いたレーンは、その日は1人分として扱う（`Store::sameStaffLanes`。空白は無視）。`busyMinutes` がお互いの予約を含めるので、オンラインカウンセリングと日曜の Web 予約でお互いの予約の時間を出さない。手入力の予約は止めない
 
 - 公開ページ：`https://monshin.…/cs/`（`php/monshin/cs/`。画面 index.php・受け口 api.php）。CSP の frame-ancestors で `OnlineCs::FRAME_ANCESTORS`（いまは https://simiclair.myshopify.com）だけ iframe を許す。お客様向けの文言に「医師」「診察」「患者」を使わない

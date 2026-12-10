@@ -23,7 +23,7 @@ try {
     $open = false;
 }
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261117-1';
+$v = '20261210-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -78,8 +78,40 @@ $v = '20261117-1';
         <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01"></label>
         <label class="field"><span>電話番号 <em>必須</em></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="例：09012345678"></label>
         <label class="field"><span>メールアドレス <em>必須</em></span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="ご予約確定のメールをお送りします"></label>
-        <label class="field"><span>LINEの表示名（任意）</span><input name="lineName" maxlength="60"></label>
+        <label class="field"><span>LINEの表示名 <em>必須</em></span><input name="lineName" maxlength="60"><small class="field-note">シミクレール公式LINEでのご連絡に使います。</small></label>
         <label class="field"><span>シミクレールの注文番号（任意）</span><input name="orderNo" maxlength="40" placeholder="例：#1001"><small class="field-note">カウンセリング前のご購入、またはオンラインカウンセリングをご購入済みの方はご入力ください</small></label>
+      </section>
+
+      <!-- 事前カウンセリングシート（院長 12/10：予約とシートを1つに。答えはいしだ皮フ科がカウンセリングに使う） -->
+      <section class="card">
+        <div class="section-heading">
+          <span class="step">3</span>
+          <div><h2>事前カウンセリングシート</h2><p>いただいた内容をもとにご案内するため、カウンセリングは10分程度で終わります（3分ほど）</p></div>
+        </div>
+<?php foreach (OnlineCs::SHEET as [$group, $qs]): ?>
+        <h3 class="cs-sheet-group"><?= $h($group) ?></h3>
+<?php foreach ($qs as [$k, $label, $req, $opts, $hint]): ?>
+<?php if ($opts !== []): ?>
+        <fieldset class="field" data-sheet="<?= $h($k) ?>"<?= $req ? ' data-required="1"' : '' ?>>
+          <legend><?= $h($label) ?> <?= $req ? '<em>必須</em>' : '' ?></legend>
+          <div class="choice-grid two">
+<?php foreach ($opts as $o): ?>
+            <label class="pill"><input type="radio" name="sheet_<?= $h($k) ?>" value="<?= $h($o) ?>"><span><?= $h($o) ?></span></label>
+<?php endforeach; ?>
+          </div>
+<?php if ($hint !== ''): ?>
+          <small class="field-note"><?= $h($hint) ?></small>
+<?php endif; ?>
+        </fieldset>
+<?php else: ?>
+        <label class="field"<?= $k === 'rashWhat' ? ' id="rash-what" hidden' : '' ?>><?= $k === 'rashWhat' ? '' : '<span>' . $h($label) . '</span>' ?><textarea name="sheet_<?= $h($k) ?>" maxlength="1000" rows="<?= $k === 'cosme' ? 4 : 3 ?>" placeholder="<?= $h(str_replace('\n', "\n", $hint)) ?>"></textarea></label>
+<?php endif; ?>
+<?php endforeach; ?>
+<?php endforeach; ?>
+        <p class="field-note">シートのご回答は、いしだ皮フ科・美容皮膚科がカウンセリングのために使います。</p>
+      </section>
+
+      <section class="card">
         <label class="cs-trap" aria-hidden="true">ウェブサイト<input name="website" tabindex="-1" autocomplete="off"></label>
         <div class="joint-use">
           <p><b>個人情報の共同利用について</b></p>

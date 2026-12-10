@@ -26,6 +26,7 @@ const person = (day: string, time: string, phone = "09011112222") => ({
   lineName: "はなこ",
   orderNo: "#1001",
   jointUseConsent: "agreed",
+  sheet: { concern: "シミ・くすみ", sebum: "べたつかない", retinol: "ない・わからない", zo: "初めて", rash: "ある", rashWhat: "アルコール", preg: "いいえ", detail: "頬のシミが濃くなってきた" },
   date: day,
   time,
 });
@@ -81,7 +82,7 @@ describe("オンラインカウンセリングの Web 予約", () => {
       Db::i()->setMeta('reminderSettings', [...Reminder::defaults(), 'fromEmail' => 'info@example.jp']);
       $sent = [];
       Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = [$to, $body]; return [200, '']; };
-      $r = OnlineCs::book(['name' => '相談 花子', 'kana' => 'ソウダン ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09055556666', 'email' => 'hanako@example.jp', 'orderNo' => '', 'jointUseConsent' => 'agreed', 'date' => '${day}', 'time' => '14:30'], '127.0.0.9');
+      $r = OnlineCs::book(['name' => '相談 花子', 'kana' => 'ソウダン ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09055556666', 'email' => 'hanako@example.jp', 'orderNo' => '', 'lineName' => 'はなこ', 'sheet' => ['concern' => 'シミ・くすみ', 'sebum' => 'わからない', 'retinol' => 'ない・わからない', 'zo' => '初めて', 'rash' => 'ない', 'preg' => 'いいえ'], 'jointUseConsent' => 'agreed', 'date' => '${day}', 'time' => '14:30'], '127.0.0.9');
       return ['r' => $r, 'sent' => $sent];
     `);
     expect(out.r).toMatchObject({ ok: true, mailed: true });
@@ -90,7 +91,8 @@ describe("オンラインカウンセリングの Web 予約", () => {
     expect(out.sent[0][1]).toContain("通話リクエスト");
     // 予約は確定済みで、シートのページで日時を選び直さなくてよいことを書く（院長 12/10）
     expect(out.sent[0][1]).toContain("ご予約が確定しました");
-    expect(out.sent[0][1]).toContain("改めて日時を選ぶ必要はありません");
+    expect(out.sent[0][1]).toContain("事前カウンセリングシートのご回答も、ご予約とあわせてお預かりしました");
+    expect(out.sent[0][1]).not.toContain("counseling-sheet");
     expect(out.sent[0][1]).not.toMatch(/医師|診察|患者/);
   });
 
@@ -108,5 +110,23 @@ describe("オンラインカウンセリングの Web 予約", () => {
     // 1番の側も、オンラインカウンセリングの予約の時間を空けない
     expect(await h.srv.php(`return Store::busyMinutes('${day}', 'lane-1');`)).toEqual([[840, 870]]);
     expect(await h.srv.php(`return Store::sameStaffLanes('${day}', 'lane-1');`)).toEqual(["lane-1", ol]);
+  });
+
+  it("事前カウンセリングシートを予約と一緒に受け、答えは予約のメモに残す。必須の問いが足りなければ予約しない（院長 12/10）", async () => {
+    const day = addDays(nowInClinic().date, 3);
+    const c = await open(day);
+    const miss = await book({ ...person(day, "14:00"), sheet: { concern: "シミ・くすみ" }, lineName: "" });
+    expect(miss.status).toBe(422);
+    expect(miss.data.fields).toEqual(expect.arrayContaining(["lineName", "sheet_sebum", "sheet_retinol", "sheet_zo", "sheet_rash", "sheet_preg"]));
+    const ok = await book(person(day, "14:00"));
+    expect(ok.status).toBe(201);
+    const memo = (await c.get(`/day?date=${day}`)).reservations.find((r: any) => r.status !== "cancelled").memo;
+    expect(memo).toContain("【事前カウンセリングシート】");
+    expect(memo).toContain("いちばん気になっていること：シミ・くすみ");
+    expect(memo).toContain("かぶれた化粧品・成分：アルコール");
+    expect(memo).toContain("妊娠中・授乳中、またはその予定がありますか：いいえ");
+    const page = await (await fetch(`${h.srv.base}/monshin/cs/`)).text();
+    expect(page).toContain("事前カウンセリングシート");
+    expect(page).toContain('name="sheet_preg"');
   });
 });
