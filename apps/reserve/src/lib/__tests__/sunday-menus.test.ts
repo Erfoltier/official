@@ -890,6 +890,37 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await lanesOn(c, day, MAIN)).slice(-1)).toEqual([[toIso(day, 650), toIso(day, 665)]]);
   });
 
+  it("1番・3番どちらでもよい予約は、反対のレーンへ動かして長い枠を取れるようにする（院長 12/10：ハイフなど長い枠）", async () => {
+    const day = nextSunday(3);
+    const longOne = { ...peel, id: "long0001", name: "長い施術", repeatMinutes: 80, repeatLaneIds: [L1, L3], machine: "" };
+    const c = await open(day, { sundayMenus: [botox, peel, longOne] });
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09017170001" });
+    // 1番 10:50〜11:10、3番 10:30〜10:50（どちらもピーリング）→ どちらのレーンにも80分の空きはない
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 650), endAt: toIso(day, 670) });
+    const moved = await c.post("/reservations", { patientId: p.id, laneId: L3, menuIds: [PEEL], startAt: toIso(day, 630), endAt: toIso(day, 650) });
+    // 3番のピーリングを同じ時刻のまま1番へ動かせば、3番が 10:00〜12:00 まるごと空く
+    const s = (await slots("item=long0001&visit=repeat")).slots[day];
+    expect(s).toContain("10:00");
+    expect((await book(person(day, "10:00", { item: "long0001" }, "09017170002"))).status).toBe(201);
+    // どちらかのピーリングが同じ時刻のまま反対のレーンへ動き、空いたレーンに 10:00〜11:20
+    const rs = (await c.get(`/day?date=${day}`)).reservations.filter((r: any) => r.status !== "cancelled");
+    const long = rs.filter((r: any) => r.startAt === toIso(day, 600) && r.endAt === toIso(day, 680));
+    expect(long.length).toBe(1);
+    expect(rs.filter((r: any) => r.laneId === long[0].laneId).length).toBe(1);
+    expect(rs.find((r: any) => r.id === moved.id).startAt).toBe(toIso(day, 630));
+    expect(rs.filter((r: any) => r.laneId === (long[0].laneId === L1 ? L3 : L1)).length).toBe(2);
+  });
+
+  it("同じ時刻に1番・3番のどちらにも入るときは、長い空きが残るほうのレーンに入れる（院長 12/10）", async () => {
+    const day = nextSunday(4);
+    const c = await open(day, { sundayMenus: [botox, peel] });
+    const p = await c.post("/patients", { name: "院内 次郎", kana: "インナイ ジロウ", birthDate: "1980-01-01", phone: "09017170003" });
+    // 1番は 10:20〜12:00 が埋まり、3番は空いている。10:00〜10:20 のピーリングは1番に入れる（3番の2時間を丸ごと残す）
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 620), endAt: toIso(day, 720) });
+    expect((await book(person(day, "10:00", { item: "peel0001", visit: "repeat" }, "09017170004"))).status).toBe(201);
+    expect(await lanesOn(c, day, L3)).toEqual([]);
+  });
+
   it("ジェントルマックスプロのメニューは、レーンを1番・3番にしても1番だけ（機器の置き場所。院長 11/28）。ルールは ClinicRules にまとめる", async () => {
     const day = nextSunday();
     const shower = { ...peel, id: "shower01", name: "レーザーシャワー", machine: "ジェントルマックスプロ", repeatLaneIds: [L1, L3] };

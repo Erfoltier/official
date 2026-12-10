@@ -2345,7 +2345,10 @@ final class TattooBooking
             $arrive = (int) substr($c[0], 0, 2) * 60 + (int) substr($c[0], 3, 2);
             // 機器が空いたすぐ後の時刻でも、半端な空き（10分など）を残すなら出さない（院長 12/10：『そういう取り方はしない』。日曜も共通）
             if ($ok) {
-                $best[$c[0]] ??= $c;
+                // 同じ来院の時刻で1番・3番のどちらにも入るときは、1番・3番に残る一番長い空きが長いほう（院長 12/10：ハイフなど長い枠が入らなくならないように）
+                if (!isset($best[$c[0]]) || self::longestFree($date, $windows, $c, $segsOf) > self::longestFree($date, $windows, $best[$c[0]], $segsOf)) {
+                    $best[$c[0]] = $c;
+                }
             } elseif (!isset($worst[0]) || $waste < $worst[0]) {
                 $worst = [$waste, $c];
             }
@@ -2356,6 +2359,42 @@ final class TattooBooking
         }
         ksort($best);
         return self::thin($date, $windows, array_values($best), $segsOf);
+    }
+
+    /** 候補を入れた（入れ替えも反映した）あと、1番・3番に残る一番長い空き（分） */
+    private static function longestFree(string $date, array $windows, array $c, callable $segsOf): int
+    {
+        $pair = array_keys(ClinicRules::SWAP_LANES);
+        $busy = [];
+        foreach ($pair as $l) {
+            $busy[$l] = self::laneBusy($date, $l);
+        }
+        foreach ($c[4] ?? [] as $mv) {
+            [, $a, $b] = $mv;
+            $to = (string) ($mv[4] ?? '');
+            $from = ClinicRules::SWAP_LANES[$to] ?? '';
+            if (isset($busy[$from])) {
+                $i = array_search([$a, $b], $busy[$from], true);
+                if ($i !== false) {
+                    unset($busy[$from][$i]);
+                }
+            }
+            if (isset($busy[$to])) {
+                $busy[$to][] = [$a, $b];
+            }
+        }
+        foreach ($segsOf($c) as $g) {
+            if (isset($busy[$g[0]])) {
+                $busy[$g[0]][] = [$g[1], $g[2]];
+            }
+        }
+        $max = 0;
+        foreach ($busy as $l => $b) {
+            foreach (self::gaps(self::laneWin($windows, $l), array_values($b)) as [$gs, $ge]) {
+                $max = max($max, $ge - $gs);
+            }
+        }
+        return $max;
     }
 
     /** 来院の時刻の候補どうしは、この分より近ければ1つにする（17:40 と 17:50 のように並べない。院長 12/9） */
@@ -2700,12 +2739,14 @@ final class TattooBooking
             $freeAt = array_column($machineBusy, 1);
             // 置き場所でレーンが決まっている機器（レーザー脱毛は1番、針脱毛はなるべく3番）は、そのレーンの予約のうち
             // 1番・3番どちらでもよいものを相手のレーンへ入れ替えれば入る時刻も（入れ替えない時刻を優先。院長 11/28）
-            $swapOk = !$monitor && ClinicRules::isLaneRestricted($mach);
             $fbOf = [];
             $fb = false;
             $modes = [];
             // 入れ替えなしで入るレーンを先に、入れ替えはそのあと（空いているレーンがあるのに人の予約を動かさない。点検 12/7）
             $onLanes = self::lanesOn($date, $it[$k . 'LaneIds'], $mach, (string) ($it['name'] ?? ''));
+            // 1番・3番どちらでもよい予約は、同じ時刻のまま反対のレーンへ動かして入れてよい（院長 12/10：機器の置き場所で決まるのは1番のジェントルマックスプロだけ。
+            // ピーリング・針脱毛・ハイフ・ヴェル・スタンプなどはどちらでもよい。長い枠を取れるように）。以前は置き場所の決まった機器のときだけ（11/28）
+            $swapOk = !$monitor && array_intersect($onLanes, array_keys(ClinicRules::SWAP_LANES)) !== [];
             $bed2Busy = $co2 ? $machineBusy : [];
             $baseBusy = $machineBusy;
             foreach ($onLanes as $l) {
@@ -2878,9 +2919,27 @@ final class TattooBooking
             $baseBusy = $machineBusy;
             $fbOf = [];
             $fb = false;
-            foreach (ClinicRules::lanes($it['repeatLaneIds'], (string) ($it['machine'] ?? ''), (string) ($it['name'] ?? '')) as $lane) {
+            // 1番・3番どちらでもよい予約を反対のレーンへ動かせば入る時刻も（動かさない時刻を先に。院長 12/10：ヴェル・スタンプなども）
+            $flowLanes = ClinicRules::lanes($it['repeatLaneIds'], (string) ($it['machine'] ?? ''), (string) ($it['name'] ?? ''));
+            $flowModes = array_map(fn($l) => [$l, false], $flowLanes);
+            foreach (array_intersect($flowLanes, array_keys(ClinicRules::SWAP_LANES)) as $l) {
+                $flowModes[] = [$l, true];
+            }
+            foreach ($flowModes as [$lane, $swap]) {
+                $swaps = $swap ? self::swappable($date, $lane) : [];
+                if ($swap && $swaps === []) {
+                    continue;
+                }
+                $laneNow = $busy($lane);
+                foreach ($swaps as [, $sa, $sb]) {
+                    $i = array_search([$sa, $sb], $laneNow, true);
+                    if ($i !== false) {
+                        unset($laneNow[$i]);
+                    }
+                }
+                $laneNow = array_values($laneNow);
                 $machineBusy = $co2 ? self::machineBusyOf($date, ClinicRules::machineAt(self::CO2, (string) ($it['name'] ?? ''), $lane), $s) : $baseBusy;
-                foreach (self::gaps(self::laneWin($windows, $lane), $busy($lane)) as [$gs, $ge, $ws, $we]) {
+                foreach (self::gaps(self::laneWin($windows, $lane), $laneNow) as [$gs, $ge, $ws, $we]) {
                     if ($ge - $gs < $treat) {
                         continue;
                     }
@@ -2958,7 +3017,11 @@ final class TattooBooking
                             continue;
                         }
                         $fbOf[count($found)] = $pre !== null && $fb;
-                        $found[] = [self::hm($arrive), $arrive, $lane, $segs];
+                        $moves = $swap ? array_values(array_filter($swaps, fn($m) => $m[1] < $end && $start < $m[2])) : [];
+                        if ($swap && $moves === []) {
+                            continue;
+                        }
+                        $found[] = $swap ? [self::hm($arrive), $arrive, $lane, $segs, $moves] : [self::hm($arrive), $arrive, $lane, $segs];
                     }
                 }
             }
