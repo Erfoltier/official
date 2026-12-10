@@ -3697,6 +3697,10 @@ final class TattooBooking
                                 $edges[$be] = true;
                                 $edges[$bs - $nx['len']] = true;
                             }
+                            // 受付の終わり（医師レーンは延長の終わり）にぴったり終わる時刻も、くっつく時刻
+                            foreach (self::laneWin($windows, $nl) as [$ws0, $we0]) {
+                                $edges[$we0 - $nx['len']] = true;
+                            }
                         }
                         $rank = fn(int $t) => isset($edges[$t]) ? 0 : ($t % 60 === 0 ? 1 : ($t % 30 === 0 ? 2 : 3));
                         usort($waitsHere, fn($x, $y) => ($rank($end + $x) <=> $rank($end + $y)) ?: ($x <=> $y));
