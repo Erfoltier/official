@@ -1979,6 +1979,19 @@ final class TattooBooking
         return $m;
     }
 
+    /**
+     * 麻酔・撮影の枠の良さ（院長 12/10：12時台が空いているのに 12:10・12:40 を出さない）。
+     * 4番の前後の予約にくっつく > 毎時ちょうど（00分） > 30分 > ほかの来院してよい分。同じなら待ちが45分に近いほう
+     */
+    private static function preScore(string $date, string $lane, int $a, int $b, int $wait): float
+    {
+        $attach = false;
+        foreach (self::laneBusy($date, $lane) as [$bs, $be]) {
+            $attach = $attach || $be === $a || $bs === $b;
+        }
+        return ($attach ? 4 : 0) + ($a % 60 === 0 ? 2 : ($a % 30 === 0 ? 1 : 0)) - abs($wait - 45) / 100;
+    }
+
     /** 来院してよい分にそろえた候補も足す（前後どちらにも） */
     private static function withSnapped(array $starts): array
     {
@@ -2688,6 +2701,7 @@ final class TattooBooking
                             $pre = null;
                             foreach (self::preLaneTries($four, $it['anesLaneIds'] ?? []) as $ti => $tryLanes) {
                             $fb = $ti > 0;
+                            $bestSc = null;
                             foreach ($creamPre ? self::WAITS : [0] as $wait) {
                                 $c0 = $start - $wait - ($creamPre ? self::CREAM_SLOT : 0);
                                 $arr = $c0 - ($monitor ? $neoboLen : 0);
@@ -2699,11 +2713,19 @@ final class TattooBooking
                                 if (($monitor && $nl === null) || ($creamPre && $cl === null)) {
                                     continue;
                                 }
+                                // 待ち時間のうち、来院の時刻がいちばんキリのよいもの（院長 12/10）
+                                $sc = self::preScore($date, (string) ($nl ?? $cl), $arr, $c0 + ($creamPre ? self::CREAM_SLOT : 0), $wait);
+                                if ($bestSc !== null && $sc <= $bestSc) {
+                                    continue;
+                                }
+                                $bestSc = $sc;
                                 $pre = [$arr, array_values(array_filter([
                                     $monitor ? [$nl, $neobo, $arr, $c0, $neoboLen === self::NEOBO_SLOT ? 'ネオボ撮影（＋麻酔クリーム）' : '写真撮影'] : null,
                                     $creamPre ? [$cl, $it['creamMenuId'], $c0, $c0 + self::CREAM_SLOT, '麻酔クリーム'] : null,
                                 ]))];
-                                break 2;
+                            }
+                            if ($pre !== null) {
+                                break;
                             }
                             }
                             if ($pre === null) {
@@ -2832,18 +2854,28 @@ final class TattooBooking
                             $fb = false;
                             foreach (self::preLaneTries($four, $it['anesLaneIds'] ?? []) as $ti => $tryLanes) {
                                 $fb = $ti > 0;
+                                // 待ち時間（40〜60分）のうち、来院の時刻がいちばんキリのよいもの（院長 12/10）
+                                $best = null;
                                 foreach ($waits as $wait) {
                                     $a0 = $start - $wait - $pre[0];
                                     if (!self::okArrive($a0)) {
                                         continue;
                                     }
                                     $al = self::freeLane($date, $windows, $tryLanes, $a0, $a0 + $pre[0]);
-                                    if ($al !== null) {
-                                        $segs[] = [$al, $pre[1], $a0, $a0 + $pre[0], $pre[2]];
-                                        $arrive = $a0;
-                                        $ok = true;
-                                        break 2;
+                                    if ($al === null) {
+                                        continue;
                                     }
+                                    $sc = self::preScore($date, $al, $a0, $a0 + $pre[0], $wait);
+                                    if ($best === null || $sc > $best[0]) {
+                                        $best = [$sc, $al, $a0];
+                                    }
+                                }
+                                if ($best !== null) {
+                                    [, $al, $a0] = $best;
+                                    $segs[] = [$al, $pre[1], $a0, $a0 + $pre[0], $pre[2]];
+                                    $arrive = $a0;
+                                    $ok = true;
+                                    break;
                                 }
                             }
                             if (!$ok) {

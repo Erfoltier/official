@@ -72,7 +72,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約');
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261210-3';
+$v = '20261210-4';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -328,6 +328,7 @@ $v = '20261210-3';
           <span class="step">2</span>
           <div><h2>ご希望の日時</h2><p>選べる日をタップすると、ご予約いただける時刻が表示されます</p></div>
         </div>
+        <p class="field-note" id="month-note" hidden></p>
         <div class="calendar-toolbar">
           <button type="button" class="icon-button" id="prev-month" aria-label="前の月">‹</button>
           <strong id="calendar-title"></strong>

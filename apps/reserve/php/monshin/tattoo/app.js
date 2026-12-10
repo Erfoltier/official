@@ -369,6 +369,16 @@ async function load() {
   document.querySelector('#no-slots').hidden = !!first;
   const base = first ? new Date(`${first}T00:00:00`) : new Date();
   cursor = new Date(base.getFullYear(), base.getMonth(), 1);
+  // 今月に空きがなく先の月から出すときは、そう書く（院長 12/10：1月が出て12月に戻れず驚いた）
+  const mn = document.querySelector('#month-note');
+  if (mn) {
+    const now = new Date();
+    const skipped = first && (base.getFullYear() * 12 + base.getMonth()) > (now.getFullYear() * 12 + now.getMonth());
+    const last = new Date(base.getFullYear(), base.getMonth() - 1, 1);
+    const range = last.getMonth() === now.getMonth() && last.getFullYear() === now.getFullYear() ? `${now.getMonth() + 1}月` : `${now.getMonth() + 1}月〜${last.getMonth() + 1}月`;
+    mn.textContent = skipped ? `この内容では、${range}にご予約いただける日時がありません。${base.getMonth() + 1}月から表示しています。` : '';
+    mn.hidden = !skipped;
+  }
   render();
 }
 
