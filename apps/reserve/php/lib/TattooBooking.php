@@ -1201,6 +1201,10 @@ final class TattooBooking
                 return ['ok' => false, 'error' => 'contact_us'];
             }
             $patientId = $pat['patient']['id'];
+            // 1番・3番どちらでもよい予約を、同じ時刻のまま反対のレーンへ動かして場所を空ける（院長 12/10：複数メニューでも）
+            foreach ($slot[4] ?? [] as [$mid, , , $mver, $mto]) {
+                Store::bookingUpdate($mid, ['laneId' => $mto, 'version' => $mver], ['id' => 'web-tattoo', 'name' => '日曜Web予約（1番・3番の入れ替え）']);
+            }
             $segs = $slot[3];
             usort($segs, fn($x, $y) => $x[2] <=> $y[2]);
             $whole = implode('／', array_map(fn($j) => $j['label'], $jobs));
@@ -3711,9 +3715,45 @@ final class TattooBooking
                 return false;
             };
             // 置いた枠と、そのレーン・機器が空いているか
-            $free = function (string $lane, string $machine, int $a, int $b, array $placed, int $machOff = 0) use ($laneBusy, $machineBusy, $inWindow): bool {
-                if (!$inWindow($a, $b, $lane) || self::overlaps($laneBusy($lane), $a, $b)) {
+            // 置けなければ false、置ければ true。1番・3番どちらでもよい予約を反対のレーンへ動かせば置けるとき（$allowMove）は、動かす予約の一覧（院長 12/10：複数メニューでも）
+            $free = function (string $lane, string $machine, int $a, int $b, array $placed, int $machOff = 0, bool $allowMove = false) use ($laneBusy, $machineBusy, $inWindow, $date): bool|array {
+                if (!$inWindow($a, $b, $lane)) {
                     return false;
+                }
+                // この候補ですでに反対のレーンへ動かした予約は、元のレーンでは空いている
+                $lb = $laneBusy($lane);
+                foreach ($placed as $g) {
+                    if (($g[4] ?? '') === '__move' && ($g[8] ?? '') === $lane) {
+                        $i = array_search([$g[2], $g[3]], $lb, true);
+                        if ($i !== false) {
+                            unset($lb[$i]);
+                        }
+                    }
+                }
+                $hits = array_values(array_filter($lb, fn($x) => $x[0] < $b && $a < $x[1]));
+                $moves = [];
+                if ($hits !== []) {
+                    if (!$allowMove || !isset(ClinicRules::SWAP_LANES[$lane])) {
+                        return false;
+                    }
+                    $sw = self::swappable($date, $lane);
+                    foreach ($hits as $hit) {
+                        $m = null;
+                        foreach ($sw as $x) {
+                            if ($x[1] === $hit[0] && $x[2] === $hit[1]) {
+                                $m = $x;
+                            }
+                        }
+                        if ($m === null) {
+                            return false;
+                        }
+                        foreach ($placed as $g) {
+                            if ($g[0] === $m[4] && $g[2] < $m[2] && $m[1] < $g[3]) {
+                                return false;
+                            }
+                        }
+                        $moves[] = $m;
+                    }
                 }
                 if ($machine !== '' && self::overlaps($machineBusy($machine), $a + $machOff, $b)) {
                     return false;
@@ -3727,7 +3767,7 @@ final class TattooBooking
                         return false;
                     }
                 }
-                return true;
+                return $moves !== [] ? $moves : true;
             };
             // 仕事 $j の段 $k を $start から置く。置けたら全部の枠、置けなければ null
             $place = function (int $j, int $k, int $start, array $placed) use (&$place, $jobs, $free, $date, $windows): ?array {
@@ -3737,12 +3777,15 @@ final class TattooBooking
                 $st = $jobs[$j]['steps'][$k];
                 $end = $start + $st['len'];
                 $iname = (string) ($jobs[$j]['entry']['item']['name'] ?? '');
-                foreach (self::lanesOn($date, $st['lanes'], $st['machine'], $iname) as $lane) {
+                // 動かさずに置けるレーンを先に、そのあと1番・3番の予約を反対へ動かして置く（院長 12/10）
+                foreach ([false, true] as $allowMove) foreach (self::lanesOn($date, $st['lanes'], $st['machine'], $iname) as $lane) {
                     // 1番でのほくろ除去は1番ベッドの炭酸ガス（院長 12/8）
                     $mAt = ClinicRules::machineAt($st['machine'], $iname, $lane);
-                    if (!$free($lane, $mAt, $start, $end, $placed, (int) ($st['machOff'] ?? 0))) {
+                    $fr = $free($lane, $mAt, $start, $end, $placed, (int) ($st['machOff'] ?? 0), $allowMove);
+                    if ($fr === false || ($allowMove && $fr === true)) {
                         continue;
                     }
+                    $moveSegs = is_array($fr) ? array_map(fn($m) => [$m[4], [], $m[1], $m[2], '__move', -1, '', $m[0], $lane, $m[3]], $fr) : [];
                     $extra = [];
                     if ($st['machine'] === self::CO2) {
                         // ピコを使っている時間（予約済み＋この予約で置いたもの）
@@ -3754,7 +3797,7 @@ final class TattooBooking
                             continue;
                         }
                     }
-                    $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $mAt], ...array_map(fn($x) => [$x[0], [$x[1]], $x[2], $x[3], $x[4], $j, ''], $extra)];
+                    $segs = [...$placed, [$lane, $st['menus'], $start, $end, $st['role'], $j, $mAt], ...array_map(fn($x) => [$x[0], [$x[1]], $x[2], $x[3], $x[4], $j, ''], $extra), ...$moveSegs];
                     // 医師の診察を重ねる段：施術がそのレーン（メイン）なら診察は施術の中（点検 12/7）
                     if ($st['with'] !== null && $extra === [] && $st['with'][0] !== $lane) {
                         [$wl, $wm, $wlen, $wrole] = $st['with'];
@@ -3851,7 +3894,10 @@ final class TattooBooking
                 $segs = $place(0, 0, $t, []);
                 if ($segs !== null) {
                     $fbOf[count($found)] = $anesFirst !== [] && !in_array($segs[0][0], $anesFirst, true);
-                    $found[] = [self::hm($t), $t, max(array_column($segs, 3)), $segs];
+                    // 動かす予約（[id, 開始分, 終了分, version, 動かす先]）は5つめに分ける
+                    $real = array_values(array_filter($segs, fn($g) => ($g[4] ?? '') !== '__move'));
+                    $mv = array_values(array_map(fn($g) => [$g[7], $g[2], $g[3], $g[9], $g[0]], array_filter($segs, fn($g) => ($g[4] ?? '') === '__move')));
+                    $found[] = $mv !== [] ? [self::hm($t), $t, max(array_column($real, 3)), $real, $mv] : [self::hm($t), $t, max(array_column($real, 3)), $real];
                 }
             }
             $found = self::dropFallback($found, $fbOf);

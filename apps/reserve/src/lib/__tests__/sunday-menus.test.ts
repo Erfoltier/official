@@ -911,6 +911,27 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(rs.filter((r: any) => r.laneId === (long[0].laneId === L1 ? L3 : L1)).length).toBe(2);
   });
 
+  it("複数メニューでも、1番・3番どちらでもよい予約を反対のレーンへ動かして長い枠を取る（院長 12/10）", async () => {
+    const day = nextSunday(5);
+    const longOne = { ...peel, id: "long0001", name: "長い施術", category: "ピーリング", repeatMinutes: 80, repeatLaneIds: [L1, L3], machine: "" };
+    const c = await open(day, { sundayMenus: [botox, { ...peel, category: "ピーリング" }, longOne] });
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09017170011" });
+    await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [PEEL], startAt: toIso(day, 650), endAt: toIso(day, 670) });
+    await c.post("/reservations", { patientId: p.id, laneId: L3, menuIds: [PEEL], startAt: toIso(day, 630), endAt: toIso(day, 650) });
+    // 長い施術（80分）→ ボトックス（メイン10分）
+    const body = { clinicVisit: "returning", status: "continue", entries: [{ kind: "m:long0001", sameDay: "有" }, { kind: "m:botox01", sameDay: "有" }] };
+    const r = await (await fetch(`${h.srv.base}/monshin/tattoo/api.php?plan=${encodeURIComponent(JSON.stringify(body))}`)).json() as any;
+    expect(r.slots[day]).toContain("10:00");
+    const res = await book({ ...person(day, "10:00", {}, "09017170012"), item: undefined, visit: "", clinicVisit: "returning", status: "continue", entries: body.entries });
+    expect(res.status).toBe(201);
+    const rs = (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled");
+    const long = rs.filter((x: any) => x.startAt === toIso(day, 600) && x.endAt === toIso(day, 680));
+    expect(long.length).toBe(1);
+    // 長い施術のレーンには、ほかの予約がない（もう片方へ動いた）
+    expect(rs.filter((x: any) => x.laneId === long[0].laneId).length).toBe(1);
+    expect(rs.filter((x: any) => x.laneId === (long[0].laneId === L1 ? L3 : L1)).length).toBe(2);
+  });
+
   it("同じ時刻に1番・3番のどちらにも入るときは、長い空きが残るほうのレーンに入れる（院長 12/10）", async () => {
     const day = nextSunday(4);
     const c = await open(day, { sundayMenus: [botox, peel] });
