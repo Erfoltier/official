@@ -88,6 +88,9 @@ describe("オンラインカウンセリングの Web 予約", () => {
     expect(out.sent[0][0]).toBe("hanako@example.jp");
     expect(out.sent[0][1]).toContain("14:30〜14:45");
     expect(out.sent[0][1]).toContain("通話リクエスト");
+    // 予約は確定済みで、シートのページで日時を選び直さなくてよいことを書く（院長 12/10）
+    expect(out.sent[0][1]).toContain("ご予約が確定しました");
+    expect(out.sent[0][1]).toContain("改めて日時を選ぶ必要はありません");
     expect(out.sent[0][1]).not.toMatch(/医師|診察|患者/);
   });
 
