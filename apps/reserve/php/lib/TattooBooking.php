@@ -2037,13 +2037,50 @@ final class TattooBooking
 
     /**
      * 水曜・祝日の医師レーン（メイン）は、最終の予約の開始が受付の終わり（18:30）まで、枠は20分あとの 18:50 までに終わればよい（院長 12/10。
-     * スタッフが手で入れる予約は別）。ほかのレーンは受付の終わりで終わる
+     * スタッフが手で入れる予約は別）。ほかのレーンは受付の終わりで終わる。
+     * 18:30 を越える枠は、医師レーンの 15:00〜18:30 が全部埋まった日だけ出す（院長 12/10。設定の weekdayDoctorLateAlways がオンなら空いていても出す）。
+     * どちらでも、再診で時間どおり終わるものだけ（$lateWho）
      */
     public const DOCTOR_OVERTIME = 20;
+    public const DOCTOR_LATE_FROM = 15 * 60;
 
-    private static function laneWin(array $windows, string $lane): array
+    /** 日付ごとの「医師レーンの延長を出すか」（予約が変わったら数え直す） */
+    private static array $lateOk = [];
+
+    /**
+     * 18:30 開始（延長）を出してよい人：再診で時間どおり終わるもの（継続・モニター）だけ。初診・この治療は初めて・ご相談は出さない
+     * （院長 12/10：一から話すような時間のかかることは 18:30 からやらない）
+     */
+    private static bool $lateWho = true;
+
+    private static function doctorLateOk(string $date, array $windows): bool
     {
-        if (!self::$weekday || $lane !== ClinicRules::MAIN || $windows === []) {
+        if (!self::$lateWho) {
+            return false;
+        }
+        if (!empty(Store::clinic()['weekdayDoctorLateAlways'])) {
+            return true;
+        }
+        $close = max(array_column($windows, 1));
+        $key = $date . '|' . Db::$writes . '|' . $close;
+        if (!array_key_exists($key, self::$lateOk)) {
+            $from = max(self::DOCTOR_LATE_FROM, min(array_column($windows, 0)));
+            $busy = Store::busyMinutes($date, ClinicRules::MAIN);
+            $full = true;
+            foreach (self::gaps([[$from, $close]], $busy) as [$gs, $ge]) {
+                if ($ge - $gs >= 10) {
+                    $full = false;
+                    break;
+                }
+            }
+            self::$lateOk[$key] = $full;
+        }
+        return self::$lateOk[$key];
+    }
+
+    private static function laneWin(array $windows, string $lane, string $date = ''): array
+    {
+        if (!self::$weekday || $lane !== ClinicRules::MAIN || $windows === [] || ($date !== '' && !self::doctorLateOk($date, $windows))) {
             return $windows;
         }
         $i = array_search(max(array_column($windows, 1)), array_column($windows, 1), true);
@@ -2331,7 +2368,7 @@ final class TattooBooking
                     continue;
                 }
                 $busy[$l] ??= self::laneBusy($date, $l);
-                foreach (self::gaps(self::laneWin($windows, $l), $busy[$l]) as [$gs, $ge]) {
+                foreach (self::gaps(self::laneWin($windows, $l, $date), $busy[$l]) as [$gs, $ge]) {
                     if ($a < $gs || $b > $ge) {
                         continue;
                     }
@@ -2394,7 +2431,7 @@ final class TattooBooking
         }
         $max = 0;
         foreach ($busy as $l => $b) {
-            foreach (self::gaps(self::laneWin($windows, $l), array_values($b)) as [$gs, $ge]) {
+            foreach (self::gaps(self::laneWin($windows, $l, $date), array_values($b)) as [$gs, $ge]) {
                 $max = max($max, $ge - $gs);
             }
         }
@@ -2422,7 +2459,7 @@ final class TattooBooking
             }
             foreach ($segs as [$l, $a, $b]) {
                 $busy[$l] ??= self::laneBusy($date, $l);
-                foreach (self::gaps(self::laneWin($windows, $l), $busy[$l]) as [$gs, $ge]) {
+                foreach (self::gaps(self::laneWin($windows, $l, $date), $busy[$l]) as [$gs, $ge]) {
                     if ($a >= $gs && $b <= $ge) {
                         $n += (int) (self::leftGap($a, $gs) === 0) + (int) (self::rightGap($a, $b, $ge) === 0);
                     }
@@ -2489,7 +2526,7 @@ final class TattooBooking
                     }
                 }
                 $busy[$l] ??= self::laneBusy($date, $l);
-                $gaps = self::gaps(self::laneWin($windows, $l), $busy[$l]);
+                $gaps = self::gaps(self::laneWin($windows, $l, $date), $busy[$l]);
                 foreach ($blocks as [$a, $b]) {
                     foreach ($gaps as [$gs, $ge]) {
                         // 20分未満の空き（もともと1つしか入らない）は自由に埋めてよい。虫食いにしないのは2つ以上入る空きだけ（院長 11/20）
@@ -2568,6 +2605,7 @@ final class TattooBooking
     public static function plan(int $treat, bool $firstVisit, ?array $s = null): array
     {
         $s ??= self::settings();
+        self::$lateWho = !$firstVisit;
         if (!self::ready($s) || $treat < 1) {
             return [];
         }
@@ -2588,7 +2626,7 @@ final class TattooBooking
             $machineBusy = self::machineBusyOf($date, $s['machine'], $s);
             $found = [];
             $forced = [];
-            foreach (self::gaps(self::laneWin($windows, $s['laneId']), $busy) as [$gs, $ge, $ws, $we]) {
+            foreach (self::gaps(self::laneWin($windows, $s['laneId'], $date), $busy) as [$gs, $ge, $ws, $we]) {
                 // 初診の説明は説明のレーンでも、照射のレーンで続けても試す（説明のレーンを使うと照射のレーンに半端な空きが残るときがある。院長 12/10）
                 foreach ($ge < $we || $gs > $ws ? ['front', 'back'] : ['front'] as $side) foreach ($firstVisit && $nurseBusy !== null ? [$nurseBusy, null] : [$nurseBusy] as $nb) {
                     $c = self::snapFit(self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nb, $windows), $side === 'front', $gs, $ge, $ws, $treat, $firstVisit, $nb);
@@ -2705,6 +2743,7 @@ final class TattooBooking
     public static function planItem(array $it, bool $first, ?array $s = null, array $pick = []): array
     {
         $s ??= self::settings();
+        self::$lateWho = !$first && ($pick['status'] ?? '') !== 'new';
         $len = self::itemMinutes($it, $first, $pick);
         if (!$s['enabled'] || !self::accepts($it, $first) || $len === null) {
             return [];
@@ -2778,7 +2817,7 @@ final class TattooBooking
                     }
                     $laneBusyNow = array_values($laneBusyNow);
                 }
-                foreach (self::gaps(self::laneWin($windows, $lane), $laneBusyNow) as [$gs, $ge, $ws, $we]) {
+                foreach (self::gaps(self::laneWin($windows, $lane, $date), $laneBusyNow) as [$gs, $ge, $ws, $we]) {
                     if ($ge - $gs < $len) {
                         continue;
                     }
@@ -2943,7 +2982,7 @@ final class TattooBooking
                 }
                 $laneNow = array_values($laneNow);
                 $machineBusy = $co2 ? self::machineBusyOf($date, ClinicRules::machineAt(self::CO2, (string) ($it['name'] ?? ''), $lane), $s) : $baseBusy;
-                foreach (self::gaps(self::laneWin($windows, $lane), $laneNow) as [$gs, $ge, $ws, $we]) {
+                foreach (self::gaps(self::laneWin($windows, $lane, $date), $laneNow) as [$gs, $ge, $ws, $we]) {
                     if ($ge - $gs < $treat) {
                         continue;
                     }
@@ -3684,6 +3723,7 @@ final class TattooBooking
     public static function planChain(array $jobs, bool $anyFirst, ?array $s = null): array
     {
         $s ??= self::settings();
+        self::$lateWho = !$anyFirst && !array_filter($jobs, fn($j) => !empty($j['consult']) || (($j['entry']['pick']['status'] ?? '') === 'new'));
         if ($jobs === [] || !$s['enabled']) {
             return [];
         }
@@ -3706,8 +3746,8 @@ final class TattooBooking
             $machineBusy = function (string $m) use (&$mBusy, $date, $s) {
                 return $mBusy[$m] ??= self::machineBusyOf($date, $m, $s);
             };
-            $inWindow = function (int $a, int $b, string $lane = '') use ($windows): bool {
-                foreach (self::laneWin($windows, $lane) as [$ws, $we]) {
+            $inWindow = function (int $a, int $b, string $lane = '') use ($windows, $date): bool {
+                foreach (self::laneWin($windows, $lane, $date) as [$ws, $we]) {
                     if ($a >= $ws && $b <= $we) {
                         return true;
                     }
@@ -3819,7 +3859,7 @@ final class TattooBooking
                                 $edges[$bs - $nx['len']] = true;
                             }
                             // 受付の終わり（医師レーンは延長の終わり）にぴったり終わる時刻も、くっつく時刻
-                            foreach (self::laneWin($windows, $nl) as [$ws0, $we0]) {
+                            foreach (self::laneWin($windows, $nl, $date) as [$ws0, $we0]) {
                                 $edges[$we0 - $nx['len']] = true;
                             }
                         }
@@ -3860,7 +3900,7 @@ final class TattooBooking
                 $pre += $st0['len'];
             }
             foreach ($first['lanes'] as $lane) {
-                foreach (self::gaps(self::laneWin($windows, $lane), $laneBusy($lane)) as [$gs, $ge, $ws, $we]) {
+                foreach (self::gaps(self::laneWin($windows, $lane, $date), $laneBusy($lane)) as [$gs, $ge, $ws, $we]) {
                     $starts[] = $gs;
                     if (($ge < $we || $gs > $ws) && $ge - $first['len'] >= $gs) {
                         $starts[] = $ge - $first['len'];
@@ -3876,7 +3916,7 @@ final class TattooBooking
             $preFirst = in_array($first['role'], self::PRE_ROLES, true);
             if ($preFirst) {
                 foreach ($first['lanes'] as $lane) {
-                    foreach (self::gaps(self::laneWin($windows, $lane), $laneBusy($lane)) as [$gs, $ge]) {
+                    foreach (self::gaps(self::laneWin($windows, $lane, $date), $laneBusy($lane)) as [$gs, $ge]) {
                         for ($t = self::snapArrive($gs, true); $t + $first['len'] <= $ge; $t = self::snapArrive($t + 1, true)) {
                             $starts[] = $t;
                         }

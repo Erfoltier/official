@@ -95,7 +95,7 @@ describe("水曜・祝日の予約ページ", () => {
     const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
     const day = nextWed();
     // 空いた日：受付の始まりと毎時ちょうど（10:20・10:40 などの虫食いは出さない）
-    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"]); // 医師レーン（メイン）は 18:50 まで使ってよいので 18:00〜18:20 も（院長 12/10）
+    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]); // 18:30 を越える枠は、医師レーンの 15:00〜18:30 が埋まるまで出さない（院長 12/10）
     // 14時まで埋まっていて次が16時（2時間の空き）に初診20分：14:00（前にくっつく）・15:00（キリのよい時刻）・15:40（後ろにくっつく）だけ
     const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120000" });
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 840) });
@@ -115,8 +115,29 @@ describe("水曜・祝日の予約ページ", () => {
     const day = nextWed(3);
     const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120002" });
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 1060) });
-    // 医師レーン（メイン）は最終の開始 18:30・枠は 18:50 までに終わればよい（院長 12/10）→ 18:30〜18:50
-    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["17:40", "18:00", "18:30"]); // 18:00 は前後に20分残る（20分以上ならよい。院長 12/10）
+    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["17:40", "18:10"]);
+  });
+
+  it("医師レーンの 18:30 開始（18:50 まで）は、15:00〜18:30 が埋まった日の再診（時間どおり終わるもの）だけ。設定のスイッチで空いていても出せる（院長 12/10）", async () => {
+    const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
+    const day = nextWed(4);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120003" });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 900), endAt: toIso(day, 1080) });
+    const repeat = "item=botox01&visit=repeat&status=continue";
+    // 15:00〜18:00 が埋まっても、18:00〜18:30 が空いているうちは 18:30 は出さない
+    expect((await api(repeat)).slots[day] ?? []).not.toContain("18:30");
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 1080), endAt: toIso(day, 1110) });
+    // 15:00〜18:30 が全部埋まった：再診は 18:30 も出す。初診・この治療は初めては出さない
+    expect((await api(repeat)).slots[day] ?? []).toContain("18:30");
+    expect((await api("item=botox01&visit=first")).slots[day] ?? []).not.toContain("18:30");
+    expect((await api("item=botox01&visit=repeat&status=new")).slots[day] ?? []).not.toContain("18:30");
+    // スイッチ（空いていても出す）：別の空いた日でも再診は 18:30 を出す。初診は出さない
+    await c.patch("/clinic", { weekdayDoctorLateAlways: true });
+    const day2 = nextWed(5);
+    // 空いた日は毎時ちょうどの 18:00（18:20 に終わり、18:50 まで30分残る）が出る。初診は 18:30 を越えて使えないので出ない
+    expect((await api(repeat)).slots[day2]).toContain("18:00");
+    expect((await api("item=botox01&visit=first")).slots[day2]).not.toContain("18:00");
+    expect((await api(repeat)).slots[day] ?? []).toContain("18:30");
   });
 
   it("20分の空きに15分の予約は取れる。空きが :35 からなら来院は 00・10・15… 分にそろえて :40（院長 12/10）", async () => {

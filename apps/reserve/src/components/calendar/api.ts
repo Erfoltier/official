@@ -733,6 +733,7 @@ export function saveClinic(
       | "sundayIntakeLink"
       | "weekdayTattooOn"
       | "weekdayArtmakeOn"
+      | "weekdayDoctorLateAlways"
       | "weekdayHours"
     >
   >,

@@ -760,6 +760,8 @@ export interface ClinicSettings {
   weekdayArtmakeOn?: boolean;
   weekdayHours?: string;
   weekdayLive?: boolean;
+  /** 水曜・祝日の医師レーンで 18:30 を越える枠を、空いていても出す（オフなら 15:00〜18:30 が埋まったときだけ） */
+  weekdayDoctorLateAlways?: boolean;
   /** タトゥーの照射に使う機器の名前。同じ名前の日曜メニューと同じ時刻に入れない */
   tattooMachine?: string;
   /** 日曜の予約ページで、タトゥー以外に患者が選べるメニュー（院が日曜の受付を許可したもの） */

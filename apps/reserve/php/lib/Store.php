@@ -407,7 +407,8 @@ final class Store
         // 日曜メニューのうち、タトゥー除去・アートメイク除去をそれぞれ受け付けるか
         // 予約申請フォームの希望日時に、日曜の予約ページへの案内を出すか（院長 11/26：日曜をやるときだけオン）
         // 水曜・祝日の予約ページ（院長 12/9）：タトゥー・アートメイク除去を受けるか、公開しているか
-        foreach (['weekdayTattooOn', 'weekdayArtmakeOn', 'weekdayLive'] as $k) {
+        // 水曜・祝日の医師レーン：18:30 を越える枠を空いていても出すか（院長 12/10：普段は 15:00〜18:30 が埋まったときだけ）
+        foreach (['weekdayTattooOn', 'weekdayArtmakeOn', 'weekdayLive', 'weekdayDoctorLateAlways'] as $k) {
             if (array_key_exists($k, $input)) {
                 $next[$k] = (bool) $input[$k];
             }

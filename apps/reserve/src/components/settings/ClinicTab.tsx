@@ -568,6 +568,7 @@ export function TattooCard({
   const [wTattoo, setWTattoo] = useState(!!clinic.weekdayTattooOn);
   const [wArtmake, setWArtmake] = useState(!!clinic.weekdayArtmakeOn);
   const [wHours, setWHours] = useState(clinic.weekdayHours ?? "10:00-18:30");
+  const [wLate, setWLate] = useState(!!clinic.weekdayDoctorLateAlways);
   const badHours = wHours.split(/\n+/).map((l) => l.trim()).filter(Boolean).find((l) => !/^\d{1,2}:\d{2}\s*[-〜～~]\s*\d{1,2}:\d{2}$/.test(l));
   const [order, setOrder] = useState<string[]>(clinic.sundayOrder ?? []);
   const [removalCategory, setRemovalCategory] = useState(clinic.removalCategory ?? "");
@@ -605,6 +606,7 @@ export function TattooCard({
         weekdayTattooOn: wTattoo,
         weekdayArtmakeOn: wArtmake,
         weekdayHours: wHours.trim(),
+        weekdayDoctorLateAlways: wLate,
       });
       await onChanged();
       notify("日曜の Web 予約の設定を保存しました");
@@ -665,6 +667,11 @@ export function TattooCard({
           <span>水曜・祝日の受付時間（1行に1つ。例：10:00-18:30。昼休みがあれば2行）</span>
           <textarea className={styles.input} value={wHours} rows={2} onChange={(ev) => setWHours(ev.target.value)} disabled={!canEdit} />
         </label>
+        <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <input type="checkbox" checked={wLate} onChange={(ev) => setWLate(ev.target.checked)} disabled={!canEdit} />
+          <span>医師レーンの18:30を越える枠（18:50まで）を、空いていても出す</span>
+        </label>
+        <span className={styles.hint}>オフ（ふだん）：医師レーンの15:00〜18:30が全部埋まった日だけ出します。保存すると変わります。</span>
         {info?.preview && (
           <span className={styles.sundayMove}>
             <button type="button" onClick={() => window.open(`${(info.preview ?? "").replace("/tattoo/", "/weekday/")}&all=1`, "wd-preview", "width=430,height=880")}>

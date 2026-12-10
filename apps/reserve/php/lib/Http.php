@@ -582,6 +582,7 @@ final class Schema
             'weekdayTattooOn?' => fn($x) => V::bool($x),
             'weekdayArtmakeOn?' => fn($x) => V::bool($x),
             'weekdayLive?' => fn($x) => V::bool($x),
+            'weekdayDoctorLateAlways?' => fn($x) => V::bool($x),
             'weekdayHours?' => fn($x) => V::str($x, 100),
             // 中身の確かめ（レーン・メニューがあるか、分の範囲）は TattooBooking::normalizeItems
             'sundayMenus?' => function ($x) {
