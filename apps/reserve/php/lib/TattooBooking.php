@@ -3700,7 +3700,7 @@ final class TattooBooking
                     }
                     foreach ([...$lastW, ...$waitsHere] as $i => $wait) {
                         $r = $lastStep ? $place($j + 1, 0, $end + $wait, $segs) : $place($j, $k + 1, $end + $wait, $segs);
-                        if ($r !== null && ($i >= count($lastW) || max(array_column($r, 3)) === $close)) {
+                        if ($r !== null && ($i >= count($lastW) || max(array_column($r, 3)) >= $close)) {
                             return $r;
                         }
                     }
