@@ -495,6 +495,17 @@ addButton.addEventListener('click', () => {
 });
 
 let idToken = '';
+/**
+ * 本人の LINE から院へメッセージを送る（キャンセル・ご相談の申請のとき。チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）。
+ * LINE アプリの中で開いたときだけ。LIFF の「メッセージ送信」の許可（chat_message.write）がなければ黙って何もしない
+ */
+async function tellClinic(text) {
+  if (!text || !window.liff || form.dataset.preview) return;
+  try {
+    if (!window.liff.isInClient()) return;
+    await window.liff.sendMessages([{ type: 'text', text: String(text).slice(0, 4900) }]);
+  } catch (_) { /* 送れなくても予約の処理は済んでいる */ }
+}
 const gate = document.querySelector('#line-gate');
 const showGate = (mode) => {
   if (!gate) return;
@@ -618,6 +629,7 @@ function card(it) {
         e.target.disabled = true;
         const r = await post({ action: 'cancel', bookingId: it.id, reason: reason.value.trim() });
         if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE でご連絡ください。', true); }
+        await tellClinic(r.chatText);
         msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
         setTimeout(loadMine, 2500);
       } });
@@ -789,6 +801,7 @@ form.addEventListener('submit', async (event) => {
       if (changing) document.querySelector('#done-title').textContent = 'ご予約を変更しました';
       // その他（水曜・祝日）：予約ではなくご相談の申請として受け付けた（院長 12/8）
       if (data.request) {
+        tellClinic(data.chatText);
         document.querySelector('#done-title').textContent = 'ご相談の申請を受け付けました';
         document.querySelector('#done-when').textContent = `ご希望の日時：${ja(body.date)} ${body.time}。まだご予約は確定していません。内容を確認のうえ、当院からご連絡いたします。`;
         document.querySelector('#done-mail').textContent = '';

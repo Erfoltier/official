@@ -3827,7 +3827,9 @@ final class TattooBooking
         if (!$lined && $f['email'] !== '' && !self::$demo) {
             [$sent] = Reminder::mailReady() ? Reminder::sendText($f['email'], '【' . Store::publicInfo()['publicName'] . '】ご相談の申請を受け付けました', $msg) : [false];
         }
-        return ['ok' => true, 'request' => true, 'requestId' => $rid, 'date' => $f['date'], 'time' => $f['time'], 'lined' => (bool) $lined, 'mailed' => (bool) $sent];
+        // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
+        $chat = implode("\n", ['【ご相談の申請（予約ページから）】', '希望日時：' . format_date_ja($f['date']) . ' ' . $f['time'], 'ご希望の内容：' . mb_substr($f['wish'], 0, 300), '※当院からの連絡待ちです']);
+        return ['ok' => true, 'request' => true, 'requestId' => $rid, 'date' => $f['date'], 'time' => $f['time'], 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'chatText' => $chat];
     }
 
     /** 予約メモの見出しに付ける印 */
@@ -4247,7 +4249,9 @@ final class TattooBooking
             '',
             $p['publicName'],
         ], fn($l) => $l !== null)));
-        return ['ok' => true] + $r;
+        // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
+        $chat = implode("\n", array_filter(['【キャンセルしました（予約ページから）】', '日時：' . $r['when'], $r['label'] !== '' ? '内容：' . $r['label'] : null, '理由：' . $r['reason'], $r['fee'] !== '' ? "キャンセル料：{$r['fee']}" : null], fn($l) => $l !== null));
+        return ['ok' => true, 'chatText' => $chat] + $r;
     }
 }
 

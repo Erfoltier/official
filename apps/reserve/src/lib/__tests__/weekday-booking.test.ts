@@ -151,6 +151,9 @@ describe("水曜・祝日の予約ページ", () => {
     const r = await post(person(day, "10:00", { item: "sagging", wish: "たるみが気になる" }, "09080808081"));
     expect(r.status).toBe(201);
     expect(r.data.request).toBe(true);
+    // 本人の LINE から院へ送る文（院長 12/10）
+    expect(r.data.chatText).toContain("【ご相談の申請（予約ページから）】");
+    expect(r.data.chatText).toContain("ご希望の内容：たるみが気になる");
     expect((await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled").length).toBe(0);
     const rec = await h.srv.php(`return Db::i()->get('intake', '${r.data.requestId}');`);
     expect(rec.intake.initialTreatment).toBe("その他：たるみが気になる");

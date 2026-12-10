@@ -242,6 +242,9 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(out.noReason).toBe("invalid");
     expect(out.memo).toContain("キャンセルの理由：体調不良のため");
     expect(out.cancelMsg).toContain("キャンセルの理由：体調不良のため");
+    // 本人の LINE から院へ送る文（チャットの一覧に未読で出る。院長 12/10）
+    expect(out.cancel.chatText).toContain("【キャンセルしました（予約ページから）】");
+    expect(out.cancel.chatText).toContain("理由：体調不良のため");
     // 料金：前々日14:00まで無料、前日まで20％、当日50％、当日に取った予約は2時間以内なら無料
     const fee = await h.srv.php(`
       $ms = fn($iso) => (int) (new DateTimeImmutable($iso))->format('U') * 1000;
