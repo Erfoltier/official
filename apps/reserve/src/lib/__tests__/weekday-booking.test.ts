@@ -91,24 +91,23 @@ describe("水曜・祝日の予約ページ", () => {
     expect(Object.keys((await tt("item=botox01&visit=first&sunday=1")).slots)).toEqual([sun]);
   });
 
-  it("時間の候補：前づめでなく、受付の始まりから20分ごと。前後の空きが0分か30分以上の時刻だけ（院長 12/8）", async () => {
-    const c = await setup({ weekdayLive: true });
+  it("時間の候補：空きの端にくっつく時刻と、毎時ちょうどの時刻だけ。前後の空きが0分か30分以上（院長 12/8・12/10：虫食いにしない）", async () => {
+    const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
     const day = nextWed();
-    // 空いた日（10:00〜12:00）：10:20・11:20 は前か後ろに20分の半端な空きが残るので出さない
-    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["10:00", "10:40", "11:00", "11:40"]);
-    // 10:00〜10:20 に予約 → 10:20（くっつく）・10:50 以降は空きが残っても30分以上。10:40 は前に20分残るので出さない
+    // 空いた日：受付の始まりと毎時ちょうど（10:20・10:40 などの虫食いは出さない）
+    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]); // 18:00 は終わり（18:30）までに10分残るので出さない
+    // 14時まで埋まっていて次が16時（2時間の空き）に初診20分：14:00（前にくっつく）・15:00（キリのよい時刻）・15:40（後ろにくっつく）だけ
     const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120000" });
-    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 620) });
-    const s = (await api("item=botox01&visit=first")).slots[day];
-    expect(s).toContain("10:20");
-    expect(s).not.toContain("10:40");
-    expect(s).toContain("11:00");
-    expect(s).toContain("11:40");
-    // 短い空き（11:40〜12:00 の20分に15分）は始まりの時刻だけ。5分違いの時刻を並べない（院長 12/9）
-    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 620), endAt: toIso(day, 700) });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 840) });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 960), endAt: toIso(day, 1110) });
+    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["14:00", "15:00", "15:40"]);
+    // 14:00〜14:20 が埋まると、次は 14:20（くっつく）・15:00・15:40。14:40 などは出さない
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 840), endAt: toIso(day, 860) });
+    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["14:20", "15:00", "15:40"]);
+    // 短い空き（15:40〜16:00 の20分に15分）は始まりの時刻だけ。5分違いの時刻を並べない（院長 12/9）
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 860), endAt: toIso(day, 940) });
     const z = (await api("item=botox01&visit=repeat&status=continue")).slots[day] ?? [];
-    expect(z).toContain("11:40");
-    expect(z).not.toContain("11:45");
+    expect(z).toEqual(["15:40"]);
   });
 
   it("20分の空きに15分の予約は取れる。空きが :35 からなら来院は 00・10・15… 分にそろえて :40（院長 12/10）", async () => {

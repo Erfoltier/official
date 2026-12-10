@@ -2237,19 +2237,22 @@ final class TattooBooking
      * $segsOf：候補 → その予約で埋まる [レーン, 開始分, 終了分] の一覧
      * @param list<array> $cands
      */
-    /** 水曜・祝日の時間の候補の間隔（分）。20分のメニューが多いため（院長 12/8） */
-    public const WEEKDAY_STEP = 20;
+    /**
+     * 水曜・祝日の、空きの途中に出す時刻：毎時ちょうど（00分）だけ（院長 12/10：2時間の空きに20分なら、前後にくっつく14:00・15:40か、キリのよい15:00。
+     * 14:20・15:15 のような虫食いは出さない。あとで30分の予約が入らなくなるのを防ぐ）。もとは20分ごと（12/8）
+     */
+    public const WEEKDAY_STEP = 60;
     /** 水曜・祝日で、予約の前後に残してよい空き（0分か、この分以上。院長 12/8） */
     public const WEEKDAY_MIN_LEFT = 30;
 
-    /** 水曜・祝日だけ：空き [gs, ge) に $len 分が入る、受付の始まり $ws から20分ごとの時刻 */
+    /** 水曜・祝日だけ：空き [gs, ge) に $len 分が入る、毎時ちょうどの時刻（院長 12/10） */
     private static function gridStarts(int $gs, int $ge, int $ws, int $len): array
     {
         if (!self::$weekday) {
             return [];
         }
         $out = [];
-        for ($t = $ws + (int) (ceil(max(0, $gs - $ws) / self::WEEKDAY_STEP) * self::WEEKDAY_STEP); $t + $len <= $ge; $t += self::WEEKDAY_STEP) {
+        for ($t = (int) (ceil($gs / self::WEEKDAY_STEP) * self::WEEKDAY_STEP); $t + $len <= $ge; $t += self::WEEKDAY_STEP) {
             $out[] = $t;
         }
         return $out;
