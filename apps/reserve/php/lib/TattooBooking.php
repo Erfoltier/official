@@ -2356,9 +2356,17 @@ final class TattooBooking
     private static function thin(string $date, array $windows, array $list, callable $segsOf): array
     {
         $busy = [];
-        $score = function ($c) use (&$busy, $date, $windows, $segsOf): int {
+        $close = $windows !== [] ? max(array_column($windows, 1)) : -1;
+        $score = function ($c) use (&$busy, $date, $windows, $segsOf, $close): int {
             $n = 0;
-            foreach ($segsOf($c) as [$l, $a, $b]) {
+            $segs = $segsOf($c);
+            // 一日の最後：受付の終わりの1時間前に麻酔・撮影から始まる来院を残す（院長 12/10：最後は17:30に麻酔）
+            foreach ($segs as $g) {
+                if ($g[1] === $close - 60 && in_array($g[3] ?? '', self::PRE_ROLES, true)) {
+                    $n += 10;
+                }
+            }
+            foreach ($segs as [$l, $a, $b]) {
                 $busy[$l] ??= self::laneBusy($date, $l);
                 foreach (self::gaps(self::laneWin($windows, $l), $busy[$l]) as [$gs, $ge]) {
                     if ($a >= $gs && $b <= $ge) {
