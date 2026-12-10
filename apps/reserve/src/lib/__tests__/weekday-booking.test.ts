@@ -111,6 +111,15 @@ describe("水曜・祝日の予約ページ", () => {
     expect(z).not.toContain("11:45");
   });
 
+  it("20分の空きに15分の予約は取れる。空きが :35 からなら来院は 00・10・15… 分にそろえて :40（院長 12/10）", async () => {
+    const c = await setup({ weekdayLive: true });
+    const day = nextWed(2);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120001" });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 635) });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 655), endAt: toIso(day, 720) });
+    expect((await api("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:40"]);
+  });
+
   it("日曜メニュー限定日は水曜・祝日のページに出さない。日曜のスイッチとは別（院長 12/9）", async () => {
     await setup({ weekdayLive: true, sundayMenus: [{ ...botox, enabled: true, weekdayEnabled: false }] });
     expect(Object.keys((await api("item=botox01&visit=first")).slots ?? {})).toEqual([]);

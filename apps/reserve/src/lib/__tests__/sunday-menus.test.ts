@@ -309,8 +309,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await open(day, { tattooMachine: "ピコ", sundayMenus: [botox, { ...peel, machine: "ピコ" }] });
     const tattoo = { kind: "tattoo", agree: true, visit: "repeat", rects: [[2, 2.5]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044445555", email: "t@example.jp", date: day, time: "10:00" };
     expect((await book(tattoo)).status).toBe(201); // メイン 10:00〜10:05
-    // ピールは 1番・3番とも 10:00 は機器が使用中。機器が空いたすぐ後（10:05）からなら入る（院長 11/21）
-    expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({ [day]: ["10:05"] });
+    // ピールは 1番・3番とも 10:00 は機器が使用中。機器が空いた後（10:05。来院は 00・10・15… 分なので 10:10）からなら入る（院長 11/21・12/10）
+    expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({ [day]: ["10:10"] });
     // 機器の名前がなければ入れる
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooMachine: "" });
@@ -1028,7 +1028,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(rs.find((r: any) => r.laneId === "lane-4")).toMatchObject({ menuIds: ["menu-s0000B6B52"] });
     expect(rs.find((r: any) => r.laneId === MAIN).memo).toContain("モニター");
     // 継続の方は撮影なし（メインの空き 10:00〜10:15 は20分未満。5分違いの時刻は並べず早いほう。院長 12/9）
-    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:25"]);
+    expect((await slots("item=botox01&visit=repeat&status=continue")).slots[day]).toEqual(["10:00", "10:30"]); // 来院は 00・10・15… 分（院長 12/10）
     // 4番が予約不可（埋まっている）なら1番で
     const p = await c.post("/patients", { name: "院内 太郎", kana: "インナイ タロウ", birthDate: "1980-01-01" });
     await c.post("/reservations", { patientId: p.id, laneId: "lane-4", menuIds: [CONSULT], startAt: toIso(day, 615), endAt: toIso(day, 720) });
@@ -1039,7 +1039,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     // タトゥー除去はネオボ（顔だけ）を使わないので、モニターでも撮影の枠は取らない（院長 11/20）
     const t = await slots(`area=5&visit=repeat&status=monitor`);
     expect(t.duration).toBe("約5分（照射）");
-    expect(t.slots[day]).toEqual(["10:00", "10:35"]); // 10分違いは並べない（院長 12/9）
+    expect(t.slots[day]).toEqual(["10:00", "10:40"]); // 10分違いは並べない（院長 12/9）。来院は 00・10・15… 分（12/10）
     expect((await book({ ...person(day, "10:00", { item: "", kind: "tattoo", visit: "", clinicVisit: "returning", status: "monitor", rects: [[1, 5]] }, "09040000003") })).status).toBe(201);
     expect(await lanesOn(c, day, "lane-4")).toEqual([[toIso(day, 600), toIso(day, 615)], [toIso(day, 615), toIso(day, 720)]]);
     expect((await c.get(`/day?date=${day}`)).reservations.find((r: any) => r.memo.startsWith("タトゥー除去")).memo).toContain("モニター");
@@ -1095,9 +1095,9 @@ describe("体・唇の黒ずみ美白トーニング（院長 11/21）", () => {
     expect((await book({ kind: "tattoo", agree: true, visit: "repeat", rects: [[2, 2.5]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09061610000", email: "t@example.jp", date: day, time: "10:00" })).status).toBe(201);
     const r = await slots("item=darktoning&visit=repeat&status=continue&group=0&parts=1");
     expect(r.slots[day]).not.toContain("10:00");
-    expect(r.slots[day][0]).toBe("10:05");
+    expect(r.slots[day][0]).toBe("10:10"); // 来院は 00・10・15… 分（院長 12/10）
     // 初診の予約メモには説明10分
-    expect((await book(person(day, "10:05", { item: "darktoning", visit: "first", group: "0", parts: [1] }, "09061610001"))).status).toBe(201);
+    expect((await book(person(day, "10:10", { item: "darktoning", visit: "first", group: "0", parts: [1] }, "09061610001"))).status).toBe(201);
     const memo = (await c.get(`/day?date=${day}`)).reservations.find((x: any) => x.memo.startsWith("体・唇の黒ずみ")).memo;
     expect(memo).toContain("初診の説明：10分");
   });

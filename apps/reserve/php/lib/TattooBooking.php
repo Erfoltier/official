@@ -1958,7 +1958,8 @@ final class TattooBooking
     }
 
     /**
-     * 麻酔クリーム・撮影から始まる来院の時刻は、毎時 00・10・15・20・30・40・45・50 分だけ（院長 12/10：35分来院などは中途半端。どうせ待つので待ち時間で合わせる）
+     * 来院の時刻は、毎時 00・10・15・20・30・40・45・50 分だけ（院長 12/10：35分来院などは中途半端。麻酔クリームは待ち時間で合わせる。
+     * 施術だけの来院も、05分と出すくらいなら10分でよい）
      */
     public const ARRIVE_MINUTES = [0, 10, 15, 20, 30, 40, 45, 50];
     /** 施術の前の枠（麻酔クリーム・撮影）。前後の空きの決まり（0分か30分以上）は当てない（院長 12/10：4番の10分の枠で施術が取れなくなっていた） */
@@ -1976,6 +1977,32 @@ final class TattooBooking
             $m += $up ? 1 : -1;
         }
         return $m;
+    }
+
+    /** 来院してよい分にそろえた候補も足す（前後どちらにも） */
+    private static function withSnapped(array $starts): array
+    {
+        $out = [];
+        foreach ($starts as $x) {
+            $out[] = $x;
+            $out[] = self::snapArrive($x, true);
+            $out[] = self::snapArrive($x, false);
+        }
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * 空きの前・後ろに残る分。来院してよい分（$a が 00・10・15…）の枠は、空きの端を来院してよい分にそろえて測る
+     * （空きが17:35からなら、17:40の枠の前の5分は、そろえたために残る分なので数えない。院長 12/10）
+     */
+    private static function leftGap(int $a, int $gs): int
+    {
+        return self::okArrive($a) ? $a - self::snapArrive($gs, true) : $a - $gs;
+    }
+
+    private static function rightGap(int $a, int $b, int $ge): int
+    {
+        return self::okArrive($a) ? max(0, self::snapArrive($ge - ($b - $a), false) - $a) : $ge - $b;
     }
 
     /** 1番・3番で麻酔をする候補は、60分以内に4番でできる候補があれば出さない（院長 12/10：よほど混雑しないかぎり4番） */
@@ -2248,8 +2275,8 @@ final class TattooBooking
                     if ($a < $gs || $b > $ge) {
                         continue;
                     }
-                    $left = $a - $gs;
-                    $right = $ge - $b;
+                    $left = self::leftGap($a, $gs);
+                    $right = self::rightGap($a, $b, $ge);
                     $fine = fn(int $x) => $x === 0 || $x >= self::WEEKDAY_MIN_LEFT;
                     $short = $ge - $gs < ($b - $a) + self::WEEKDAY_MIN_LEFT;
                     // もともと1つしか入らない短い空きは、空きの始まりにくっつく時刻だけ（17:40 と 17:45 のように5分違いを並べない。院長 12/9）
@@ -2282,7 +2309,7 @@ final class TattooBooking
                 $busy[$l] ??= self::laneBusy($date, $l);
                 foreach (self::gaps($windows, $busy[$l]) as [$gs, $ge]) {
                     if ($a >= $gs && $b <= $ge) {
-                        $n += (int) ($a === $gs) + (int) ($b === $ge);
+                        $n += (int) (self::leftGap($a, $gs) === 0) + (int) (self::rightGap($a, $b, $ge) === 0);
                     }
                 }
             }
@@ -2306,6 +2333,8 @@ final class TattooBooking
 
     private static function tidy(string $date, array $windows, array $cands, callable $segsOf, array $forced = []): array
     {
+        // 来院は 00・10・15・20・30・40・45・50 分だけ（院長 12/10）
+        $cands = array_values(array_filter($cands, fn($c) => self::okArrive((int) substr($c[0], 0, 2) * 60 + (int) substr($c[0], 3, 2))));
         if (self::$weekday) {
             return self::tidyWeekday($date, $windows, $cands, $segsOf, $forced);
         }
@@ -2339,7 +2368,7 @@ final class TattooBooking
                     foreach ($gaps as [$gs, $ge]) {
                         // 20分未満の空き（もともと1つしか入らない）は自由に埋めてよい。虫食いにしないのは2つ以上入る空きだけ（院長 11/20）
                         if ($a >= $gs && $b <= $ge && $ge - $gs >= 2 * self::MIN_GAP) {
-                            foreach ([$a - $gs, $ge - $b] as $left) {
+                            foreach ([self::leftGap($a, $gs), self::rightGap($a, $b, $ge)] as $left) {
                                 if ($left > 0 && $left < self::MIN_GAP) {
                                     $waste += $left;
                                 }
@@ -2435,7 +2464,7 @@ final class TattooBooking
             $forced = [];
             foreach (self::gaps($windows, $busy) as [$gs, $ge, $ws, $we]) {
                 foreach ($ge < $we ? ['front', 'back'] : ['front'] as $side) {
-                    $c = self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy, $windows);
+                    $c = self::snapFit(self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy, $windows), $side === 'front', $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
                     // 同じ機器をほかのレーンで使っている時間には照射を入れない
                     if ($c === null || self::overlaps($machineBusy, $c[1], $c[1] + $treat)) {
                         continue;
@@ -2448,7 +2477,7 @@ final class TattooBooking
                 }
                 // 機器（ピコ）が空いたすぐ後から照射。初診の説明はレーザーを使わないので、機器を使っている時間に重ねてよい（院長 11/28）
                 foreach ($machineBusy as [, $be]) {
-                    $c = self::fitAt($be, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
+                    $c = self::snapFit(self::fitAt($be, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy), true, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
                     if ($c === null || self::overlaps($machineBusy, $c[1], $c[1] + $treat) || ($date === $now['date'] && $c[0] <= $now['minutes'])) {
                         continue;
                     }
@@ -2463,6 +2492,24 @@ final class TattooBooking
         }
         ksort($out);
         return $out;
+    }
+
+    /** 来院の分を 00・10・15… にそろえる（前の側は後ろへ、後ろの側は前へずらす）。入らなければ null（院長 12/10） */
+    private static function snapFit(?array $c, bool $up, int $gs, int $ge, int $ws, int $treat, bool $first, ?array $nurseBusy): ?array
+    {
+        if ($c === null || self::okArrive($c[0])) {
+            return $c;
+        }
+        $d = self::snapArrive($c[0], $up) - $c[0];
+        [$a, $t, $nurse] = [$c[0] + $d, $c[1] + $d, $c[2]];
+        $laneStart = $nurse ? $t : $t - ($first ? self::EXPLAIN_MINUTES : 0);
+        if ($laneStart < $gs || $t + $treat > $ge || $a < $ws) {
+            return null;
+        }
+        if ($nurse && ($nurseBusy === null || self::overlaps($nurseBusy, $t - self::EXPLAIN_MINUTES, $t))) {
+            return null;
+        }
+        return [$a, $t, $nurse];
     }
 
     /**
@@ -2622,7 +2669,7 @@ final class TattooBooking
                             $starts[] = $be;
                         }
                     }
-                    foreach (array_unique($starts) as $start) {
+                    foreach (self::withSnapped($starts) as $start) {
                         if ($start + $len > $ge || self::overlaps($machineBusy, $start, $start + $len)) {
                             continue;
                         }
@@ -2753,7 +2800,7 @@ final class TattooBooking
                             }
                         }
                     }
-                    foreach (array_unique($starts) as $start) {
+                    foreach (self::withSnapped($starts) as $start) {
                         $end = $start + $treat;
                         if ($end > $ge) {
                             continue;
@@ -3598,7 +3645,7 @@ final class TattooBooking
             $anesFirst = $preFirst ? array_values(array_intersect($first['lanes'], $jobs[0]['entry']['item']['anesLaneIds'] ?? [])) : [];
             $found = [];
             $fbOf = [];
-            foreach (array_unique($starts) as $t) {
+            foreach (self::withSnapped($starts) as $t) {
                 if ($date === $now['date'] && $t <= $now['minutes']) {
                     continue;
                 }

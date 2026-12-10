@@ -79,17 +79,17 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect((await slots(5, "repeat")).duration).toBe("約5分（照射）");
     expect((await book(person(day, "11:55"))).data.error).toBe("slot_taken");
     expect((await book(person(day, "10:00"))).status).toBe(201);
-    // 前の予約のすぐ後ろから（〜50cm²・15分）
-    expect((await slots(40, "repeat")).slots).toEqual({ [day]: ["10:05"] });
-    expect((await book(person(day, "10:05", { rects: [[5, 8]] }, "09022223333"))).status).toBe(201);
-    // スタッフが 11:30〜12:00 に入れた予約があると、その前の空きは最初（10:20）と最後（初診20分なら 11:10）の両方
+    // 前の予約のすぐ後ろから（〜50cm²・15分）。来院は 00・10・15… 分なので 10:05 でなく 10:10（院長 12/10）
+    expect((await slots(40, "repeat")).slots).toEqual({ [day]: ["10:10"] });
+    expect((await book(person(day, "10:10", { rects: [[5, 8]] }, "09022223333"))).status).toBe(201);
+    // スタッフが 11:30〜12:00 に入れた予約があると、その前の空きは最初（10:25。来院は 00・10・15… 分なので 10:30）と最後（初診20分なら 11:10）の両方
     const p = await c.post("/patients", { name: "院内 太郎", kana: "インナイ タロウ", birthDate: "1980-01-01" });
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [MENU], startAt: toIso(day, 690), endAt: toIso(day, 720) });
-    expect((await slots(20, "first")).slots).toEqual({ [day]: ["10:20", "11:10"] });
+    expect((await slots(20, "first")).slots).toEqual({ [day]: ["10:30", "11:10"] });
     expect((await book(person(day, "11:10", { visit: "first", rects: [[4, 5]] }, "09033334444"))).status).toBe(201);
     expect(await mainOn(c, day)).toEqual([
       [toIso(day, 600), toIso(day, 605)],
-      [toIso(day, 605), toIso(day, 620)],
+      [toIso(day, 610), toIso(day, 625)],
       [toIso(day, 670), toIso(day, 690)],
       [toIso(day, 690), toIso(day, 720)],
     ]);
