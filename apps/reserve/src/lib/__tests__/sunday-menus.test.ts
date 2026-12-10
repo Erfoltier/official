@@ -612,6 +612,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const s = (await slots(q)).slots[day];
     expect(s).toContain("10:10");
     expect(s).not.toContain("10:00");
+    // 麻酔クリームから始まる来院は 00・10・15・20・30・40・45・50 分だけ（院長 12/10）
+    for (const t of s) expect([0, 10, 15, 20, 30, 40, 45, 50]).toContain(Number(t.slice(3)));
     expect((await book(person(day, "10:10", { item: "co2frac", status: "continue", anesthesiaType: "cream", group: 0, parts: [0] }, "09077770009"))).status).toBe(201);
     expect(await lanesOn(c, day, "lane-4")).toEqual([[toIso(day, 600), toIso(day, 610)], [toIso(day, 610), toIso(day, 620)]]);
     expect(await lanesOn(c, day, L1)).toEqual([]);

@@ -1957,6 +1957,27 @@ final class TattooBooking
         return $prefer === [] || $prefer === $four ? [$four] : [$prefer, $four];
     }
 
+    /**
+     * 麻酔クリーム・撮影から始まる来院の時刻は、毎時 00・10・15・20・30・40・45・50 分だけ（院長 12/10：35分来院などは中途半端。どうせ待つので待ち時間で合わせる）
+     */
+    public const ARRIVE_MINUTES = [0, 10, 15, 20, 30, 40, 45, 50];
+    /** 施術の前の枠（麻酔クリーム・撮影）。前後の空きの決まり（0分か30分以上）は当てない（院長 12/10：4番の10分の枠で施術が取れなくなっていた） */
+    public const PRE_ROLES = ['麻酔クリーム', 'ネオボ撮影＋頬麻酔', 'ネオボ撮影（＋麻酔クリーム）', '写真撮影'];
+
+    private static function okArrive(int $m): bool
+    {
+        return in_array($m % 60, self::ARRIVE_MINUTES, true);
+    }
+
+    /** $m 以降（$up）・以前の、来院してよい最も近い分 */
+    private static function snapArrive(int $m, bool $up): int
+    {
+        while (!self::okArrive($m)) {
+            $m += $up ? 1 : -1;
+        }
+        return $m;
+    }
+
     /** 1番・3番で麻酔をする候補は、60分以内に4番でできる候補があれば出さない（院長 12/10：よほど混雑しないかぎり4番） */
     public const PRE_FALLBACK_NEAR = 60;
 
@@ -1987,9 +2008,14 @@ final class TattooBooking
         $out = [];
         foreach ($anes as $l) {
             foreach (self::gaps($windows, self::laneBusy($date, $l)) as [$gs, $ge]) {
-                if ($ge - $gs >= $pre) {
-                    $out[] = $gs + $pre + $wait;
-                    $out[] = $ge + $wait;
+                // 来院してよい分にそろえる（空きの始まり以降・終わりの前）
+                $a = self::snapArrive($gs, true);
+                $z = self::snapArrive($ge - $pre, false);
+                if ($a + $pre <= $ge) {
+                    $out[] = $a + $pre + $wait;
+                }
+                if ($z >= $gs) {
+                    $out[] = $z + $pre + $wait;
                 }
             }
         }
@@ -2212,7 +2238,11 @@ final class TattooBooking
         $best = [];
         foreach ($cands as $c) {
             $ok = true;
-            foreach ($segsOf($c) as [$l, $a, $b]) {
+            foreach ($segsOf($c) as $seg) {
+                [$l, $a, $b] = $seg;
+                if (in_array($seg[3] ?? '', self::PRE_ROLES, true)) {
+                    continue;
+                }
                 $busy[$l] ??= self::laneBusy($date, $l);
                 foreach (self::gaps($windows, $busy[$l]) as [$gs, $ge]) {
                     if ($a < $gs || $b > $ge) {
@@ -2611,6 +2641,9 @@ final class TattooBooking
                             foreach ($creamPre ? self::WAITS : [0] as $wait) {
                                 $c0 = $start - $wait - ($creamPre ? self::CREAM_SLOT : 0);
                                 $arr = $c0 - ($monitor ? $neoboLen : 0);
+                                if (!self::okArrive($arr)) {
+                                    continue;
+                                }
                                 $nl = $monitor ? self::freeLane($date, $windows, $tryLanes, $arr, $c0) : null;
                                 $cl = $creamPre ? self::freeLane($date, $windows, $tryLanes, $c0, $c0 + self::CREAM_SLOT) : null;
                                 if (($monitor && $nl === null) || ($creamPre && $cl === null)) {
@@ -2656,7 +2689,7 @@ final class TattooBooking
                     return $seen[$c[0]] = true;
                 }));
             }
-            $found = self::tidy($date, $windows, $found, fn($c) => isset($c[3]) ? array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]) : [[$c[2], $c[1], $c[1] + $len]], $forced);
+            $found = self::tidy($date, $windows, $found, fn($c) => isset($c[3]) ? array_map(fn($g) => [$g[0], $g[2], $g[3], $g[4] ?? ''], $c[3]) : [[$c[2], $c[1], $c[1] + $len]], $forced);
             if ($found) {
                 $out[$date] = $found;
             }
@@ -2751,6 +2784,9 @@ final class TattooBooking
                                 $fb = $ti > 0;
                                 foreach ($waits as $wait) {
                                     $a0 = $start - $wait - $pre[0];
+                                    if (!self::okArrive($a0)) {
+                                        continue;
+                                    }
                                     $al = self::freeLane($date, $windows, $tryLanes, $a0, $a0 + $pre[0]);
                                     if ($al !== null) {
                                         $segs[] = [$al, $pre[1], $a0, $a0 + $pre[0], $pre[2]];
@@ -2773,7 +2809,7 @@ final class TattooBooking
                 }
             }
             $found = self::dropFallback($found, $fbOf);
-            $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]));
+            $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3], $g[4] ?? ''], $c[3]));
             if ($found) {
                 $out[$date] = $found;
             }
@@ -3547,17 +3583,33 @@ final class TattooBooking
 
                 }
             }
+            // 麻酔クリーム・撮影から始まるときは、来院してよい分だけ（4番の空きの中の 00・10・15・20・30・40・45・50 分。院長 12/10）
+            $preFirst = in_array($first['role'], self::PRE_ROLES, true);
+            if ($preFirst) {
+                foreach ($first['lanes'] as $lane) {
+                    foreach (self::gaps($windows, $laneBusy($lane)) as [$gs, $ge]) {
+                        for ($t = self::snapArrive($gs, true); $t + $first['len'] <= $ge; $t = self::snapArrive($t + 1, true)) {
+                            $starts[] = $t;
+                        }
+                    }
+                }
+                $starts = array_values(array_filter($starts, fn($t) => self::okArrive($t)));
+            }
+            $anesFirst = $preFirst ? array_values(array_intersect($first['lanes'], $jobs[0]['entry']['item']['anesLaneIds'] ?? [])) : [];
             $found = [];
+            $fbOf = [];
             foreach (array_unique($starts) as $t) {
                 if ($date === $now['date'] && $t <= $now['minutes']) {
                     continue;
                 }
                 $segs = $place(0, 0, $t, []);
                 if ($segs !== null) {
+                    $fbOf[count($found)] = $anesFirst !== [] && !in_array($segs[0][0], $anesFirst, true);
                     $found[] = [self::hm($t), $t, max(array_column($segs, 3)), $segs];
                 }
             }
-            $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]), $forced);
+            $found = self::dropFallback($found, $fbOf);
+            $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3], $g[4] ?? ''], $c[3]), $forced);
             if ($found) {
                 $out[$date] = $found;
             }
