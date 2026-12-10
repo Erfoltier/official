@@ -3777,6 +3777,15 @@ final class TattooBooking
                 }
             }
             $found = self::dropFallback($found, $fbOf);
+            // 施術がまったく同じ候補は、来院が遅い（待ちが短い）ほうだけ（院長 12/10：麻酔の来院は待ちの幅で合わせる）
+            $bySig = [];
+            foreach ($found as $c) {
+                $sig = json_encode(array_values(array_map(fn($g) => [$g[0], $g[2], $g[3]], array_filter($c[3], fn($g) => !in_array($g[4] ?? '', self::PRE_ROLES, true)))));
+                if (!isset($bySig[$sig]) || $c[1] > $bySig[$sig][1]) {
+                    $bySig[$sig] = $c;
+                }
+            }
+            $found = array_values($bySig);
             $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3], $g[4] ?? ''], $c[3]), $forced);
             if ($found) {
                 $out[$date] = $found;
