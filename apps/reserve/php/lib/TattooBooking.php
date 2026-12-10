@@ -1947,6 +1947,55 @@ final class TattooBooking
         return array_values(array_intersect(array_unique([...$prefer, ...self::FOUR_LANES]), $lanes));
     }
 
+    /**
+     * 麻酔・撮影のレーンを試す順（院長 12/10）：まず設定の麻酔のレーン（4番）だけで、待ち時間を全部試す。
+     * よほど混んでいて4番が空かないときだけ、1番・3番も入れて試す（4番が出勤していなければ、4番は空いていない扱い）
+     */
+    private static function preLaneTries(array $four, array $anes): array
+    {
+        $prefer = array_values(array_intersect($four, $anes));
+        return $prefer === [] || $prefer === $four ? [$four] : [$prefer, $four];
+    }
+
+    /** 1番・3番で麻酔をする候補は、30分以内に4番でできる候補があれば出さない（院長 12/10：よほど混雑しないかぎり4番） */
+    public const PRE_FALLBACK_NEAR = 30;
+
+    private static function dropFallback(array $found, array $fallback): array
+    {
+        $good = [];
+        foreach ($found as $i => $c) {
+            if (empty($fallback[$i])) {
+                $good[] = $c[1];
+            }
+        }
+        $out = [];
+        foreach ($found as $i => $c) {
+            if (!empty($fallback[$i]) && array_filter($good, fn($g) => abs($g - $c[1]) < self::PRE_FALLBACK_NEAR) !== []) {
+                continue;
+            }
+            $out[] = $c;
+        }
+        return $out;
+    }
+
+    /**
+     * 麻酔・撮影のレーン（4番）の空きにくっつく施術の開始の候補（院長 12/10：4番の空きを見て時刻を決める）。
+     * 4番の空きの始まりに麻酔・撮影を始める時刻と、空きの終わりに麻酔・撮影を終える時刻から、$pre 分と最初の待ち $wait 分を足す
+     */
+    private static function preAlignedStarts(string $date, array $windows, array $anes, int $pre, int $wait): array
+    {
+        $out = [];
+        foreach ($anes as $l) {
+            foreach (self::gaps($windows, self::laneBusy($date, $l)) as [$gs, $ge]) {
+                if ($ge - $gs >= $pre) {
+                    $out[] = $gs + $pre + $wait;
+                    $out[] = $ge + $wait;
+                }
+            }
+        }
+        return $out;
+    }
+
     /** [$a, $b) が受付時間帯のどれかに収まり、$lanes のどれかが空いていれば、そのレーン。なければ null */
     private static function freeLane(string $date, array $windows, array $lanes, int $a, int $b): ?string
     {
@@ -2489,6 +2538,8 @@ final class TattooBooking
             // 置き場所でレーンが決まっている機器（レーザー脱毛は1番、針脱毛はなるべく3番）は、そのレーンの予約のうち
             // 1番・3番どちらでもよいものを相手のレーンへ入れ替えれば入る時刻も（入れ替えない時刻を優先。院長 11/28）
             $swapOk = !$monitor && ClinicRules::isLaneRestricted($mach);
+            $fbOf = [];
+            $fb = false;
             $modes = [];
             // 入れ替えなしで入るレーンを先に、入れ替えはそのあと（空いているレーンがあるのに人の予約を動かさない。点検 12/7）
             $onLanes = self::lanesOn($date, $it[$k . 'LaneIds'], $mach, (string) ($it['name'] ?? ''));
@@ -2528,6 +2579,12 @@ final class TattooBooking
                     $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $len)];
                     if ($monitor || $creamPre) {
                         $starts[] = max($gs, $ws + ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT + self::WAITS[0] : 0));
+                        // 4番の空きにくっつく時刻（院長 12/10）
+                        foreach (self::preAlignedStarts($date, $windows, array_values(array_intersect($four, $it['anesLaneIds'] ?? [])), ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT : 0), $creamPre ? self::WAITS[0] : 0) as $x) {
+                            if ($x >= $gs && $x + $len <= $ge) {
+                                $starts[] = $x;
+                            }
+                        }
                     }
                     // 同じ機器をほかのレーンで使っている間は入れないので、その機器が空いたすぐ後も候補に（院長 11/21：ピコはタトゥー・シミ取り・トーニングで共用）
                     foreach ($machineBusy as [, $be]) {
@@ -2549,11 +2606,13 @@ final class TattooBooking
                         if ($monitor || $creamPre) {
                             // 施術の前の枠（写真撮影 → 麻酔クリーム → 40〜60分待つ）を、4番（だめなら1番・3番）の空きで逆算する
                             $pre = null;
+                            foreach (self::preLaneTries($four, $it['anesLaneIds'] ?? []) as $ti => $tryLanes) {
+                            $fb = $ti > 0;
                             foreach ($creamPre ? self::WAITS : [0] as $wait) {
                                 $c0 = $start - $wait - ($creamPre ? self::CREAM_SLOT : 0);
                                 $arr = $c0 - ($monitor ? $neoboLen : 0);
-                                $nl = $monitor ? self::freeLane($date, $windows, $four, $arr, $c0) : null;
-                                $cl = $creamPre ? self::freeLane($date, $windows, $four, $c0, $c0 + self::CREAM_SLOT) : null;
+                                $nl = $monitor ? self::freeLane($date, $windows, $tryLanes, $arr, $c0) : null;
+                                $cl = $creamPre ? self::freeLane($date, $windows, $tryLanes, $c0, $c0 + self::CREAM_SLOT) : null;
                                 if (($monitor && $nl === null) || ($creamPre && $cl === null)) {
                                     continue;
                                 }
@@ -2561,7 +2620,8 @@ final class TattooBooking
                                     $monitor ? [$nl, $neobo, $arr, $c0, $neoboLen === self::NEOBO_SLOT ? 'ネオボ撮影（＋麻酔クリーム）' : '写真撮影'] : null,
                                     $creamPre ? [$cl, $it['creamMenuId'], $c0, $c0 + self::CREAM_SLOT, '麻酔クリーム'] : null,
                                 ]))];
-                                break;
+                                break 2;
+                            }
                             }
                             if ($pre === null) {
                                 continue;
@@ -2576,6 +2636,7 @@ final class TattooBooking
                         if ($swap && $moves === []) {
                             continue;
                         }
+                        $fbOf[count($found)] = ($monitor || $creamPre) && $fb;
                         $found[] = $swap ? [self::hm($arrive), $start, $lane, $segs, $moves] : ($segs === null ? [self::hm($arrive), $start, $lane] : [self::hm($arrive), $start, $lane, $segs]);
                         // 機器が空いたすぐ後の時刻は、隙間が残っても出す（院長 11/28）
                         if (in_array($start, $freeAt, true)) {
@@ -2584,6 +2645,7 @@ final class TattooBooking
                     }
                 }
             }
+            $found = self::dropFallback($found, $fbOf);
             // 優先するレーンが決まっている機器（針脱毛：なるべく3番）は、同じ来院の時刻なら先のレーン・入れ替えのないほうだけ残す
             if (ClinicRules::isLaneRestricted($mach)) {
                 $seen = [];
@@ -2627,6 +2689,7 @@ final class TattooBooking
         }
         $machine = self::machineMenus((string) ($it['machine'] ?? ''), $s);
         $four = self::fourLanes($it['anesLaneIds'] ?? []);
+        $anesPrefer = array_values(array_intersect($four, $it['anesLaneIds'] ?? []));
         $out = [];
         foreach ($byDate as $date => $windows) {
             $busy = fn(string $lane) => self::laneBusy($date, $lane);
@@ -2637,6 +2700,8 @@ final class TattooBooking
             $found = [];
             $bed2Busy = $co2 ? $machineBusy : [];
             $baseBusy = $machineBusy;
+            $fbOf = [];
+            $fb = false;
             foreach (ClinicRules::lanes($it['repeatLaneIds'], (string) ($it['machine'] ?? ''), (string) ($it['name'] ?? '')) as $lane) {
                 $machineBusy = $co2 ? self::machineBusyOf($date, ClinicRules::machineAt(self::CO2, (string) ($it['name'] ?? ''), $lane), $s) : $baseBusy;
                 foreach (self::gaps($windows, $busy($lane)) as [$gs, $ge, $ws, $we]) {
@@ -2648,6 +2713,12 @@ final class TattooBooking
                     $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $treat)];
                     if ($pre !== null) {
                         $starts[] = max($gs, $ws + $pre[0] + $waits[0]);
+                        // 4番の空きにくっつく時刻（院長 12/10：最初の麻酔は4番の空きを見て決める）
+                        foreach (self::preAlignedStarts($date, $windows, $anesPrefer, $pre[0], $waits[0]) as $x) {
+                            if ($x >= $gs && $x + $treat <= $ge) {
+                                $starts[] = $x;
+                            }
+                        }
                     }
                     foreach (array_unique($starts) as $start) {
                         $end = $start + $treat;
@@ -2675,14 +2746,18 @@ final class TattooBooking
                         $arrive = $start;
                         if ($pre !== null) {
                             $ok = false;
-                            foreach ($waits as $wait) {
-                                $a0 = $start - $wait - $pre[0];
-                                $al = self::freeLane($date, $windows, $four, $a0, $a0 + $pre[0]);
-                                if ($al !== null) {
-                                    $segs[] = [$al, $pre[1], $a0, $a0 + $pre[0], $pre[2]];
-                                    $arrive = $a0;
-                                    $ok = true;
-                                    break;
+                            $fb = false;
+                            foreach (self::preLaneTries($four, $it['anesLaneIds'] ?? []) as $ti => $tryLanes) {
+                                $fb = $ti > 0;
+                                foreach ($waits as $wait) {
+                                    $a0 = $start - $wait - $pre[0];
+                                    $al = self::freeLane($date, $windows, $tryLanes, $a0, $a0 + $pre[0]);
+                                    if ($al !== null) {
+                                        $segs[] = [$al, $pre[1], $a0, $a0 + $pre[0], $pre[2]];
+                                        $arrive = $a0;
+                                        $ok = true;
+                                        break 2;
+                                    }
                                 }
                             }
                             if (!$ok) {
@@ -2692,10 +2767,12 @@ final class TattooBooking
                         if ($date === $now['date'] && $arrive <= $now['minutes']) {
                             continue;
                         }
+                        $fbOf[count($found)] = $pre !== null && $fb;
                         $found[] = [self::hm($arrive), $arrive, $lane, $segs];
                     }
                 }
             }
+            $found = self::dropFallback($found, $fbOf);
             $found = self::tidy($date, $windows, $found, fn($c) => array_map(fn($g) => [$g[0], $g[2], $g[3]], $c[3]));
             if ($found) {
                 $out[$date] = $found;

@@ -456,8 +456,12 @@ final class Db
         return (int) $st->fetch()['n'];
     }
 
+    /** 書き込みの回数（読み込みの一時的な覚え（Store の日ごとの予約など）を古くしないため。取り消し（ROLLBACK）でも数える） */
+    public static int $writes = 0;
+
     public function put(string $kind, string $id, mixed $value): void
     {
+        self::$writes++;
         [$k1, $k2] = self::indexKeys($kind, $id, $value);
         $sql = $this->mysql
             ? 'INSERT INTO docs (kind, id, data, updated_at, k1, k2) VALUES (?, ?, ?, ?, ?, ?)
@@ -476,6 +480,7 @@ final class Db
 
     public function delete(string $kind, string $id): void
     {
+        self::$writes++;
         $this->pdo->prepare('DELETE FROM docs WHERE kind = ? AND id = ?')->execute([$kind, $id]);
     }
 
@@ -527,11 +532,14 @@ final class Db
             $this->pdo->exec('BEGIN IMMEDIATE');
         }
         $this->txDepth++;
+        // 鍵を取ったら読み込みの覚えを捨てる（ほかの受付が書いたものを、鍵の中では必ず読み直す）
+        self::$writes++;
         try {
             $out = $fn();
             $this->mysql ? $this->pdo->commit() : $this->pdo->exec('COMMIT');
             return $out;
         } catch (Throwable $e) {
+            self::$writes++;
             $this->mysql ? $this->pdo->rollBack() : $this->pdo->exec('ROLLBACK');
             throw $e;
         } finally {

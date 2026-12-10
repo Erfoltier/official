@@ -1070,7 +1070,24 @@ final class Store
 
     private static function reservationsOn(string $date): array
     {
-        return array_filter(Db::i()->where('reservation', 'k1', $date), fn($r) => clinic_date_of($r['startAt']) === $date);
+        return self::dayCached("r|{$date}", fn() => array_filter(Db::i()->where('reservation', 'k1', $date), fn($r) => clinic_date_of($r['startAt']) === $date));
+    }
+
+    /**
+     * 日ごとの読み込みの一時的な覚え（院長 12/10：予約ページのカレンダーが出るまで十数秒かかったため。同じ日の予約を何千回も読み直していた）。
+     * 書き込みがあれば捨てる（Db::$writes）
+     */
+    private static array $dayCache = [];
+    private static string $dayCacheGen = '';
+
+    private static function dayCached(string $key, callable $fn): array
+    {
+        $gen = spl_object_id(Db::i()) . '|' . Db::$writes;
+        if ($gen !== self::$dayCacheGen) {
+            self::$dayCache = [];
+            self::$dayCacheGen = $gen;
+        }
+        return self::$dayCache[$key] ??= $fn();
     }
 
     private static function reservationsOf(string $patientId): array
@@ -1157,6 +1174,11 @@ final class Store
     // ---- Todaysメモ（日付×レーン。カレンダーの始業時間より上に出す自由記載） ----
 
     private static function dayNotesOn(string $date, string $kind = 'dayNote'): array
+    {
+        return self::dayCached("{$kind}|{$date}", fn() => self::dayNotesRead($date, $kind));
+    }
+
+    private static function dayNotesRead(string $date, string $kind): array
     {
         $out = [];
         foreach (self::sortedLanes() as $l) {

@@ -598,6 +598,24 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 655) });
     expect((await slots(q)).slots[day] ?? []).toEqual([]);
   });
+  it("麻酔クリームは4番が出勤していれば4番。4番が埋まっている時刻は、待ち時間を変えて4番でできる時刻を出し、1番・3番は使わない（院長 12/10）", async () => {
+    const day = nextSunday(9);
+    const c = await h.srv.as("staff-admin");
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    await c.patch("/clinic", { sundayMenus: presets.map((x: any) => (x.id === "co2frac" ? { ...x, enabled: true } : x)) });
+    const p = await c.post("/patients", { name: "院内 次郎", kana: "インナイ ジロウ", birthDate: "1980-01-01" });
+    // 4番は 10:00〜10:10 埋まっている（今までは同じ 10:00 に1番で麻酔をしていた）
+    await c.post("/reservations", { patientId: p.id, laneId: "lane-4", menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 610) });
+    const q = "item=co2frac&visit=repeat&status=continue&anesthesia=cream&group=0&parts=0";
+    const s = (await slots(q)).slots[day];
+    expect(s).toContain("10:10");
+    expect(s).not.toContain("10:00");
+    expect((await book(person(day, "10:10", { item: "co2frac", status: "continue", anesthesiaType: "cream", group: 0, parts: [0] }, "09077770009"))).status).toBe(201);
+    expect(await lanesOn(c, day, "lane-4")).toEqual([[toIso(day, 600), toIso(day, 610)], [toIso(day, 610), toIso(day, 620)]]);
+    expect(await lanesOn(c, day, L1)).toEqual([]);
+  });
   it("ピコは2番ベッド（メイン）にあるので、ピコを使っている間の炭酸ガスは3番へ（医師の枠をメインに）。メインで炭酸ガスの間はピコを使わない。シミの名のメニューもピコ（院長 11/27）", async () => {
     const day = nextSunday(7);
     const c = await h.srv.as("staff-admin");
