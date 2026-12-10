@@ -2317,8 +2317,10 @@ final class TattooBooking
     {
         $busy = [];
         $best = [];
+        $worst = [];
         foreach ($cands as $c) {
             $ok = true;
+            $waste = 0;
             foreach ($segsOf($c) as $seg) {
                 [$l, $a, $b] = $seg;
                 if (in_array($seg[3] ?? '', self::PRE_ROLES, true)) {
@@ -2336,13 +2338,21 @@ final class TattooBooking
                     // もともと1つしか入らない短い空きは、空きの始まりにくっつく時刻だけ（17:40 と 17:45 のように5分違いを並べない。院長 12/9）
                     if (!(($fine($left) && $fine($right)) || ($short && $left === 0))) {
                         $ok = false;
+                        $waste += ($fine($left) ? 0 : $left) + ($fine($right) ? 0 : $right);
                     }
                 }
             }
             $arrive = (int) substr($c[0], 0, 2) * 60 + (int) substr($c[0], 3, 2);
-            if ($ok || in_array($arrive, $forced, true)) {
+            // 機器が空いたすぐ後の時刻でも、半端な空き（10分など）を残すなら出さない（院長 12/10：『そういう取り方はしない』。日曜も共通）
+            if ($ok) {
                 $best[$c[0]] ??= $c;
+            } elseif (!isset($worst[0]) || $waste < $worst[0]) {
+                $worst = [$waste, $c];
             }
+        }
+        // その日に半端な空きを残さない時刻が1つもないときだけ、残る空きがいちばん小さい時刻を1つ（院長 11/20。予約を取りこぼさない）
+        if ($best === [] && isset($worst[1])) {
+            return [$worst[1]];
         }
         ksort($best);
         return self::thin($date, $windows, array_values($best), $segsOf);
@@ -2409,9 +2419,8 @@ final class TattooBooking
                 return true;
             }));
         }
-        if (self::$weekday) {
-            return self::tidyWeekday($date, $windows, $cands, $segsOf, $forced);
-        }
+        // 半端な空きを残さない決まりは、水曜・祝日も日曜も共通（院長 12/10）：前後の空きは0分か30分以上、1つしか入らない短い空きは始まりにつめる
+        return self::tidyWeekday($date, $windows, $cands, $segsOf, $forced);
         // 機器が空いたすぐ後の時刻（$forced：来院の分）は、隙間が残っても出す（院長 11/28：トーニングが終わる11時からタトゥーを取れるように）
         $keep = [];
         // ほかの予約があって医師が院内にいる時間（最初の予約〜最後の予約）の中に収まる時刻も、隙間が残っても出す。
@@ -2537,8 +2546,9 @@ final class TattooBooking
             $found = [];
             $forced = [];
             foreach (self::gaps(self::laneWin($windows, $s['laneId']), $busy) as [$gs, $ge, $ws, $we]) {
-                foreach ($ge < $we || $gs > $ws ? ['front', 'back'] : ['front'] as $side) {
-                    $c = self::snapFit(self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy, $windows), $side === 'front', $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
+                // 初診の説明は説明のレーンでも、照射のレーンで続けても試す（説明のレーンを使うと照射のレーンに半端な空きが残るときがある。院長 12/10）
+                foreach ($ge < $we || $gs > $ws ? ['front', 'back'] : ['front'] as $side) foreach ($firstVisit && $nurseBusy !== null ? [$nurseBusy, null] : [$nurseBusy] as $nb) {
+                    $c = self::snapFit(self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nb, $windows), $side === 'front', $gs, $ge, $ws, $treat, $firstVisit, $nb);
                     // 同じ機器をほかのレーンで使っている時間には照射を入れない
                     if ($c === null || self::overlaps($machineBusy, $c[1], $c[1] + $treat)) {
                         continue;

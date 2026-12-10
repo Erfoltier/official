@@ -97,34 +97,29 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect((await slots(1000, "repeat")).slots).toEqual({});
   });
 
-  it("初診の説明は説明のレーン（1番）で、照射はその後ろのメインレーンで取る。説明のレーンが埋まっていれば照射のレーンに続けて取る", async () => {
+  it("初診の説明は説明のレーン（1番）で、照射はその後ろのメインレーンで取る。ただし照射のレーンに半端な空きが残るなら、照射のレーンに説明＋照射を続けて取る（院長 12/10）", async () => {
     const day = addDays(nowInClinic().date, 4);
     const c = await open(day, { tattooExplainLaneId: NURSE });
-    // 空いた日の最初：10:00 来院、説明は説明のレーンで 10:00〜10:10、照射はメインで 10:10〜（メインの最初の10分は空く）
+    // 空いた日の最初：説明を説明のレーンにするとメインの 10:00〜10:10 が半端に空くので、メインで説明＋照射 10:00〜10:15
     expect((await slots(5, "first")).slots).toEqual({ [day]: ["10:00"] });
     expect((await book(person(day, "10:00", { visit: "first" }))).status).toBe(201);
     let bundle = await c.get(`/day?date=${day}`);
-    const nurse = bundle.reservations.find((r: any) => r.laneId === NURSE);
-    expect([nurse.startAt, nurse.endAt]).toEqual([toIso(day, 600), toIso(day, 610)]);
+    expect(bundle.reservations.filter((r: any) => r.laneId === NURSE)).toEqual([]);
     const main = bundle.reservations.find((r: any) => r.laneId === MAIN);
-    expect([main.startAt, main.endAt]).toEqual([toIso(day, 610), toIso(day, 615)]);
-    expect(main.memo).toContain("初診説明：10分（説明のレーン）");
+    expect([main.startAt, main.endAt]).toEqual([toIso(day, 600), toIso(day, 615)]);
     expect(main.memo).toContain("面積：5cm²（照射5分）");
     expect(main.memo).toContain("料金の目安：29,700円");
-    // メインの空いた 10:00〜10:10 には再診（〜10分）が入れる（20分未満の空きは5分の照射で埋めてもよい。院長 11/20）
-    expect((await slots(5, "repeat")).slots[day]).toContain("10:00");
-    // 次の初診は照射 10:15〜。説明は直前 10:05〜が説明のレーンで埋まっているので、説明 10:15〜10:25（説明のレーン）・照射 10:25〜
+    // メインが 10:15〜10:25、説明のレーンが 10:00〜10:15 埋まっている：説明 10:15〜10:25（説明のレーン）・照射 10:25〜（どちらも前にくっつく）
+    const p = await c.post("/patients", { name: "看護 太郎", kana: "カンゴ タロウ", birthDate: "1980-01-01" });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [MENU], startAt: toIso(day, 615), endAt: toIso(day, 625) });
+    await c.post("/reservations", { patientId: p.id, laneId: NURSE, menuIds: [MENU], startAt: toIso(day, 600), endAt: toIso(day, 615) });
     expect((await slots(5, "first")).slots[day][0]).toBe("10:15");
     expect((await book(person(day, "10:15", { visit: "first" }, "09066667777"))).status).toBe(201);
     bundle = await c.get(`/day?date=${day}`);
-    expect(bundle.reservations.filter((r: any) => r.laneId === NURSE).map((r: any) => [r.startAt, r.endAt])).toContainEqual([toIso(day, 615), toIso(day, 625)]);
+    expect(bundle.reservations.filter((r: any) => r.laneId === NURSE && r.status !== "cancelled").map((r: any) => [r.startAt, r.endAt])).toContainEqual([toIso(day, 615), toIso(day, 625)]);
     expect(await mainOn(c, day)).toContainEqual([toIso(day, 625), toIso(day, 630)]);
-    // 説明のレーンが空いていなければ、照射のレーンに説明＋照射をまとめて取る
-    const p = await c.post("/patients", { name: "看護 太郎", kana: "カンゴ タロウ", birthDate: "1980-01-01" });
-    await c.post("/reservations", { patientId: p.id, laneId: NURSE, menuIds: [MENU], startAt: toIso(day, 625), endAt: toIso(day, 720) });
-    expect((await slots(5, "first")).slots[day][0]).toBe("10:30");
-    expect((await book(person(day, "10:30", { visit: "first" }, "09077778888"))).status).toBe(201);
-    expect(await mainOn(c, day)).toContainEqual([toIso(day, 630), toIso(day, 645)]);
+    const memo = bundle.reservations.find((r: any) => r.laneId === MAIN && r.startAt === toIso(day, 625)).memo;
+    expect(memo).toContain("初診説明：10分（説明のレーン）");
   });
 
   it("初診は2か月先まで。再診は開けた日すべて", async () => {
