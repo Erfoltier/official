@@ -799,6 +799,19 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(page).toContain('data-creamwait="1"');
   });
 
+  it("ルビーフラクショナル/トーニングの初めての方は最初の10分が説明なので、その間はピコが使えない時間と重なってよい（院長 12/10）", async () => {
+    const day = nextSunday(2); // 初診は先の月までしか取れないので近い日
+    const c = await h.srv.as("staff-admin");
+    const p0 = (await c.get("/settings")).clinic.sundayMenus.find((x: any) => x.id === "rubyfrac");
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: p0.machine, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, { ...p0, enabled: true, firstMenuId: CONSULT, repeatMenuId: PEEL }] });
+    await staffAll([`${day} 10:00-12:00`]);
+    // メインでタトゥーの照射（ピコ）10:00〜10:15 → 初めての方は 10:10 から（説明 10:10〜10:20 は重なってよく、照射は 10:20 から）。再診（すぐ照射）は 10:15 から
+    expect((await book({ kind: "tattoo", agree: true, visit: "repeat", rects: [[5, 7]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044440001", email: "t@example.jp", date: day, time: "10:00" })).status).toBe(201);
+    const first = (await slots("item=rubyfrac&visit=first")).slots[day];
+    expect(first[0]).toBe("10:10");
+    const repeat = (await slots("item=rubyfrac&visit=repeat&status=continue&cream=no")).slots[day];
+    expect(repeat[0]).toBe("10:15");
+  });
   it("ルビーフラクショナルのモニター：照射の前に4番で写真撮影10分（院長 12/8）", async () => {
     const day = nextSunday(7);
     const c = await h.srv.as("staff-admin");

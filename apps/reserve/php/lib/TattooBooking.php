@@ -2671,6 +2671,8 @@ final class TattooBooking
         }
         // 機器を使う段か：再診の施術と、部位・本数で時間が決まる初診（説明に続けて照射）だけ。初診の診察だけ（タイトニングなど）は機器もその置き場所も関係ない（点検 12/7）
         $mach = !$first || (self::variable($it) && empty($it['firstFixed'])) || !empty($it['firstMachine']) ? (string) ($it['machine'] ?? '') : '';
+        // 初診で機器を使うメニューの最初の説明の時間（機器を使わない。院長 12/10：ルビーフラクショナル/トーニングの初めての方は説明から）
+        $machOff = $first && !empty($it['firstMachine']) ? self::EXPLAIN_MINUTES : 0;
         // モニターの方は、施術の直前に4番（だめなら1番・3番）でネオボ撮影（＋麻酔クリーム）15分（日曜メニュー。タトゥー・アートメイクは顔でないので取らない）
         $monitor = self::isMonitor($first, $pick) && self::face($it);
         // 麻酔クリームを希望したら、塗って40〜60分後に施術（ルビーフラクショナル。院長 12/8）
@@ -2737,14 +2739,15 @@ final class TattooBooking
                             $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $len, true)];
                         }
                     }
-                    // 同じ機器をほかのレーンで使っている間は入れないので、その機器が空いたすぐ後も候補に（院長 11/21：ピコはタトゥー・シミ取り・トーニングで共用）
+                    // 同じ機器をほかのレーンで使っている間は入れないので、その機器が空いたすぐ後も候補に（院長 11/21：ピコはタトゥー・シミ取り・トーニングで共用）。
+                    // 初診で機器を使うメニュー（ルビーフラクショナル/トーニング）は最初の10分が説明で機器を使わないので、機器が空く10分前から（院長 12/10）
                     foreach ($machineBusy as [, $be]) {
-                        if ($be > $gs && $be + $len <= $ge) {
-                            $starts[] = $be;
+                        if ($be - $machOff >= $gs && $be - $machOff + $len <= $ge) {
+                            $starts[] = $be - $machOff;
                         }
                     }
                     foreach (self::withSnapped($starts) as $start) {
-                        if ($start + $len > $ge || self::overlaps($machineBusy, $start, $start + $len)) {
+                        if ($start + $len > $ge || self::overlaps($machineBusy, $start + $machOff, $start + $len)) {
                             continue;
                         }
                         // 炭酸ガス（ほくろ）：2番ベッドでピコを使っている時は3番へ（医師の枠をメインに）
@@ -2803,7 +2806,7 @@ final class TattooBooking
                         $fbOf[count($found)] = ($monitor || $creamPre) && $fb;
                         $found[] = $swap ? [self::hm($arrive), $start, $lane, $segs, $moves] : ($segs === null ? [self::hm($arrive), $start, $lane] : [self::hm($arrive), $start, $lane, $segs]);
                         // 機器が空いたすぐ後の時刻は、隙間が残っても出す（院長 11/28）
-                        if (in_array($start, $freeAt, true)) {
+                        if (in_array($start + $machOff, $freeAt, true)) {
                             $forced[] = $arrive;
                         }
                     }
@@ -3588,7 +3591,8 @@ final class TattooBooking
                     $steps[] = ['lanes' => $anesFour, 'menus' => [$it['creamMenuId']], 'len' => self::CREAM_SLOT, 'role' => '麻酔クリーム', 'machine' => '', 'waits' => self::WAITS, 'with' => null];
                 }
                 $uses = $first && self::variable($it) && empty($it['firstFixed']);
-                $steps[] = ['lanes' => $it[$k . 'LaneIds'], 'menus' => array_values(array_unique(array_filter([$it[$k . 'MenuId'], $uses ? $it['repeatMenuId'] : '']))), 'len' => $len, 'role' => $first ? '初診' : '施術', 'machine' => !$first || $uses || !empty($it['firstMachine']) ? (string) ($it['machine'] ?? '') : '', 'waits' => [0], 'with' => null];
+                $steps[] = ['lanes' => $it[$k . 'LaneIds'], 'menus' => array_values(array_unique(array_filter([$it[$k . 'MenuId'], $uses ? $it['repeatMenuId'] : '']))), 'len' => $len, 'role' => $first ? '初診' : '施術', 'machine' => !$first || $uses || !empty($it['firstMachine']) ? (string) ($it['machine'] ?? '') : '', 'waits' => [0], 'with' => null,
+                    'machOff' => $first && !empty($it['firstMachine']) ? self::EXPLAIN_MINUTES : 0];
             }
             $jobs[] = ['label' => $e['label'], 'entry' => $e, 'consult' => false, 'steps' => $steps, 'note' => $jobs === [] ? $consultNote : ''];
         }
@@ -3634,11 +3638,11 @@ final class TattooBooking
                 return false;
             };
             // 置いた枠と、そのレーン・機器が空いているか
-            $free = function (string $lane, string $machine, int $a, int $b, array $placed) use ($laneBusy, $machineBusy, $inWindow): bool {
+            $free = function (string $lane, string $machine, int $a, int $b, array $placed, int $machOff = 0) use ($laneBusy, $machineBusy, $inWindow): bool {
                 if (!$inWindow($a, $b, $lane) || self::overlaps($laneBusy($lane), $a, $b)) {
                     return false;
                 }
-                if ($machine !== '' && self::overlaps($machineBusy($machine), $a, $b)) {
+                if ($machine !== '' && self::overlaps($machineBusy($machine), $a + $machOff, $b)) {
                     return false;
                 }
                 foreach ($placed as $g) {
@@ -3663,7 +3667,7 @@ final class TattooBooking
                 foreach (self::lanesOn($date, $st['lanes'], $st['machine'], $iname) as $lane) {
                     // 1番でのほくろ除去は1番ベッドの炭酸ガス（院長 12/8）
                     $mAt = ClinicRules::machineAt($st['machine'], $iname, $lane);
-                    if (!$free($lane, $mAt, $start, $end, $placed)) {
+                    if (!$free($lane, $mAt, $start, $end, $placed, (int) ($st['machOff'] ?? 0))) {
                         continue;
                     }
                     $extra = [];
