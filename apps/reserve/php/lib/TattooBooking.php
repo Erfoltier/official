@@ -1957,8 +1957,8 @@ final class TattooBooking
         return $prefer === [] || $prefer === $four ? [$four] : [$prefer, $four];
     }
 
-    /** 1番・3番で麻酔をする候補は、30分以内に4番でできる候補があれば出さない（院長 12/10：よほど混雑しないかぎり4番） */
-    public const PRE_FALLBACK_NEAR = 30;
+    /** 1番・3番で麻酔をする候補は、60分以内に4番でできる候補があれば出さない（院長 12/10：よほど混雑しないかぎり4番） */
+    public const PRE_FALLBACK_NEAR = 60;
 
     private static function dropFallback(array $found, array $fallback): array
     {
