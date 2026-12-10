@@ -591,7 +591,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await slots(q)).slots[day]).toEqual(["10:00"]);
     expect((await book(person(day, "10:00", { item: "co2frac", status: "continue", anesthesiaType: "cream", group: 0, parts: [0] }))).status).toBe(201);
     expect(await lanesOn(c, day, "lane-4")).toEqual([[toIso(day, 600), toIso(day, 610)]]);
-    expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 655), toIso(day, 670)]]);
+    expect(await lanesOn(c, day, MAIN)).toEqual([[toIso(day, 660), toIso(day, 675)]]); // 施術はキリのよい 11:00、待ち50分（院長 12/10）
     // メインが 10:40〜12:00 埋まっていると、麻酔の40〜60分後に施術が入らないので出さない
     const p = await c.post("/patients", { name: "院内 太郎", kana: "インナイ タロウ", birthDate: "1980-01-01" });
     await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 670), endAt: toIso(day, 720) });
