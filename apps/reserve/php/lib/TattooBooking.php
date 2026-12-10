@@ -2014,8 +2014,21 @@ final class TattooBooking
         return $byDate;
     }
 
-    // 空きの後ろにくっつく時刻（空きの終わりに施術が終わる）は、後ろに予約があるときか、水曜・祝日で前に予約がある空きのとき（受付の終わりにぴったり終わる。院長 12/10：
+    // 空きの後ろにくっつく時刻（空きの終わりに施術が終わる）は、後ろに予約があるときか、前に予約がある空きのとき（日曜も。院長 12/10）（受付の終わりにぴったり終わる。院長 12/10：
     // 17:40〜18:30 の空きで 18:10〜18:30 を出す）。予約のない日（受付の始まりから終わりまで空き）は受付の最初の時刻だけ（院長 11/19）
+
+    /**
+     * 一日の最後の枠（受付の終わりにぴったり終わる施術）は、受付の終わりの1時間前に麻酔を始め、待ちをつめてよい（院長 12/10：
+     * 最後は17:30に麻酔、18:30終了。遅くしか来られない人のため）。待ちは20分まで。当てはまらなければ null
+     */
+    private static function lastWait(int $start, int $len, int $we, int $preLen): ?int
+    {
+        if ($start + $len !== $we) {
+            return null;
+        }
+        $w = $start - ($we - 60) - $preLen;
+        return $w >= 20 && $w <= 60 ? $w : null;
+    }
 
     /** 来院してよい分にそろえた候補も足す（前後どちらにも） */
     private static function withSnapped(array $starts): array
@@ -2481,7 +2494,7 @@ final class TattooBooking
             $found = [];
             $forced = [];
             foreach (self::gaps($windows, $busy) as [$gs, $ge, $ws, $we]) {
-                foreach ($ge < $we || (self::$weekday && $gs > $ws) ? ['front', 'back'] : ['front'] as $side) {
+                foreach ($ge < $we || $gs > $ws ? ['front', 'back'] : ['front'] as $side) {
                     $c = self::snapFit(self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy, $windows), $side === 'front', $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
                     // 同じ機器をほかのレーンで使っている時間には照射を入れない
                     if ($c === null || self::overlaps($machineBusy, $c[1], $c[1] + $treat)) {
@@ -2669,7 +2682,7 @@ final class TattooBooking
                     if ($ge - $gs < $len) {
                         continue;
                     }
-                    $starts = $ge < $we || (self::$weekday && $gs > $ws) ? [$gs, $ge - $len] : [$gs];
+                    $starts = $ge < $we || $gs > $ws ? [$gs, $ge - $len] : [$gs];
                     // 水曜・祝日：前づめでなくてよい。くっつく時刻に加えて、受付の始まりから20分ごとの時刻も（院長 12/8）
                     $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $len)];
                     if ($monitor || $creamPre) {
@@ -2704,7 +2717,8 @@ final class TattooBooking
                             foreach (self::preLaneTries($four, $it['anesLaneIds'] ?? []) as $ti => $tryLanes) {
                             $fb = $ti > 0;
                             $bestSc = null;
-                            foreach ($creamPre ? self::WAITS : [0] as $wait) {
+                            $lw = $creamPre ? self::lastWait($start, $len, $we, self::CREAM_SLOT + ($monitor ? $neoboLen : 0)) : null;
+                            foreach ($creamPre ? ($lw !== null ? [...self::WAITS, $lw] : self::WAITS) : [0] as $wait) {
                                 $c0 = $start - $wait - ($creamPre ? self::CREAM_SLOT : 0);
                                 $arr = $c0 - ($monitor ? $neoboLen : 0);
                                 if (!self::okArrive($arr)) {
@@ -2716,7 +2730,7 @@ final class TattooBooking
                                     continue;
                                 }
                                 // 待ち時間のうち、来院の時刻がいちばんキリのよいもの（院長 12/10）
-                                $sc = self::preScore($date, (string) ($nl ?? $cl), $arr, $c0 + ($creamPre ? self::CREAM_SLOT : 0), $wait, $windows);
+                                $sc = self::preScore($date, (string) ($nl ?? $cl), $arr, $c0 + ($creamPre ? self::CREAM_SLOT : 0), $wait, $windows) + ($wait === $lw ? 1000 : 0);
                                 if ($bestSc !== null && $sc <= $bestSc) {
                                     continue;
                                 }
@@ -2815,7 +2829,7 @@ final class TattooBooking
                         continue;
                     }
                     // 空きの最初・最後に加えて、麻酔・撮影が受付の始まりより前になってしまうときは、受付の始まりに麻酔をして待ったあとの時刻
-                    $starts = $ge < $we || (self::$weekday && $gs > $ws) ? [$gs, $ge - $treat] : [$gs];
+                    $starts = $ge < $we || $gs > $ws ? [$gs, $ge - $treat] : [$gs];
                     $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $treat)];
                     if ($pre !== null) {
                         // 受付の始まりに麻酔・撮影をしたあとの施術は、キリのよい時刻（00・30分）に（院長 12/10）
@@ -2857,7 +2871,8 @@ final class TattooBooking
                                 $fb = $ti > 0;
                                 // 待ち時間（40〜60分）のうち、来院の時刻がいちばんキリのよいもの（院長 12/10）
                                 $best = null;
-                                foreach ($waits as $wait) {
+                                $lw = max($waits) > 0 ? self::lastWait($start, $treat, $we, $pre[0]) : null;
+                                foreach ($lw !== null ? [...$waits, $lw] : $waits as $wait) {
                                     $a0 = $start - $wait - $pre[0];
                                     if (!self::okArrive($a0)) {
                                         continue;
@@ -2866,7 +2881,7 @@ final class TattooBooking
                                     if ($al === null) {
                                         continue;
                                     }
-                                    $sc = self::preScore($date, $al, $a0, $a0 + $pre[0], $wait, $windows);
+                                    $sc = self::preScore($date, $al, $a0, $a0 + $pre[0], $wait, $windows) + ($wait === $lw ? 1000 : 0);
                                     if ($best === null || $sc > $best[0]) {
                                         $best = [$sc, $al, $a0];
                                     }
@@ -3670,7 +3685,7 @@ final class TattooBooking
             foreach ($first['lanes'] as $lane) {
                 foreach (self::gaps($windows, $laneBusy($lane)) as [$gs, $ge, $ws, $we]) {
                     $starts[] = $gs;
-                    if (($ge < $we || (self::$weekday && $gs > $ws)) && $ge - $first['len'] >= $gs) {
+                    if (($ge < $we || $gs > $ws) && $ge - $first['len'] >= $gs) {
                         $starts[] = $ge - $first['len'];
                     }
                     // 水曜・祝日：20分ごとの時刻も（最初の段の始まり＝来院の時刻）

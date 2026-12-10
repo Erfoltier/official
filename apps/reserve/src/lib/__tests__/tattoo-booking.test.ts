@@ -80,7 +80,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect((await book(person(day, "11:55"))).data.error).toBe("slot_taken");
     expect((await book(person(day, "10:00"))).status).toBe(201);
     // 前の予約のすぐ後ろから（〜50cm²・15分）。来院は 00・10・15… 分なので 10:05 でなく 10:10（院長 12/10）
-    expect((await slots(40, "repeat")).slots).toEqual({ [day]: ["10:10"] });
+    expect((await slots(40, "repeat")).slots).toEqual({ [day]: ["10:10", "11:45"] }); // 受付の終わりにぴったり終わる 11:45 も（院長 12/10）
     expect((await book(person(day, "10:10", { rects: [[5, 8]] }, "09022223333"))).status).toBe(201);
     // スタッフが 11:30〜12:00 に入れた予約があると、その前の空きは最初（10:25。来院は 00・10・15… 分なので 10:30）と最後（初診20分なら 11:10）の両方
     const p = await c.post("/patients", { name: "院内 太郎", kana: "インナイ タロウ", birthDate: "1980-01-01" });
