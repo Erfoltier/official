@@ -110,6 +110,14 @@ describe("水曜・祝日の予約ページ", () => {
     expect(z).toEqual(["15:40"]);
   });
 
+  it("前に予約がある空きが受付の終わりまで続くときは、受付の終わりにぴったり終わる時刻も出す（院長 12/10：17:40〜18:30 で 18:10）", async () => {
+    const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
+    const day = nextWed(3);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120002" });
+    await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 1060) });
+    expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["17:40", "18:10"]);
+  });
+
   it("20分の空きに15分の予約は取れる。空きが :35 からなら来院は 00・10・15… 分にそろえて :40（院長 12/10）", async () => {
     const c = await setup({ weekdayLive: true });
     const day = nextWed(2);

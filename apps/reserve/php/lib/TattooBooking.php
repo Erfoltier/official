@@ -2014,6 +2014,9 @@ final class TattooBooking
         return $byDate;
     }
 
+    // 空きの後ろにくっつく時刻（空きの終わりに施術が終わる）は、後ろに予約があるときか、水曜・祝日で前に予約がある空きのとき（受付の終わりにぴったり終わる。院長 12/10：
+    // 17:40〜18:30 の空きで 18:10〜18:30 を出す）。予約のない日（受付の始まりから終わりまで空き）は受付の最初の時刻だけ（院長 11/19）
+
     /** 来院してよい分にそろえた候補も足す（前後どちらにも） */
     private static function withSnapped(array $starts): array
     {
@@ -2478,7 +2481,7 @@ final class TattooBooking
             $found = [];
             $forced = [];
             foreach (self::gaps($windows, $busy) as [$gs, $ge, $ws, $we]) {
-                foreach ($ge < $we ? ['front', 'back'] : ['front'] as $side) {
+                foreach ($ge < $we || (self::$weekday && $gs > $ws) ? ['front', 'back'] : ['front'] as $side) {
                     $c = self::snapFit(self::fit($side, $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy, $windows), $side === 'front', $gs, $ge, $ws, $treat, $firstVisit, $nurseBusy);
                     // 同じ機器をほかのレーンで使っている時間には照射を入れない
                     if ($c === null || self::overlaps($machineBusy, $c[1], $c[1] + $treat)) {
@@ -2666,7 +2669,7 @@ final class TattooBooking
                     if ($ge - $gs < $len) {
                         continue;
                     }
-                    $starts = $ge < $we ? [$gs, $ge - $len] : [$gs];
+                    $starts = $ge < $we || (self::$weekday && $gs > $ws) ? [$gs, $ge - $len] : [$gs];
                     // 水曜・祝日：前づめでなくてよい。くっつく時刻に加えて、受付の始まりから20分ごとの時刻も（院長 12/8）
                     $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $len)];
                     if ($monitor || $creamPre) {
@@ -2812,7 +2815,7 @@ final class TattooBooking
                         continue;
                     }
                     // 空きの最初・最後に加えて、麻酔・撮影が受付の始まりより前になってしまうときは、受付の始まりに麻酔をして待ったあとの時刻
-                    $starts = $ge < $we ? [$gs, $ge - $treat] : [$gs];
+                    $starts = $ge < $we || (self::$weekday && $gs > $ws) ? [$gs, $ge - $treat] : [$gs];
                     $starts = [...$starts, ...self::gridStarts($gs, $ge, $ws, $treat)];
                     if ($pre !== null) {
                         // 受付の始まりに麻酔・撮影をしたあとの施術は、キリのよい時刻（00・30分）に（院長 12/10）
@@ -3667,7 +3670,7 @@ final class TattooBooking
             foreach ($first['lanes'] as $lane) {
                 foreach (self::gaps($windows, $laneBusy($lane)) as [$gs, $ge, $ws, $we]) {
                     $starts[] = $gs;
-                    if ($ge < $we && $ge - $first['len'] >= $gs) {
+                    if (($ge < $we || (self::$weekday && $gs > $ws)) && $ge - $first['len'] >= $gs) {
                         $starts[] = $ge - $first['len'];
                     }
                     // 水曜・祝日：20分ごとの時刻も（最初の段の始まり＝来院の時刻）
