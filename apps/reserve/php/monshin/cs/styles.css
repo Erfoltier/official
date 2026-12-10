@@ -9,3 +9,5 @@
 
 .cs-sheet-group{font-size:.92rem;margin:20px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .cs-sheet-group:first-of-type{margin-top:4px}
+.cs-sheet .choice-grid.two{grid-template-columns:1fr 1fr!important}
+.cs-sheet .pill span{padding:9px 4px;font-size:.8rem}

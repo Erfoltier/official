@@ -23,7 +23,7 @@ try {
     $open = false;
 }
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261210-1';
+$v = '20261210-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -83,10 +83,10 @@ $v = '20261210-1';
       </section>
 
       <!-- 事前カウンセリングシート（院長 12/10：予約とシートを1つに。答えはいしだ皮フ科がカウンセリングに使う） -->
-      <section class="card">
+      <section class="card cs-sheet">
         <div class="section-heading">
           <span class="step">3</span>
-          <div><h2>事前カウンセリングシート</h2><p>いただいた内容をもとにご案内するため、カウンセリングは10分程度で終わります（3分ほど）</p></div>
+          <div><h2>事前カウンセリングシート</h2><p>ご予約とあわせてご入力ください（3分ほど）。いただいた内容をもとにご案内するため、カウンセリングは10分程度で終わります。</p></div>
         </div>
 <?php foreach (OnlineCs::SHEET as [$group, $qs]): ?>
         <h3 class="cs-sheet-group"><?= $h($group) ?></h3>
