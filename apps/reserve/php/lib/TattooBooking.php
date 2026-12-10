@@ -770,7 +770,8 @@ final class TattooBooking
                 $out[] = self::rubyFrac($m, $menuByName);
             }
             if ($id === 'spotmonitor') {
-                $out[] = [...$it, 'id' => 'spotmonitorend', 'name' => 'モニター終了後の経過診察', 'enabled' => false, 'flow' => false,
+                // シミ・くすみのモニターだけではないので分類は「その他」（院長 12/10。予約はふつうに取る。手動の申請はその他のご相談だけ）
+                $out[] = [...$it, 'id' => 'spotmonitorend', 'name' => 'モニター終了後の経過診察', 'category' => 'その他', 'enabled' => false, 'flow' => false,
                     'firstMinutes' => 0, 'firstLaneIds' => [], 'firstMenuId' => '', 'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-main'], 'repeatMenuId' => $m('menu-x028'), 'machine' => ''];
             }
         }
@@ -796,7 +797,7 @@ final class TattooBooking
     public static function order1208(array $order): array
     {
         $order = array_values(array_filter($order, fn($k) => !in_array($k, self::NOT_LISTED, true) && $k !== 'tcapeel'));
-        $order = self::placeAfter($order, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx', 'rubyfrac' => 'spotmonitor', 'spotmonitorend' => 'rubyfrac', 'amalfisal' => '@peel'], fn($x) => $x);
+        $order = self::placeAfter($order, ['hyperhidrosis' => 'botox', 'michelangelo' => 'fatx', 'rubyfrac' => 'spotmonitor', 'darktoning' => 'rubyfrac', 'amalfisal' => '@peel'], fn($x) => $x);
         // 注射・注入は院長の決めた順（12/8）。院長の一覧にないもの（Fat X・ミケランジェロ・ピンクグロー）はその後ろ
         $seq = [...self::INJECTION_ORDER, 'fatx', 'michelangelo', 'pinkglow'];
         $at = null;
@@ -860,7 +861,7 @@ final class TattooBooking
     private static function rubyFrac(callable $m, callable $byName): array
     {
         return [
-            'id' => 'rubyfrac', 'name' => 'ルビーフラクショナル', 'enabled' => false, 'category' => '除去・美白・レーザー',
+            'id' => 'rubyfrac', 'name' => 'ルビーフラクショナル/トーニング', 'enabled' => false, 'category' => '除去・美白・レーザー',
             'firstMinutes' => 30, 'firstLaneIds' => ['lane-1', 'lane-3'], 'firstMenuId' => $byName('ルビーフラクショナル【初診】'), 'firstMachine' => true,
             'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $byName('ルビーフラクショナル'),
             'machine' => self::PICO, 'note' => '', 'partGroups' => [], 'countPerMinute' => 0, 'maxMinutes' => 0, 'flow' => false,

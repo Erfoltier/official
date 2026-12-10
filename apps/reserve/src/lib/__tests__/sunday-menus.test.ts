@@ -758,7 +758,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const at = (id: string) => out.ids.indexOf(id);
     expect([at("hyperhidrosis") - at("botox"), at("michelangelo") - at("fatx")]).toEqual([1, 1]);
     // 注射・注入は院長の順（12/8）、一覧にない Fat X・ミケランジェロ・ピンクグローはその後ろ
-    expect(out.ord).toEqual(["tapink", "fillroad", "sunekos", "re2o", "juveacelldr", "juveacell", "botox", "hyperhidrosis", "babycollagen", "hyaluronic", "juvelook", "fatx", "michelangelo", "pinkglow", "amalfisal", "amalfi", "spotmonitor", "rubyfrac", "spotmonitorend"]);
+    expect(out.ord).toEqual(["tapink", "fillroad", "sunekos", "re2o", "juveacelldr", "juveacell", "botox", "hyperhidrosis", "babycollagen", "hyaluronic", "juvelook", "fatx", "michelangelo", "pinkglow", "amalfisal", "amalfi", "spotmonitor", "rubyfrac", "darktoning"]); // 黒ずみ美白トーニングはルビーフラクショナル/トーニングのすぐ下。経過診察はその他の分類へ（院長 12/10）
     expect(out.same).toBe(true);
     // TCAピーリングはなし、ピーリングの一番上は アマルフィー＋サリチル酸ピーリング
     expect(out.peel[0]).toBe("アマルフィー＋サリチル酸ピーリング");
