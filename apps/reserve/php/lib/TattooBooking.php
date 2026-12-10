@@ -862,8 +862,8 @@ final class TattooBooking
     {
         return [
             'id' => 'rubyfrac', 'name' => 'ルビーフラクショナル/トーニング', 'enabled' => false, 'category' => '除去・美白・レーザー',
-            'firstMinutes' => 30, 'firstLaneIds' => ['lane-1', 'lane-3'], 'firstMenuId' => $byName('ルビーフラクショナル【初診】'), 'firstMachine' => true,
-            'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $byName('ルビーフラクショナル'),
+            'firstMinutes' => 30, 'firstLaneIds' => ['lane-1', 'lane-3'], 'firstMenuId' => $byName('ルビーフラクショナル/トーニング【初診】') ?: $byName('ルビーフラクショナル【初診】'), 'firstMachine' => true,
+            'repeatMinutes' => 15, 'repeatLaneIds' => ['lane-1', 'lane-3'], 'repeatMenuId' => $byName('ルビーフラクショナル/トーニング') ?: $byName('ルビーフラクショナル'), // 予約メニューの名前も12/10に改名
             'machine' => self::PICO, 'note' => '', 'partGroups' => [], 'countPerMinute' => 0, 'maxMinutes' => 0, 'flow' => false,
             'creamAsk' => true, 'creamWait' => true, 'creamMenuId' => $m(self::MEMO), 'anesLaneIds' => ['lane-4'],
             'neoboMinutes' => 10, 'neoboMenuId' => $m('menu-mwx5fmxh-af0877'),
