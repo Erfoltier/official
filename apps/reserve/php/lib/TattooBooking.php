@@ -598,9 +598,10 @@ final class TattooBooking
         // ダーマペン系・炭酸ガス（予約エンジンルール「複合/麻酔施術」：麻酔クリーム10分の40〜60分後に施術。ダーマペン系は共通機器でレーン横断の重複禁止。炭酸ガスの施術はメイン）。
         // 施術時間：ヴェルヴェット・スーパーヴェルヴェットは時間表の20分、ダーマペンは30分（自由10〜90分のため仮。オンにする前に確かめる）、炭酸ガスは全顔15分
         // 麻酔は麻酔クリームだけなので、麻酔の注射の時間は0（予約ページで麻酔の注射を選べない。院長 11/20）
-        $out[] = $flow('dermapen', 'ダーマペン', self::N, 'menu-x093', 20, 0, 'ダーマペン'); // 施術20分（院長 12/10。もとは30分）
+        // 並びはヴェルヴェット・スーパーヴェルヴェット・ダーマペン（院長 12/10）
         $out[] = $flow('velvet', 'ヴェルヴェットスキン', self::N, 'menu-x036', 20, 0, 'ダーマペン');
         $out[] = $flow('supervelvet', 'スーパーヴェルヴェットスキン', self::N, 'menu-x037', 20, 0, 'ダーマペン');
+        $out[] = $flow('dermapen', 'ダーマペン', self::N, 'menu-x093', 20, 0, 'ダーマペン'); // 施術20分（院長 12/10。もとは30分）
         // 炭酸ガスは範囲で施術の時間：全顔15分・部分10分（麻酔の種類によらない。院長 11/20）
         $out[] = [...$flow('co2frac', '炭酸ガスフラクショナル', [self::M], 'menu-s0000A7D2D', 15, 0, '炭酸ガス'),
             'partGroups' => [['name' => '範囲', 'parts' => [['name' => '全顔', 'minutes' => 15], ['name' => '部分', 'minutes' => 10]]]], 'pickOne' => true, 'pickLabel' => '範囲'];
@@ -2063,9 +2064,10 @@ final class TattooBooking
      * 麻酔・撮影のレーン（4番）の空きにくっつく施術の開始の候補（院長 12/10：4番の空きを見て時刻を決める）。
      * 4番の空きの始まりに麻酔・撮影を始める時刻と、空きの終わりに麻酔・撮影を終える時刻から、$pre 分と最初の待ち $wait 分を足す
      */
-    private static function preAlignedStarts(string $date, array $windows, array $anes, int $pre, int $wait): array
+    private static function preAlignedStarts(string $date, array $windows, array $anes, int $pre, int $wait, bool $round = true): array
     {
         $out = [];
+        $waits = $wait > 0 ? self::WAITS : [0];
         foreach ($anes as $l) {
             foreach (self::gaps($windows, self::laneBusy($date, $l)) as [$gs, $ge]) {
                 // 来院してよい分にそろえる（空きの始まり以降・終わりの前）
@@ -2077,9 +2079,16 @@ final class TattooBooking
                 if ($z >= $gs) {
                     $out[] = $z + $pre + $wait;
                 }
+                // 空きの途中の毎時ちょうど・30分の来院から、待ち（40〜60分）を足した施術の時刻（院長 12/10：12時台が空いているなら12:00来院）。
+                // 日曜は、施術のレーンの空きの後ろに予約があるときだけ（空いた日は受付の最初の時刻だけ。院長 11/19）
+                for ($t = (int) (ceil($gs / 30) * 30); $round && $t + $pre <= $ge; $t += 30) {
+                    foreach ($waits as $w) {
+                        $out[] = $t + $pre + $w;
+                    }
+                }
             }
         }
-        return $out;
+        return array_values(array_unique($out));
     }
 
     /** [$a, $b) が受付時間帯のどれかに収まり、$lanes のどれかが空いていれば、そのレーン。なければ null */
@@ -2693,7 +2702,7 @@ final class TattooBooking
                     if ($monitor || $creamPre) {
                         $starts[] = max($gs, $ws + ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT + self::WAITS[0] : 0));
                         // 4番の空きにくっつく時刻（院長 12/10）
-                        foreach (self::preAlignedStarts($date, $windows, array_values(array_intersect($four, $it['anesLaneIds'] ?? [])), ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT : 0), $creamPre ? self::WAITS[0] : 0) as $x) {
+                        foreach (self::preAlignedStarts($date, $windows, array_values(array_intersect($four, $it['anesLaneIds'] ?? [])), ($monitor ? $neoboLen : 0) + ($creamPre ? self::CREAM_SLOT : 0), $creamPre ? self::WAITS[0] : 0, self::$weekday || $ge < $we) as $x) {
                             if ($x >= $gs && $x + $len <= $ge) {
                                 $starts[] = $x;
                             }
@@ -2839,7 +2848,7 @@ final class TattooBooking
                     if ($pre !== null) {
                         $starts[] = max($gs, $ws + $pre[0] + $waits[0]);
                         // 4番の空きにくっつく時刻（院長 12/10：最初の麻酔は4番の空きを見て決める）
-                        foreach (self::preAlignedStarts($date, $windows, $anesPrefer, $pre[0], $waits[0]) as $x) {
+                        foreach (self::preAlignedStarts($date, $windows, $anesPrefer, $pre[0], $waits[0], self::$weekday || $ge < $we) as $x) {
                             if ($x >= $gs && $x + $treat <= $ge) {
                                 $starts[] = $x;
                             }
