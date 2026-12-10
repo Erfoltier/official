@@ -109,7 +109,7 @@ try {
                 'mine' => ['ok' => true, 'items' => TattooBooking::mine($tok)],
                 'changeSlots' => TattooBooking::across(fn() => TattooBooking::changeSlots($tok, $bid)),
                 'change' => $atDate(fn() => TattooBooking::change($tok, $bid, (string) ($in['date'] ?? ''), (string) ($in['time'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''))),
-                'cancel' => TattooBooking::cancel($tok, $bid),
+                'cancel' => TattooBooking::cancel($tok, $bid, (string) ($in['reason'] ?? '')),
                 // 内容も変える：元の予約の内容（フォームに入れる）・元の予約を空いているものとした空き時刻・新しい内容で取り直す
                 'changeLoad' => TattooBooking::changeLoad($tok, $bid),
                 'changeQuery' => (function () use ($tok, $bid, $in, $slotsFor) {

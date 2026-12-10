@@ -611,16 +611,22 @@ function card(it) {
     pickDay(days[0]);
   } });
   const cancelBtn = el('button', { type: 'button', class: 'secondary-button', text: '取り消す', onclick: () => {
-    fill(area, 
-      el('p', { text: 'このご予約を取り消しますか？' }),
-      feeNote(it.fee, 'キャンセル'),
-      el('button', { type: 'button', class: 'submit-button tt-mine-danger', text: '取り消す', onclick: async (e) => {
+    // キャンセルの理由は必須（院長 12/10）
+    const reason = el('textarea', { class: 'tt-mine-reason', maxlength: '200', rows: '3', placeholder: '例：体調不良のため、仕事の都合がつかなくなったため など' });
+    const go = el('button', { type: 'button', class: 'submit-button tt-mine-danger', text: '取り消す', disabled: true, onclick: async (e) => {
+        if (!reason.value.trim()) return msg('キャンセルの理由をご入力ください。', true);
         e.target.disabled = true;
-        const r = await post({ action: 'cancel', bookingId: it.id });
+        const r = await post({ action: 'cancel', bookingId: it.id, reason: reason.value.trim() });
         if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE でご連絡ください。', true); }
         msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
         setTimeout(loadMine, 2500);
-      } }),
+      } });
+    reason.addEventListener('input', () => { go.disabled = !reason.value.trim(); });
+    fill(area,
+      el('p', { text: 'このご予約を取り消しますか？' }),
+      feeNote(it.fee, 'キャンセル'),
+      el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason),
+      go,
     );
   } });
   // 内容も変える：元の予約の内容を入れて下のフォームを開く（院長 11/29）

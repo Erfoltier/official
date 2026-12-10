@@ -4217,17 +4217,22 @@ final class TattooBooking
     }
 
     /** 取り消す。LINE に取り消しの連絡（料金がかかるときはその案内も） */
-    public static function cancel(string $idToken, string $id): array
+    public static function cancel(string $idToken, string $id, string $reason = ''): array
     {
         $sub = self::subOf($idToken);
-        $r = Db::i()->transaction(function () use ($sub, $id) {
+        // キャンセルの理由は必須（院長 12/10）
+        $reason = trim((string) preg_replace('/\s+/u', ' ', $reason));
+        if ($reason === '' || mb_strlen($reason) > 200) {
+            throw new StoreError('invalid', 'キャンセルの理由をご入力ください（200文字まで）');
+        }
+        $r = Db::i()->transaction(function () use ($sub, $id, $reason) {
             [$b, $rs] = self::myBooking($sub, $id);
             $date = clinic_date_of($rs[0]['startAt']);
             $when = format_date_ja($date) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
             $fee = self::feeText($date, (int) ($b['createdAt'] ?? 0));
-            self::cancelAll($rs, '本人が予約ページで取り消し' . ($fee !== '' ? "（キャンセル料：{$fee}）" : '（キャンセル料なし）'));
-            Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'cancelled']);
-            return ['when' => $when, 'label' => self::labelOf($rs), 'fee' => $fee];
+            self::cancelAll($rs, '本人が予約ページで取り消し' . ($fee !== '' ? "（キャンセル料：{$fee}）" : '（キャンセル料なし）') . "\nキャンセルの理由：{$reason}");
+            Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'cancelled', 'cancelReason' => $reason]);
+            return ['when' => $when, 'label' => self::labelOf($rs), 'fee' => $fee, 'reason' => $reason];
         });
         $p = Store::publicInfo();
         Reminder::pushText($sub, implode("\n", array_filter([
@@ -4235,6 +4240,7 @@ final class TattooBooking
             '',
             '日時：' . $r['when'],
             $r['label'] !== '' ? '内容：' . $r['label'] : null,
+            'キャンセルの理由：' . $r['reason'],
             $r['fee'] !== '' ? "\nキャンセル料：{$r['fee']}がかかります。次回ご来院時にお支払いください。" : null,
             '',
             'またのご予約をお待ちしております。',

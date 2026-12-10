@@ -214,8 +214,10 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       $active = array_values(array_map(fn($x) => substr($x['startAt'], 0, 16), array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'booked')));
       $txt = fn($list) => implode("\n", array_map(fn($b) => is_array(json_decode($b, true)) ? json_encode(json_decode($b, true), JSON_UNESCAPED_UNICODE) : $b, $list));
       $msg = $txt($sent);
-      $cancel = TattooBooking::cancel('me', $after[0]['id']);
-      return ['r' => $r, 'mine' => $mine, 'mineOther' => $mineOther, 'slots' => $slots, 'stolen' => $stolen, 'bad' => $bad, 'still' => $still, 'ch' => $ch, 'after' => $after, 'active' => $active, 'msg' => $msg, 'cancel' => $cancel, 'end' => TattooBooking::mine('me'), 'cancelMsg' => $txt($sent)];
+      try { TattooBooking::cancel('me', $after[0]['id'], '  '); $noReason = 'cancelled'; } catch (StoreError $e) { $noReason = $e->codeName; }
+      $cancel = TattooBooking::cancel('me', $after[0]['id'], '体調不良のため');
+      $memo = implode("\n", array_map(fn($x) => (string) ($x['memo'] ?? ''), array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'cancelled')));
+      return ['noReason' => $noReason, 'memo' => $memo, 'r' => $r, 'mine' => $mine, 'mineOther' => $mineOther, 'slots' => $slots, 'stolen' => $stolen, 'bad' => $bad, 'still' => $still, 'ch' => $ch, 'after' => $after, 'active' => $active, 'msg' => $msg, 'cancel' => $cancel, 'end' => TattooBooking::mine('me'), 'cancelMsg' => $txt($sent)];
     `);
     expect(out.r).toMatchObject({ ok: true, time: "10:00" });
     expect(out.mine).toHaveLength(1);
@@ -236,6 +238,10 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(out.cancel).toMatchObject({ ok: true });
     expect(out.end).toEqual([]);
     expect(out.cancelMsg).toContain("取り消しました");
+    // キャンセルの理由は必須。理由は予約のメモと LINE の連絡に残す（院長 12/10）
+    expect(out.noReason).toBe("invalid");
+    expect(out.memo).toContain("キャンセルの理由：体調不良のため");
+    expect(out.cancelMsg).toContain("キャンセルの理由：体調不良のため");
     // 料金：前々日14:00まで無料、前日まで20％、当日50％、当日に取った予約は2時間以内なら無料
     const fee = await h.srv.php(`
       $ms = fn($iso) => (int) (new DateTimeImmutable($iso))->format('U') * 1000;
