@@ -3626,7 +3626,21 @@ final class TattooBooking
                         $segs[] = [$wl, [$wm], $start, $start + $wlen, $wrole, $j, ''];
                     }
                     $lastStep = $k + 1 >= count($jobs[$j]['steps']);
-                    foreach ($lastStep ? self::CHAIN_WAITS : $st['waits'] as $wait) {
+                    $waitsHere = $lastStep ? self::CHAIN_WAITS : $st['waits'];
+                    // 麻酔・撮影のあとの待ち（院長 12/10：施術の始まり・終わりを先にキリよく）：次の施術が前後の予約にくっつく＞毎時ちょうど＞30分＞待ちが短い
+                    if (!$lastStep && count($waitsHere) > 1 && in_array($st['role'], self::PRE_ROLES, true)) {
+                        $nx = $jobs[$j]['steps'][$k + 1];
+                        $edges = [];
+                        foreach ($nx['lanes'] as $nl) {
+                            foreach (self::laneBusy($date, $nl) as [$bs, $be]) {
+                                $edges[$be] = true;
+                                $edges[$bs - $nx['len']] = true;
+                            }
+                        }
+                        $rank = fn(int $t) => isset($edges[$t]) ? 0 : ($t % 60 === 0 ? 1 : ($t % 30 === 0 ? 2 : 3));
+                        usort($waitsHere, fn($x, $y) => ($rank($end + $x) <=> $rank($end + $y)) ?: ($x <=> $y));
+                    }
+                    foreach ($waitsHere as $wait) {
                         $r = $lastStep ? $place($j + 1, 0, $end + $wait, $segs) : $place($j, $k + 1, $end + $wait, $segs);
                         if ($r !== null) {
                             return $r;
