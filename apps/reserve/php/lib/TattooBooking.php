@@ -2294,7 +2294,7 @@ final class TattooBooking
      */
     public const WEEKDAY_STEP = 60;
     /** 水曜・祝日で、予約の前後に残してよい空き（0分か、この分以上。院長 12/8） */
-    public const WEEKDAY_MIN_LEFT = 30;
+    public const WEEKDAY_MIN_LEFT = 20; // 院長 12/10：30分から20分に（20分の施術が入る空きなら残してよい。日曜も共通）
 
     /** 水曜・祝日だけ：空き [gs, ge) に $len 分が入る、毎時ちょうどの時刻（院長 12/10） */
     private static function gridStarts(int $gs, int $ge, int $ws, int $len, bool $sunday = false): array
