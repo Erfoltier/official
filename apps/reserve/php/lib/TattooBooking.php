@@ -969,6 +969,10 @@ final class TattooBooking
     /** その日曜メニューで初診（$first）または再診を受けるか（時間・レーン・メニューがそろっている。時間が変わるメニューは、レーンを選んだ区分を受ける） */
     public static function accepts(array $it, bool $first): bool
     {
+        // 日曜メニュー限定日は、その他（自由記載）を受け付けない（院長 12/11）
+        if (!self::$weekday && !empty($it['freeText'])) {
+            return false;
+        }
         if (!$first && self::isFlow($it)) {
             return ($it['enabled'] ?? true) !== false && ($it['repeatLaneIds'] ?? []) !== [] && ($it['repeatMenuId'] ?? '') !== ''
                 && (($it['creamMinutes'] ?? 0) > 0 || ($it['partGroups'] ?? []) !== [])
@@ -3306,8 +3310,9 @@ final class TattooBooking
             if ($f['wish'] === '' && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
                 return ['ok' => false, 'error' => 'invalid', 'fields' => ['wish']];
             }
-            // 水曜・祝日のその他は、予約を取らずにご相談の申請として受ける（院長 12/8：一番確実な方法）
-            if (self::$weekday && array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
+            // その他は、予約を取らずにご相談の申請として受ける（院長 12/8：一番確実な方法）。
+            // 日曜メニュー限定日を選んだときも同じ（12/11：ページを1本にしたので、日曜の日に当日施術なしで予約が入っていた）
+            if (array_filter($entries, fn($e) => !empty($e['item']['freeText'])) !== []) {
                 return self::requestOther($in, $f, $uid);
             }
             return self::bookChain($entries, $f, $s, $uid);
@@ -3315,7 +3320,7 @@ final class TattooBooking
         if ($item !== null && !empty($item['freeText']) && $f['wish'] === '') {
             return ['ok' => false, 'error' => 'invalid', 'fields' => ['wish']];
         }
-        if (self::$weekday && $item !== null && !empty($item['freeText'])) {
+        if ($item !== null && !empty($item['freeText'])) {
             return self::requestOther($in, $f, $uid);
         }
         if ($item !== null) {
@@ -3579,6 +3584,10 @@ final class TattooBooking
             $kind = (string) ($e['kind'] ?? '');
             $item = str_starts_with($kind, 'm:') ? self::item(substr($kind, 2), $s) : null;
             if ($item === null && !in_array($kind, ['tattoo', 'artmake'], true)) {
+                throw new StoreError('invalid', 'kind');
+            }
+            // 日曜メニュー限定日は、その他（自由記載）を受け付けない（当日施術なしのご相談でも。院長 12/11）
+            if ($item !== null && !self::$weekday && !empty($item['freeText'])) {
                 throw new StoreError('invalid', 'kind');
             }
             if ($item === null && !self::kindOn($kind, $s)) {

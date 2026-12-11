@@ -245,4 +245,27 @@ describe("水曜・祝日の予約ページ", () => {
     // 保険診療の言葉があれば申請も受けない
     expect((await post(person(day, "10:20", { item: "sagging", wish: "湿疹がかゆい" }, "09080808082"))).data.error).toBe("insurance");
   });
+
+  it("日曜メニュー限定日は、その他を受け付けない（当日施術なしのご相談でも予約を入れない。院長 12/11）", async () => {
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    const other = { ...presets.find((x: any) => x.id === "sagging"), enabled: true, weekdayEnabled: true, firstMenuId: CONSULT };
+    const sun = (() => { let d = addDays(nowInClinic().date, 3); while (new Date(`${d}T00:00:00Z`).getUTCDay() !== 0) d = addDays(d, 1); return d; })();
+    await setup({ tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: CONSULT, tattooSlots: [`${sun} 10:00-12:00`], sundayMenus: [botox, other] });
+    const r = (await h.srv.php(`TattooBooking::$weekday = false; return TattooBooking::book(json_decode(base64_decode('${Buffer.from(JSON.stringify({ ...person(sun, "10:00", {}, "09080808083"), item: "", entries: [{ kind: "m:sagging", sameDay: "無", wish: "相談したい" }] })).toString("base64")}'), true), '127.0.0.9');`)) as any;
+    expect(r.ok).toBe(false);
+    expect(r.request).toBeUndefined();
+    // 公開後のカレンダー：その他（当日施術なし・あり）は水曜・祝日の日だけ（日曜の日は出ない・エラーにならない）
+    await c.patch("/clinic", { weekdayLive: true, weekdayHours: "10:00-18:30" });
+    const plan = encodeURIComponent(JSON.stringify({ clinicVisit: "initial", entries: [{ kind: "m:sagging", sameDay: "無" }] }));
+    const res = await fetch(`${h.srv.base}/monshin/tattoo/api.php?plan=${plan}`);
+    expect(res.status).toBe(200);
+    const days = Object.keys(((await res.json()) as any).slots);
+    expect(days).not.toContain(sun);
+    expect(days.length).toBeGreaterThan(0);
+    const single = Object.keys(((await (await fetch(`${h.srv.base}/monshin/tattoo/api.php?item=sagging&visit=first`)).json()) as any).slots);
+    expect(single).not.toContain(sun);
+    expect(single.length).toBeGreaterThan(0);
+    expect((await c.get(`/day?date=${sun}`)).reservations.filter((x: any) => x.status !== "cancelled").length).toBe(0);
+  });
 });
