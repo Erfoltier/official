@@ -286,7 +286,10 @@ function syncEntry(en, index, total) {
 }
 
 /** 施術が1つで当日施術ありなら、今までの1つずつの予約（細かい時間の決め方をそのまま使う）。それ以外は続けて取る予約 */
-const singleMode = () => entries().length === 1 && sameDay(entries()[0]) === '有';
+// ゼオスキンのカウンセリング（ご来院）（院長 12/11）：受診区分の3つ目。施術は選ばず、カウンセリングのメニューだけで日時を選ぶ
+const zoItem = form.querySelector('input[name="clinicVisit"][value="counseling"]')?.dataset.zo || '';
+const isZo = () => zoItem !== '' && val('clinicVisit') === 'counseling';
+const singleMode = () => isZo() || (entries().length === 1 && sameDay(entries()[0]) === '有');
 
 /** 1つずつの予約のときに空きを読む条件（今までと同じ） */
 function singleQuery(en) {
@@ -309,6 +312,26 @@ const planBody = () => ({ clinicVisit: val('clinicVisit'), entries: entries().ma
 function syncInputs() {
   const cv = val('clinicVisit');
   document.querySelector('#initial-box').hidden = cv !== 'initial';
+  const zoBox = document.querySelector('#zo-box');
+  if (zoBox) zoBox.hidden = !isZo();
+  if (isZo()) {
+    // ゼオスキンのカウンセリング：施術の選択は出さず、すぐにカレンダー
+    document.querySelector('#entries-wrap').hidden = true;
+    document.querySelector('#visit-hint').hidden = true;
+    document.querySelector('#consult-note').hidden = true;
+    document.querySelector('#date-card').hidden = false;
+    document.querySelector('#date-hint').hidden = true;
+    for (const id of ['#info-card', '#consent-card', '#submit-button']) document.querySelector(id).hidden = false;
+    submit.textContent = changing ? 'この内容で変更する' : 'この内容で予約する';
+    const key = `zo|${zoItem}`;
+    if (key !== loadedKey) {
+      loadedKey = key;
+      selected = '';
+      slots = {};
+      load();
+    }
+    return;
+  }
   // 初診・再診（初診なら保険通院歴も）に答えるまで、施術とカレンダーは出さない（院長 12/9）
   const answered = cv === 'returning' || (cv === 'initial' && !!val('insuranceHistory'));
   document.querySelector('#entries-wrap').hidden = !answered;
@@ -357,7 +380,7 @@ async function load() {
   let duration = '';
   showLoading(true);
   try {
-    const url = (singleMode() ? `./api.php?${singleQuery(list[0])}` : `./api.php?plan=${encodeURIComponent(JSON.stringify(planBody()))}`) + demoQuery();
+    const url = (isZo() ? `./api.php?item=${encodeURIComponent(zoItem)}&visit=first` : singleMode() ? `./api.php?${singleQuery(list[0])}` : `./api.php?plan=${encodeURIComponent(JSON.stringify(planBody()))}`) + demoQuery();
     // 変更中は、元の予約を空いているものとして読む（本人の LINE で）
     const data = changing
       ? await post({ action: 'changeQuery', bookingId: changing.id, query: url.split('?')[1] })
@@ -495,7 +518,7 @@ function showErrors(list, heading = 'ご確認ください') {
 const LABELS = {
   wish: 'その他を選んだ方は、ご希望の内容をお書きください',
   iso: '体重（数字）と最後の採血の時期を入力してください',
-  kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
+  kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', jointUseConsent: '個人情報の共同利用への同意にチェックしてください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください', sameDay: '施術ごとに当日の施術/購入のご希望（有・無）を選んでください', entries: 'ご希望の施術を選び直してください',
   phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: `同意事項（ご来院前のお願い・${dayWord ? '日曜日のご来院について・' : ''}料金規定）のすべてにチェックを入れてください`, email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
 };
@@ -849,7 +872,11 @@ form.addEventListener('submit', async (event) => {
   const list = entries();
   // 初診の方の「当日施術の希望」は、施術ごとの希望から（1つでも有なら有）
   body.sameDayTreatment = list.some((en) => sameDay(en) === '有') ? '有' : '無';
-  if (singleMode()) {
+  if (isZo()) {
+    // ゼオスキンのカウンセリング（ご来院）：カウンセリングのメニュー1つ。注文番号・ご相談内容・共同利用の同意
+    Object.assign(body, { item: zoItem, visit: 'first', kind: '', anesthesia: '', color: '', rects: [], sameDayTreatment: '無',
+      orderNo: String(fd.get('orderNo') || ''), counselingNotes: String(fd.get('counselingNotes') || ''), jointUseConsent: fd.get('jointUseConsent') === 'agreed' ? 'agreed' : '' });
+  } else if (singleMode()) {
     // 施術が1つで当日施術あり：今までどおりの形で送る
     const en = list[0];
     const item = itemOf(en);
@@ -874,7 +901,8 @@ form.addEventListener('submit', async (event) => {
   const local = [];
   if (!body.clinicVisit) local.push(LABELS.clinicVisit);
   else if (body.clinicVisit === 'initial' && !body.insuranceHistory) local.push(LABELS.initialInfo);
-  list.forEach((en, i) => {
+  if (isZo() && body.jointUseConsent !== 'agreed') local.push(LABELS.jointUseConsent);
+  if (!isZo()) list.forEach((en, i) => {
     const head = list.length > 1 ? `施術${i + 1}：` : '';
     const item = itemOf(en);
     if (!kindOf(en)) { local.push(head + LABELS.kind); return; }
@@ -924,7 +952,7 @@ form.addEventListener('submit', async (event) => {
       }
       // ご来院前のお願い：選んだ日曜メニューの案内（タトゥー・アートメイクは産毛の案内）
       const before = document.querySelector('#done-before');
-      const notes = [...new Set(list.map((en) => (isRemoval(en) ? before?.dataset.shave || '' : itemOf(en)?.dataset.note || '')).filter(Boolean))];
+      const notes = isZo() ? [] : [...new Set(list.map((en) => (isRemoval(en) ? before?.dataset.shave || '' : itemOf(en)?.dataset.note || '')).filter(Boolean))];
       if (before) {
         before.textContent = notes.join('\n');
         before.hidden = notes.length === 0;

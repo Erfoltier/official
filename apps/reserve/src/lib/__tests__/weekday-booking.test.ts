@@ -185,6 +185,36 @@ describe("水曜・祝日の予約ページ", () => {
     expect(body).toContain("【キャンセル】");
   });
 
+  it("ゼオスキンのカウンセリング（ご来院）：受診区分の3つ目のボタン。施術の一覧には出さず、共同利用の同意が必須。予約メモに料金・注文番号・ご相談内容・同意（院長 12/11）", async () => {
+    const zo = { ...botox, id: "zoskin", name: "ゼオスキンヘルス（カウンセリング）", category: "ゼオスキン", firstMinutes: 15, repeatMinutes: 15, weekdayEnabled: true, enabled: false };
+    const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30", sundayMenus: [botox, zo] });
+    const page = await (await fetch(`${h.srv.base}/monshin/weekday/`)).text();
+    expect(page).toContain('value="counseling" data-zo="zoskin"');
+    expect(page).toContain("ゼオスキンのカウンセリング（ご来院）");
+    expect(page).not.toContain('value="m:zoskin"');
+    expect(page).toContain('name="jointUseConsent"');
+    const day = nextWed(7);
+    expect(Object.keys((await api("item=zoskin&visit=first")).slots)).toContain(day);
+    // 予約は公開前の形で（公開すると LINE で開いた方だけになるため）
+    await c.patch("/clinic", { weekdayLive: false });
+    const base = { ...person(day, "10:00", {}, "09012129999"), item: "zoskin", clinicVisit: "counseling", insuranceHistory: "", sameDayTreatment: "", orderNo: "#1234", counselingNotes: "赤みが出た" };
+    const no = await post(base);
+    expect(no.data.fields).toContain("jointUseConsent");
+    // カウンセリング以外のメニューを送っても受けない
+    expect((await post({ ...base, item: "botox01", jointUseConsent: "agreed" })).data.ok).toBe(false);
+    const r = await post({ ...base, jointUseConsent: "agreed" });
+    expect(r.data).toMatchObject({ ok: true });
+    const res = (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled");
+    expect(res).toHaveLength(1);
+    expect(res[0].memo).toContain("ゼオスキンのカウンセリング（ご来院）：カウンセリング料 3,300円");
+    expect(res[0].memo).toContain("シミクレールの注文番号：#1234");
+    expect(res[0].memo).toContain("ご相談内容：赤みが出た");
+    expect(res[0].memo).toContain("共同利用の同意：あり");
+    // ボタンを出さない設定（水祝オフ）なら、受診区分は2つだけ
+    await c.patch("/clinic", { weekdayLive: true, sundayMenus: [botox, { ...zo, weekdayEnabled: false }] });
+    expect(await (await fetch(`${h.srv.base}/monshin/weekday/`)).text()).not.toContain('value="counseling"');
+  });
+
   it("その他は予約を取らず、ご相談の申請として受付箱に入る（院長 12/8）", async () => {
     const c = await h.srv.as("staff-admin");
     const presets = (await c.get("/settings")).clinic.sundayMenus;

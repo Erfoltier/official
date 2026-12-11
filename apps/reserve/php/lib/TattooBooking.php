@@ -983,6 +983,10 @@ final class TattooBooking
      * - 麻酔の注射・ご自身で塗ってくる・なし：施術だけ（麻酔の注射のときは注射の時間）
      * - この治療は初めて：施術の最初の10分にメインで医師の診察を重ねる
      */
+    /** ゼオスキンのカウンセリング（ご来院）に使うメニュー（受診区分の3つ目のボタン。院長 12/11）と、カウンセリング料（予約申請フォームと同じ） */
+    public const ZO_ITEM = 'zoskin';
+    public const ZO_FEE = 3300;
+
     public const STATUSES = ['new' => 'この治療は初めて', 'continue' => '継続／コース消化', 'monitor' => 'モニタープログラム中'];
     public const ANESTHESIA = ['cream' => '院内の麻酔クリーム', 'injection' => '麻酔の注射', 'self' => 'ご自身で麻酔クリームを塗ってくる', 'none' => '麻酔なし'];
     private const CREAM_SLOT = 10;
@@ -3160,7 +3164,12 @@ final class TattooBooking
         // その他のご希望の内容（その他の直下の欄。院長 12/8）：1つの施術なら wish、いくつかなら施術ごとの wish
         $wishes = [mb_substr(js_trim(normalize_width((string) ($in['wish'] ?? ''))), 0, 400), ...array_map(fn($e) => mb_substr(js_trim(normalize_width((string) ($e['wish'] ?? ''))), 0, 400), is_array($in['entries'] ?? null) ? array_filter($in['entries'], 'is_array') : [])];
         $f['wish'] = implode('／', array_filter($wishes, fn($w) => $w !== ''));
-        $f['guard'] = InsuranceGuard::check($f['notes'] . "\n" . $f['part'] . "\n" . $f['wish']);
+        // ゼオスキンのカウンセリング（ご来院）（院長 12/11）：受診区分の3つ目。注文番号・ご相談内容・共同利用の同意
+        $zo = ($in['clinicVisit'] ?? '') === 'counseling';
+        $zoOrder = $zo ? mb_substr(js_trim(normalize_width((string) ($in['orderNo'] ?? ''))), 0, 40) : '';
+        $zoNotes = $zo ? mb_substr(js_trim(normalize_width((string) ($in['counselingNotes'] ?? ''))), 0, 1000) : '';
+        $f['zoCounsel'] = $zo;
+        $f['guard'] = InsuranceGuard::check($f['notes'] . "\n" . $f['part'] . "\n" . $f['wish'] . "\n" . $zoNotes);
         // その他（自由記載）に保険診療の内容・保険適用の可能性（盛り上がったほくろなど）が書かれていたら予約しない（院長 12/8）
         $freeIds = array_column(array_filter($s['items'], fn($x) => !empty($x['freeText'])), 'id');
         $kinds = [(string) ($in['item'] ?? ''), ...array_map(fn($e) => str_starts_with((string) ($e['kind'] ?? ''), 'm:') ? substr((string) $e['kind'], 2) : '', is_array($in['entries'] ?? null) ? array_filter($in['entries'], 'is_array') : [])];
@@ -3170,6 +3179,10 @@ final class TattooBooking
         // 日曜メニュー（タトゥー以外）を選んだとき
         $item = is_string($in['item'] ?? null) && $in['item'] !== '' ? self::item($in['item'], $s) : null;
         if (is_string($in['item'] ?? null) && $in['item'] !== '' && $item === null) {
+            return ['ok' => false, 'error' => 'invalid', 'fields' => ['kind']];
+        }
+        // ゼオスキンのカウンセリングは、カウンセリングのメニューだけ（1つ）
+        if ($zo && ($item === null || $item['id'] !== self::ZO_ITEM || is_array($in['entries'] ?? null))) {
             return ['ok' => false, 'error' => 'invalid', 'fields' => ['kind']];
         }
         // 希望施術が複数・当日施術なし（相談のみ）があるときは、施術ごとの一覧（entries）で送ってくる（院長 11/20）
@@ -3188,12 +3201,23 @@ final class TattooBooking
         $clinicLines = [];
         $badClinic = [];
         if (array_key_exists('clinicVisit', $in)) {
-            $cv = in_array($in['clinicVisit'], ['initial', 'returning'], true) ? $in['clinicVisit'] : '';
+            $cv = in_array($in['clinicVisit'], ['initial', 'returning', 'counseling'], true) ? $in['clinicVisit'] : '';
             $st = array_key_exists((string) ($in['status'] ?? ''), self::STATUSES) ? (string) $in['status'] : '';
             $yn = fn(string $k) => in_array($in[$k] ?? '', ['有', '無'], true) ? (string) $in[$k] : '';
             if ($cv === '') {
                 $badClinic[] = 'clinicVisit';
                 $visit = '';
+            } elseif ($cv === 'counseling') {
+                $visit = 'first';
+                if (($in['jointUseConsent'] ?? '') !== 'agreed') {
+                    $badClinic[] = 'jointUseConsent';
+                }
+                $clinicLines = [
+                    'ゼオスキンのカウンセリング（ご来院）：カウンセリング料 ' . number_format(self::ZO_FEE) . '円（税込。当日施術の方は無料）',
+                    $zoOrder !== '' ? 'シミクレールの注文番号：' . $zoOrder : null,
+                    $zoNotes !== '' ? 'ご相談内容：' . $zoNotes : null,
+                    '共同利用の同意：あり（' . OnlineCs::CONSENT_VERSION . '）',
+                ];
             } elseif ($cv === 'initial') {
                 $visit = 'first';
                 if ($yn('insuranceHistory') === '' || $yn('sameDayTreatment') === '') {
@@ -4205,7 +4229,8 @@ final class TattooBooking
                 ...$qLines,
                 '',
                 '日時：' . format_date_ja($f['date']) . " {$f['time']}",
-                '区分：' . ($first ? '初診' : '再診'),
+                '区分：' . (!empty($f['zoCounsel']) ? 'ゼオスキンのカウンセリング（ご来院）' : ($first ? '初診' : '再診')),
+                !empty($f['zoCounsel']) ? 'カウンセリング料：' . number_format(self::ZO_FEE) . '円（税込）。当日に美容皮膚科の施術を受けられた方は無料です。' : null,
                 self::pickText($it, $f['pick'] ?? []) !== '' ? ((self::isFlow($it) ? '' : (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：')) . self::pickText($it, $f['pick'] ?? [])) : null,
                 ...self::needleLines($it, $f['pick'] ?? []),
                 ...self::creamLines($it, $f['pick'] ?? []),

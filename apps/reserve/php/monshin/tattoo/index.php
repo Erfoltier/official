@@ -73,13 +73,18 @@ try {
     $sundayHref = '';
     $mineOnly = $canBook = false;
 }
+// ゼオスキンのカウンセリング（ご来院）（院長 12/11）：受診区分の3つ目のボタンで受ける（共同利用の同意・料金の案内つき）。施術の一覧には出さない
+$zoOn = in_array(TattooBooking::ZO_ITEM, array_column(array_filter($items, fn($x) => $x['first']), 'id'), true) && !$mineOnly;
+if ($zoOn) {
+    $menus = array_values(array_filter($menus, fn($m) => $m['key'] !== 'm:' . TattooBooking::ZO_ITEM));
+}
 // メニューが多いときは、まず分類を選び、次にメニュー（院長 11/19）。並びは設定の順
 $useCat = TattooBooking::useCategories($menus);
 $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261211-1';
+$v = '20261211-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -162,6 +167,9 @@ $v = '20261211-1';
           <div class="choice-grid two tt-two">
             <label class="pill tt-visit"><input type="radio" name="clinicVisit" value="initial"><span>初診<small class="tt-pill-sub">美容皮膚科がはじめて</small></span></label>
             <label class="pill tt-visit"><input type="radio" name="clinicVisit" value="returning"><span>再診<small class="tt-pill-sub">受診したことがある</small></span></label>
+<?php if ($zoOn): ?>
+            <label class="pill tt-visit tt-zo"><input type="radio" name="clinicVisit" value="counseling" data-zo="<?= $h(TattooBooking::ZO_ITEM) ?>"><span>ゼオスキンのカウンセリング（ご来院）<small class="tt-pill-sub">初診・再診どちらの方も</small></span></label>
+<?php endif; ?>
           </div>
         </fieldset>
         <div id="initial-box" hidden>
@@ -175,6 +183,31 @@ $v = '20261211-1';
           <label class="field"><span>紹介者名（任意）</span><input name="referrer" maxlength="60" placeholder="紹介者がいる場合のみ"></label>
         </div>
 
+<?php if ($zoOn): ?>
+        <div id="zo-box" hidden>
+          <div class="tt-zo-fee">
+            <p><b>カウンセリング料：<?= number_format(TattooBooking::ZO_FEE) ?>円（税込）</b></p>
+            <p>当日に美容皮膚科の施術を受けられた方は無料です。商品のご購入の有無にかかわらず、ご来院でのカウンセリングにはカウンセリング料がかかります。</p>
+            <p>※ゼオスキンをご購入の方は、オンラインカウンセリング（シミクレールでのご購入で無料）もご利用いただけます。</p>
+          </div>
+          <label class="field"><span>シミクレールの注文番号（任意）</span><input name="orderNo" maxlength="40" placeholder="例：#1001"><small class="field-note">シミクレールでご購入済みの方はご入力ください</small></label>
+          <label class="field"><span>ご相談内容（任意）</span><textarea name="counselingNotes" maxlength="1000" placeholder="例：使い始めて赤みが出た、次に何を使えばよいか知りたい"></textarea></label>
+          <div class="joint-use">
+            <p><b>個人情報の共同利用について</b></p>
+            <p>カウンセリングのご予約と実施、ご注文内容の確認のため、ご入力いただいた個人情報を、いしだ皮フ科・美容皮膚科と株式会社エアフォルティアコンサルティング（シミクレール運営）で共同して利用します。</p>
+            <ul>
+              <li>共同して利用する項目：お名前・フリガナ・生年月日・電話番号・メールアドレス・LINEの表示名・注文番号・ご予約の日時と内容</li>
+              <li>共同して利用する者：いしだ皮フ科・美容皮膚科、株式会社エアフォルティアコンサルティング</li>
+              <li>利用の目的：カウンセリングのご予約・実施・ご連絡、ご注文内容の確認</li>
+              <li>管理について責任を持つ者：いしだ皮フ科・美容皮膚科</li>
+            </ul>
+<?php if (($p['privacyUrl'] ?? '') !== ''): ?>
+            <p><a href="<?= $h($p['privacyUrl']) ?>" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a></p>
+<?php endif; ?>
+          </div>
+          <label class="consent-choice"><input type="checkbox" name="jointUseConsent" value="agreed"><span>上記の個人情報の共同利用に同意します <em>必須</em></span></label>
+        </div>
+<?php endif; ?>
         <!-- 初診・再診（初診なら保険通院歴も）に答えるまで、施術とカレンダーは出さない（院長 12/9：答え忘れて「カレンダーがない」とならないように） -->
         <p class="tt-step-hint" id="visit-hint">まず「初診」か「再診」を選んでください。初診の方は保険通院歴もお答えください。そのあとに、ご希望の施術とカレンダーが出ます。</p>
         <div id="entries-wrap" hidden>
