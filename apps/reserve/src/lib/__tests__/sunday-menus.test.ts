@@ -47,7 +47,7 @@ const book = async (body: object) => {
 };
 const person = (day: string, time: string, extra: object = {}, phone = "09011112222") => ({
   item: "peel0001",
-  agree: true,
+  agree: true, patientSex: "female",
   visit: "repeat",
   name: "日曜 花子",
   kana: "ニチヨウ ハナコ",
@@ -255,7 +255,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
   it("タトゥー除去・アートメイク除去も日曜メニューとしてそれぞれオン・オフできる", async () => {
     const day = nextSunday();
     const c = await open(day, { sundayMenus: [] });
-    const tattoo = { kind: "tattoo", agree: true, visit: "repeat", rects: [[2, 2]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09031310000", email: "t@example.jp", date: day, time: "10:00" };
+    const tattoo = { kind: "tattoo", agree: true, patientSex: "female", visit: "repeat", rects: [[2, 2]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09031310000", email: "t@example.jp", date: day, time: "10:00" };
     await c.patch("/clinic", { tattooKindOn: false });
     let html = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
     expect(html).not.toContain('value="tattoo"');
@@ -307,7 +307,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
   it("同じ機器の名前のメニュー同士（タトゥーの照射を含む）は、レーンが違っても同じ時刻に入れない", async () => {
     const day = nextSunday();
     await open(day, { tattooMachine: "ピコ", sundayMenus: [botox, { ...peel, machine: "ピコ" }] });
-    const tattoo = { kind: "tattoo", agree: true, visit: "repeat", rects: [[2, 2.5]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044445555", email: "t@example.jp", date: day, time: "10:00" };
+    const tattoo = { kind: "tattoo", agree: true, patientSex: "female", visit: "repeat", rects: [[2, 2.5]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044445555", email: "t@example.jp", date: day, time: "10:00" };
     expect((await book(tattoo)).status).toBe(201); // メイン 10:00〜10:05
     // ピールは 1番・3番とも 10:00 は機器が使用中。機器が空いた後（10:05。来院は 00・10・15… 分なので 10:10）からなら入る（院長 11/21・12/10）
     expect((await slots("item=peel0001&visit=repeat")).slots).toEqual({ [day]: ["10:10"] });
@@ -354,13 +354,13 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(html).toContain("日曜日のご予約");
     expect(html).not.toContain('value="tattoo"');
     expect(html).not.toContain("照射部位の産毛");
-    const tattoo = await book({ kind: "tattoo", agree: true, visit: "repeat", rects: [[2, 2]], name: "a", kana: "a", birthDate: "1990-01-01", phone: "09011110000", email: "a@example.jp", date: day, time: "10:00" });
+    const tattoo = await book({ kind: "tattoo", agree: true, patientSex: "female", visit: "repeat", rects: [[2, 2]], name: "a", kana: "a", birthDate: "1990-01-01", phone: "09011110000", email: "a@example.jp", date: day, time: "10:00" });
     expect(tattoo.data.error).toBe("closed");
     const out = await h.srv.php(`
       Db::i()->setMeta('reminderSettings', [...Reminder::defaults(), 'fromEmail' => 'info@example.jp']);
       $sent = [];
       Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = [$to, $body]; return [200, '']; };
-      $r = TattooBooking::book(['agree' => true, 'item' => 'peel0001', 'visit' => 'repeat', 'name' => 'ピール 花子', 'kana' => 'ピール ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09055556666', 'email' => 'peel@example.jp', 'date' => '${day}', 'time' => '10:00'], '127.0.0.9');
+      $r = TattooBooking::book(['agree' => true, 'patientSex' => 'female', 'item' => 'peel0001', 'visit' => 'repeat', 'name' => 'ピール 花子', 'kana' => 'ピール ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09055556666', 'email' => 'peel@example.jp', 'date' => '${day}', 'time' => '10:00'], '127.0.0.9');
       return ['r' => $r, 'sent' => $sent];
     `);
     expect(out.r).toMatchObject({ ok: true, mailed: true, time: "10:00", end: "10:20", duration: "約20分" });
@@ -800,7 +800,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooMachine: p0.machine, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, { ...p0, enabled: true, firstMenuId: CONSULT, repeatMenuId: PEEL }] });
     await staffAll([`${day} 10:00-12:00`]);
     // メインでタトゥーの照射（ピコ）10:00〜10:15 → 初めての方は 10:10 から（説明 10:10〜10:20 は重なってよく、照射は 10:20 から）。再診（すぐ照射）は 10:15 から
-    expect((await book({ kind: "tattoo", agree: true, visit: "repeat", rects: [[5, 7]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044440001", email: "t@example.jp", date: day, time: "10:00" })).status).toBe(201);
+    expect((await book({ kind: "tattoo", agree: true, patientSex: "female", visit: "repeat", rects: [[5, 7]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044440001", email: "t@example.jp", date: day, time: "10:00" })).status).toBe(201);
     const first = (await slots("item=rubyfrac&visit=first")).slots[day];
     expect(first[0]).toBe("10:10");
     const repeat = (await slots("item=rubyfrac&visit=repeat&status=continue&cream=no")).slots[day];
@@ -879,7 +879,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await slots("area=4&visit=repeat")).slots[day]).not.toContain("11:00");
     // 初診：説明 10:50〜11:00（メイン。トーニング中でよい）→ 照射 11:00 から
     expect((await slots("area=4&visit=first")).slots[day]).toContain("10:50");
-    const tattoo = { kind: "tattoo", agree: true, visit: "first", rects: [[2, 2]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044445556", email: "t2@example.jp", date: day, time: "10:50" };
+    const tattoo = { kind: "tattoo", agree: true, patientSex: "female", visit: "first", rects: [[2, 2]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09044445556", email: "t2@example.jp", date: day, time: "10:50" };
     expect((await book(tattoo)).status).toBe(201);
     expect((await lanesOn(c, day, MAIN)).slice(-1)).toEqual([[toIso(day, 650), toIso(day, 665)]]);
   });
@@ -1035,7 +1035,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
       Db::i()->setMeta('reminderSettings', [...Reminder::defaults(), 'fromEmail' => 'info@example.jp']);
       $sent = [];
       Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = (string) $body; return [200, '']; };
-      $r = TattooBooking::book(['agree' => true, 'item' => 'botox01', 'visit' => 'repeat', 'name' => '保険 花子', 'kana' => 'ホケン ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09018180001', 'email' => 'hoken@example.jp', 'notes' => '首の湿疹がかゆいのも診てほしい', 'date' => '${day}', 'time' => '10:00'], '127.0.0.41');
+      $r = TattooBooking::book(['agree' => true, 'patientSex' => 'female', 'item' => 'botox01', 'visit' => 'repeat', 'name' => '保険 花子', 'kana' => 'ホケン ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09018180001', 'email' => 'hoken@example.jp', 'notes' => '首の湿疹がかゆいのも診てほしい', 'date' => '${day}', 'time' => '10:00'], '127.0.0.41');
       $res = array_values(array_filter(Db::i()->all('reservation'), fn($x) => str_contains((string) ($x['memo'] ?? ''), '首の湿疹')));
       return ['r' => $r, 'memo' => $res[0]['memo'] ?? '', 'mail' => $sent[0] ?? ''];
     `);
@@ -1178,7 +1178,7 @@ describe("体・唇の黒ずみ美白トーニング（院長 11/21）", () => {
     expect((await slots("item=darktoning&visit=first&group=0&parts=1")).duration).toBe("約20分");
     expect((await slots("item=darktoning&visit=first&group=0&parts=1,2,3")).duration).toBe("約30分");
     // タトゥーの照射（メイン 10:00〜10:05、同じ機器）と同じ時刻には入れない
-    expect((await book({ kind: "tattoo", agree: true, visit: "repeat", rects: [[2, 2.5]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09061610000", email: "t@example.jp", date: day, time: "10:00" })).status).toBe(201);
+    expect((await book({ kind: "tattoo", agree: true, patientSex: "female", visit: "repeat", rects: [[2, 2.5]], anesthesia: "no", name: "除去 花子", kana: "ジョキョ ハナコ", birthDate: "1990-01-01", phone: "09061610000", email: "t@example.jp", date: day, time: "10:00" })).status).toBe(201);
     const r = await slots("item=darktoning&visit=repeat&status=continue&group=0&parts=1");
     expect(r.slots[day]).not.toContain("10:00");
     expect(r.slots[day][0]).toBe("10:10"); // 来院は 00・10・15… 分（院長 12/10）

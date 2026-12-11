@@ -3329,7 +3329,7 @@ final class Store
         foreach (self::patientsOfLine($uid) as $id) {
             $p = self::patient($id);
             $out[] = ['name' => (string) ($p['name'] ?? ''), 'kana' => (string) ($p['kana'] ?? ''), 'birthDate' => (string) ($p['birthDate'] ?? ''),
-                'phone' => (string) ($p['phone'] ?? ''), 'email' => (string) ($p['email'] ?? '')];
+                'phone' => (string) ($p['phone'] ?? ''), 'email' => (string) ($p['email'] ?? ''), 'patientSex' => in_array($p['sex'] ?? '', ['female', 'male'], true) ? $p['sex'] : ''];
         }
         return $out;
     }

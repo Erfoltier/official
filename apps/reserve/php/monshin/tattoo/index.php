@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261211-7';
+$v = '20261211-8';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -401,6 +401,13 @@ $v = '20261211-7';
         <label class="field"><span>お名前 <em>必須</em></span><input name="name" autocomplete="name" maxlength="60" placeholder="例：山田 花子"></label>
         <label class="field"><span>フリガナ <em>必須</em></span><input name="kana" maxlength="60" placeholder="例：ヤマダ ハナコ"></label>
         <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01"></label>
+        <fieldset class="field">
+          <legend>性別 <em>必須</em></legend>
+          <div class="choice-grid two tt-two">
+            <label class="pill"><input type="radio" name="patientSex" value="female"><span>女性</span></label>
+            <label class="pill"><input type="radio" name="patientSex" value="male"><span>男性</span></label>
+          </div>
+        </fieldset>
         <label class="field"><span>電話番号 <em>必須</em></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="例：09012345678"></label>
         <p class="tt-line" id="line-note" hidden>LINE で開いていただいたので、ご予約確定のご連絡はこの LINE にお送りします。</p>
         <label class="field"><span>メールアドレス <em>必須</em></span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="ご予約確定のメールをお送りします"></label>

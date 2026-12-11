@@ -32,7 +32,7 @@ const book = async (body: object) => {
 };
 const person = (day: string, time: string, extra: object = {}, phone = "09011112222") => ({
   kind: "tattoo",
-  agree: true,
+  agree: true, patientSex: "female",
   visit: "repeat",
   rects: [[2, 2.5]],
   color: "black",
@@ -158,7 +158,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       Db::i()->setMeta('reminderSettings', [...Reminder::defaults(), 'fromEmail' => 'info@example.jp']);
       $sent = [];
       Reminder::$transport = function ($m, $to, $headers, $body) use (&$sent) { $sent[] = [$to, $body]; return [200, '']; };
-      $r = TattooBooking::book(['agree' => true, 'kind' => 'artmake', 'visit' => 'first', 'rects' => [[1.5, 6], [1.5, 6]], 'anesthesia' => 'yes', 'name' => '眉 花子', 'kana' => 'マユ ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09055556666', 'email' => 'mayu@example.jp', 'date' => '${day}', 'time' => '10:00'], '127.0.0.9');
+      $r = TattooBooking::book(['agree' => true, 'patientSex' => 'female', 'kind' => 'artmake', 'visit' => 'first', 'rects' => [[1.5, 6], [1.5, 6]], 'anesthesia' => 'yes', 'name' => '眉 花子', 'kana' => 'マユ ハナコ', 'birthDate' => '1990-01-01', 'phone' => '09055556666', 'email' => 'mayu@example.jp', 'date' => '${day}', 'time' => '10:00'], '127.0.0.9');
       return ['r' => $r, 'sent' => $sent];
     `);
     expect(out.r).toMatchObject({ ok: true, mailed: true, time: "10:00", end: "10:20", duration: "約20分（ご説明10分・照射10分）" });
@@ -196,7 +196,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
         parse_str((string) $body, $q);
         return match ($q['id_token'] ?? '') { 'me' => [200, json_encode(['sub' => '${uid}'])], 'other' => [200, json_encode(['sub' => '${other}'])], default => [400, '{}'] };
       };
-      $r = TattooBooking::book(['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '変更 花子', 'kana' => 'ヘンコウ ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012349999', 'email' => 'h@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'], '127.0.0.51');
+      $r = TattooBooking::book(['agree' => true, 'patientSex' => 'female', 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '変更 花子', 'kana' => 'ヘンコウ ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012349999', 'email' => 'h@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'], '127.0.0.51');
       $mine = TattooBooking::mine('me');
       $mineOther = TattooBooking::mine('other');
       $slots = TattooBooking::changeSlots('me', $r['bookingId']);
@@ -267,7 +267,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
       Reminder::$transport = fn() => [200, '{}'];
       LineLink::$transport = fn($m, $url, $headers, $body) => [200, json_encode(['sub' => '${uid}'])];
-      $base = ['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '別人 花子', 'kana' => 'ベツジン ハナコ', 'birthDate' => '1970-07-07', 'phone' => '09022223333', 'email' => 'n@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'];
+      $base = ['agree' => true, 'patientSex' => 'female', 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '別人 花子', 'kana' => 'ベツジン ハナコ', 'birthDate' => '1970-07-07', 'phone' => '09022223333', 'email' => 'n@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'];
       $r = TattooBooking::book($base, '127.0.0.62');
       $load = TattooBooking::changeLoad('me', $r['bookingId']);
       $ch = TattooBooking::changeFull('me', $r['bookingId'], [...$load['input'], 'website' => 'x', 'action' => 'changeFull', 'bookingId' => $r['bookingId'], 'idToken' => 'me'], '');
@@ -295,7 +295,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       $try = function () {
         $r = [];
         foreach (['10:00', '10:00', '10:00', '10:00'] as $i => $t) {
-          $x = TattooBooking::book(['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[1, 1]], 'anesthesia' => 'no', 'name' => '試験 太郎', 'kana' => 'シケン タロウ', 'birthDate' => '1990-01-01', 'phone' => '09012340000', 'email' => 't@example.jp', 'date' => '${day}', 'time' => $t, 'idToken' => 'me'], '127.0.0.70');
+          $x = TattooBooking::book(['agree' => true, 'patientSex' => 'female', 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[1, 1]], 'anesthesia' => 'no', 'name' => '試験 太郎', 'kana' => 'シケン タロウ', 'birthDate' => '1990-01-01', 'phone' => '09012340000', 'email' => 't@example.jp', 'date' => '${day}', 'time' => $t, 'idToken' => 'me'], '127.0.0.70');
           $r[] = $x['ok'] ? 'ok' : $x['error'];
           if ($x['ok']) TattooBooking::cancel('me', $x['bookingId'], '試験');
         }
@@ -320,7 +320,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
       Reminder::$transport = fn() => [200, '{}'];
       LineLink::$transport = fn($m, $url, $headers, $body) => [200, json_encode(['sub' => '${uid}'])];
-      $base = ['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '内容 花子', 'kana' => 'ナイヨウ ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012348888', 'email' => 'n@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'];
+      $base = ['agree' => true, 'patientSex' => 'female', 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '内容 花子', 'kana' => 'ナイヨウ ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012348888', 'email' => 'n@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'];
       $r = TattooBooking::book($base, '127.0.0.61');
       $load = TattooBooking::changeLoad('me', $r['bookingId']);
       // 自分の 10:00〜10:05 を空いているものとして、照射20分の空きを数える（元のままだと 10:05 から）
@@ -358,7 +358,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
         parse_str((string) $body, $q); $sent[] = [$url, 'client=' . ($q['client_id'] ?? '')];
         return ($q['id_token'] ?? '') === 'good' && ($q['client_id'] ?? '') === '1234567890' ? [200, json_encode(['sub' => '${uid}'])] : [400, '{}'];
       };
-      $base = ['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '線 花子', 'kana' => 'セン ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012340000', 'email' => '', 'date' => '${day}', 'time' => '10:00'];
+      $base = ['agree' => true, 'patientSex' => 'female', 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '線 花子', 'kana' => 'セン ハナコ', 'birthDate' => '1991-02-03', 'phone' => '09012340000', 'email' => '', 'date' => '${day}', 'time' => '10:00'];
       $noLine = TattooBooking::book($base, '127.0.0.21');
       $bad = TattooBooking::book([...$base, 'idToken' => 'bad'], '127.0.0.22');
       $r = TattooBooking::book([...$base, 'idToken' => 'good', 'email' => 'sen@example.jp'], '127.0.0.23');

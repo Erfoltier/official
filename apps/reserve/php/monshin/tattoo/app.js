@@ -526,7 +526,7 @@ function showErrors(list, heading = 'ご確認ください') {
 const LABELS = {
   wish: 'その他を選んだ方は、ご希望の内容をお書きください',
   iso: '体重（数字）と最後の採血の時期を入力してください',
-  kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', jointUseConsent: '個人情報の共同利用への同意にチェックしてください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
+  kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', patientSex: '性別を選んでください', jointUseConsent: '個人情報の共同利用への同意にチェックしてください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください', sameDay: '施術ごとに当日の施術/購入のご希望（有・無）を選んでください', entries: 'ご希望の施術を選び直してください',
   phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: `同意事項（ご来院前のお願い・${dayWord ? '日曜日のご来院について・' : ''}料金規定）のすべてにチェックを入れてください`, email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
 };
@@ -642,7 +642,7 @@ async function startLine() {
 }
 
 // LINE が紐付いた患者は、氏名・フリガナ・生年月日・電話番号・メールを入力済みにする（院長 12/11）。家族で1つの LINE なら、どなたかを選ぶ
-const PROFILE_KEYS = ['name', 'kana', 'birthDate', 'phone', 'email'];
+const PROFILE_KEYS = ['name', 'kana', 'birthDate', 'patientSex', 'phone', 'email'];
 async function prefill() {
   if (!idToken || changing) return;
   const d = await post({ action: 'profiles' });
@@ -837,7 +837,7 @@ function setIn(name, value, root = form) {
   els[0].dispatchEvent(new Event('change', { bubbles: true }));
 }
 function fillFrom(input) {
-  ['clinicVisit', 'insuranceHistory', 'referrer', 'name', 'kana', 'birthDate', 'phone', 'email', 'notes'].forEach((k) => setIn(k, input[k] ?? ''));
+  ['clinicVisit', 'insuranceHistory', 'referrer', 'name', 'kana', 'birthDate', 'patientSex', 'phone', 'email', 'notes'].forEach((k) => setIn(k, input[k] ?? ''));
   entries().forEach((en) => en.remove());
   const list = Array.isArray(input.entries) ? input.entries : [{ ...input, kind: input.item ? `m:${input.item}` : input.kind, sameDay: '有' }];
   for (const e of list) {
@@ -915,7 +915,7 @@ function syncCats(en) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const fd = new FormData(form);
-  const body = Object.fromEntries(['clinicVisit', 'insuranceHistory', 'referrer', 'name', 'kana', 'birthDate', 'phone', 'email', 'notes', 'website'].map((k) => [k, String(fd.get(k) || '')]));
+  const body = Object.fromEntries(['clinicVisit', 'insuranceHistory', 'referrer', 'name', 'kana', 'birthDate', 'patientSex', 'phone', 'email', 'notes', 'website'].map((k) => [k, String(fd.get(k) || '')]));
   body.lineName = lineName;
   // 同意事項：3つの項目すべてにチェック（院長 11/21）
   body.agree = agreeItems().every((x) => x.checked);
@@ -970,6 +970,7 @@ form.addEventListener('submit', async (event) => {
   if (!body.name.trim()) local.push(LABELS.name);
   if (!body.kana.trim()) local.push(LABELS.kana);
   if (!body.birthDate) local.push(LABELS.birthDate);
+  if (!body.patientSex) local.push(LABELS.patientSex);
   if (!/^0\d{9,10}$/.test(body.phone.replace(/[-ー\s]/g, ''))) local.push(LABELS.phone);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())) local.push(LABELS.email);
   if (!body.agree) local.push(LABELS.agree);

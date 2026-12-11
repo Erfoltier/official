@@ -22,7 +22,7 @@ const post = async (body: object) => {
   return { status: data.ok ? 201 : 409, data };
 };
 const person = (day: string, time: string, extra: object = {}, phone = "09080808080") => ({
-  item: "botox01", agree: true, visit: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "有",
+  item: "botox01", agree: true, patientSex: "female", visit: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "有",
   name: "水曜 花子", kana: "スイヨウ ハナコ", birthDate: "1990-01-01", phone, email: "wed@example.jp", date: day, time, ...extra,
 });
 
@@ -181,6 +181,17 @@ describe("水曜・祝日の予約ページ", () => {
     expect(dates).toContain("2026-12-09");
     const sun = await h.srv.php(`return TattooBooking::weekdayDates(['2026-12-16 10:00-12:00'], '2026-12-07');`);
     expect(sun).not.toContain("2026-12-16");
+  });
+
+  it("性別はすべての予約で必須。選んだ性別は患者情報に入る（院長 12/11）", async () => {
+    const c = await setup();
+    const day = nextWed(1);
+    const no = await post({ ...person(day, "10:00", {}, "09080808090"), patientSex: "" });
+    expect(no.data.fields).toContain("patientSex");
+    const r = await post({ ...person(day, "10:00", {}, "09080808090"), patientSex: "male" });
+    expect(r.data.ok).toBe(true);
+    const res = (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled");
+    expect(await h.srv.php(`return Db::i()->get('patient', '${res[0].patientId}')['sex'] ?? null;`)).toBe("male");
   });
 
   it("予約すると予約表に入り、連絡の文に日曜の言葉・裏の扉の案内がない", async () => {

@@ -1203,7 +1203,7 @@ final class TattooBooking
                 return ['ok' => false, 'error' => 'slot_taken'];
             }
             try {
-                $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => self::chainSex($jobs)], self::ACTOR);
+                $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => $f['sex'] !== '' ? $f['sex'] : self::chainSex($jobs)], self::ACTOR);
             } catch (StoreError $e) {
                 return ['ok' => false, 'error' => 'contact_us'];
             }
@@ -3258,6 +3258,9 @@ final class TattooBooking
         if ($f['kana'] === '') $bad[] = 'kana';
         if (!is_date_string($f['birthDate']) || $f['birthDate'] >= now_in_clinic()['date'] || $f['birthDate'] < '1900-01-01') $bad[] = 'birthDate';
         if (!preg_match('/^0\d{9,10}$/', digits_only($f['phone']))) $bad[] = 'phone';
+        // 性別（院長 12/11：すべての予約で聞く。デジカルの新規患者登録に要る）。日時の変更（元の予約の内容）では問わない
+        $f['sex'] = in_array($in['patientSex'] ?? '', ['female', 'male'], true) ? (string) $in['patientSex'] : '';
+        if ($f['sex'] === '' && self::$change === null) $bad[] = 'patientSex';
         // LINE の中で開いたときは、確定の連絡を LINE に送る（メールは任意）。ID トークンで本人の LINE を確かめる
         $uid = null;
         $idToken = (string) ($in['idToken'] ?? '');
@@ -3371,7 +3374,7 @@ final class TattooBooking
             }
             [, $start, $nurse] = $pick;
             try {
-                $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email']], self::ACTOR);
+                $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => $f['sex']], self::ACTOR);
             } catch (StoreError $e) {
                 return ['ok' => false, 'error' => 'contact_us'];
             }
@@ -3454,7 +3457,7 @@ final class TattooBooking
             [, $start, $lane] = $slot;
             $segs = $slot[3] ?? null;
             try {
-                $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => self::sexOfPick($it, $pick)], self::ACTOR);
+                $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => $f['sex'] !== '' ? $f['sex'] : self::sexOfPick($it, $pick)], self::ACTOR);
             } catch (StoreError $e) {
                 return ['ok' => false, 'error' => 'contact_us'];
             }
@@ -4140,7 +4143,7 @@ final class TattooBooking
             'message' => ['type' => 'text', 'text' => $text],
             'intake' => [
                 'visitType' => $initial ? 'initial' : 'returning', 'preferredDate' => $f['date'], 'timePreference' => '', 'timeNote' => $f['time'] !== '' ? 'ご希望の時刻 ' . $f['time'] . '（Web予約ページ）' : '日付未定（Web予約ページ）',
-                'name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'gender' => (string) ($in['gender'] ?? ''),
+                'name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'gender' => ['female' => '女性', 'male' => '男性'][$f['sex'] ?? ''] ?? '',
                 ($initial ? 'initialTreatment' : 'returningTreatment') => $wish, ($initial ? 'initialNotes' : 'returningNotes') => $f['notes'],
             ],
             'via' => 'weekday-page', 'status' => 'submitted',

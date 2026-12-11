@@ -95,7 +95,7 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     await c.post("/patients", { name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp" });
     expect((await tt({ action: "profiles" })).data.items).toEqual([]);
     expect((await tt({ action: "linkSelf", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888" })).data.ok).toBe(true);
-    expect((await tt({ action: "profiles" })).data.items).toEqual([{ name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp" }]);
+    expect((await tt({ action: "profiles" })).data.items).toEqual([{ name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp", patientSex: "" }]);
     expect((await tt({ action: "profiles" }, OTHER)).data.items).toEqual([]);
   });
 
