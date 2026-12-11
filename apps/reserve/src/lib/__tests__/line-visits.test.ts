@@ -90,6 +90,15 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect((await tt({ action: "visits" })).data.items).toHaveLength(2);
   });
 
+  it("LINE が紐付いた患者は、予約ページで氏名などを入力済みにする（本人の LINE にだけ返す。院長 12/11）", async () => {
+    const c = await setup();
+    await c.post("/patients", { name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp" });
+    expect((await tt({ action: "profiles" })).data.items).toEqual([]);
+    expect((await tt({ action: "linkSelf", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888" })).data.ok).toBe(true);
+    expect((await tt({ action: "profiles" })).data.items).toEqual([{ name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp" }]);
+    expect((await tt({ action: "profiles" }, OTHER)).data.items).toEqual([]);
+  });
+
   it("家族で1つの LINE のときは、どなたの予約かを出す", async () => {
     const c = await setup();
     const day = addDays(nowInClinic().date, 12);

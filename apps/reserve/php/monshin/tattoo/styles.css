@@ -110,3 +110,6 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 .tt-zo-fee p{margin:0 0 6px}
 #zo-box .joint-use{margin:14px 0 8px;padding:12px 14px;border:1px solid var(--line,#e3dcd4);border-radius:10px;background:rgba(255,255,255,.5);font-size:.78rem;line-height:1.65;color:#5f564f}
 #zo-box .joint-use p{margin:0 0 6px}#zo-box .joint-use ul{margin:0;padding-left:18px}#zo-box .joint-use a{color:inherit}
+
+/* 家族で1つの LINE：どなたのご予約か（院長 12/11） */
+.tt-who .tt-mine-btns button.is-on{background:#6b5a4e;color:#fff}

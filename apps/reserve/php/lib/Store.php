@@ -3318,6 +3318,22 @@ final class Store
         return $linked;
     }
 
+    /**
+     * この LINE が紐付いた患者の、予約ページで入力済みにする項目（院長 12/11：氏名などを入れ直さずに済むように）。
+     * 本人の LINE（ID トークンで確かめた ID）にだけ返す。家族で1つの LINE なら全員分
+     */
+    public static function profilesOfLine(string $uid): array
+    {
+        self::init();
+        $out = [];
+        foreach (self::patientsOfLine($uid) as $id) {
+            $p = self::patient($id);
+            $out[] = ['name' => (string) ($p['name'] ?? ''), 'kana' => (string) ($p['kana'] ?? ''), 'birthDate' => (string) ($p['birthDate'] ?? ''),
+                'phone' => (string) ($p['phone'] ?? ''), 'email' => (string) ($p['email'] ?? '')];
+        }
+        return $out;
+    }
+
     /** この LINE が紐付いた患者（削除を除く）の id */
     public static function patientsOfLine(string $uid): array
     {

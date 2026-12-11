@@ -4476,6 +4476,12 @@ final class TattooBooking
         return Store::patientsOfLine($sub) !== [];
     }
 
+    /** 予約ページで入力済みにする、この LINE が紐付いた患者の氏名など（院長 12/11） */
+    public static function profiles(string $idToken): array
+    {
+        return Store::profilesOfLine(self::subOf($idToken));
+    }
+
     /** 本人が LINE の画面でカナ・生年月日・電話番号を入れて紐付ける（院長 12/10） */
     public static function linkSelf(string $idToken, array $in): array
     {

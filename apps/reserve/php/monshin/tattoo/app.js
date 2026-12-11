@@ -630,6 +630,40 @@ async function startLine() {
   showGate('');
   if (form.dataset.mine) { form.hidden = true; loadVisits(); return; }
   loadMine();
+  prefill();
+}
+
+// LINE が紐付いた患者は、氏名・フリガナ・生年月日・電話番号・メールを入力済みにする（院長 12/11）。家族で1つの LINE なら、どなたかを選ぶ
+const PROFILE_KEYS = ['name', 'kana', 'birthDate', 'phone', 'email'];
+async function prefill() {
+  if (!idToken || changing) return;
+  const d = await post({ action: 'profiles' });
+  const items = Array.isArray(d.items) ? d.items : [];
+  if (!items.length) return;
+  const put = (p) => PROFILE_KEYS.forEach((k) => setIn(k, p ? p[k] || '' : ''));
+  const empty = PROFILE_KEYS.every((k) => !String(new FormData(form).get(k) || '').trim());
+  if (items.length === 1) {
+    if (empty) put(items[0]);
+    return;
+  }
+  const card = document.querySelector('#info-card');
+  const box = document.createElement('div');
+  box.className = 'field tt-who';
+  const title = document.createElement('span');
+  title.textContent = 'どなたのご予約ですか？';
+  const row = document.createElement('div');
+  row.className = 'tt-mine-btns';
+  const pick = (p, btn) => { put(p); row.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b === btn)); };
+  [...items.map((p) => [p.name, p]), ['ほかの方（入力する）', null]].forEach(([label, p]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'secondary-button';
+    b.textContent = label;
+    b.addEventListener('click', () => pick(p, b));
+    row.append(b);
+  });
+  box.append(title, row);
+  card?.querySelector('.section-heading')?.after(box);
 }
 startLine();
 
