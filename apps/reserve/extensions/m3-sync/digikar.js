@@ -421,8 +421,17 @@
     if (!closed) {
       // 閉じない理由を残す（12/02 の要確認。入力欄の段階ではデジカルは何もはじかないので、「登録」の後に出るメッセージを読む）
       const form = document.querySelector('input[name="kanji-name"]')?.closest("[role=dialog]");
+      // どの欄のメッセージか（欄の名前だけ。入れた中身は書かない）
+      const fieldOf = (e) => {
+        let box = e;
+        for (let k = 0; k < 4 && box && !box.querySelector("input"); k++) box = box.parentElement;
+        return box?.querySelector("input")?.name || "";
+      };
+      const bad = [...(form?.querySelectorAll("*") || [])].filter((e) => e.childElementCount === 0 && visible(e) && /不正な値|正しく|入力して/.test(text(e))).map((e) => `欄 ${fieldOf(e) || "?"}`);
       const msgs = [
-        ...[...document.querySelectorAll("[role=dialog],[role=alertdialog],[role=alert]")].filter((d) => visible(d) && d !== form && !d.contains(form)).map((d) => text(d)),
+        ...new Set(bad),
+        // 患者検索の結果（ほかの患者の氏名など）が入った画面は読まない
+        ...[...document.querySelectorAll("[role=dialog],[role=alertdialog],[role=alert]")].filter((d) => visible(d) && d !== form && !d.contains(form) && !d.querySelector("table") && !text(d).includes("患者検索")).map((d) => text(d)),
         ...(form ? text(form).split("\n").filter((l) => /です|ください|できません|エラー|既に|すでに|重複|正しく/.test(l)) : []),
       ]
         .join("／")

@@ -80,27 +80,40 @@ async function ownDigikarTabs() {
   return tabs;
 }
 
+/** 人がタブをドラッグしている間は Chrome がタブの操作を断る（12/08 の要確認）。少し待ってやり直す */
+const TAB_BUSY = /Tabs cannot be edited right now/;
+async function tabOp(fn) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= 9 || !TAB_BUSY.test(String(e?.message || e))) throw e;
+      await sleep(1000);
+    }
+  }
+}
+
 /** その回の終わりに閉じる */
 async function closeDigikarTabs() {
   const tabs = await ownDigikarTabs();
-  if (tabs.length) await chrome.tabs.remove(tabs.map((t) => t.id)).catch(() => {});
+  if (tabs.length) await tabOp(() => chrome.tabs.remove(tabs.map((t) => t.id))).catch(() => {});
   await chrome.storage.local.set({ ownTabIds: [] });
 }
 
 /** 写し専用のデジカルのタブ（なければ裏で開く。固定しない） */
 async function digikarTab(url) {
   const [own, ...extra] = await ownDigikarTabs();
-  if (extra.length) await chrome.tabs.remove(extra.map((t) => t.id)).catch(() => {});
+  if (extra.length) await tabOp(() => chrome.tabs.remove(extra.map((t) => t.id))).catch(() => {});
   let tab = own || null;
   if (!tab) {
     const loaded = loadedAfterStart(null);
-    tab = await chrome.tabs.create({ url, active: false, pinned: false });
+    tab = await tabOp(() => chrome.tabs.create({ url, active: false, pinned: false }));
     await chrome.storage.local.set({ ownTabIds: [tab.id] });
     await loaded(tab.id);
   } else {
     // 開き直したページを必ず待つ（直後の「読み込み済み」は前のページのことがあるため、読み込みが始まってから終わるまで）
     const loaded = loadedAfterStart(tab.id);
-    await chrome.tabs.update(tab.id, { url });
+    await tabOp(() => chrome.tabs.update(tab.id, { url }));
     await loaded(tab.id);
   }
   await sleep(1500);
@@ -161,11 +174,8 @@ async function digikar(tabId, op, args) {
  * Chrome のデバッグの仕組みで本物のマウス操作を送る。写し専用のタブにだけ、取消の数秒の間だけつなぐ
  */
 async function cancelByDebugger(tabId, args) {
-  const at = await digikar(tabId, "locateCancel", args);
-  if (at.result === "gone") return { result: "cancelled", note: "デジカルにはすでにありませんでした" };
-  if (at.result !== "at") return at;
   const target = { tabId };
-  const trail = [`vis=${at.vis}`];
+  const trail = [];
   const click = async (p) => {
     const base = { x: p.x, y: p.y, button: "left", clickCount: 1, pointerType: "mouse" };
     await chrome.debugger.sendCommand(target, "Input.dispatchMouseEvent", { type: "mouseMoved", x: p.x, y: p.y, button: "none", pointerType: "mouse" });
@@ -178,8 +188,13 @@ async function cancelByDebugger(tabId, args) {
     return { result: "review", reason: `デバッグの仕組みにつなげません（${String(e?.message || e)}）` };
   }
   try {
-    // 裏のタブでも、フォーカスのあるページとして動かす
+    // 裏のタブでも、フォーカスのあるページとして動かす。行を探す前につなぐ：裏のタブのままでは画面外の行のボタンが作られず、
+    // 「ステータスのボタンが見つかりません」になっていた（12/04・12/08・12/10 の要確認。つなぐと見えているページとして作られる）
     await chrome.debugger.sendCommand(target, "Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => trail.push("focus不可"));
+    const at = await digikar(tabId, "locateCancel", args);
+    if (at.result === "gone") return { result: "cancelled", note: "デジカルにはすでにありませんでした" };
+    if (at.result !== "at") return at;
+    trail.push(`vis=${at.vis}`);
     await click(at.point);
     const item = await digikar(tabId, "locateCancelItem", { pageDate: args.pageDate });
     if (item.result !== "at") {
@@ -321,10 +336,19 @@ async function syncOne(laneId, item) {
   if (res.result === "synced") return { ...res, digikar: res.merged ? { patientNo: no, date: r.date, time: res.rowTime, merged: true } : target };
   if (res.result === "move") {
     // デジカルの同じ患者の予約が違う時刻：LANE RESERVE の時刻・受付メモに直す（院長 11/24：時刻は LANE RESERVE 優先）
-    const from = res.rowTime;
-    const tab = await digikarTab(receptionUrl(r.date));
-    res = await digikar(tab, "edit", { pageDate: r.date, patientNo: no, oldDate: r.date, oldTime: from, date: r.date, time: r.time, memoLine });
-    if (res.result === "pending-verify") res.note = from === r.time ? "デジカルの予約の受付メモを直しました" : `デジカルの ${from.slice(0, 2)}:${from.slice(2)} の予約を LANE RESERVE の時刻に直しました`;
+    let from = res.rowTime;
+    for (let i = 0; i < 2 && res.result === "move"; i++) {
+      from = res.rowTime;
+      const tab = await digikarTab(receptionUrl(r.date));
+      res = await digikar(tab, "edit", { pageDate: r.date, patientNo: no, oldDate: r.date, oldTime: from, date: r.date, time: r.time, memoLine });
+      if (i > 0 || res.result !== "review" || !/1件に決められません（0件）/.test(res.reason || "")) break;
+      // 見つけた行が、開き直すともうない：同じころにスタッフがデジカルで直した・取り消したことがある（12/27 11:50）。今の一覧で一度だけ考え直す
+      const again = await digikarTab(receptionUrl(r.date));
+      res = await digikar(again, "create", { pageDate: r.date, patientNo: no, kana: p.kana || "", date: r.date, time: r.time, memoLine, sameDay });
+      if (res.result === "synced") return { ...res, digikar: res.merged ? { patientNo: no, date: r.date, time: res.rowTime, merged: true } : target };
+      if (res.result === "pending-verify") from = null;
+    }
+    if (res.result === "pending-verify" && from !== null) res.note = from === r.time ? "デジカルの予約の受付メモを直しました" : `デジカルの ${from.slice(0, 2)}:${from.slice(2)} の予約を LANE RESERVE の時刻に直しました`;
   }
   if (res.result !== "pending-verify") return res;
   const note = res.note;
@@ -371,7 +395,9 @@ async function run(manual) {
       try {
         res = await syncOne(lt.id, item);
       } catch (e) {
-        res = { result: "review", reason: String(e?.message || e) };
+        const msg = String(e?.message || e);
+        // タブを動かせないだけ：要確認にせず次の回に回す
+        res = TAB_BUSY.test(msg) ? { result: "not-ready", state: "list", detail: "タブの操作中" } : { result: "review", reason: msg };
       }
       if (res.result === "not-ready" && res.state === "list") {
         // その日の一覧が一時的に読めないだけ：要確認にせず、この予約は次の回に回して、ほかの予約を続ける
