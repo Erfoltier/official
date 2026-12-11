@@ -69,6 +69,9 @@
   }
 
   const hhmm = (t) => `${t.slice(0, 2)}:${t.slice(2)}`; // "1020" → "10:20"
+  const HAS_TIME = /\d{1,2}:\d{2}/;
+  /** 一覧の行の時刻を4桁で。スタッフが時刻を入れずに入れた予約（一覧では「-」）は空 */
+  const rowTimeOf = (r) => (HAS_TIME.test(r.time) ? r.time.replace(":", "").padStart(4, "0") : "");
   const slashDate = (d) => d.replace(/-/g, "/"); // "2026-11-24" → "2026/11/24"
 
   /** 画面の状態：デジカルを使えるか */
@@ -243,7 +246,7 @@
     if (rows === null) return listNotReady();
     const same = rows.filter((r) => r.patientNo === patientNo);
     // 変更なのに前に写した行の記録がない（スタッフが「対応済み」にした予約など）：その日のこの患者の1件を直す
-    if (rewrite && same.length === 1) return { result: "move", rowTime: same[0].time.replace(":", "") };
+    if (rewrite && same.length === 1) return { result: "move", rowTime: rowTimeOf(same[0]) };
     if (rewrite && same.length > 1) return review(`変更する予約をデジカルで1件に決められません（この日にこの患者の予約が${same.length}件）`);
     // 同じ患者・同じ時刻の予約が1件あれば、すでに入っているものとする（前の回で確かめが間に合わなかった・手で入れた）
     const sameTime = same.filter((r) => r.time === hhmm(time));
@@ -253,12 +256,14 @@
       return { result: "synced", note: sameTime.length > 1 ? `デジカルにすでに同じ時刻の予約が${sameTime.length}件あります（何もしない）` : memoSame ? "デジカルにすでに同じ予約がありました" : "デジカルにすでに同じ時刻の予約がありました（受付メモはデジカルのまま）" };
     }
     // デジカルは同じ患者の同じ日の予約を1件にまとめて持つ。その日のほかの予約（LANE RESERVE）の時刻の行が1件あれば、そこにまとめる
-    if (same.length === 1 && (merge || sameDay.some((t) => hhmm(t) === same[0].time))) {
-      return { result: "synced", merged: true, rowTime: same[0].time.replace(":", ""), note: `同じ日の ${same[0].time} の予約にまとめました` };
+    if (same.length === 1 && rowTimeOf(same[0]) && (merge || sameDay.some((t) => hhmm(t) === same[0].time))) {
+      return { result: "synced", merged: true, rowTime: rowTimeOf(same[0]), note: `同じ日の ${same[0].time} の予約にまとめました` };
     }
-    if (merge && same.length === 0) return { result: "skip" };
+    // 時刻のない予約には、その日の最初の予約が時刻とメモを入れる。2件目以降はその後でまとめる
+    if (merge && (same.length === 0 || (same.length === 1 && !rowTimeOf(same[0])))) return { result: "skip" };
+    // （時刻のない予約も、LANE RESERVE の時刻・受付メモを入れる。院長 12/11）
     // 同じ患者の予約が1件だけ違う時刻である：時刻は LANE RESERVE を優先し、その1件を LANE RESERVE の時刻・受付メモに直す（院長 11/24）
-    if (same.length === 1 && !merge) return { result: "move", rowTime: same[0].time.replace(":", "") };
+    if (same.length === 1 && !merge) return { result: "move", rowTime: rowTimeOf(same[0]) };
     if (same.length) return review(`この日にこの患者の予約がデジカルにすでにあります（${same.map((r) => r.time).join("・")}）`);
     const row = await findPatientRow(patientNo);
     if (!row) {
@@ -284,7 +289,8 @@
   async function edit({ patientNo, oldDate, oldTime, date, time, memoLine }) {
     const rows = await waitList();
     if (rows === null) return listNotReady();
-    const hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(oldTime));
+    // oldTime が空：時刻のない予約（院長 12/11）
+    const hits = rows.filter((r) => r.patientNo === patientNo && rowTimeOf(r) === oldTime);
     if (hits.length !== 1) return review(`変更する予約をデジカルで1件に決められません（${hits.length}件）`);
     // 行の右端（予約の画面）のボタン。画面外の行はボタンがまだないので、行を画面に出してから
     // 裏のタブでは画面外の行のボタンが作られないことがある（12/03）。そのときは患者検索の「予約」から同じ予約の画面を開く
@@ -306,7 +312,7 @@
     const [oy, om, od] = oldDate.split("-");
     const wants = [`${slashDate(oldDate)}(`, `${oy}/${Number(om)}/${Number(od)}(`];
     const entry = await waitFor(() => {
-      const hits = [...document.querySelectorAll("div,li")].filter((e) => visible(e) && wants.some((w) => (e.innerText || "").includes(w)) && (e.innerText || "").includes(hhmm(oldTime)) && e.querySelectorAll("button").length >= 2);
+      const hits = [...document.querySelectorAll("div,li")].filter((e) => visible(e) && wants.some((w) => (e.innerText || "").includes(w)) && (oldTime ? (e.innerText || "").includes(hhmm(oldTime)) : !HAS_TIME.test(e.innerText || "")) && e.querySelectorAll("button").length >= 2);
       return hits.sort((a, b) => a.innerText.length - b.innerText.length)[0] || null;
     });
     if (!entry) return review("予約一覧に変更する予約が見つかりません");

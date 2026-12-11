@@ -348,7 +348,7 @@ async function syncOne(laneId, item) {
       if (res.result === "synced") return { ...res, digikar: res.merged ? { patientNo: no, date: r.date, time: res.rowTime, merged: true } : target };
       if (res.result === "pending-verify") from = null;
     }
-    if (res.result === "pending-verify" && from !== null) res.note = from === r.time ? "デジカルの予約の受付メモを直しました" : `デジカルの ${from.slice(0, 2)}:${from.slice(2)} の予約を LANE RESERVE の時刻に直しました`;
+    if (res.result === "pending-verify" && from !== null) res.note = from === "" ? "デジカルの時刻のない予約に、LANE RESERVE の時刻と受付メモを入れました" : from === r.time ? "デジカルの予約の受付メモを直しました" : `デジカルの ${from.slice(0, 2)}:${from.slice(2)} の予約を LANE RESERVE の時刻に直しました`;
   }
   if (res.result !== "pending-verify") return res;
   const note = res.note;
