@@ -784,6 +784,7 @@ function card(it) {
             e.target.disabled = true;
             const r = await post({ action: 'change', bookingId: it.id, date: day, time: t });
             if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
+            await tellClinic(r.chatText);
             msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
             setTimeout(reloadList, 2500);
           } }),
@@ -1014,6 +1015,8 @@ form.addEventListener('submit', async (event) => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+      // 本人の LINE から院へ【予約しました】（未読になり、トークの一覧の上に来る。院長 12/11）。院からの確定の連絡は数秒あとに届く
+      await tellClinic(data.chatText);
       // ご来院前のお願い：選んだ日曜メニューの案内（タトゥー・アートメイクは産毛の案内）
       const before = document.querySelector('#done-before');
       const notes = isZo() ? [] : [...new Set(list.map((en) => (isRemoval(en) ? before?.dataset.shave || '' : itemOf(en)?.dataset.note || '')).filter(Boolean))];

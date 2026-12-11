@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261211-9';
+$v = '20261211-10';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -92,6 +92,9 @@ $v = '20261211-9';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex">
+  <meta name="description" content="ご予約と、ご予約の確認・変更・キャンセルができます。">
+  <meta property="og:title" content="<?= $h($pageTitle) ?>｜<?= $h($p['publicName'] ?? '') ?>">
+  <meta property="og:description" content="ご予約と、ご予約の確認・変更・キャンセルができます。">
   <title><?= $h($pageTitle) ?></title>
   <link rel="stylesheet" href="../intake/styles.css?v=<?= $v ?>">
   <link rel="stylesheet" href="<?= $base ?>styles.css?v=<?= $v ?>">

@@ -31,12 +31,17 @@ $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>問診票｜<?= $h($clinic) ?></title>
+<!-- LINE のリンクのカードに出る説明（院長 12/11：「読み込み中…」と出ていた） -->
+<meta name="description" content="ご来院前に、問診票のご記入をお願いします（数分で終わります）。">
+<meta property="og:title" content="問診票｜<?= $h($clinic) ?>">
+<meta property="og:description" content="ご来院前に、問診票のご記入をお願いします（数分で終わります）。">
+<meta property="og:type" content="website">
 <style><?= monshin_style('../') ?></style>
 </head>
 <body>
 <main>
 <?= monshin_header('../', '問診票', $clinic) ?>
-<div id="app"><p class="muted">読み込み中…</p></div>
+<div id="app"><p class="muted">問診票を開いています…</p></div>
 </main>
 <?php if (!$test): ?><script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script><?php endif; ?>
 <script>

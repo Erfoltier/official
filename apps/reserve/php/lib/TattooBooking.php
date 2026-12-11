@@ -1254,13 +1254,8 @@ final class TattooBooking
         }
         $f += ['kind' => 'multi', 'jobs' => $jobs, 'segs' => $result['segs'], 'end' => $result['end']];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
-        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
-        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
-        $sent = false;
-        if (!$lined && $f['email'] !== '') {
-            [$sent] = Reminder::mailReady() && !self::$demo ? Reminder::sendText($f['email'], self::mailSubject('multi'), self::mailBody($f)) : [false];
-        }
-        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::chainDurationText($jobs), 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : ''];
+        [$lined, $sent] = self::sendConfirm($uid, $f, self::mailSubject('multi'));
+        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::chainDurationText($jobs), 'lined' => $lined, 'mailed' => $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : '', 'chatText' => self::bookedChat($f)];
     }
 
     /** 希望施術1つの選んだ内容（部位・本数・面積・麻酔など）。予約メモ・確定の連絡に書く */
@@ -3427,13 +3422,8 @@ final class TattooBooking
         $f += ['kind' => $kind, 'visit' => $visit, 'area' => $area, 'anesthesia' => $anesthesia, 'end' => $result['end']];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
         // 確定の連絡：LINE で開いた人は LINE へ（送れなければメールがあればメール）。それ以外はメール
-        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
-        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
-        $sent = false;
-        if (!$lined && $f['email'] !== '') {
-            [$sent] = Reminder::mailReady() && !self::$demo ? Reminder::sendText($f['email'], self::mailSubject($kind), self::mailBody($f)) : [false];
-        }
-        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::durationText($treat, $first), 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : ''];
+        [$lined, $sent] = self::sendConfirm($uid, $f, self::mailSubject($kind));
+        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::durationText($treat, $first), 'lined' => $lined, 'mailed' => $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : '', 'chatText' => self::bookedChat($f)];
     }
 
     /** 日曜メニューの予約（入力は book で確かめ済み） */
@@ -3538,13 +3528,8 @@ final class TattooBooking
         }
         $f += ['kind' => 'menu', 'item' => $it, 'visit' => $first ? 'first' : 'repeat', 'end' => $result['end'], 'pick' => $pick];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
-        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
-        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, self::mailBody($f, 'line')) : [false];
-        $sent = false;
-        if (!$lined && $f['email'] !== '') {
-            [$sent] = Reminder::mailReady() && !self::$demo ? Reminder::sendText($f['email'], self::mailSubject('menu', $it['name']), self::mailBody($f)) : [false];
-        }
-        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::itemDurationText($it, $first, $pick), 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : ''];
+        [$lined, $sent] = self::sendConfirm($uid, $f, self::mailSubject('menu', $it['name']));
+        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::itemDurationText($it, $first, $pick), 'lined' => $lined, 'mailed' => $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : '', 'chatText' => self::bookedChat($f)];
     }
 
     // ---- 複数の施術・当日施術なし（相談のみ）：続けて取る（院長 11/20） ----
@@ -4596,6 +4581,43 @@ final class TattooBooking
             sleep(self::PUSH_DELAY);
             $send();
         });
+    }
+
+    /**
+     * 予約の確定の連絡：LINE で開いた方は LINE（本人の LINE から院へのメッセージが先に並ぶよう、数秒あと。送れなければメール）、それ以外はメール。
+     * 戻り値：[LINE に送る, メールを送った]
+     */
+    private static function sendConfirm(?string $uid, array $f, string $subject): array
+    {
+        self::$demoMessage = self::$demo ? self::mailBody($f, 'line') : '';
+        $mail = function () use ($f, $subject): bool {
+            if ($f['email'] === '' || self::$demo || !Reminder::mailReady()) {
+                return false;
+            }
+            [$ok] = Reminder::sendText($f['email'], $subject, self::mailBody($f));
+            return (bool) $ok;
+        };
+        if ($uid !== null && !self::$demo) {
+            self::pushAfter($uid, self::mailBody($f, 'line'), fn() => $mail());
+            return [true, false];
+        }
+        return [false, $mail()];
+    }
+
+    /**
+     * 予約が取れたとき、本人の LINE から院へ送る文（院長 12/11：院からの確定の連絡は未読にならず、だれがいつ予約したか LINE の画面で気づきにくい。
+     * 本人から届くと未読になり、トークの一覧の上に来る）
+     */
+    private static function bookedChat(array $f): string
+    {
+        $what = match ($f['kind'] ?? '') {
+            'multi' => implode('・', array_map(fn($j) => $j['consult'] ? 'ご相談' : $j['label'], $f['jobs'] ?? [])),
+            'menu' => (string) ($f['item']['name'] ?? ''),
+            'artmake' => 'アートメイク除去',
+            default => 'タトゥー除去',
+        };
+        $head = self::$change !== null ? '【予約を変更しました（予約ページから）】' : '【予約しました（予約ページから）】';
+        return implode("\n", array_filter([$head, '日時：' . format_date_ja($f['date']) . ' ' . $f['time'], $what !== '' ? '内容：' . $what : null, !empty(self::$change['from']) ? '変更前：' . self::$change['from'] : null], fn($l) => $l !== null));
     }
 
     private static function cancelDone(string $sub, array $r): array

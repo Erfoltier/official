@@ -199,6 +199,9 @@ describe("水曜・祝日の予約ページ", () => {
     const day = nextWed(1);
     const r = await post(person(day, "10:00"));
     expect(r.data).toMatchObject({ ok: true });
+    // 本人の LINE から院へ送る文（院長 12/11：院からの確定の連絡は未読にならないため）
+    expect(r.data.chatText).toContain("【予約しました（予約ページから）】");
+    expect(r.data.chatText).toContain("内容：ボトックス注射");
     const res = (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled");
     expect(res.length).toBe(1);
     expect(res[0].memo).toContain("（Web予約・水曜祝日）");
