@@ -4142,10 +4142,21 @@ final class TattooBooking
             Store::publicInfo()['publicName'],
         ]);
         self::$demoMessage = self::$demo ? $msg : '';
-        [$lined] = $uid !== null && !self::$demo ? Reminder::pushText($uid, $msg) : [false];
+        $mail = function () use ($f, $msg): bool {
+            if ($f['email'] === '' || self::$demo || !Reminder::mailReady()) {
+                return false;
+            }
+            [$ok] = Reminder::sendText($f['email'], '【' . Store::publicInfo()['publicName'] . '】ご相談の申請を受け付けました', $msg);
+            return (bool) $ok;
+        };
+        $lined = false;
         $sent = false;
-        if (!$lined && $f['email'] !== '' && !self::$demo) {
-            [$sent] = Reminder::mailReady() ? Reminder::sendText($f['email'], '【' . Store::publicInfo()['publicName'] . '】ご相談の申請を受け付けました', $msg) : [false];
+        if ($uid !== null && !self::$demo) {
+            // 本人の LINE から院へのメッセージが先に並ぶよう、控えは数秒あと（送れなければメール）
+            self::pushAfter($uid, $msg, fn() => $mail());
+            $lined = true;
+        } else {
+            $sent = $mail();
         }
         // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
         $chat = implode("\n", ['【その他のご相談の申請】', '希望日時：' . format_date_ja($f['date']) . ' ' . $f['time'], 'ご希望の内容：' . mb_substr($f['wish'], 0, 300), '※当院からの連絡待ちです']);
@@ -4546,10 +4557,35 @@ final class TattooBooking
     }
 
     /** 取り消しのあと：本人の LINE に控えを送り、院へ送る文を返す */
+    /**
+     * 院からの LINE の控えを、返事を返した数秒あとに送る（院長 12/11：本人の LINE から院へのメッセージ〈tellClinic〉が先、院の控えがあとに並ぶように。
+     * 逆だと「院が取り消しました」の後に「本人がキャンセルしました」と並んで不自然）。送れなければ $onFail（メールなど）
+     */
+    public const PUSH_DELAY = 5;
+
+    private static function pushAfter(string $uid, string $msg, ?callable $onFail = null): void
+    {
+        $send = function () use ($uid, $msg, $onFail) {
+            [$ok] = Reminder::pushText($uid, $msg);
+            if (!$ok && $onFail !== null) {
+                $onFail();
+            }
+        };
+        if (!function_exists('fastcgi_finish_request')) {
+            $send();
+            return;
+        }
+        register_shutdown_function(function () use ($send) {
+            fastcgi_finish_request();
+            sleep(self::PUSH_DELAY);
+            $send();
+        });
+    }
+
     private static function cancelDone(string $sub, array $r): array
     {
         $p = Store::publicInfo();
-        Reminder::pushText($sub, implode("\n", array_filter([
+        self::pushAfter($sub, implode("\n", array_filter([
             'ご予約を取り消しました。',
             '',
             '日時：' . $r['when'],
