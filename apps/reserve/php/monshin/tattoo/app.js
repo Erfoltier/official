@@ -536,6 +536,11 @@ form.addEventListener('change', (e) => {
   const en = e.target.closest('.tt-entry');
   const base = String(e.target.name || '').split('__')[0];
   if (en && base === 'group') renderParts(en);
+  // 施術で聞いた性別（針脱毛の性別・レーザー脱毛の女性／男性の区分）を、ご本人の情報の性別に入れる（院長 12/11）
+  if (en && (base === 'sex' || base === 'group')) {
+    const v = base === 'sex' ? e.target.value : ({ 女性: 'female', 男性: 'male' })[groupsOf(itemOf(en))[Number(e.target.value)]?.name] || '';
+    if (v === 'female' || v === 'male') setIn('patientSex', v);
+  }
   if (en && base === 'cat') syncCats(en);
   // 初診・再診を変えたら、再診だけのメニュー（モニター終了後の経過診察など）を出し直す
   if (base === 'clinicVisit') entries().forEach(syncCats);
