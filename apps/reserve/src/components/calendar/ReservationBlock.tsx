@@ -29,6 +29,8 @@ interface Props {
   conflict?: boolean;
   faded?: boolean;
   ghost?: boolean;
+  /** 動かす前の場所（変更前）。取り消しと同じ薄い枠で、「キャンセル」ではなく移った先を出す */
+  moved?: boolean;
   onPointerDown?: (e: ReactPointerEvent, mode: "move" | "resize") => void;
   /** キーボード（Enter・スペース）で選択したとき */
   onActivate?: () => void;
@@ -48,7 +50,8 @@ export const ReservationBlock = memo(function ReservationBlock(props: Props) {
   const abbr = menus.map((t) => t.abbr).join("+");
   const fullNames = menus.map((t) => t.name).join("、");
   const time = `${formatHm(startMin)}–${formatHm(endMin)}`;
-  const sv = stageOf(r, props.stages);
+  const sv0 = stageOf(r, props.stages);
+  const sv = props.moved ? { ...sv0, plain: true, label: "変更前", at: undefined, note: r.stageText ?? "", noteColor: "#94a3b8" } : sv0;
   const label = `${time} ${name} ${fullNames}（${[sv.at && `${sv.at} `, sv.label, sv.note && `・${sv.note}`].filter(Boolean).join("")}）`;
   const pill = density !== "bar" && (sv.note || !sv.plain) && (
     <span className={styles.stagePills}>
@@ -89,6 +92,7 @@ export const ReservationBlock = memo(function ReservationBlock(props: Props) {
       data-conflict={props.conflict || undefined}
       data-faded={props.faded || undefined}
       data-ghost={props.ghost || undefined}
+      data-moved={props.moved || undefined}
       data-stack={h >= 26 || undefined}
       onPointerDown={(e) => props.onPointerDown?.(e, "move")}
       onClick={(e) => e.stopPropagation()}

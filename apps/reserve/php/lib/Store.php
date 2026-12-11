@@ -1135,10 +1135,25 @@ final class Store
             }
             $pids[$r['patientId']] = true;
         }
+        // 動かす前の場所（同じ場所に戻した・その予約が消えたものは出さない）
+        $moved = [];
+        foreach (Db::i()->where('movedFrom', 'k1', $date) as $m) {
+            if (clinic_date_of($m['startAt']) !== $date) {
+                continue;
+            }
+            $now = Db::i()->get('reservation', (string) $m['reservationId']);
+            if (!is_array($now) || ($now['startAt'] === $m['startAt'] && $now['laneId'] === $m['laneId'])) {
+                continue;
+            }
+            $moved[] = $m;
+            $pids[$m['patientId']] = true;
+        }
+        usort($moved, fn($a, $b) => strcmp($a['startAt'], $b['startAt']));
         $patients = self::patients();
         return [
             'date' => $date,
             'clinic' => self::clinic(),
+            'movedFrom' => $moved,
             'lanes' => array_values(array_filter(self::sortedLanes(), fn($l) => $l['active'] || isset($used[$l['id']]))),
             'menus' => self::sortedMenus(),
             'reservations' => array_map(function ($r) use ($patients, $date) {
@@ -1623,6 +1638,23 @@ final class Store
         }
         self::putReservation($next);
         self::logReservation($id, 'update', $cur, $next, $by);
+        // 日時かレーンを動かしたら、動かす前の場所を残す（予約表のキャンセル表示で「変更前」として出す。院長 12/11）
+        if (!self::inactive($cur) && ($next['startAt'] !== $cur['startAt'] || $next['endAt'] !== $cur['endAt'] || $next['laneId'] !== $cur['laneId'])) {
+            $mv = new_id('mv');
+            Db::i()->put('movedFrom', $mv, array_filter([
+                'id' => $mv,
+                'reservationId' => $id,
+                'patientId' => $cur['patientId'],
+                'laneId' => $cur['laneId'],
+                'menuIds' => $cur['menuIds'],
+                'startAt' => $cur['startAt'],
+                'endAt' => $cur['endAt'],
+                'movedAt' => now_iso(),
+                'to' => ['startAt' => $next['startAt'], 'endAt' => $next['endAt'], 'laneId' => $next['laneId']],
+                'by' => $by,
+                'device' => Devices::currentLabel(),
+            ], fn($v) => $v !== null));
+        }
         if ($by) {
             $what = array_filter([
                 $timeChanged || isset($input['endAt']) ? '時間' : null,

@@ -316,4 +316,5 @@
 - `reservationLog`（予約ID → 新しい順に最大100件）：at・action（create/update/cancel/restore）・by（だれ）・device（`Devices::currentLabel()`＝設定 → スタッフ → 登録した端末の名前）・changes（label・from・to）。createReservation と updateReservation で書く。予約メモは中身を残さない
 - `GET /api/v1/reservations/{id}/history`（スタッフ全員）。reservationLog より前の分は監査ログ（target＝予約ID、「予約を…」）から action=legacy で出す（前後の値なし）
 - 画面：予約の詳細の「変更履歴」（開いたときに読む）
+- 予約表の「変更前」：updateReservation で日時かレーンを動かしたとき `movedFrom`（k1＝前の日付）に前の場所を残し、DayBundle の `movedFrom` で返す（その予約が同じ場所に戻ったもの・消えたものは出さない）。画面はキャンセル表示のときだけ出す
 
