@@ -407,6 +407,11 @@ try {
         $s = $me();
         Http::json(Store::clearPatientReview(V::id($p[1]), $actor($s)));
     }
+    // 予約の変更履歴（だれでも見られる）
+    if ($method === 'GET' && $n === 3 && $p[0] === 'reservations' && $p[2] === 'history') {
+        $me();
+        Http::json(Store::reservationHistory(V::id($p[1])));
+    }
     if ($method === 'PATCH' && $n === 2 && $p[0] === 'reservations') {
         $s = $me();
         $id = V::id($p[1]);

@@ -1436,10 +1436,91 @@ final class Store
         }
         $r += ['version' => 1, 'createdAt' => $now, 'updatedAt' => $now];
         self::putReservation($r);
+        self::logReservation($r['id'], 'create', null, $r, $by);
         if ($by) {
             Auth::audit($by, '予約を登録', $r['id']);
         }
         return $r;
+    }
+
+    private const RES_LOG = 'reservationLog';
+
+    /**
+     * 予約の変更履歴（院長 12/11）：いつ・どこから（だれ＋端末名）・何を（前→後）。予約ごとに新しい順で最大100件。
+     * メモの中身は残さない（「予約メモを変更」だけ）
+     */
+    private static function logReservation(string $id, string $action, ?array $before, array $after, ?array $by): void
+    {
+        $lanes = self::lanes();
+        $menus = self::menus();
+        $when = fn(array $r) => format_date_ja(clinic_date_of($r['startAt'])) . ' ' . self::hm(minutes_of_day($r['startAt'])) . '–' . self::hm(minutes_of_day($r['endAt']));
+        $lane = fn(array $r) => (string) ($lanes[$r['laneId']]['name'] ?? $r['laneId']);
+        $menu = fn(array $r) => implode('・', array_map(fn($m) => (string) ($menus[$m]['name'] ?? $m), $r['menuIds'] ?? []));
+        $state = fn(array $r) => self::stageLabelOf($r);
+        $changes = [];
+        if ($before === null) {
+            $changes[] = ['label' => '日時', 'to' => $when($after)];
+            $changes[] = ['label' => 'レーン', 'to' => $lane($after)];
+            $changes[] = ['label' => 'メニュー', 'to' => $menu($after)];
+        } else {
+            foreach ([['日時', $when], ['レーン', $lane], ['メニュー', $menu], ['状態', $state]] as [$label, $f]) {
+                if ($f($before) !== $f($after)) {
+                    $changes[] = ['label' => $label, 'from' => $f($before), 'to' => $f($after)];
+                }
+            }
+            if (($before['memo'] ?? '') !== ($after['memo'] ?? '')) {
+                $changes[] = ['label' => '予約メモ', 'to' => '変更'];
+            }
+            if (($before['cancelReason'] ?? '') !== ($after['cancelReason'] ?? '') && ($after['cancelReason'] ?? '') !== '') {
+                $changes[] = ['label' => 'キャンセルの理由', 'to' => (string) $after['cancelReason']];
+            }
+            if (($before['requestId'] ?? '') !== ($after['requestId'] ?? '')) {
+                $changes[] = ['label' => '予約申請ID', 'from' => (string) ($before['requestId'] ?? ''), 'to' => (string) ($after['requestId'] ?? '')];
+            }
+            if ($before['patientId'] !== $after['patientId']) {
+                $changes[] = ['label' => '患者', 'to' => '別の患者に付け替え'];
+            }
+        }
+        if (!$changes) {
+            return;
+        }
+        $wasInactive = $before !== null && self::inactive($before);
+        $isInactive = self::inactive($after);
+        $kind = $before === null ? 'create' : (!$wasInactive && $isInactive ? 'cancel' : ($wasInactive && !$isInactive ? 'restore' : 'update'));
+        $entry = array_filter([
+            'at' => now_iso(),
+            'action' => $kind,
+            'by' => $by,
+            'device' => Devices::currentLabel(),
+            'changes' => $changes,
+        ], fn($v) => $v !== null);
+        $db = Db::i();
+        $log = $db->get(self::RES_LOG, $id);
+        $db->put(self::RES_LOG, $id, array_slice([$entry, ...(is_array($log) ? $log : [])], 0, 100));
+    }
+
+    private static function hm(int $m): string
+    {
+        return sprintf('%d:%02d', intdiv($m, 60), $m % 60);
+    }
+
+    /**
+     * 予約の変更履歴（新しい順）。この仕組みより前の変更は、操作の記録（監査ログ）から「いつ・だれ・何の項目」だけを出す（前後の値はない）
+     */
+    public static function reservationHistory(string $id): array
+    {
+        self::reservation($id);
+        $log = Db::i()->get(self::RES_LOG, $id);
+        $log = is_array($log) ? $log : [];
+        $since = $log ? end($log)['at'] : null;
+        $old = [];
+        foreach (Db::i()->audit(100000) as $e) {
+            if (($e['target'] ?? '') !== $id || !str_starts_with((string) ($e['action'] ?? ''), '予約を') || ($since !== null && $e['at'] >= $since)) {
+                continue;
+            }
+            $old[] = ['at' => $e['at'], 'action' => 'legacy', 'by' => $e['actor'] ?? null, 'note' => (string) $e['action']];
+        }
+        return ['items' => [...$log, ...$old]];
     }
 
     private static function reservation(string $id): array
@@ -1541,6 +1622,7 @@ final class Store
             unset($next['cancelReason'], $next['cancelledAt'], $next['cancelledBy']);
         }
         self::putReservation($next);
+        self::logReservation($id, 'update', $cur, $next, $by);
         if ($by) {
             $what = array_filter([
                 $timeChanged || isset($input['endAt']) ? '時間' : null,

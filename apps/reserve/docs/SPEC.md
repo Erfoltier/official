@@ -311,3 +311,9 @@
 - 患者画面の「経過写真回数絞り込み」（回数＝写真を撮った日の数）。`GET /api/v1/patients/photo-days?min=<日数>&months=<0=全期間|月数>`（ログインしたスタッフ全員）
 - 数えるのは画像（kind=image）の file のうち削除・消去していないもの。患者ごとに file.date の種類数（同じ日は1日）。直近○か月は今日から○か月前の日以降。多い順（同じなら最後に撮った日が新しい順）、最大500人
 
+## 予約の変更履歴
+
+- `reservationLog`（予約ID → 新しい順に最大100件）：at・action（create/update/cancel/restore）・by（だれ）・device（`Devices::currentLabel()`＝設定 → スタッフ → 登録した端末の名前）・changes（label・from・to）。createReservation と updateReservation で書く。予約メモは中身を残さない
+- `GET /api/v1/reservations/{id}/history`（スタッフ全員）。reservationLog より前の分は監査ログ（target＝予約ID、「予約を…」）から action=legacy で出す（前後の値なし）
+- 画面：予約の詳細の「変更履歴」（開いたときに読む）
+
