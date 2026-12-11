@@ -376,6 +376,8 @@ final class Db
     {
         return match ($kind) {
             'reservation' => [isset($v['startAt']) ? substr((string) $v['startAt'], 0, 10) : null, $v['patientId'] ?? null],
+            // 予約を動かす前の場所（キャンセル表示のときに予約表へ薄く出す）
+            'movedFrom' => [isset($v['startAt']) ? substr((string) $v['startAt'], 0, 10) : null, $v['patientId'] ?? null],
             'visitNote' => [$v['date'] ?? null, $v['patientId'] ?? null],
             'patientHistory' => [null, $id],
             'file', 'estimate', 'consent', 'chart' => [$v['date'] ?? null, $v['patientId'] ?? null],

@@ -321,6 +321,23 @@ export async function fetchPatientsByPhotoDays(min: number, months: number, sign
   return r.items;
 }
 
+export interface ReservationHistoryItem {
+  at: string;
+  /** create＝登録、update＝変更、cancel＝キャンセル・来院なし、restore＝予約に戻す、legacy＝この仕組みより前の記録（前後の値なし） */
+  action: "create" | "update" | "cancel" | "restore" | "legacy";
+  by?: { id: string; name: string };
+  /** 変えた端末の名前（設定 → スタッフ → 登録した端末） */
+  device?: string;
+  changes?: { label: string; from?: string; to?: string }[];
+  /** legacy のときの記録の文（例：予約を変更（時間・レーン）） */
+  note?: string;
+}
+
+/** 予約の変更履歴（新しい順） */
+export async function fetchReservationHistory(id: string): Promise<ReservationHistoryItem[]> {
+  return (await call<{ items: ReservationHistoryItem[] }>(`/api/v1/reservations/${encodeURIComponent(id)}/history`)).items;
+}
+
 export function createPatient(body: {
   name: string;
   kana?: string;
@@ -1119,6 +1136,11 @@ export function startM3Sync(): Promise<{ startAt: string }> {
 /** 要確認の予約を、もう一度写す（次の写しで考え直す） */
 export function resolveM3Sync(reservationId: string): Promise<{ ok: boolean }> {
   return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/resolve`, { method: "POST", body: "{}" });
+}
+
+/** 同じフリガナなどの患者がデジカルにいても、別の方として新規患者登録して写す */
+export function newPatientM3Sync(reservationId: string): Promise<{ ok: boolean }> {
+  return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/new-patient`, { method: "POST", body: "{}" });
 }
 
 export function retryM3Sync(reservationId: string): Promise<{ ok: boolean }> {

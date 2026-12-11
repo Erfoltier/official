@@ -407,6 +407,11 @@ try {
         $s = $me();
         Http::json(Store::clearPatientReview(V::id($p[1]), $actor($s)));
     }
+    // 予約の変更履歴（だれでも見られる）
+    if ($method === 'GET' && $n === 3 && $p[0] === 'reservations' && $p[2] === 'history') {
+        $me();
+        Http::json(Store::reservationHistory(V::id($p[1])));
+    }
     if ($method === 'PATCH' && $n === 2 && $p[0] === 'reservations') {
         $s = $me();
         $id = V::id($p[1]);
@@ -900,6 +905,10 @@ try {
         if ($method === 'POST' && $n === 4 && $sub === 'reservations' && $p[3] === 'retry') {
             $s = $me();
             Http::json(Store::retryM3Sync(V::id($p[2]), $actor($s)));
+        }
+        if ($method === 'POST' && $n === 4 && $sub === 'reservations' && $p[3] === 'new-patient') {
+            $s = $me();
+            Http::json(Store::retryM3Sync(V::id($p[2]), $actor($s), true));
         }
         if ($method === 'POST' && $n === 4 && $sub === 'reservations' && $p[3] === 'resolve') {
             $s = $me();

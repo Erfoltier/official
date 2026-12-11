@@ -12,7 +12,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import type { DayBundle, Lane, Patient, Reservation, Menu } from "@/lib/domain/types";
+import type { DayBundle, Lane, MovedFrom, Patient, Reservation, Menu } from "@/lib/domain/types";
 import { INACTIVE_STATUSES } from "@/lib/domain/types";
 import { formatHm, minutesOfDay } from "@/lib/domain/time";
 import { findConflicts, layoutLane } from "@/lib/calendar/layout";
@@ -301,8 +301,24 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
   /** レーンごとの予約（分単位）と横並び配置・重複 */
   const laneData = useMemo(() => {
     return lanes.map((lane) => {
-      const items = bundle.reservations
-        .filter((r) => r.laneId === lane.id && (showCancelled || !INACTIVE_STATUSES.has(r.status)))
+      // キャンセル表示のときは、動かす前の場所（変更前）も取り消しと同じ薄い枠で出す
+      const moved: Reservation[] = showCancelled
+        ? (bundle.movedFrom ?? [])
+            .filter((m) => m.laneId === lane.id)
+            .map((m) => ({
+              id: `moved:${m.id}` as Reservation["id"],
+              patientId: m.patientId,
+              laneId: m.laneId,
+              menuIds: m.menuIds,
+              startAt: m.startAt,
+              endAt: m.endAt,
+              status: "cancelled",
+              stageText: movedLabel(m, bundle),
+              reminder: { status: "pending" },
+              version: 0,
+            }) as Reservation)
+        : [];
+      const items = [...bundle.reservations.filter((r) => r.laneId === lane.id && (showCancelled || !INACTIVE_STATUSES.has(r.status))), ...moved]
         .map((r) => {
           const start = minutesOfDay(r.startAt);
           const end = minutesOfDay(r.endAt) || 1440;
@@ -313,7 +329,7 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
       const conflicts = findConflicts(active.map((i) => ({ id: i.r.id, start: i.start, end: i.end })));
       return { lane, items, placed, conflicts, activeCount: active.length };
     });
-  }, [bundle.reservations, lanes, scale, showCancelled]);
+  }, [bundle, lanes, scale, showCancelled]);
 
   // ---- ドラッグ（移動・時間変更） ----
 
@@ -564,8 +580,18 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
                   step={maskNames ? undefined : steps.get(r.id)}
                   conflict={conflicts.has(r.id)}
                   faded={!!isDragged}
-                  onPointerDown={(e, mode) => beginPointer(e, r, mode)}
-                  onActivate={() => onSelect(r.id)}
+                  moved={r.id.startsWith("moved:")}
+                  onPointerDown={(e, mode) => {
+                    // 変更前の枠：同じ日に動かした予約なら、その予約を開く（ほかの日なら何もしない。枠の文字に移った先が出ている）
+                    if (r.id.startsWith("moved:")) {
+                      e.stopPropagation();
+                      const m = bundle.movedFrom?.find((x) => `moved:${x.id}` === r.id);
+                      if (mode === "move" && m && byId.has(m.reservationId)) onSelect(m.reservationId);
+                      return;
+                    }
+                    beginPointer(e, r, mode);
+                  }}
+                  onActivate={() => !r.id.startsWith("moved:") && onSelect(r.id)}
                 />
               );
             })}
@@ -598,3 +624,12 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
   );
 });
 
+
+/** 変更前の枠に出す、移った先（例：変更→12/12 15:00 3番）。同じ日なら時刻だけ */
+function movedLabel(m: MovedFrom, bundle: DayBundle): string {
+  const d = m.to.startAt.slice(0, 10);
+  const [, mo, da] = d.split("-").map(Number);
+  const t = formatHm(minutesOfDay(m.to.startAt));
+  const lane = m.to.laneId !== m.laneId ? bundle.lanes.find((l) => l.id === m.to.laneId)?.shortName : undefined;
+  return `変更→${d === bundle.date ? "" : `${mo}/${da} `}${t}${lane ? ` ${lane}` : ""}`;
+}

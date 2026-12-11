@@ -1135,10 +1135,25 @@ final class Store
             }
             $pids[$r['patientId']] = true;
         }
+        // 動かす前の場所（同じ場所に戻した・その予約が消えたものは出さない）
+        $moved = [];
+        foreach (Db::i()->where('movedFrom', 'k1', $date) as $m) {
+            if (clinic_date_of($m['startAt']) !== $date) {
+                continue;
+            }
+            $now = Db::i()->get('reservation', (string) $m['reservationId']);
+            if (!is_array($now) || ($now['startAt'] === $m['startAt'] && $now['laneId'] === $m['laneId'])) {
+                continue;
+            }
+            $moved[] = $m;
+            $pids[$m['patientId']] = true;
+        }
+        usort($moved, fn($a, $b) => strcmp($a['startAt'], $b['startAt']));
         $patients = self::patients();
         return [
             'date' => $date,
             'clinic' => self::clinic(),
+            'movedFrom' => $moved,
             'lanes' => array_values(array_filter(self::sortedLanes(), fn($l) => $l['active'] || isset($used[$l['id']]))),
             'menus' => self::sortedMenus(),
             'reservations' => array_map(function ($r) use ($patients, $date) {
@@ -1436,10 +1451,91 @@ final class Store
         }
         $r += ['version' => 1, 'createdAt' => $now, 'updatedAt' => $now];
         self::putReservation($r);
+        self::logReservation($r['id'], 'create', null, $r, $by);
         if ($by) {
             Auth::audit($by, '予約を登録', $r['id']);
         }
         return $r;
+    }
+
+    private const RES_LOG = 'reservationLog';
+
+    /**
+     * 予約の変更履歴（院長 12/11）：いつ・どこから（だれ＋端末名）・何を（前→後）。予約ごとに新しい順で最大100件。
+     * メモの中身は残さない（「予約メモを変更」だけ）
+     */
+    private static function logReservation(string $id, string $action, ?array $before, array $after, ?array $by): void
+    {
+        $lanes = self::lanes();
+        $menus = self::menus();
+        $when = fn(array $r) => format_date_ja(clinic_date_of($r['startAt'])) . ' ' . self::hm(minutes_of_day($r['startAt'])) . '–' . self::hm(minutes_of_day($r['endAt']));
+        $lane = fn(array $r) => (string) ($lanes[$r['laneId']]['name'] ?? $r['laneId']);
+        $menu = fn(array $r) => implode('・', array_map(fn($m) => (string) ($menus[$m]['name'] ?? $m), $r['menuIds'] ?? []));
+        $state = fn(array $r) => self::stageLabelOf($r);
+        $changes = [];
+        if ($before === null) {
+            $changes[] = ['label' => '日時', 'to' => $when($after)];
+            $changes[] = ['label' => 'レーン', 'to' => $lane($after)];
+            $changes[] = ['label' => 'メニュー', 'to' => $menu($after)];
+        } else {
+            foreach ([['日時', $when], ['レーン', $lane], ['メニュー', $menu], ['状態', $state]] as [$label, $f]) {
+                if ($f($before) !== $f($after)) {
+                    $changes[] = ['label' => $label, 'from' => $f($before), 'to' => $f($after)];
+                }
+            }
+            if (($before['memo'] ?? '') !== ($after['memo'] ?? '')) {
+                $changes[] = ['label' => '予約メモ', 'to' => '変更'];
+            }
+            if (($before['cancelReason'] ?? '') !== ($after['cancelReason'] ?? '') && ($after['cancelReason'] ?? '') !== '') {
+                $changes[] = ['label' => 'キャンセルの理由', 'to' => (string) $after['cancelReason']];
+            }
+            if (($before['requestId'] ?? '') !== ($after['requestId'] ?? '')) {
+                $changes[] = ['label' => '予約申請ID', 'from' => (string) ($before['requestId'] ?? ''), 'to' => (string) ($after['requestId'] ?? '')];
+            }
+            if ($before['patientId'] !== $after['patientId']) {
+                $changes[] = ['label' => '患者', 'to' => '別の患者に付け替え'];
+            }
+        }
+        if (!$changes) {
+            return;
+        }
+        $wasInactive = $before !== null && self::inactive($before);
+        $isInactive = self::inactive($after);
+        $kind = $before === null ? 'create' : (!$wasInactive && $isInactive ? 'cancel' : ($wasInactive && !$isInactive ? 'restore' : 'update'));
+        $entry = array_filter([
+            'at' => now_iso(),
+            'action' => $kind,
+            'by' => $by,
+            'device' => Devices::currentLabel(),
+            'changes' => $changes,
+        ], fn($v) => $v !== null);
+        $db = Db::i();
+        $log = $db->get(self::RES_LOG, $id);
+        $db->put(self::RES_LOG, $id, array_slice([$entry, ...(is_array($log) ? $log : [])], 0, 100));
+    }
+
+    private static function hm(int $m): string
+    {
+        return sprintf('%d:%02d', intdiv($m, 60), $m % 60);
+    }
+
+    /**
+     * 予約の変更履歴（新しい順）。この仕組みより前の変更は、操作の記録（監査ログ）から「いつ・だれ・何の項目」だけを出す（前後の値はない）
+     */
+    public static function reservationHistory(string $id): array
+    {
+        self::reservation($id);
+        $log = Db::i()->get(self::RES_LOG, $id);
+        $log = is_array($log) ? $log : [];
+        $since = $log ? end($log)['at'] : null;
+        $old = [];
+        foreach (Db::i()->audit(100000) as $e) {
+            if (($e['target'] ?? '') !== $id || !str_starts_with((string) ($e['action'] ?? ''), '予約を') || ($since !== null && $e['at'] >= $since)) {
+                continue;
+            }
+            $old[] = ['at' => $e['at'], 'action' => 'legacy', 'by' => $e['actor'] ?? null, 'note' => (string) $e['action']];
+        }
+        return ['items' => [...$log, ...$old]];
     }
 
     private static function reservation(string $id): array
@@ -1541,6 +1637,24 @@ final class Store
             unset($next['cancelReason'], $next['cancelledAt'], $next['cancelledBy']);
         }
         self::putReservation($next);
+        self::logReservation($id, 'update', $cur, $next, $by);
+        // 日時かレーンを動かしたら、動かす前の場所を残す（予約表のキャンセル表示で「変更前」として出す。院長 12/11）
+        if (!self::inactive($cur) && ($next['startAt'] !== $cur['startAt'] || $next['endAt'] !== $cur['endAt'] || $next['laneId'] !== $cur['laneId'])) {
+            $mv = new_id('mv');
+            Db::i()->put('movedFrom', $mv, array_filter([
+                'id' => $mv,
+                'reservationId' => $id,
+                'patientId' => $cur['patientId'],
+                'laneId' => $cur['laneId'],
+                'menuIds' => $cur['menuIds'],
+                'startAt' => $cur['startAt'],
+                'endAt' => $cur['endAt'],
+                'movedAt' => now_iso(),
+                'to' => ['startAt' => $next['startAt'], 'endAt' => $next['endAt'], 'laneId' => $next['laneId']],
+                'by' => $by,
+                'device' => Devices::currentLabel(),
+            ], fn($v) => $v !== null));
+        }
         if ($by) {
             $what = array_filter([
                 $timeChanged || isset($input['endAt']) ? '時間' : null,
@@ -2107,6 +2221,9 @@ final class Store
             if (!empty($prev['backfill'])) {
                 $rec['backfill'] = true;
             }
+            if (!empty($prev['notSame'])) {
+                $rec['notSame'] = $prev['notSame'];
+            }
             $log = $prev['log'] ?? [];
             $log[] = array_filter(['at' => $at, 'state' => $result, 'version' => $r['version'], 'reason' => $reason ?: null], fn($x) => $x !== null);
             $rec['log'] = array_slice($log, -10);
@@ -2143,18 +2260,31 @@ final class Store
      * 要確認の予約を「もう一度写す」：要確認になる前の状態に戻し、次の写しで考え直させる。
      * まだ写していなかった予約は記録を消す（新しく入れる／前からある予約の取消）。写した予約は写し直す（変更・取消・戻す）
      */
-    public static function retryM3Sync(string $id, array $by): array
+    public static function retryM3Sync(string $id, array $by, bool $newPatient = false): array
     {
-        return Db::i()->transaction(function () use ($id, $by) {
+        return Db::i()->transaction(function () use ($id, $by, $newPatient) {
             self::reservation($id);
             $rec = Db::i()->get(self::M3_SYNC_KIND, $id);
             if (!is_array($rec) || $rec['state'] !== 'review') {
                 throw new StoreError('invalid', 'この予約は要確認ではありません');
             }
+            // スタッフが「別の方」と確かめたデジカルの患者番号。その番号の方がいても新規患者登録してよい（ほかの番号の方がいればまた要確認。院長 12/11）
+            $notSame = $rec['notSame'] ?? [];
+            if ($newPatient) {
+                if (!preg_match('/^同じ(?:フリガナの|生年月日・同じ姓の)患者がデジカルにいます（患者番号 ([\d・]+)）/u', (string) ($rec['reason'] ?? ''), $m)) {
+                    throw new StoreError('invalid', '同じフリガナ・生年月日の患者がいるための要確認ではありません');
+                }
+                $notSame = array_values(array_unique([...$notSame, ...explode('・', $m[1])]));
+                $rec['notSame'] = $notSame;
+            }
             $written = $rec['written'] ?? null;
-            if ($written === null && !empty($rec['backfill'])) {
+            if ($written === null && ($notSame !== [] || !empty($rec['backfill']))) {
                 // 抜けていた予約として写す対象のまま、新しく入れ直す
-                Db::i()->put(self::M3_SYNC_KIND, $id, ['reservationId' => $id, 'state' => 'backfill', 'backfill' => true, 'fingerprint' => '', 'at' => now_iso(), 'log' => array_slice([...($rec['log'] ?? []), ['at' => now_iso(), 'state' => 'retry']], -10)]);
+                Db::i()->put(self::M3_SYNC_KIND, $id, [
+                    'reservationId' => $id, 'state' => !empty($rec['backfill']) ? 'backfill' : 'retry', 'fingerprint' => '', 'at' => now_iso(),
+                    ...(!empty($rec['backfill']) ? ['backfill' => true] : []), ...($notSame !== [] ? ['notSame' => $notSame] : []),
+                    'log' => array_slice([...($rec['log'] ?? []), ['at' => now_iso(), 'state' => 'retry']], -10),
+                ]);
             } elseif ($written === null) {
                 Db::i()->delete(self::M3_SYNC_KIND, $id);
             } else {
@@ -2163,7 +2293,7 @@ final class Store
                 // 指紋を空にして、今の予約の中身で写し直させる
                 Db::i()->put(self::M3_SYNC_KIND, $id, [...$rec, 'state' => $written, 'fingerprint' => '', 'reason' => null, 'log' => array_slice($log, -10)]);
             }
-            Auth::audit($by, 'デジカルへの写し（もう一度写す）', $id);
+            Auth::audit($by, $newPatient ? 'デジカルへの写し（別の方として新規登録）' : 'デジカルへの写し（もう一度写す）', $id);
             return ['ok' => true];
         });
     }

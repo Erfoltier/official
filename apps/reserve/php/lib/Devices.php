@@ -62,6 +62,14 @@ final class Devices
         return "{$os}・{$br}";
     }
 
+    /** いまの端末の名前（設定 → スタッフ → 登録した端末 の名前。Cookie や記録がなければ null） */
+    public static function currentLabel(): ?string
+    {
+        $t = self::token();
+        $d = $t ? Db::i()->get('device', self::idOf($t)) : null;
+        return is_array($d) && ($d['label'] ?? '') !== '' ? (string) $d['label'] : null;
+    }
+
     /** いまの端末が使ってよいか（必須でなければ常に可） */
     public static function allowed(): bool
     {

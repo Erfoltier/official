@@ -228,6 +228,8 @@ async function registerNewPatient(laneId, item) {
   if (missing.length) return { result: "review", reason: `カルテ番号がなく、デジカルに新規患者登録するための ${missing.join("・")} が LANE RESERVE にありません` };
   const tab = await digikarTab(receptionUrl(item.reservation.date));
   const reg = await digikar(tab, "registerPatient", {
+    // スタッフが「別の方」と確かめた患者番号（LANE RESERVE の要確認の「別の方として新規登録」）
+    notSame: item.previous?.notSame || [],
     pageDate: item.reservation.date,
     name: p.name,
     kana: p.kana,

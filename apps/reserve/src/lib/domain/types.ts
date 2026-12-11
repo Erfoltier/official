@@ -882,6 +882,22 @@ export interface DayBundle {
   receptionNotes: Record<string, string>;
   /** LINE の中で開く問診票の入口（予約確定の連絡文に入れる）。設定していなければ空 */
   questionnaireUrl?: string;
+  /** この日に入っていた予約を、日時かレーンを変えて動かした「変更前」の場所（キャンセル表示のときに薄く出す） */
+  movedFrom?: MovedFrom[];
+}
+
+export interface MovedFrom {
+  id: string;
+  reservationId: string;
+  patientId: PatientId;
+  laneId: LaneId;
+  menuIds: MenuId[];
+  startAt: string;
+  endAt: string;
+  movedAt: string;
+  to: { startAt: string; endAt: string; laneId: LaneId };
+  by?: Actor;
+  device?: string;
 }
 
 /** Todaysメモ：日付×レーンごとの自由記載（担当スタッフ・その日の注意点など。患者の情報とは別） */

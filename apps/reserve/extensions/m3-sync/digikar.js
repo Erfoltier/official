@@ -364,18 +364,19 @@
     return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
   };
 
-  async function registerPatient({ name, kana, sex, birthDate, phone, postalCode }) {
+  async function registerPatient({ name, kana, sex, birthDate, phone, postalCode, notSame = [] }) {
     const zen = toZenKana(kana);
     const family = kanaKey(zen.split("　")[0]);
     // 二重登録を防ぐ：同じフリガナ、または同じ生年月日で同じ姓（カナ）の方がいれば登録しない
+    // （スタッフが別の方と確かめた番号 notSame は除く。院長 12/11）
     await openSearch();
-    const byKana = (await searchRows(zen.replace("　", " "))).filter((r) => kanaKey(r.kana) === kanaKey(zen));
+    const byKana = (await searchRows(zen.replace("　", " "))).filter((r) => kanaKey(r.kana) === kanaKey(zen) && !notSame.includes(r.no));
     if (byKana.length) {
       closeSearchPanel();
       return review(`同じフリガナの患者がデジカルにいます（患者番号 ${byKana.map((r) => r.no).join("・")}）。同じ方ならカルテ番号を LANE RESERVE に入れてください`);
     }
     const [y, m, d] = birthDate.split("-");
-    const byBirth = (await searchRows(`${y}/${Number(m)}/${Number(d)}`)).filter((r) => birthKey(r.birth) === birthDate && kanaKey(r.kana).startsWith(family));
+    const byBirth = (await searchRows(`${y}/${Number(m)}/${Number(d)}`)).filter((r) => birthKey(r.birth) === birthDate && kanaKey(r.kana).startsWith(family) && !notSame.includes(r.no));
     if (byBirth.length) {
       closeSearchPanel();
       return review(`同じ生年月日・同じ姓の患者がデジカルにいます（患者番号 ${byBirth.map((r) => r.no).join("・")}）`);

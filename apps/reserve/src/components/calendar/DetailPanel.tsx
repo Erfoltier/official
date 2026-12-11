@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { ageSexText } from "@/lib/domain/age";
 import { CautionInline } from "@/components/patients/CautionInline";
 import type { DayBundle, PatientFile, Reservation, ReservationStatus } from "@/lib/domain/types";
-import { ApiError, fetchFiles, fetchLineChat, linkLineFromReservation, remindNow } from "./api";
+import { ApiError, fetchFiles, fetchLineChat, fetchReservationHistory, linkLineFromReservation, remindNow, type ReservationHistoryItem } from "./api";
 import { FileUploader } from "@/components/files/FileUploader";
 import { EstimateDialog } from "@/components/estimates/EstimateDialog";
 import { ChartDialog } from "@/components/charts/ChartDialog";
@@ -78,6 +78,61 @@ function stampShort(iso: string): string {
 /** 担当記録に出す名前（Airリザーブの取り込みなど、人でない記録は出さない） */
 function staffName(a?: { id: string; name: string }): string {
   return !a || a.id === "air" || a.id === "system" ? "" : a.name;
+}
+
+const HISTORY_ACTION: Record<ReservationHistoryItem["action"], string> = { create: "登録", update: "変更", cancel: "キャンセル", restore: "予約に戻す", legacy: "" };
+
+/** 予約の変更履歴（いつ・どこから〈だれ＋端末名〉・何を〈前→後〉）。開いたときに読む */
+function ReservationHistory({ id, version }: { id: string; version: number }) {
+  const [items, setItems] = useState<ReservationHistoryItem[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    fetchReservationHistory(id).then(
+      (x) => alive && (setItems(x), setFailed(false)),
+      () => alive && setFailed(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [open, id, version]);
+  return (
+    <details className={styles.resHistory} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>{open ? "閉じる" : "開く"}</summary>
+      {failed && <p className={styles.pickedSub}>読み込めませんでした</p>}
+      {open && !items && !failed && <p className={styles.pickedSub}>読み込み中…</p>}
+      {items && items.length === 0 && <p className={styles.pickedSub}>記録はありません</p>}
+      {items && items.length > 0 && (
+        <ol className={styles.resHistoryList}>
+          {items.map((h, i) => (
+            <li key={`${h.at}-${i}`}>
+              <div className={styles.resHistoryHead}>
+                <span className={styles.resHistoryWhen}>{stampShort(h.at)}</span>
+                {HISTORY_ACTION[h.action] && <b>{HISTORY_ACTION[h.action]}</b>}
+                <span>
+                  {h.by?.name ?? "（不明）"}
+                  {h.device && `・${h.device}`}
+                </span>
+              </div>
+              {h.changes && h.changes.length > 0 && (
+                <ul>
+                  {h.changes.map((c, j) => (
+                    <li key={j}>
+                      {c.label}：{c.from !== undefined && c.from !== "" ? `${c.from} → ` : ""}
+                      {c.to || "（なし）"}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {h.note && <div className={styles.pickedSub}>{h.note}（この記録より前の変更は、変えた項目だけが残っています）</div>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </details>
+  );
 }
 
 export function DetailPanel({ bundle, reservation: r, maskNames, onClose, onStatus, onStage, onStageTime, onFreeNote, onMemo, onRequestId, onChanged, onEditPatient, onCaution, canManage }: Props) {
@@ -386,6 +441,10 @@ export function DetailPanel({ bundle, reservation: r, maskNames, onClose, onStat
             </dd>
           </>
         )}
+        <dt>変更履歴</dt>
+        <dd>
+          <ReservationHistory id={r.id} version={r.version} />
+        </dd>
         <dt>リマインド</dt>
         <dd>
           {reminderLabel(r.reminder)}

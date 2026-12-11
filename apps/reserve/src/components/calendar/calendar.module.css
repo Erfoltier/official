@@ -3156,3 +3156,36 @@ a.btn:visited {
   color: var(--text);
   text-decoration: none;
 }
+
+/* 予約の変更履歴（予約の詳細。最初は閉じておく） */
+.resHistory > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 13px;
+}
+.resHistoryList {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.resHistoryList > li {
+  border-left: 2px solid var(--line);
+  padding-left: 8px;
+}
+.resHistoryList ul {
+  margin: 2px 0 0;
+  padding-left: 16px;
+}
+.resHistoryHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+.resHistoryWhen {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}

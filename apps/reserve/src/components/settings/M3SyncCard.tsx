@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { fetchM3SyncQueue, fetchM3SyncStatus, resolveM3Sync, retryM3Sync, saveM3SyncSettings, startM3Sync, type M3SyncReviewItem, type M3SyncStatus } from "@/components/calendar/api";
+import { fetchM3SyncQueue, fetchM3SyncStatus, resolveM3Sync, newPatientM3Sync, retryM3Sync, saveM3SyncSettings, startM3Sync, type M3SyncReviewItem, type M3SyncStatus } from "@/components/calendar/api";
 import { withBase } from "@/lib/paths";
 import styles from "./settings.module.css";
 
@@ -186,6 +186,19 @@ export function M3SyncCard({ isAdmin, notify, fail }: { isAdmin: boolean; notify
                     >
                       もう一度写す
                     </button>{" "}
+                    {/^同じ(フリガナの|生年月日・同じ姓の)患者がデジカルにいます/.test(r.previous?.reason ?? "") && (
+                      <>
+                        <button
+                          className={styles.btn}
+                          disabled={busy}
+                          onClick={() => {
+                            if (window.confirm("生年月日・電話番号などで、別の方だと確かめましたか？ デジカルに新しい患者として登録して、この予約を写します。")) void run(() => newPatientM3Sync(r.reservation.id), "次の写しで、別の方として新規登録します");
+                          }}
+                        >
+                          別の方として新規登録
+                        </button>{" "}
+                      </>
+                    )}
                     <button
                       className={styles.btn}
                       disabled={busy}

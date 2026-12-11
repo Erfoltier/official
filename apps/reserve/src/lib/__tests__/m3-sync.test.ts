@@ -434,6 +434,29 @@ describe("デジカルへの写し：もう一度写す", () => {
     // 要確認でない予約は断る
     await expect(c.post(`/m3-sync/reservations/${a.id}/retry`, {})).rejects.toThrow(/要確認ではありません/);
   });
+
+  it("同じフリガナの患者がいる要確認を「別の方として新規登録」にすると、確かめた番号（notSame）つきで写し直す。番号は次の要確認・もう一度写すでも残る。ほかの理由では断る（院長 12/11）", async () => {
+    const c = await h.srv.as("staff-admin");
+    await c.post("/m3-sync/start", {});
+    await sleep(5);
+    const day = addDays(nowInClinic().date, 3);
+    const p = await c.post("/patients", { name: "同名 花子", kana: "ドウメイ ハナコ", sex: "female", birthDate: "1990-04-01" });
+    const a = await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, 600), endAt: toIso(day, 630) });
+    const item = async () => (await c.get("/m3-sync")).items.find((x: any) => x.reservation.id === a.id);
+    const review = async (reason: string) => c.post(`/m3-sync/reservations/${a.id}`, { result: "review", fingerprint: (await item()).reservation.fingerprint, reason });
+    await review("テスト");
+    await expect(c.post(`/m3-sync/reservations/${a.id}/new-patient`, {})).rejects.toThrow(/ための要確認ではありません/);
+    await c.post(`/m3-sync/reservations/${a.id}/retry`, {});
+    await review("同じフリガナの患者がデジカルにいます（患者番号 101・102）。同じ方ならカルテ番号を LANE RESERVE に入れてください");
+    await c.post(`/m3-sync/reservations/${a.id}/new-patient`, {});
+    expect(await item()).toMatchObject({ action: "create", previous: { notSame: ["101", "102"] } });
+    await review("同じ生年月日・同じ姓の患者がデジカルにいます（患者番号 103）");
+    await c.post(`/m3-sync/reservations/${a.id}/new-patient`, {});
+    expect(await item()).toMatchObject({ action: "create", previous: { notSame: ["101", "102", "103"] } });
+    await review("テスト");
+    await c.post(`/m3-sync/reservations/${a.id}/retry`, {});
+    expect(await item()).toMatchObject({ action: "create", previous: { notSame: ["101", "102", "103"] } });
+  });
 });
 
 describe("デジカルへの写し：対応済み", () => {
