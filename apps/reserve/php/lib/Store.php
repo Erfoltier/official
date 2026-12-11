@@ -416,18 +416,34 @@ final class Store
         // 水曜・祝日の受付時間（1行に「10:00-18:30」。昼休みがあれば2行）
         if (array_key_exists('weekdayHours', $input)) {
             $lines = [];
+            $plain = [];
+            $dated = [];
             foreach (preg_split('/\R/u', normalize_width((string) $input['weekdayHours'])) as $l) {
+                // 日付を付けた行は、その日だけの受付時間（院長 12/11。例：2026-12-23 10:00-17:00）
+                $day = '';
+                if (preg_match('/^\s*(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})\s+(.*)$/u', $l, $dm)) {
+                    $day = sprintf('%04d-%02d-%02d', $dm[1], $dm[2], $dm[3]);
+                    $l = $dm[4];
+                    if (!is_date_string($day)) {
+                        throw new StoreError('invalid', '水曜・祝日の受付時間の日付が正しくありません（例：2026-12-23 10:00-17:00）');
+                    }
+                }
                 $l = preg_replace('/\s+|〜|~|～/u', '-', trim($l));
                 $l = preg_replace('/-+/', '-', (string) $l);
                 if ($l === '') {
                     continue;
                 }
                 if (!preg_match('/^([01]?\d|2[0-3]):[0-5]\d-([01]?\d|2[0-3]):[0-5]\d$/', $l)) {
-                    throw new StoreError('invalid', '水曜・祝日の受付時間は「10:00-18:30」の形で1行ずつ入れてください');
+                    throw new StoreError('invalid', '水曜・祝日の受付時間は「10:00-18:30」の形で1行ずつ入れてください（その日だけなら「2026-12-23 10:00-17:00」）');
                 }
-                $lines[] = $l;
+                if ($day !== '') {
+                    $dated[] = "{$day} {$l}";
+                } else {
+                    $plain[] = $l;
+                }
             }
-            $next['weekdayHours'] = implode("\n", array_slice($lines, 0, 4));
+            sort($dated);
+            $next['weekdayHours'] = implode("\n", [...array_slice($plain, 0, 4), ...array_slice($dated, 0, 120)]);
         }
         foreach (['tattooKindOn', 'artmakeKindOn', 'sundayIntakeLink'] as $k) {
             if (array_key_exists($k, $input)) {

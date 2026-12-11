@@ -583,7 +583,7 @@ final class Schema
             'weekdayArtmakeOn?' => fn($x) => V::bool($x),
             'weekdayLive?' => fn($x) => V::bool($x),
             'weekdayDoctorLateAlways?' => fn($x) => V::bool($x),
-            'weekdayHours?' => fn($x) => V::str($x, 100),
+            'weekdayHours?' => fn($x) => V::str($x, 4000),
             // 中身の確かめ（レーン・メニューがあるか、分の範囲）は TattooBooking::normalizeItems
             'sundayMenus?' => function ($x) {
                 if (!is_array($x) || !array_is_list($x) || count($x) > TattooBooking::MAX_ITEMS) {

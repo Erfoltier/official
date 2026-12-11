@@ -118,6 +118,17 @@ describe("水曜・祝日の予約ページ", () => {
     expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["17:40", "18:10"]);
   });
 
+  it("受付時間に日付を付けた行は、その日だけの受付時間（院長 12/11：ときどき17時に閉める）", async () => {
+    const day = nextWed(2);
+    const other = nextWed(3);
+    const c = await setup({ weekdayLive: true, weekdayHours: `10:00-18:30\n${day.replace(/-/g, "/")} 10:00～17:00` });
+    expect((await c.get("/settings")).clinic.weekdayHours).toBe(`10:00-18:30\n${day} 10:00-17:00`);
+    const sl = (await api("item=botox01&visit=first")).slots;
+    expect(sl[day]).toEqual(["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"]);
+    expect(sl[other]).toContain("17:00");
+    await expect(c.patch("/clinic", { weekdayHours: "2026-02-30 10:00-17:00" })).rejects.toThrow();
+  });
+
   it("院内で重ねて入れた予約のあとの短い空きで、来院の分にそろえた時刻が前の予約に重ならない（点検 12/11）", async () => {
     const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
     const day = nextWed(6);

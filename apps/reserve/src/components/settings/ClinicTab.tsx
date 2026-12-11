@@ -569,7 +569,7 @@ export function TattooCard({
   const [wArtmake, setWArtmake] = useState(!!clinic.weekdayArtmakeOn);
   const [wHours, setWHours] = useState(clinic.weekdayHours ?? "10:00-18:30");
   const [wLate, setWLate] = useState(!!clinic.weekdayDoctorLateAlways);
-  const badHours = wHours.split(/\n+/).map((l) => l.trim()).filter(Boolean).find((l) => !/^\d{1,2}:\d{2}\s*[-〜～~]\s*\d{1,2}:\d{2}$/.test(l));
+  const badHours = wHours.split(/\n+/).map((l) => l.trim().replace(/^\d{4}[-/]\d{1,2}[-/]\d{1,2}\s+/, "")).filter(Boolean).find((l) => !/^\d{1,2}:\d{2}\s*[-〜～~]\s*\d{1,2}:\d{2}$/.test(l));
   const [order, setOrder] = useState<string[]>(clinic.sundayOrder ?? []);
   const [removalCategory, setRemovalCategory] = useState(clinic.removalCategory ?? "");
   const [busy, setBusy] = useState(false);
@@ -664,8 +664,8 @@ export function TattooCard({
         <span style={{ fontWeight: 700 }}>水曜・祝日の予約ページ{clinic.weekdayLive ? "（公開中）" : "（公開前：予約申請フォームと入れ替えるまで、下のデモでだけ開けます）"}</span>
         <span className={styles.hint}>一覧の「水祝」のスイッチをオンにしたメニューだけが出ます（日曜とは別）。日付は水曜・特別診療日・先の祝日（仮）で、日曜メニュー限定日は除きます。時刻は、前後の予約にくっつく時刻と、受付の始まりから20分ごとの時刻のうち、前後に半端な空き（30分未満）が残らないものだけ。その他はご相談の申請として受けます（予約はしません）。</span>
         <label className={styles.field}>
-          <span>水曜・祝日の受付時間（1行に1つ。例：10:00-18:30。昼休みがあれば2行）</span>
-          <textarea className={styles.input} value={wHours} rows={2} onChange={(ev) => setWHours(ev.target.value)} disabled={!canEdit} />
+          <span>水曜・祝日の受付時間（1行に1つ。例：10:00-18:30。昼休みがあれば2行。その日だけ早く閉めるときは日付を付けて「2026-12-23 10:00-17:00」）</span>
+          <textarea className={styles.input} value={wHours} rows={4} onChange={(ev) => setWHours(ev.target.value)} disabled={!canEdit} />
         </label>
         <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <input type="checkbox" checked={wLate} onChange={(ev) => setWLate(ev.target.checked)} disabled={!canEdit} />

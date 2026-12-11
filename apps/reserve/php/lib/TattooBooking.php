@@ -199,10 +199,13 @@ final class TattooBooking
     }
 
     /** 水曜・祝日の受付時間帯（[[開始分, 終了分], ...]） */
-    public static function weekdayWindows(): array
+    public static function weekdayWindows(?string $date = null): array
     {
+        $lines = preg_split('/\R/', (string) (Store::clinic()['weekdayHours'] ?? '') ?: self::WEEKDAY_HOURS);
+        // 日付を付けた行（例：2026-12-23 10:00-17:00）は、その日だけの受付時間（院長 12/11：ときどき17時に閉める日がある）
+        $dated = $date === null ? [] : array_values(array_filter(array_map(fn($l) => str_starts_with(trim($l), $date . ' ') ? trim(substr(trim($l), 11)) : null, $lines)));
         $out = [];
-        foreach (preg_split('/\R/', (string) (Store::clinic()['weekdayHours'] ?? '') ?: self::WEEKDAY_HOURS) as $l) {
+        foreach ($dated ?: array_filter($lines, fn($l) => !preg_match('/^\d{4}-/', trim($l))) as $l) {
             if (preg_match('/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/', trim($l), $m)) {
                 $a = (int) $m[1] * 60 + (int) $m[2];
                 $b = (int) $m[3] * 60 + (int) $m[4];
@@ -237,7 +240,7 @@ final class TattooBooking
         $hm = fn(int $m) => sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
         $out = [];
         foreach (self::weekdayDates($sundaySlots) as $d) {
-            foreach (self::weekdayWindows() as [$a, $b]) {
+            foreach (self::weekdayWindows($d) as [$a, $b]) {
                 $out[] = "{$d} {$hm($a)}-{$hm($b)}";
             }
         }
