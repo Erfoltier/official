@@ -6403,6 +6403,12 @@ final class Store
                 self::updatePatient($p['id'], ['sex' => $sex, 'version' => $p['version']], $by);
                 $p = self::patient($p['id']);
             }
+            // メールアドレス：患者情報が空のときだけ入れる（次から予約ページで入力済みにする。院長 12/11）
+            $mail = js_trim((string) ($in['email'] ?? ''));
+            if ($mail !== '' && empty($p['email']) && preg_match('/^[^@\s]+@[^@\s]+\.[^@\s]+$/', $mail)) {
+                self::updatePatient($p['id'], ['email' => $mail, 'version' => $p['version']], $by);
+                $p = self::patient($p['id']);
+            }
             return ['created' => false, 'patient' => self::bookingPatientView($p)];
         }
         if (count($hits) > 1) {

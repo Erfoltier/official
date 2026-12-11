@@ -99,6 +99,18 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect((await tt({ action: "profiles" }, OTHER)).data.items).toEqual([]);
   });
 
+  it("Web 予約で入れたメールアドレスは、患者情報が空のときだけ保存する（次から入力済み。院長 12/11）", async () => {
+    const c = await h.srv.as("staff-admin");
+    const a = await c.post("/patients", { name: "空欄 花子", kana: "クウラン ハナコ", birthDate: "1982-02-02", phone: "09011110000" });
+    const b = await c.post("/patients", { name: "既存 花子", kana: "キソン ハナコ", birthDate: "1983-03-03", phone: "09011110001", email: "old@example.jp" });
+    const out = await h.srv.php(`
+      $by = ['id' => 't', 'name' => 't'];
+      Store::bookingEnsurePatient(['name' => '空欄 花子', 'kana' => 'クウラン ハナコ', 'birthDate' => '1982-02-02', 'phone' => '09011110000', 'email' => 'new@example.jp'], $by);
+      Store::bookingEnsurePatient(['name' => '既存 花子', 'kana' => 'キソン ハナコ', 'birthDate' => '1983-03-03', 'phone' => '09011110001', 'email' => 'other@example.jp'], $by);
+      return [Db::i()->get('patient', '${a.id}')['email'] ?? null, Db::i()->get('patient', '${b.id}')['email'] ?? null];`);
+    expect(out).toEqual(["new@example.jp", "old@example.jp"]);
+  });
+
   it("家族で1つの LINE のときは、どなたの予約かを出す", async () => {
     const c = await setup();
     const day = addDays(nowInClinic().date, 12);
