@@ -2841,7 +2841,8 @@ final class TattooBooking
                         }
                     }
                     foreach (self::withSnapped($starts) as $start) {
-                        if ($start + $len > $ge || self::overlaps($machineBusy, $start + $machOff, $start + $len)) {
+                        // 来院の分にそろえて前へずらした時刻が、空きの始まり（前の予約）より前に出たものは入れない（点検 12/11：院内で重ねた予約のあとで重なっていた）
+                        if ($start < $gs || $start + $len > $ge || self::overlaps($machineBusy, $start + $machOff, $start + $len)) {
                             continue;
                         }
                         // 炭酸ガス（ほくろ）：2番ベッドでピコを使っている時は3番へ（医師の枠をメインに）
@@ -3000,7 +3001,7 @@ final class TattooBooking
                     }
                     foreach (self::withSnapped($starts) as $start) {
                         $end = $start + $treat;
-                        if ($end > $ge) {
+                        if ($start < $gs || $end > $ge) {
                             continue;
                         }
                         if (self::overlaps($machineBusy, $start, $end)) {

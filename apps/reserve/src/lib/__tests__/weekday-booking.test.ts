@@ -118,6 +118,19 @@ describe("水曜・祝日の予約ページ", () => {
     expect((await api("item=botox01&visit=first")).slots[day]).toEqual(["17:40", "18:10"]);
   });
 
+  it("院内で重ねて入れた予約のあとの短い空きで、来院の分にそろえた時刻が前の予約に重ならない（点検 12/11）", async () => {
+    const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
+    const day = nextWed(6);
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1980-01-01", phone: "09012120006" });
+    for (const [a, b] of [[600, 850], [850, 870], [860, 875], [890, 1110]]) {
+      await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, a), endAt: toIso(day, b) });
+    }
+    // 14:35〜14:50 の15分の空き：14:30（前の予約 14:20〜14:35 に重なる）は出さない
+    const z = (await api("item=botox01&visit=repeat&status=continue")).slots[day] ?? [];
+    expect(z).not.toContain("14:30");
+    expect(z).not.toContain("14:20");
+  });
+
   it("医師レーンの 18:30 開始（18:50 まで）は、15:00〜18:30 が埋まった日の再診（時間どおり終わるもの）だけ。設定のスイッチで空いていても出せる（院長 12/10）", async () => {
     const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30" });
     const day = nextWed(4);
