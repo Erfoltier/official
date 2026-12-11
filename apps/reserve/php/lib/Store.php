@@ -2107,6 +2107,9 @@ final class Store
             if (!empty($prev['backfill'])) {
                 $rec['backfill'] = true;
             }
+            if (!empty($prev['notSame'])) {
+                $rec['notSame'] = $prev['notSame'];
+            }
             $log = $prev['log'] ?? [];
             $log[] = array_filter(['at' => $at, 'state' => $result, 'version' => $r['version'], 'reason' => $reason ?: null], fn($x) => $x !== null);
             $rec['log'] = array_slice($log, -10);
@@ -2143,18 +2146,31 @@ final class Store
      * 要確認の予約を「もう一度写す」：要確認になる前の状態に戻し、次の写しで考え直させる。
      * まだ写していなかった予約は記録を消す（新しく入れる／前からある予約の取消）。写した予約は写し直す（変更・取消・戻す）
      */
-    public static function retryM3Sync(string $id, array $by): array
+    public static function retryM3Sync(string $id, array $by, bool $newPatient = false): array
     {
-        return Db::i()->transaction(function () use ($id, $by) {
+        return Db::i()->transaction(function () use ($id, $by, $newPatient) {
             self::reservation($id);
             $rec = Db::i()->get(self::M3_SYNC_KIND, $id);
             if (!is_array($rec) || $rec['state'] !== 'review') {
                 throw new StoreError('invalid', 'この予約は要確認ではありません');
             }
+            // スタッフが「別の方」と確かめたデジカルの患者番号。その番号の方がいても新規患者登録してよい（ほかの番号の方がいればまた要確認。院長 12/11）
+            $notSame = $rec['notSame'] ?? [];
+            if ($newPatient) {
+                if (!preg_match('/^同じ(?:フリガナの|生年月日・同じ姓の)患者がデジカルにいます（患者番号 ([\d・]+)）/u', (string) ($rec['reason'] ?? ''), $m)) {
+                    throw new StoreError('invalid', '同じフリガナ・生年月日の患者がいるための要確認ではありません');
+                }
+                $notSame = array_values(array_unique([...$notSame, ...explode('・', $m[1])]));
+                $rec['notSame'] = $notSame;
+            }
             $written = $rec['written'] ?? null;
-            if ($written === null && !empty($rec['backfill'])) {
+            if ($written === null && ($notSame !== [] || !empty($rec['backfill']))) {
                 // 抜けていた予約として写す対象のまま、新しく入れ直す
-                Db::i()->put(self::M3_SYNC_KIND, $id, ['reservationId' => $id, 'state' => 'backfill', 'backfill' => true, 'fingerprint' => '', 'at' => now_iso(), 'log' => array_slice([...($rec['log'] ?? []), ['at' => now_iso(), 'state' => 'retry']], -10)]);
+                Db::i()->put(self::M3_SYNC_KIND, $id, [
+                    'reservationId' => $id, 'state' => !empty($rec['backfill']) ? 'backfill' : 'retry', 'fingerprint' => '', 'at' => now_iso(),
+                    ...(!empty($rec['backfill']) ? ['backfill' => true] : []), ...($notSame !== [] ? ['notSame' => $notSame] : []),
+                    'log' => array_slice([...($rec['log'] ?? []), ['at' => now_iso(), 'state' => 'retry']], -10),
+                ]);
             } elseif ($written === null) {
                 Db::i()->delete(self::M3_SYNC_KIND, $id);
             } else {
@@ -2163,7 +2179,7 @@ final class Store
                 // 指紋を空にして、今の予約の中身で写し直させる
                 Db::i()->put(self::M3_SYNC_KIND, $id, [...$rec, 'state' => $written, 'fingerprint' => '', 'reason' => null, 'log' => array_slice($log, -10)]);
             }
-            Auth::audit($by, 'デジカルへの写し（もう一度写す）', $id);
+            Auth::audit($by, $newPatient ? 'デジカルへの写し（別の方として新規登録）' : 'デジカルへの写し（もう一度写す）', $id);
             return ['ok' => true];
         });
     }

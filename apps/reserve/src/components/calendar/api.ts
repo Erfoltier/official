@@ -1121,6 +1121,11 @@ export function resolveM3Sync(reservationId: string): Promise<{ ok: boolean }> {
   return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/resolve`, { method: "POST", body: "{}" });
 }
 
+/** 同じフリガナなどの患者がデジカルにいても、別の方として新規患者登録して写す */
+export function newPatientM3Sync(reservationId: string): Promise<{ ok: boolean }> {
+  return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/new-patient`, { method: "POST", body: "{}" });
+}
+
 export function retryM3Sync(reservationId: string): Promise<{ ok: boolean }> {
   return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/retry`, { method: "POST", body: "{}" });
 }
