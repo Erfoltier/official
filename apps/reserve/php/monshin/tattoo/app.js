@@ -973,8 +973,15 @@ form.addEventListener('submit', async (event) => {
       if (data.request) {
         tellClinic(data.chatText);
         document.querySelector('#done-title').textContent = 'ご相談の申請を受け付けました';
-        document.querySelector('#done-when').textContent = `ご希望の日時：${ja(body.date)} ${body.time}。まだご予約は確定していません。内容を確認のうえ、当院からご連絡いたします。`;
+        // まだ予約ではないことを、ワインレッドの太字で（院長 12/11）。ご来院前のお願い・キャンセル規定は出さない（予約が取れたと勘違いしないように）
+        const when = document.querySelector('#done-when');
+        const pending = document.createElement('strong');
+        pending.className = 'tt-pending';
+        pending.textContent = 'まだご予約は確定していません。内容を確認のうえ、当院からご連絡いたします。';
+        when.replaceChildren(`ご希望の日時：${ja(body.date)} ${body.time}`, document.createElement('br'), pending);
         document.querySelector('#done-mail').textContent = '';
+        const visitBox = document.querySelector('#done .tt-visit');
+        if (visitBox) visitBox.hidden = true;
         if (data.demo) {
           const box = document.querySelector('#demo-result');
           box.querySelector('[data-r="segs"]').textContent = '（予約表には入れず、予約申請の受付箱に入ります）';
