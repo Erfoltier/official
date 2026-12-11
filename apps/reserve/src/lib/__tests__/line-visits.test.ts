@@ -76,6 +76,20 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect(await lineOf(c, p.id)).toBe(USER);
   });
 
+  it("取り消しは画面の1件（同じ患者・同じ日）ずつ。別の日の予約をまとめて送っても取り消さない（点検 12/11）", async () => {
+    const c = await setup();
+    const p = await c.post("/patients", { name: "二日 花子", kana: "フツカ ハナコ", birthDate: "1966-06-06", phone: "09055556666" });
+    const d1 = addDays(nowInClinic().date, 8);
+    const d2 = addDays(nowInClinic().date, 9);
+    await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(d1, 600), endAt: toIso(d1, 620) });
+    await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(d2, 600), endAt: toIso(d2, 620) });
+    expect((await tt({ action: "linkSelf", kana: "フツカ ハナコ", birthDate: "1966-06-06", phone: "09055556666" })).data.ok).toBe(true);
+    const v = (await tt({ action: "visits" })).data.items;
+    expect(v).toHaveLength(2);
+    expect((await tt({ action: "cancelVisit", ids: [...v[0].ids, ...v[1].ids], reason: "都合" })).status).toBe(409);
+    expect((await tt({ action: "visits" })).data.items).toHaveLength(2);
+  });
+
   it("家族で1つの LINE のときは、どなたの予約かを出す", async () => {
     const c = await setup();
     const day = addDays(nowInClinic().date, 12);

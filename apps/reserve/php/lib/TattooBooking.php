@@ -1238,7 +1238,7 @@ final class TattooBooking
                 $r ??= $made;
             }
             if ($uid !== null) {
-                Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR);
+                Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR, (string) ($f['phone'] ?? ''));
             }
             return ['ok' => true, 'end' => self::hm($slot[2]), 'id' => $r['id'], 'segs' => $segs, 'patientId' => $patientId];
         });
@@ -3380,7 +3380,7 @@ final class TattooBooking
                 ], self::ACTOR);
             }
             if ($uid !== null) {
-                Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（タトゥー除去の予約を LINE で）', self::ACTOR);
+                Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（タトゥー除去の予約を LINE で）', self::ACTOR, (string) ($f['phone'] ?? ''));
             }
             return ['ok' => true, 'end' => self::hm($start + $treat), 'id' => $r['id'], 'patientId' => $patientId];
         });
@@ -3477,7 +3477,7 @@ final class TattooBooking
                     }
                 }
                 if ($uid !== null) {
-                    Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR);
+                    Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR, (string) ($f['phone'] ?? ''));
                 }
                 return ['ok' => true, 'end' => self::hm($treatEnd), 'id' => $r['id'], 'patientId' => $patientId];
             }
@@ -3492,7 +3492,7 @@ final class TattooBooking
                 'lineUserId' => $uid,
             ], self::ACTOR);
             if ($uid !== null) {
-                Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR);
+                Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR, (string) ($f['phone'] ?? ''));
             }
             return ['ok' => true, 'end' => self::hm($start + $len), 'id' => $r['id'], 'patientId' => $patientId];
         });
@@ -4475,6 +4475,14 @@ final class TattooBooking
             foreach (Store::upcomingForLine($sub) as ['reservation' => $x]) {
                 $mine[$x['id']] = $x;
             }
+            // Web の予約の分は、その予約の「取り消す」から（控えの記録と食い違わないように。点検 12/11）
+            foreach (Db::i()->all('sundayBooking') as $wb) {
+                if (($wb['sub'] ?? null) === $sub && ($wb['status'] ?? '') === 'booked') {
+                    foreach ((array) ($wb['ids'] ?? []) as $wid) {
+                        unset($mine[(string) $wid]);
+                    }
+                }
+            }
             $nowMs = (int) floor(microtime(true) * 1000);
             $rs = [];
             foreach ($ids as $id) {
@@ -4485,6 +4493,10 @@ final class TattooBooking
                 $rs[] = $x;
             }
             usort($rs, fn($a, $b) => strcmp((string) $a['startAt'], (string) $b['startAt']));
+            // 1回で取り消せるのは、画面の1件（同じ患者・同じ日）だけ
+            if (count(array_unique(array_map(fn($x) => $x['patientId'] . '|' . clinic_date_of((string) $x['startAt']), $rs))) !== 1) {
+                throw new StoreError('not_found', 'このご予約は見つかりません');
+            }
             $date = clinic_date_of((string) $rs[0]['startAt']);
             $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
             $fee = self::feeText($date, $made);
@@ -4633,6 +4645,10 @@ final class TattooBooking
                 $r = self::book($in, $ip);
                 if (!($r['ok'] ?? false)) {
                     throw new TattooRollback($r);
+                }
+                // 予約が入らなかった（その他のご相談の申請になった・いたずら対策の欄）ときは、元の予約を取り消さずに戻す（点検 12/11）
+                if (self::$made === [] || !empty($r['request'])) {
+                    throw new TattooRollback(['ok' => false, 'error' => 'invalid', 'message' => 'この内容では日時の変更ができません。その他のご相談は、いったんこのご予約を取り消してからお申し込みいただくか、LINE のトークでご連絡ください。']);
                 }
                 Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'changed', 'changedTo' => $r['bookingId'] ?? '']);
                 // 新しい予約のメモに、変更前の日時を残す

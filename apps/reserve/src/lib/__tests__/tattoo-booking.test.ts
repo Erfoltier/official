@@ -256,6 +256,32 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(fee[3]).toBe("");
   });
 
+  it("変更で予約が入らなかったとき（いたずら対策の欄など）は、元の予約を取り消さない。Web 予約で電話番号が合わない患者には LINE を付けない（点検 12/11）", async () => {
+    const day = addDays(nowInClinic().date, 6);
+    const c = await open(day);
+    await c.patch("/clinic", { tattooLiffId: "1234567890-TaTtOo01" });
+    const uid = "U" + "9".repeat(32);
+    const other = await c.post("/patients", { name: "別人 花子", kana: "ベツジン ハナコ", birthDate: "1970-07-07", phone: "09000001111" });
+    const out = await h.srv.php(`
+      $s = Db::i()->meta('reminderSecrets'); Db::i()->setMeta('reminderSecrets', [...(is_array($s) ? $s : []), 'lineToken' => 'x']);
+      foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
+      Reminder::$transport = fn() => [200, '{}'];
+      LineLink::$transport = fn($m, $url, $headers, $body) => [200, json_encode(['sub' => '${uid}'])];
+      $base = ['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[2, 2.5]], 'anesthesia' => 'no', 'name' => '別人 花子', 'kana' => 'ベツジン ハナコ', 'birthDate' => '1970-07-07', 'phone' => '09022223333', 'email' => 'n@example.jp', 'date' => '${day}', 'time' => '10:00', 'idToken' => 'me'];
+      $r = TattooBooking::book($base, '127.0.0.62');
+      $load = TattooBooking::changeLoad('me', $r['bookingId']);
+      $ch = TattooBooking::changeFull('me', $r['bookingId'], [...$load['input'], 'website' => 'x', 'action' => 'changeFull', 'bookingId' => $r['bookingId'], 'idToken' => 'me'], '');
+      $active = count(array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'booked'));
+      return ['r' => $r, 'ch' => $ch, 'active' => $active, 'mine' => count(TattooBooking::mine('me'))];
+    `);
+    expect(out.r.ok).toBe(true);
+    expect(out.ch.ok).toBe(false);
+    expect(out.active).toBe(1);
+    expect(out.mine).toBe(1);
+    const p = await c.get(`/patients/${other.id}`);
+    expect(p.patient?.lineUserId ?? p.lineUserId).toBeUndefined();
+  });
+
   it("内容も変更できる：元の内容を読み、元の予約を空いているものとして空き時刻を出し、新しい内容で取り直す（院長 11/29）", async () => {
     const day = addDays(nowInClinic().date, 6);
     const c = await open(day);

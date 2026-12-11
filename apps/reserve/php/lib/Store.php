@@ -6460,10 +6460,16 @@ final class Store
      * LINE で確かめた予約者の LINE を、まだ LINE のない患者に紐付ける（LINE の中で開いた予約ページから）。
      * 別の LINE が紐付いている患者はそのまま（予約ごとの LINE には送る）。紐付けたら true
      */
-    public static function bookingLinkLine(string $patientId, string $uid, string $why, array $by): bool
+    public static function bookingLinkLine(string $patientId, string $uid, string $why, array $by, ?string $phone = null): bool
     {
         $p = self::patients()[$patientId] ?? null;
         if (!$p || !empty($p['deleted']) || !empty($p['lineUserId']) || !preg_match('/^U[0-9a-f]{32}$/', $uid)) {
+            return false;
+        }
+        // Web 予約の患者は、フリガナ＋生年月日だけでも同じ人とみなすため、LINE を付けるのは電話番号も合うときだけ
+        // （他人の予約・取り消しの画面が見えないように。患者に電話番号がなければ付ける。点検 12/11）
+        $have = digits_only((string) ($p['phone'] ?? ''));
+        if ($phone !== null && $have !== '' && $have !== digits_only($phone)) {
             return false;
         }
         $now = now_iso();
