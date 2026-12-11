@@ -183,6 +183,18 @@ describe("水曜・祝日の予約ページ", () => {
     expect(sun).not.toContain("2026-12-16");
   });
 
+  it("確定の連絡は、日時の段落の直後に【重要：予約時刻について】（1回だけ。院長 12/11）", async () => {
+    await setup();
+    const day = nextWed(1);
+    const body = Buffer.from(JSON.stringify(person(day, "10:00", {}, "09080808091"))).toString("base64");
+    const r = (await h.srv.php(`TattooBooking::$weekday = true; TattooBooking::$demo = true; return TattooBooking::demoBook(json_decode(base64_decode('${body}'), true), '127.0.0.5');`)) as any;
+    const msg: string = r.demoMessage;
+    expect(msg.split("【重要：予約時刻について】").length).toBe(2);
+    expect(msg.indexOf("日時：")).toBeLessThan(msg.indexOf("【重要：予約時刻について】"));
+    expect(msg.indexOf("【重要：予約時刻について】")).toBeLessThan(msg.indexOf("【ご来院前のお願い】"));
+    expect(msg).toContain("ご予約時刻は「診療開始時刻」ではなく「ご来院目安時刻」です。");
+  });
+
   it("性別はすべての予約で必須。選んだ性別は患者情報に入る（院長 12/11）", async () => {
     const c = await setup();
     const day = nextWed(1);

@@ -26,6 +26,12 @@ final class TattooBooking
     public const MAX_ITEMS = 60;
     private const MAX_ITEM_MINUTES = 180;
     /** 日曜のご来院の案内（院長の文面 11/18）。予約ページ・確定メール・リマインド（タトゥー除去のメニューの予約）で同じ文を出す */
+    /** 予約の確定の連絡で、日時の段落のすぐ後に入れる（院長 12/11） */
+    public const TIME_NOTICE = [
+        '【重要：予約時刻について】',
+        'ご予約時刻は「診療開始時刻」ではなく「ご来院目安時刻」です。お一人おひとりの診察・質問・施術に丁寧に向き合うよう心掛けており、その内容によりご案内が前後したり、申し訳ございませんが長らくお待たせしてしまう事がございます。後のお時間に余裕をもってご来院ください。',
+    ];
+
     public const VISIT_NOTICE = [
         '日曜日は表のシャッターが閉まっております。建物左側面の駐車場に沿った奥に「美容皮膚科予約済の方専用入口」と掲示された扉がございますので、そちらからお入りください。',
         'この日は受付がおりませんので、到着されましたら当院の LINE に「到着済」とご送信いただき、待合室におかけになってお待ちください。',
@@ -4218,6 +4224,8 @@ final class TattooBooking
                 $consult ? self::CONSULT_NOTICE : null,
                 $p['accessUrl'] !== '' ? 'アクセス：' . $p['accessUrl'] : ($p['address'] !== '' ? '場所：' . $p['address'] : null),
                 '',
+                ...self::TIME_NOTICE,
+                '',
                 '【ご来院前のお願い】',
                 self::NO_MAKEUP,
                 ...$notes,
@@ -4251,6 +4259,8 @@ final class TattooBooking
                 ...self::creamLines($it, $f['pick'] ?? []),
                 $p['accessUrl'] !== '' ? 'アクセス：' . $p['accessUrl'] : ($p['address'] !== '' ? '場所：' . $p['address'] : null),
                 '',
+                ...self::TIME_NOTICE,
+                '',
                 '【ご来院前のお願い】',
                 self::NO_MAKEUP,
                 ($it['note'] ?? '') !== '' ? $it['note'] : null,
@@ -4282,6 +4292,8 @@ final class TattooBooking
             $p['accessUrl'] !== '' ? 'アクセス：' . $p['accessUrl'] : ($p['address'] !== '' ? '場所：' . $p['address'] : null),
             '',
             'タトゥー・アートメイク除去は日曜日の診療です。ほかの美容皮膚科の診療日（水曜・祝日）とは異なりますのでご注意ください。',
+            '',
+            ...self::TIME_NOTICE,
             '',
             '【ご来院前のお願い】',
             self::NO_MAKEUP,
