@@ -708,13 +708,16 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const other = presets.find((x: any) => x.id === "sagging");
     expect(other).toMatchObject({ name: "その他（自由記載・ご希望の治療機器が未決定の方）", category: "その他", freeText: true, enabled: false, firstMinutes: 20, partGroups: [], repeatLaneIds: [] });
     expect(JSON.stringify(other)).not.toContain("外用剤");
-    // 日曜メニュー限定日は、その他を受け付けない（院長 12/11）：オンにしても日曜の日は出ず、送られても予約しない
+    // 日曜スイッチをオンにしたとき：その他は予約を取らずにご相談の申請（日にかかわらず。院長 12/8・12/11）
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, { ...other, enabled: true, firstMenuId: other.firstMenuId || CONSULT }] });
     await staffAll([`${day} 10:00-12:00`]);
-    expect((await slots("item=sagging&visit=first")).slots[day]).toBeUndefined();
+    expect((await slots("item=sagging&visit=first")).slots[day]).toBeDefined();
     const base = { ...person(day, "10:00", {}, "09031313131"), item: "sagging", visit: "", clinicVisit: "initial", insuranceHistory: "無", sameDayTreatment: "有", wish: "たるみが気になる" };
-    expect((await book(base)).data.ok).toBe(false);
+    const noWish = await book({ ...base, wish: "" });
+    expect(noWish.data.fields).toContain("wish");
+    expect((await book(base)).data.request).toBe(true);
     expect(await lanesOn(c, day, MAIN)).toEqual([]);
+    expect((await book({ ...base, phone: "09033333333", email: "o3@example.jp", wish: "盛り上がったほくろを取りたい" })).data.error).toBe("insurance");
     // オフ（見本のまま）なら予約ページに出ず、案内は LINE のまま
     await c.patch("/clinic", { sundayMenus: [botox, other] });
     const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();

@@ -969,10 +969,6 @@ final class TattooBooking
     /** その日曜メニューで初診（$first）または再診を受けるか（時間・レーン・メニューがそろっている。時間が変わるメニューは、レーンを選んだ区分を受ける） */
     public static function accepts(array $it, bool $first): bool
     {
-        // 日曜メニュー限定日は、その他（自由記載）を受け付けない（院長 12/11）
-        if (!self::$weekday && !empty($it['freeText'])) {
-            return false;
-        }
         if (!$first && self::isFlow($it)) {
             return ($it['enabled'] ?? true) !== false && ($it['repeatLaneIds'] ?? []) !== [] && ($it['repeatMenuId'] ?? '') !== ''
                 && (($it['creamMinutes'] ?? 0) > 0 || ($it['partGroups'] ?? []) !== [])
@@ -3586,8 +3582,9 @@ final class TattooBooking
             if ($item === null && !in_array($kind, ['tattoo', 'artmake'], true)) {
                 throw new StoreError('invalid', 'kind');
             }
-            // 日曜メニュー限定日は、その他（自由記載）を受け付けない（当日施術なしのご相談でも。院長 12/11）
-            if ($item !== null && !self::$weekday && !empty($item['freeText'])) {
+            // その日の形（日曜・水祝）でオフのメニューは、当日施術なしのご相談でも受けない（院長 12/11：設定のスイッチで決める。
+            // ご相談のみだとオン・オフを確かめずに、日曜オフのその他が日曜に入っていた）
+            if ($item !== null && ($item['enabled'] ?? true) === false) {
                 throw new StoreError('invalid', 'kind');
             }
             if ($item === null && !self::kindOn($kind, $s)) {

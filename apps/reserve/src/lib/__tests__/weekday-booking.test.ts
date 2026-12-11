@@ -246,10 +246,10 @@ describe("水曜・祝日の予約ページ", () => {
     expect((await post(person(day, "10:20", { item: "sagging", wish: "湿疹がかゆい" }, "09080808082"))).data.error).toBe("insurance");
   });
 
-  it("日曜メニュー限定日は、その他を受け付けない（当日施術なしのご相談でも予約を入れない。院長 12/11）", async () => {
+  it("日曜スイッチがオフのメニューは、当日施術なしのご相談でも日曜に予約を入れない。カレンダーにも日曜は出ない（院長 12/11：設定のスイッチで決める）", async () => {
     const c = await h.srv.as("staff-admin");
     const presets = (await c.get("/settings")).clinic.sundayMenus;
-    const other = { ...presets.find((x: any) => x.id === "sagging"), enabled: true, weekdayEnabled: true, firstMenuId: CONSULT };
+    const other = { ...presets.find((x: any) => x.id === "sagging"), enabled: false, weekdayEnabled: true, firstMenuId: CONSULT };
     const sun = (() => { let d = addDays(nowInClinic().date, 3); while (new Date(`${d}T00:00:00Z`).getUTCDay() !== 0) d = addDays(d, 1); return d; })();
     await setup({ tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: CONSULT, tattooSlots: [`${sun} 10:00-12:00`], sundayMenus: [botox, other] });
     const r = (await h.srv.php(`TattooBooking::$weekday = false; return TattooBooking::book(json_decode(base64_decode('${Buffer.from(JSON.stringify({ ...person(sun, "10:00", {}, "09080808083"), item: "", entries: [{ kind: "m:sagging", sameDay: "無", wish: "相談したい" }] })).toString("base64")}'), true), '127.0.0.9');`)) as any;
