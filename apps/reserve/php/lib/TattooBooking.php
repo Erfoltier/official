@@ -26,6 +26,12 @@ final class TattooBooking
     public const MAX_ITEMS = 60;
     private const MAX_ITEM_MINUTES = 180;
     /** 日曜のご来院の案内（院長の文面 11/18）。予約ページ・確定メール・リマインド（タトゥー除去のメニューの予約）で同じ文を出す */
+    /** 確定の連絡の【日曜日のご来院について】：予約時刻の一文は【重要：予約時刻について】と重なるので除く（院長 12/11。予約ページ・リマインドはそのまま） */
+    private static function visitNoticeMail(): array
+    {
+        return array_values(array_filter(self::VISIT_NOTICE, fn($l) => !str_contains($l, 'ご来院時間のご予約')));
+    }
+
     /** 予約の確定の連絡で、日時の段落のすぐ後に入れる（院長 12/11） */
     public const TIME_NOTICE = [
         '【重要：予約時刻について】',
@@ -4232,7 +4238,7 @@ final class TattooBooking
                 '',
                 ...self::guardLines($f),
                 '【日曜日のご来院について】',
-                ...self::VISIT_NOTICE,
+                ...self::visitNoticeMail(),
                 '',
                 self::changeLine($phone),
                 '',
@@ -4267,7 +4273,7 @@ final class TattooBooking
                 '',
                 ...self::guardLines($f),
                 '【日曜日のご来院について】',
-                ...self::VISIT_NOTICE,
+                ...self::visitNoticeMail(),
                 '',
                 self::changeLine($phone),
                 '',
@@ -4301,7 +4307,7 @@ final class TattooBooking
             '',
             ...self::guardLines($f),
             '【日曜日のご来院について】',
-            ...self::VISIT_NOTICE,
+            ...self::visitNoticeMail(),
             '',
             self::changeLine($phone),
             '',

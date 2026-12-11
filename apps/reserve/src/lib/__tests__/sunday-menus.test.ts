@@ -817,6 +817,19 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(await lanesOn(c, day, L1)).toEqual([[toIso(day, 610), toIso(day, 625)]]);
   });
 
+  it("日曜の確定の連絡：【重要：予約時刻について】は1回だけで、【日曜日のご来院について】に予約時刻の一文は重ねない（院長 12/11）", async () => {
+    const day = nextSunday(2);
+    const c = await h.srv.as("staff-admin");
+    await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, peel] });
+    await staffAll([`${day} 10:00-12:00`]);
+    const body = Buffer.from(JSON.stringify(person(day, "10:00", {}, "09071710001"))).toString("base64");
+    const r = (await h.srv.php(`TattooBooking::$demo = true; return TattooBooking::demoBook(json_decode(base64_decode('${body}'), true), '127.0.0.6');`)) as any;
+    const msg: string = r.demoMessage;
+    expect(msg).toContain("【日曜日のご来院について】");
+    expect(msg.split("【重要：予約時刻について】").length).toBe(2);
+    expect(msg).not.toContain("ご来院時間のご予約");
+  });
+
   it("イソトレチノイン：部位の代わりに体重と最後の採血の時期を聞く（必須）。予約メモに残し、確定の連絡には書かない（院長 12/8）", async () => {
     const day = nextSunday(6); // 初診は2か月先まで（FIRST_VISIT_MONTHS）なので、それより近い日曜
     const c = await h.srv.as("staff-admin");
