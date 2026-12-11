@@ -3287,8 +3287,9 @@ final class TattooBooking
             return ['ok' => false, 'error' => 'invalid', 'fields' => $bad];
         }
         self::$madeUid = $uid;
-        // 予約の変更は回数の制限に数えない（本人の LINE で確かめ済み）
-        $ok = self::$change !== null || rate_take([
+        // 予約の変更は回数の制限に数えない（本人の LINE で確かめ済み）。試験用の LINE（clinic.rateExemptLines）も数えない（院長 12/11：試験太郎）
+        $exempt = $uid !== null && in_array($uid, (array) (Store::clinic()['rateExemptLines'] ?? []), true);
+        $ok = self::$change !== null || $exempt || rate_take([
             ['tattooRate', hash('sha256', 'ip:' . $ip), [[3_600_000, 5], [86_400_000, 20]]],
             ['tattooRate', hash('sha256', 'tel:' . digits_only($f['phone'])), [[86_400_000, 3]]],
             ['tattooRate', '*', [[3_600_000, 60]]],

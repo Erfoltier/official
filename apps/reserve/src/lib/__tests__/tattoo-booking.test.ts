@@ -282,6 +282,34 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(p.patient?.lineUserId ?? p.lineUserId).toBeUndefined();
   });
 
+  it("試験用の LINE（rateExemptLines）は、予約の回数の制限に数えない（院長 12/11：試験太郎）", async () => {
+    const day = addDays(nowInClinic().date, 6);
+    const c = await open(day);
+    await c.patch("/clinic", { tattooLiffId: "1234567890-TaTtOo01" });
+    const uid = "U" + "7".repeat(32);
+    const out = await h.srv.php(`
+      $s = Db::i()->meta('reminderSecrets'); Db::i()->setMeta('reminderSecrets', [...(is_array($s) ? $s : []), 'lineToken' => 'x']);
+      foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
+      Reminder::$transport = fn() => [200, '{}'];
+      LineLink::$transport = fn($m, $url, $headers, $body) => [200, json_encode(['sub' => '${uid}'])];
+      $try = function () {
+        $r = [];
+        foreach (['10:00', '10:00', '10:00', '10:00'] as $i => $t) {
+          $x = TattooBooking::book(['agree' => true, 'kind' => 'tattoo', 'visit' => 'repeat', 'rects' => [[1, 1]], 'anesthesia' => 'no', 'name' => '試験 太郎', 'kana' => 'シケン タロウ', 'birthDate' => '1990-01-01', 'phone' => '09012340000', 'email' => 't@example.jp', 'date' => '${day}', 'time' => $t, 'idToken' => 'me'], '127.0.0.70');
+          $r[] = $x['ok'] ? 'ok' : $x['error'];
+          if ($x['ok']) TattooBooking::cancel('me', $x['bookingId'], '試験');
+        }
+        return $r;
+      };
+      $before = $try();
+      foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k);
+      $c = Db::i()->meta('clinic'); $c['rateExemptLines'] = ['${uid}']; Db::i()->setMeta('clinic', $c);
+      return [$before, $try()];
+    `);
+    expect(out[0][3]).toBe("rate_limited");
+    expect(out[1]).toEqual(["ok", "ok", "ok", "ok"]);
+  });
+
   it("内容も変更できる：元の内容を読み、元の予約を空いているものとして空き時刻を出し、新しい内容で取り直す（院長 11/29）", async () => {
     const day = addDays(nowInClinic().date, 6);
     const c = await open(day);
