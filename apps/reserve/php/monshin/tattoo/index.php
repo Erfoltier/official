@@ -79,7 +79,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261210-6';
+$v = '20261211-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -261,7 +261,7 @@ $v = '20261210-6';
               <label class="pill"><input type="radio" name="cream" value="<?= $h($ok) ?>"><span><?= $h($olabel) ?></span></label>
 <?php endforeach; ?>
             </div>
-            <small class="field-note" data-r="cream-fee" data-hair="約両手面積あたり<?= number_format(TattooBooking::CREAM_YEN) ?>円（税込）。効果が出るまで約1時間かかります" data-wait="麻酔クリームは基本使いません。ご希望の方は1回<?= number_format(TattooBooking::CREAM_YEN) ?>円（税込）が別途かかります">約両手面積あたり<?= number_format(TattooBooking::CREAM_YEN) ?>円（税込）。効果が出るまで約1時間かかります</small>
+            <small class="field-note" data-r="cream-fee" data-hair="基本不要です。ご希望の方は約両手面積あたり<?= number_format(TattooBooking::CREAM_YEN) ?>円（税込）。効果が出るまで約1時間かかります" data-wait="麻酔クリームは基本使いません。ご希望の方は1回<?= number_format(TattooBooking::CREAM_YEN) ?>円（税込）が別途かかります">基本不要です。ご希望の方は約両手面積あたり<?= number_format(TattooBooking::CREAM_YEN) ?>円（税込）。効果が出るまで約1時間かかります</small>
             <p class="tt-guard" data-r="cream-wait-note" hidden><?= $h(TattooBooking::CREAM_WAIT_NOTICE) ?></p>
           </fieldset>
         </div>
