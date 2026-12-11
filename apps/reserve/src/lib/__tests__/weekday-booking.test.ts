@@ -201,7 +201,7 @@ describe("水曜・祝日の予約ページ", () => {
     const c = await setup({ weekdayLive: true, weekdayHours: "10:00-18:30", sundayMenus: [botox, zo] });
     const page = await (await fetch(`${h.srv.base}/monshin/weekday/`)).text();
     expect(page).toContain('value="counseling" data-zo="zoskin"');
-    expect(page).toContain("ゼオスキンのカウンセリング（ご来院）");
+    expect(page).toContain("ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）");
     expect(page).not.toContain('value="m:zoskin"');
     expect(page).toContain('name="jointUseConsent"');
     const day = nextWed(7);
@@ -217,7 +217,7 @@ describe("水曜・祝日の予約ページ", () => {
     expect(r.data).toMatchObject({ ok: true });
     const res = (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled");
     expect(res).toHaveLength(1);
-    expect(res[0].memo).toContain("ゼオスキンのカウンセリング（ご来院）：カウンセリング料 3,300円");
+    expect(res[0].memo).toContain("ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）：カウンセリング料 3,300円");
     expect(res[0].memo).toContain("シミクレールの注文番号：#1234");
     expect(res[0].memo).toContain("ご相談内容：赤みが出た");
     expect(res[0].memo).toContain("共同利用の同意：あり");

@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261211-3';
+$v = '20261211-4';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -168,7 +168,7 @@ $v = '20261211-3';
             <label class="pill tt-visit"><input type="radio" name="clinicVisit" value="initial"><span>初診<small class="tt-pill-sub">美容皮膚科がはじめて</small></span></label>
             <label class="pill tt-visit"><input type="radio" name="clinicVisit" value="returning"><span>再診<small class="tt-pill-sub">受診したことがある</small></span></label>
 <?php if ($zoOn): ?>
-            <label class="pill tt-visit tt-zo"><input type="radio" name="clinicVisit" value="counseling" data-zo="<?= $h(TattooBooking::ZO_ITEM) ?>"><span>ゼオスキンのカウンセリング（ご来院）<small class="tt-pill-sub">初診・再診どちらの方も</small></span></label>
+            <label class="pill tt-visit tt-zo"><input type="radio" name="clinicVisit" value="counseling" data-zo="<?= $h(TattooBooking::ZO_ITEM) ?>"><span>ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）<small class="tt-pill-sub">シミクレールでご購入・ご検討の方</small></span></label>
 <?php endif; ?>
           </div>
         </fieldset>

@@ -986,7 +986,7 @@ final class TattooBooking
      * - 麻酔の注射・ご自身で塗ってくる・なし：施術だけ（麻酔の注射のときは注射の時間）
      * - この治療は初めて：施術の最初の10分にメインで医師の診察を重ねる
      */
-    /** ゼオスキンのカウンセリング（ご来院）に使うメニュー（受診区分の3つ目のボタン。院長 12/11）と、カウンセリング料（予約申請フォームと同じ） */
+    /** ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）に使うメニュー（受診区分の3つ目のボタン。院長 12/11）と、カウンセリング料（予約申請フォームと同じ） */
     public const ZO_ITEM = 'zoskin';
     public const ZO_FEE = 3300;
 
@@ -3167,7 +3167,7 @@ final class TattooBooking
         // その他のご希望の内容（その他の直下の欄。院長 12/8）：1つの施術なら wish、いくつかなら施術ごとの wish
         $wishes = [mb_substr(js_trim(normalize_width((string) ($in['wish'] ?? ''))), 0, 400), ...array_map(fn($e) => mb_substr(js_trim(normalize_width((string) ($e['wish'] ?? ''))), 0, 400), is_array($in['entries'] ?? null) ? array_filter($in['entries'], 'is_array') : [])];
         $f['wish'] = implode('／', array_filter($wishes, fn($w) => $w !== ''));
-        // ゼオスキンのカウンセリング（ご来院）（院長 12/11）：受診区分の3つ目。注文番号・ご相談内容・共同利用の同意
+        // ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）（院長 12/11）：受診区分の3つ目。注文番号・ご相談内容・共同利用の同意
         $zo = ($in['clinicVisit'] ?? '') === 'counseling';
         $zoOrder = $zo ? mb_substr(js_trim(normalize_width((string) ($in['orderNo'] ?? ''))), 0, 40) : '';
         $zoNotes = $zo ? mb_substr(js_trim(normalize_width((string) ($in['counselingNotes'] ?? ''))), 0, 1000) : '';
@@ -3216,7 +3216,7 @@ final class TattooBooking
                     $badClinic[] = 'jointUseConsent';
                 }
                 $clinicLines = [
-                    'ゼオスキンのカウンセリング（ご来院）：カウンセリング料 ' . number_format(self::ZO_FEE) . '円（税込。当日施術の方は無料）',
+                    'ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）：カウンセリング料 ' . number_format(self::ZO_FEE) . '円（税込。当日施術の方は無料）',
                     $zoOrder !== '' ? 'シミクレールの注文番号：' . $zoOrder : null,
                     $zoNotes !== '' ? 'ご相談内容：' . $zoNotes : null,
                     '共同利用の同意：あり（' . OnlineCs::CONSENT_VERSION . '）',
@@ -4232,7 +4232,7 @@ final class TattooBooking
                 ...$qLines,
                 '',
                 '日時：' . format_date_ja($f['date']) . " {$f['time']}",
-                '区分：' . (!empty($f['zoCounsel']) ? 'ゼオスキンのカウンセリング（ご来院）' : ($first ? '初診' : '再診')),
+                '区分：' . (!empty($f['zoCounsel']) ? 'ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）' : ($first ? '初診' : '再診')),
                 !empty($f['zoCounsel']) ? 'カウンセリング料：' . number_format(self::ZO_FEE) . '円（税込）。当日に美容皮膚科の施術を受けられた方は無料です。' : null,
                 self::pickText($it, $f['pick'] ?? []) !== '' ? ((self::isFlow($it) ? '' : (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：')) . self::pickText($it, $f['pick'] ?? [])) : null,
                 ...self::needleLines($it, $f['pick'] ?? []),
