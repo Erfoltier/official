@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261211-6';
+$v = '20261211-7';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -388,6 +388,8 @@ $v = '20261211-6';
         <p class="tentative-note" id="tentative-note" hidden></p>
         <p class="field-note" id="duration-note" hidden></p>
         <div class="choice-grid four" id="times" role="radiogroup" aria-label="ご来院の時刻"></div>
+        <!-- 自由記載のメニューを選んだときだけ：日付未定で申請（院長 12/11） -->
+        <button type="button" class="secondary-button tt-undecided" id="date-undecided" hidden>日付未定（日にちが決まっていない方）</button>
         <p class="tt-empty" id="no-slots" hidden>ただいま、この内容でご予約いただける日時がありません。お手数ですが、LINE でご相談ください。</p>
       </section>
 

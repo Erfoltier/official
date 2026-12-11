@@ -20,6 +20,8 @@ const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 const MAX_ENTRIES = 6;
 let slots = {};
 let selected = '';
+// その他（自由記載）の「日付未定」（院長 12/11）
+let undecided = false;
 let cursor = null;
 let loadedKey = '';
 let lineName = '';
@@ -343,6 +345,11 @@ function syncInputs() {
   const consultOnly = list.length > 0 && list.every((en) => sameDay(en) === '無');
   document.querySelector('#consult-note').hidden = !consultOnly;
   const ready = answered && list.length > 0 && list.every(entryReady);
+  // その他（自由記載）を選んだときだけ「日付未定」を出す（院長 12/11）
+  const freeChosen = list.some((en) => itemOf(en)?.dataset.free === '1');
+  const ub = document.querySelector('#date-undecided');
+  if (ub) ub.hidden = !freeChosen;
+  if (!freeChosen && undecided) { undecided = false; render(); }
   document.querySelector('#date-card').hidden = !ready;
   document.querySelector('#date-hint').hidden = ready || !answered;
   // ①（ご希望の内容）がそろうまで、③（お客様の情報）・同意事項・予約するボタンも出さない（院長 12/9：入れ忘れに気づかず進まないように）
@@ -459,14 +466,15 @@ function render() {
     // 仮の祝日（診療日未確定。水曜・祝日の予約ページ。院長 12/7）
     if (tentativeDates.includes(d)) b.dataset.tentative = 'true';
     b.setAttribute('aria-label', `${ja(d)}${ok ? '' : ' 選択不可'}`);
-    b.addEventListener('click', () => { selected = d; render(); });
+    b.addEventListener('click', () => { selected = d; undecided = false; render(); });
     grid.append(b);
   }
   const months = Object.keys(slots).map((d) => d.slice(0, 7)).sort();
   const cur = iso(cursor).slice(0, 7);
   document.querySelector('#prev-month').disabled = !months.some((m) => m < cur);
   document.querySelector('#next-month').disabled = !months.some((m) => m > cur);
-  selectedLabel.textContent = selected ? `ご希望日：${ja(selected)}${tentativeDates.includes(selected) ? ' 祝日（診療日未確定）' : ''}` : '日付を選んでください';
+  selectedLabel.textContent = undecided ? 'ご希望日：日付未定（内容を確認のうえ、当院からご連絡します）' : selected ? `ご希望日：${ja(selected)}${tentativeDates.includes(selected) ? ' 祝日（診療日未確定）' : ''}` : '日付を選んでください';
+  document.querySelector('#date-undecided')?.classList.toggle('is-on', undecided);
   // 日曜日のご来院について（裏の扉・到着の連絡）は、日曜メニュー限定日を選んだときだけ（1本のページ。院長 12/9）
   if (form.dataset.weekday) {
     const sun = sundayDates.includes(selected);
@@ -863,6 +871,14 @@ function startChange(it, d) {
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.querySelector('#change-stop')?.addEventListener('click', () => location.reload());
+document.querySelector('#date-undecided')?.addEventListener('click', () => {
+  undecided = !undecided;
+  if (undecided) {
+    selected = '';
+    form.querySelectorAll('input[name="time"]').forEach((x) => { x.checked = false; });
+  }
+  render();
+});
 
 // 分類を選ぶと、その分類の施術だけを出す（ほかの分類で選んでいた施術は外す）
 function syncCats(en) {
@@ -928,8 +944,9 @@ form.addEventListener('submit', async (event) => {
   } else {
     body.entries = list.map(entryBody);
   }
-  body.date = selected;
-  body.time = String(fd.get('time') || '');
+  body.date = undecided ? '' : selected;
+  body.time = undecided ? '' : String(fd.get('time') || '');
+  if (undecided) body.dateUndecided = '1';
   if (idToken) body.idToken = idToken;
   if (changing) { body.action = 'changeFull'; body.bookingId = changing.id; }
   const local = [];
@@ -949,7 +966,7 @@ form.addEventListener('submit', async (event) => {
     if (!item && !rects(en).length) local.push(head + LABELS.area);
     else if (item && !entryReady(en)) local.push(head + (item.dataset.flow === '1' ? LABELS.flow : item.dataset.needle === '1' ? (needleTotal(en) > 0 ? LABELS.needle : LABELS.needleCount) : item.dataset.cream === '1' && !ev(en, 'cream') ? LABELS.cream : item.dataset.count === '1' ? LABELS.count : LABELS.parts));
   });
-  if (!body.date || !body.time) local.push(LABELS.slot);
+  if (!undecided && (!body.date || !body.time)) local.push(LABELS.slot);
   if (!body.name.trim()) local.push(LABELS.name);
   if (!body.kana.trim()) local.push(LABELS.kana);
   if (!body.birthDate) local.push(LABELS.birthDate);
@@ -978,7 +995,7 @@ form.addEventListener('submit', async (event) => {
         const pending = document.createElement('strong');
         pending.className = 'tt-pending';
         pending.textContent = 'まだご予約は確定していません。内容を確認のうえ、当院からご連絡いたします。';
-        when.replaceChildren(`ご希望の日時：${ja(body.date)} ${body.time}`, document.createElement('br'), pending);
+        when.replaceChildren(`ご希望の日時：${undecided ? '日付未定' : `${ja(body.date)} ${body.time}`}`, document.createElement('br'), pending);
         document.querySelector('#done-mail').textContent = '';
         const visitBox = document.querySelector('#done .tt-visit');
         if (visitBox) visitBox.hidden = true;

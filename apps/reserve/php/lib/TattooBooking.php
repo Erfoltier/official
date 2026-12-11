@@ -3280,7 +3280,12 @@ final class TattooBooking
         }
         // メールアドレスは LINE で開いたときも必須（院長 11/20。LINE が届かないときの確定の連絡）
         if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) $bad[] = 'email';
-        if (!is_date_string($f['date']) || !preg_match('/^\d{2}:\d{2}$/', $f['time'])) $bad[] = 'slot';
+        // その他（自由記載）は「日付未定」でも申請できる（院長 12/11）。日時なしでご相談の申請にする
+        $f['undecided'] = !empty($in['dateUndecided']) && array_intersect($kinds, $freeIds) !== [];
+        if ($f['undecided']) {
+            $f['date'] = '';
+            $f['time'] = '';
+        } elseif (!is_date_string($f['date']) || !preg_match('/^\d{2}:\d{2}$/', $f['time'])) $bad[] = 'slot';
         // ご来院前のお願い〜キャンセル・日程変更の料金規定を読んで了承した（予約ページのチェック。院長 11/20）
         if (empty($in['agree'])) $bad[] = 'agree';
         if ($bad) {
@@ -4116,11 +4121,12 @@ final class TattooBooking
     {
         $rid = 'R' . gmdate('YmdHis') . strtoupper(bin2hex(random_bytes(4)));
         $initial = ($in['clinicVisit'] ?? '') === 'initial';
+        $when = !empty($f['undecided']) || $f['date'] === '' ? '日付未定' : format_date_ja($f['date']) . ' ' . $f['time'];
         $wish = 'その他：' . $f['wish'];
         $text = implode("\n", array_filter([
             '【美容皮膚科・ご相談の申請（Web予約ページ・その他）】',
             '受診区分：' . ($initial ? '初診' : '再診'),
-            '希望日時：' . format_date_ja($f['date']) . ' ' . $f['time'],
+            '希望日時：' . $when,
             'お名前：' . $f['name'] . '（' . $f['kana'] . '）',
             '生年月日：' . $f['birthDate'],
             '電話：' . $f['phone'],
@@ -4133,7 +4139,7 @@ final class TattooBooking
             'source' => ['type' => 'user', 'userId' => (string) ($uid ?? '')],
             'message' => ['type' => 'text', 'text' => $text],
             'intake' => [
-                'visitType' => $initial ? 'initial' : 'returning', 'preferredDate' => $f['date'], 'timePreference' => '', 'timeNote' => 'ご希望の時刻 ' . $f['time'] . '（Web予約ページ）',
+                'visitType' => $initial ? 'initial' : 'returning', 'preferredDate' => $f['date'], 'timePreference' => '', 'timeNote' => $f['time'] !== '' ? 'ご希望の時刻 ' . $f['time'] . '（Web予約ページ）' : '日付未定（Web予約ページ）',
                 'name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'gender' => (string) ($in['gender'] ?? ''),
                 ($initial ? 'initialTreatment' : 'returningTreatment') => $wish, ($initial ? 'initialNotes' : 'returningNotes') => $f['notes'],
             ],
@@ -4144,7 +4150,7 @@ final class TattooBooking
             "{$f['name']} 様", '',
             'ご相談の申請を受け付けました。まだご予約は確定していません。',
             '内容を確認のうえ、当院からご連絡いたします。', '',
-            'ご希望の日時：' . format_date_ja($f['date']) . ' ' . $f['time'],
+            'ご希望の日時：' . $when,
             'ご希望の内容：' . $f['wish'], '',
             Store::publicInfo()['publicName'],
         ]);
@@ -4166,7 +4172,7 @@ final class TattooBooking
             $sent = $mail();
         }
         // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
-        $chat = implode("\n", ['【その他のご相談の申請】', '希望日時：' . format_date_ja($f['date']) . ' ' . $f['time'], 'ご希望の内容：' . mb_substr($f['wish'], 0, 300), '※当院からの連絡待ちです']);
+        $chat = implode("\n", ['【その他のご相談の申請】', '希望日時：' . $when, 'ご希望の内容：' . mb_substr($f['wish'], 0, 300), '※当院からの連絡待ちです']);
         return ['ok' => true, 'request' => true, 'requestId' => $rid, 'date' => $f['date'], 'time' => $f['time'], 'lined' => (bool) $lined, 'mailed' => (bool) $sent, 'chatText' => $chat];
     }
 

@@ -246,6 +246,21 @@ describe("水曜・祝日の予約ページ", () => {
     expect((await post(person(day, "10:20", { item: "sagging", wish: "湿疹がかゆい" }, "09080808082"))).data.error).toBe("insurance");
   });
 
+  it("その他は「日付未定」でも申請できる。ほかのメニューは日付が要る（院長 12/11）", async () => {
+    const c = await h.srv.as("staff-admin");
+    const presets = (await c.get("/settings")).clinic.sundayMenus;
+    const other = { ...presets.find((x: any) => x.id === "sagging"), weekdayEnabled: true, firstMenuId: CONSULT };
+    await setup({ sundayMenus: [botox, other] });
+    const r = await post(person("", "", { item: "sagging", wish: "相談したい", dateUndecided: "1" }, "09080808084"));
+    expect(r.data).toMatchObject({ ok: true, request: true });
+    expect(r.data.chatText).toContain("希望日時：日付未定");
+    const rec = await h.srv.php(`return Db::i()->get('intake', '${r.data.requestId}');`);
+    expect(rec.intake.preferredDate).toBe("");
+    expect(rec.intake.timeNote).toContain("日付未定");
+    // その他でなければ、日付未定は受けない
+    expect((await post(person("", "", { dateUndecided: "1" }, "09080808085"))).data.fields).toContain("slot");
+  });
+
   it("日曜スイッチがオフのメニューは、当日施術なしのご相談でも日曜に予約を入れない。カレンダーにも日曜は出ない（院長 12/11：設定のスイッチで決める）", async () => {
     const c = await h.srv.as("staff-admin");
     const presets = (await c.get("/settings")).clinic.sundayMenus;
