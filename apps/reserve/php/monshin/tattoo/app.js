@@ -382,6 +382,8 @@ function showLoading(on) {
   }
 }
 
+let ends = {};
+let frameNote = '';
 async function load() {
   const key = loadedKey;
   const list = entries();
@@ -397,11 +399,16 @@ async function load() {
     if (key !== loadedKey) return;
     showLoading(false);
     slots = data.slots && typeof data.slots === 'object' ? data.slots : {};
+    // 針脱毛の「無制限」：その日に長めに取れる時間帯の終わり（院長 12/12）
+    ends = data.ends && typeof data.ends === 'object' ? data.ends : {};
+    frameNote = typeof data.frameNote === 'string' ? data.frameNote : '';
     price = Number(data.price) || 0;
     duration = typeof data.duration === 'string' ? data.duration : '';
   } catch (_) {
     showLoading(false);
     slots = {};
+    ends = {};
+    frameNote = '';
   }
   const durationBox = document.querySelector('#duration-note');
   if (durationBox) {
@@ -492,13 +499,21 @@ function render() {
   }
   const checked = form.querySelector('input[name="time"]:checked')?.value;
   times.replaceChildren();
+  const dayEnds = ends[selected] || {};
+  const ranged = Object.keys(dayEnds).length > 0;
+  times.classList.toggle('tt-ranged', ranged);
+  const on = document.querySelector('#open-note');
+  if (on) {
+    on.textContent = ranged ? `この日に長めにお取りできる時間帯です（時刻はご来院〜終了の目安）。${frameNote}` : '';
+    on.hidden = !ranged;
+  }
   for (const t of slots[selected] || []) {
     const label = document.createElement('label');
     label.className = 'pill';
     const input = document.createElement('input');
     Object.assign(input, { type: 'radio', name: 'time', value: t, checked: t === checked });
     const span = document.createElement('span');
-    span.textContent = `${t} ご来院`;
+    span.textContent = dayEnds[t] ? `${t}〜${dayEnds[t]}` : `${t} ご来院`;
     label.append(input, span);
     times.append(label);
   }
@@ -1036,7 +1051,7 @@ form.addEventListener('submit', async (event) => {
         before.textContent = notes.join('\n');
         before.hidden = notes.length === 0;
       }
-      document.querySelector('#done-when').textContent = `${ja(body.date)} ${body.time}〜${data.end || ''}（${data.duration || ''}）。${body.time} にご来院ください`;
+      document.querySelector('#done-when').textContent = `${ja(body.date)} ${body.time}〜${data.end || ''}（${data.duration || ''}）。${body.time} にご来院ください${data.frameNote ? `。${data.frameNote}` : ''}`;
       document.querySelector('#done-mail').textContent = data.lined
         ? 'LINE に、ご予約の内容をお送りしました。'
         : data.mailed

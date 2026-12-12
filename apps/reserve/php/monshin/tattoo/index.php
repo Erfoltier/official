@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261212-1';
+$v = '20261212-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -312,7 +312,7 @@ $v = '20261212-1';
           </fieldset>
           <label class="field"><span>VIOの脱毛希望本数</span><input name="countVio" type="text" inputmode="numeric" maxlength="5" placeholder="受けない場合は空のまま"><button type="button" class="tt-unlimited" data-unlimited="countVio">無制限（時間いっぱい）</button></label>
           <label class="field"><span>VIO以外（体毛・眉毛など）の脱毛希望本数</span><input name="countOther" type="text" inputmode="numeric" maxlength="5" placeholder="受けない場合は空のまま"><button type="button" class="tt-unlimited" data-unlimited="countOther">無制限（時間いっぱい）</button></label>
-          <p class="field-note">同じ日に両方受ける場合は、それぞれの本数を入力してください（どちらか一方は必須）。本数によってご予約いただける時間が変わります。特に本数の制限なく時間いっぱい受けたい方は「無制限」を選んでください。</p>
+          <p class="field-note">同じ日に両方受ける場合は、それぞれの本数を入力してください（どちらか一方は必須）。本数によってご予約いただける時間が変わります。特に本数の制限なく時間いっぱい受けたい方は「無制限」を選んでください。「無制限」では、ご希望の日に長めに取れる時間帯（最大3時間）をご案内します。この時間は予約の枠で、術前術後の準備やお着替えを含み、施術そのものの時間ではありません。</p>
           <fieldset class="field">
             <legend>局所麻酔注射 <em>必須</em></legend>
             <div class="choice-grid two tt-two">
@@ -390,6 +390,7 @@ $v = '20261212-1';
         <p class="selected-date" id="selected-date">日付を選んでください</p>
         <p class="tentative-note" id="tentative-note" hidden></p>
         <p class="field-note" id="duration-note" hidden></p>
+        <p class="field-note tt-open-note" id="open-note" hidden></p>
         <div class="choice-grid four" id="times" role="radiogroup" aria-label="ご来院の時刻"></div>
         <!-- 自由記載のメニューを選んだときだけ：日付未定で申請（院長 12/11） -->
         <button type="button" class="secondary-button tt-undecided" id="date-undecided" hidden>日付未定（日にちが決まっていない方）</button>

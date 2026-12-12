@@ -66,7 +66,9 @@ try {
             $plan = $it ? TattooBooking::planItem($it, $first, null, $pick) : [];
             // 針脱毛：料金の概算（税込）
             $est = $it && !empty($it['needle']) ? TattooBooking::needleEstimate($pick, $first) : null;
-            return ['ok' => true, 'open' => TattooBooking::open(), 'slots' => (object) array_map(fn($l) => array_map(fn($c) => $c[0], $l), $plan), 'duration' => $it && TattooBooking::accepts($it, $first) ? TattooBooking::itemDurationText($it, $first, $pick) : '', 'estimate' => isset($est['text']) ? $est['text'] . '（' . TattooBooking::ESTIMATE_NOTE . '）' : '', 'today' => now_in_clinic()['date']];
+            // 針脱毛の「無制限」：その日に長めに取れる時間帯の終わり（「10:00〜13:00」と出す。院長 12/12）
+            $open = $it && !empty($it['needle']) && TattooBooking::needleUnlimited($pick);
+            return ['ok' => true, 'open' => TattooBooking::open(), 'slots' => (object) array_map(fn($l) => array_map(fn($c) => $c[0], $l), $plan), 'ends' => (object) ($open ? TattooBooking::openEnds() : []), 'frameNote' => $open ? TattooBooking::NEEDLE_FRAME_NOTE : '', 'duration' => $it && TattooBooking::accepts($it, $first) ? TattooBooking::itemDurationText($it, $first, $pick) : '', 'estimate' => isset($est['text']) ? $est['text'] . '（' . TattooBooking::ESTIMATE_NOTE . '）' : '', 'today' => now_in_clinic()['date']];
         }
         $open = TattooBooking::ready();
         if ($area <= 0 || $area > 20_000) {

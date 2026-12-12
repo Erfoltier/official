@@ -1087,8 +1087,8 @@ final class TattooBooking
                 $min += (int) $g['parts'][$i]['minutes'];
             }
         } elseif (!empty($it['needle']) && self::needleUnlimited($pick)) {
-            // 針脱毛の「無制限」：1回の上限いっぱい（初診の説明も含めて上限まで。院長 12/12）
-            return (int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES;
+            // 針脱毛の「無制限」：1回の上限まで（初診の説明も含めて）。空きを探すときは、その日に取れる長さで（院長 12/12）
+            return self::$needleLen ?? ((int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES);
         } elseif (($it['countPerMinute'] ?? 0) > 0) {
             $n = is_numeric($pick['count'] ?? null) ? (int) $pick['count'] : 0;
             if ($n < 1 || $n > self::MAX_COUNT) {
@@ -1153,6 +1153,14 @@ final class TattooBooking
 
     /** 針脱毛の「無制限」（本数の制限なく時間いっぱい。院長 12/11）：本数として数えるときの値（4本で1分 × 180分）。時間は itemMinutes で上限いっぱい */
     public const NEEDLE_UNLIMITED = 720;
+    /** 「無制限」：3時間でなくても、その日に取れる長さで（院長 12/12）。いちばん短い枠・その日の最長からどこまで短いものも出すか（分） */
+    public const NEEDLE_OPEN_MIN = 60;
+    public const NEEDLE_OPEN_SPAN = 60;
+    public const NEEDLE_FRAME_NOTE = '表示の時間は予約の枠（お部屋と担当を押さえる時間）で、術前術後の準備やお着替えを含みます。施術そのものの時間ではありません。';
+    /** 「無制限」で空きを探している間の枠の長さ（分）と、出した候補の長さ・終わり（日付 → 来院の時刻 → 分／終わり） */
+    private static ?int $needleLen = null;
+    private static array $openLen = [];
+    private static array $openEnd = [];
 
     private static function isUnlimited(mixed $v): bool
     {
@@ -2807,6 +2815,57 @@ final class TattooBooking
      * 受付日時はタトゥーと同じ。レーンが複数なら、設定の順に空いているほうへ。時刻の決め方はタトゥーの再診と同じ
      * @return array<string, list<array{0:string,1:int,2:string}>>
      */
+    /**
+     * 針脱毛の「無制限」：3時間に限らず、その日に長めに取れる時間帯を出す（院長 12/12）。
+     * 上限（3時間）から30分ずつ短くして探し、同じ来院の時刻ならいちばん長い枠。その日の最長から1時間以内の長さだけ出す
+     */
+    private static function planNeedleOpen(array $it, bool $first, array $s, array $pick): array
+    {
+        $max = (int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES;
+        $lens = [];
+        for ($l = $max; $l >= self::NEEDLE_OPEN_MIN; $l -= 30) {
+            $lens[] = $l;
+        }
+        $lens = $lens ?: [$max];
+        $out = [];
+        $lenOf = [];
+        try {
+            foreach ($lens as $l) {
+                self::$needleLen = $l;
+                foreach (self::planItem($it, $first, $s, $pick) as $date => $cands) {
+                    foreach ($cands as $c) {
+                        if (!isset($lenOf[$date][$c[0]])) {
+                            $out[$date][] = $c;
+                            $lenOf[$date][$c[0]] = $l;
+                        }
+                    }
+                }
+            }
+        } finally {
+            self::$needleLen = null;
+        }
+        self::$openLen = [];
+        self::$openEnd = [];
+        foreach ($out as $date => $cands) {
+            $top = max($lenOf[$date]);
+            $cands = array_values(array_filter($cands, fn($c) => $lenOf[$date][$c[0]] >= $top - self::NEEDLE_OPEN_SPAN));
+            usort($cands, fn($a, $b) => strcmp($a[0], $b[0]));
+            $out[$date] = $cands;
+            foreach ($cands as $c) {
+                self::$openLen[$date][$c[0]] = $lenOf[$date][$c[0]];
+                self::$openEnd[$date][$c[0]] = self::hm($c[1] + $lenOf[$date][$c[0]]);
+            }
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /** 直前に探した「無制限」の候補の終わりの時刻（日付 → 来院の時刻 → 終わり）。ページで「10:00〜13:00」と出す */
+    public static function openEnds(): array
+    {
+        return self::$openEnd;
+    }
+
     public static function planItem(array $it, bool $first, ?array $s = null, array $pick = []): array
     {
         $s ??= self::settings();
@@ -2814,6 +2873,9 @@ final class TattooBooking
         $len = self::itemMinutes($it, $first, $pick);
         if (!$s['enabled'] || !self::accepts($it, $first) || $len === null) {
             return [];
+        }
+        if (!empty($it['needle']) && self::needleUnlimited($pick) && self::$needleLen === null) {
+            return self::planNeedleOpen($it, $first, $s, $pick);
         }
         if (!$first && self::isFlow($it)) {
             return self::planFlow($it, $len, self::flowPick($pick), $s);
@@ -3163,6 +3225,9 @@ final class TattooBooking
         }
         if ($m !== null && self::isMonitor($first, $pick) && self::face($it)) {
             return '約' . ($m + self::NEOBO_SLOT) . '分（ネオボ撮影' . self::NEOBO_SLOT . "分・施術{$m}分）";
+        }
+        if ($m !== null && !empty($it['needle']) && self::needleUnlimited($pick)) {
+            return "最大約{$m}分（その日に取れる長さ。予約の枠で、準備・お着替えを含みます）";
         }
         return $m === null ? '' : "約{$m}分";
     }
@@ -3515,6 +3580,8 @@ final class TattooBooking
             }
             [, $start, $lane] = $slot;
             $segs = $slot[3] ?? null;
+            // 針脱毛の「無制限」は、選んだ時刻で取れる長さ（院長 12/12）
+            $len = self::$openLen[$f['date']][$f['time']] ?? $len;
             try {
                 $pat = Store::bookingEnsurePatient(['name' => $f['name'], 'kana' => $f['kana'], 'birthDate' => $f['birthDate'], 'phone' => $f['phone'], 'email' => $f['email'], 'sex' => $f['sex'] !== '' ? $f['sex'] : self::sexOfPick($it, $pick)], self::ACTOR);
             } catch (StoreError $e) {
@@ -3575,7 +3642,7 @@ final class TattooBooking
                 if ($uid !== null) {
                     Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR, (string) ($f['phone'] ?? ''));
                 }
-                return ['ok' => true, 'end' => self::hm($treatEnd), 'id' => $r['id'], 'patientId' => $patientId];
+                return ['ok' => true, 'end' => self::hm($treatEnd), 'len' => $len, 'id' => $r['id'], 'patientId' => $patientId];
             }
             $r = self::created([
                 'patientId' => $patientId,
@@ -3590,7 +3657,7 @@ final class TattooBooking
             if ($uid !== null) {
                 Store::bookingLinkLine($patientId, $uid, 'LINE紐付け（日曜の予約を LINE で）', self::ACTOR, (string) ($f['phone'] ?? ''));
             }
-            return ['ok' => true, 'end' => self::hm($start + $len), 'id' => $r['id'], 'patientId' => $patientId];
+            return ['ok' => true, 'end' => self::hm($start + $len), 'len' => $len, 'id' => $r['id'], 'patientId' => $patientId];
         });
         if (!$result['ok']) {
             return $result;
@@ -3598,7 +3665,8 @@ final class TattooBooking
         $f += ['kind' => 'menu', 'item' => $it, 'visit' => $first ? 'first' : 'repeat', 'end' => $result['end'], 'pick' => $pick];
         $f['askQuestionnaire'] = self::askQuestionnaire($f, (string) $result['patientId']);
         [$lined, $sent] = self::sendConfirm($uid, $f, self::mailSubject('menu', $it['name']));
-        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => self::itemDurationText($it, $first, $pick), 'lined' => $lined, 'mailed' => $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : '', 'chatText' => self::bookedChat($f)];
+        $open = !empty($it['needle']) && self::needleUnlimited($pick);
+        return ['ok' => true, 'date' => $f['date'], 'time' => $f['time'], 'end' => $result['end'], 'duration' => $open ? "予約の枠 約{$result['len']}分" : self::itemDurationText($it, $first, $pick), 'frameNote' => $open ? self::NEEDLE_FRAME_NOTE : '', 'lined' => $lined, 'mailed' => $sent, 'questionnaire' => $f['askQuestionnaire'] ? self::questionnaireUrl($uid !== null ? 'line' : 'mail') : '', 'chatText' => self::bookedChat($f)];
     }
 
     // ---- 複数の施術・当日施術なし（相談のみ）：続けて取る（院長 11/20） ----
@@ -4315,6 +4383,7 @@ final class TattooBooking
                 ...$qLines,
                 '',
                 '日時：' . format_date_ja($f['date']) . " {$f['time']}",
+                !empty($it['needle']) && self::needleUnlimited($f['pick'] ?? []) && ($f['end'] ?? '') !== '' ? "予約の枠：{$f['time']}〜{$f['end']}（" . self::NEEDLE_FRAME_NOTE . '）' : null,
                 '区分：' . (!empty($f['zoCounsel']) ? 'ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）' : ($first ? '初診' : '再診')),
                 !empty($f['zoCounsel']) ? 'カウンセリング料：' . number_format(self::ZO_FEE) . '円（税込）。当日に美容皮膚科の施術を受けられた方は無料です。' : null,
                 self::pickText($it, $f['pick'] ?? []) !== '' ? ((self::isFlow($it) ? '' : (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：')) . self::pickText($it, $f['pick'] ?? [])) : null,

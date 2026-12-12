@@ -200,7 +200,11 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await slots("item=needlehair&visit=first&countOther=30&sex=female&needleAnes=no")).estimate).toContain("VIO以外（30本） 14,300円＋脱毛針（1本） 4,400円＝合計 18,700円（税込）");
     // 無制限（本数の制限なく時間いっぱい）：1回の上限180分（院長 12/12：最大3時間）。料金は当日の本数で決まる
     const un = await slots(`item=needlehair&visit=repeat&countVio=${encodeURIComponent("無制限")}&sex=female&needleAnes=no`);
-    expect(un.duration).toBe("約180分");
+    expect(un.duration).toBe("最大約180分（その日に取れる長さ。予約の枠で、準備・お着替えを含みます）");
+    // 3時間でなくても、その日に取れる長さで（院長 12/12）：10:00〜12:00 の日は 10:00〜12:00 の2時間
+    expect(un.slots[day]).toContain("10:00");
+    expect(un.ends[day]["10:00"]).toBe("12:00");
+    expect(un.frameNote).toContain("術前術後の準備やお着替えを含みます");
     expect(un.estimate).toContain("料金は当日の施術本数で決まります");
     // 1回の上限は180分（院長 12/12）：800本（200分）は取れない
     expect((await slots("item=needlehair&visit=repeat&countVio=500&countOther=300&sex=female&needleAnes=no")).slots).toEqual({});
@@ -211,12 +215,23 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     await staffAll([`${day2} 10:00-18:00`]);
     const un2 = await slots(`item=needlehair&visit=repeat&countVio=${encodeURIComponent("無制限")}&sex=female&needleAnes=no`);
     expect(un2.slots[day2]?.[0]).toBe("10:00");
+    expect(un2.ends[day2]["10:00"]).toBe("13:00");
     const u = await book({ ...needle({ countVio: "無制限", countOther: "", sex: "female", needleAnes: "no" }), phone: "09070000005", date: day2, time: "10:00" });
     expect(u.status).toBe(201);
     const um = (await c.get(`/day?date=${day2}`)).reservations.find((x: any) => String(x.memo).includes("VIO：無制限"));
     expect(um.memo).toContain("本数：無制限（時間いっぱい）");
     expect(um.memo).not.toContain("720本");
     expect([um.startAt, um.endAt]).toEqual([toIso(day2, 600), toIso(day2, 780)]);
+    expect(u.data.duration).toBe("予約の枠 約180分");
+    expect(u.data.frameNote).toContain("施術そのものの時間ではありません");
+    // 2時間しか取れない日は、その長さで予約（予約メモも120分）
+    const u2 = await book({ ...needle({ countVio: "無制限", countOther: "", sex: "female", needleAnes: "no" }), phone: "09070000006", date: day, time: "10:00" });
+    expect(u2.status).toBe(201);
+    expect(u2.data.end).toBe("12:00");
+    const um2 = (await c.get(`/day?date=${day}`)).reservations.find((x: any) => String(x.memo).includes("VIO：無制限"));
+    expect([um2.startAt, um2.endAt]).toEqual([toIso(day, 600), toIso(day, 720)]);
+    expect(um2.memo).toContain("（120分）");
+    await h.srv.php(`Db::i()->delete('reservation', '${um2.id}'); return true;`);
     // 看護師が2人の日：3時間の枠のすぐ後（13:00）にも別の針脱毛を取れる
     const short = "item=needlehair&visit=repeat&countOther=120&sex=female&needleAnes=no";
     const two = (await slots(short)).slots[day2] ?? [];
