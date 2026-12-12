@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261211-10';
+$v = '20261212-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -310,9 +310,9 @@ $v = '20261211-10';
 <?php endforeach; ?>
             </div>
           </fieldset>
-          <label class="field"><span>VIO の本数</span><input name="countVio" type="number" inputmode="numeric" min="0" max="5000" step="1" placeholder="受けない場合は空のまま"></label>
-          <label class="field"><span>VIO以外（体毛・眉など）の本数</span><input name="countOther" type="number" inputmode="numeric" min="0" max="5000" step="1" placeholder="受けない場合は空のまま"></label>
-          <p class="field-note">同じ日に両方受ける場合は、それぞれの本数を入力してください（どちらか一方は必須）。本数によってご予約いただける時間が変わります。わからない場合は LINE でご相談ください</p>
+          <label class="field"><span>VIOの脱毛希望本数</span><input name="countVio" type="text" inputmode="numeric" maxlength="5" placeholder="受けない場合は空のまま"><button type="button" class="tt-unlimited" data-unlimited="countVio">無制限（時間いっぱい）</button></label>
+          <label class="field"><span>VIO以外（体毛・眉毛など）の脱毛希望本数</span><input name="countOther" type="text" inputmode="numeric" maxlength="5" placeholder="受けない場合は空のまま"><button type="button" class="tt-unlimited" data-unlimited="countOther">無制限（時間いっぱい）</button></label>
+          <p class="field-note">同じ日に両方受ける場合は、それぞれの本数を入力してください（どちらか一方は必須）。本数によってご予約いただける時間が変わります。特に本数の制限なく時間いっぱい受けたい方は「無制限」を選んでください。</p>
           <fieldset class="field">
             <legend>局所麻酔注射 <em>必須</em></legend>
             <div class="choice-grid two tt-two">
@@ -322,7 +322,7 @@ $v = '20261211-10';
             </div>
             <small class="field-note">約両手面積あたり<?= number_format(TattooBooking::INJECTION_YEN) ?>円（税込）</small>
           </fieldset>
-          <p class="field-note">針は1本分の料金を含みます。毛の太さ・深さが異なる部位を施術する場合は、それに合わせた別の針を別途ご購入いただく必要がございます。</p>
+          <p class="field-note">脱毛針のご購入：初診の方は、脱毛針を最低1本ご購入いただきます。再診の方は、同じ部位であれば、繰り返しの使用により脱毛針が劣化しない限り、ご自身の脱毛針を継続してお使いいただけます。毛の太さ・深さが異なる部位を施術する場合は、それに合わせた別の脱毛針を別途ご購入いただく必要がございます。</p>
         </div>
         <label class="field" data-r="count-box" hidden><span>本数 <em>必須</em></span><input name="count" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="前回お伝えした本数（例：300）"><small class="field-note">本数によってご予約いただける時間が変わります。わからない場合は LINE でご相談ください</small></label>
         <p class="tt-area-result" data-r="needle-est" aria-live="polite" hidden></p>

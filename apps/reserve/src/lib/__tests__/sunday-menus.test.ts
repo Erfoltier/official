@@ -192,11 +192,29 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const nq = "item=needlehair&visit=repeat&countVio=200&countOther=100&sex=male&needleAnes=yes";
     expect(await slots(nq)).toMatchObject({
       duration: "約75分",
-      estimate: "VIO以外（100本） 29,700円＋VIO（200本） 162,800円＋針代（1本） 4,400円＋局所麻酔注射（約両手面積1つ分） 5,500円＝合計 202,400円（税込）（料金は仮の概算です。当日の診察によって異なる場合があります。）",
+      // 再診は、同じ部位で劣化していなければお持ちの脱毛針を使えるので、脱毛針は合計に入れない（院長 12/12）
+      estimate: "VIO以外（100本） 29,700円＋VIO（200本） 162,800円＋局所麻酔注射（約両手面積1つ分） 5,500円＝合計 198,000円（税込）。脱毛針は、同じ部位で劣化していなければお持ちの脱毛針をお使いいただけます（新しく購入する場合は1本 4,400円）（料金は仮の概算です。当日の診察によって異なる場合があります。）",
     });
-    expect((await slots("item=needlehair&visit=repeat&countOther=30&sex=female&needleAnes=no")).estimate).toContain("VIO以外（30本） 14,300円＋針代（1本） 4,400円＝合計 18,700円（税込）");
+    expect((await slots("item=needlehair&visit=repeat&countOther=30&sex=female&needleAnes=no")).estimate).toContain("VIO以外（30本） 14,300円＝合計 14,300円（税込）");
+    // 初診は脱毛針を最低1本ご購入
+    expect((await slots("item=needlehair&visit=first&countOther=30&sex=female&needleAnes=no")).estimate).toContain("VIO以外（30本） 14,300円＋脱毛針（1本） 4,400円＝合計 18,700円（税込）");
+    // 無制限（本数の制限なく時間いっぱい）：1回の上限90分。料金は当日の本数で決まる（院長 12/12）
+    const un = await slots(`item=needlehair&visit=repeat&countVio=${encodeURIComponent("無制限")}&sex=female&needleAnes=no`);
+    expect(un.duration).toBe("約90分");
+    expect(un.estimate).toContain("料金は当日の施術本数で決まります");
     expect((await slots("item=needlehair&visit=repeat&countVio=300&countOther=100&sex=female&needleAnes=no")).slots).toEqual({});
     const needle = (extra: object) => person(day, "10:00", { item: "needlehair", ...extra }, "09088889999");
+    // 無制限で予約：予約メモは「無制限」（360本とは書かない）
+    const un2 = un;
+    const ud = Object.keys(un2.slots)[0];
+    const u = await book({ ...needle({ countVio: "無制限", countOther: "", sex: "female", needleAnes: "no" }), phone: "09070000005", date: ud, time: un2.slots[ud][0] });
+    expect(u.status).toBe(201);
+    const um = (await c.get(`/day?date=${ud}`)).reservations.find((x: any) => String(x.memo).includes("VIO：無制限"));
+    expect(um.memo).toContain("本数：無制限（時間いっぱい）");
+    expect(um.memo).not.toContain("360本");
+    expect((Date.parse(um.endAt) - Date.parse(um.startAt)) / 60000).toBe(90);
+    // あとの確かめのため、この予約は消す
+    await h.srv.php(`Db::i()->delete('reservation', '${um.id}'); foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
     expect((await book(needle({ countVio: 300, countOther: 100, sex: "male", needleAnes: "no" }))).data.fields).toContain("count");
     expect((await book({ ...needle({ countVio: 200, countOther: 100 }), phone: "09070000004" })).data.fields).toContain("needle");
     expect((await book(needle({ countVio: 200, countOther: 100, sex: "male", needleAnes: "yes" }))).status).toBe(201);

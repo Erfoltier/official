@@ -60,7 +60,9 @@ const countVal = (en) => {
   const n = intOf(en, 'count');
   return n >= 1 ? n : 0;
 };
-const needleTotal = (en) => intOf(en, 'countVio') + intOf(en, 'countOther');
+// 針脱毛の本数：数のほか「無制限」（本数の制限なく時間いっぱい。院長 12/12）
+const cntOf = (en, name) => (/^\s*(無制限|むせいげん|制限なし)\s*$/.test(half(ev(en, name))) ? '無制限' : intOf(en, name));
+const needleTotal = (en) => (cntOf(en, 'countVio') === '無制限' || cntOf(en, 'countOther') === '無制限' ? 1 : intOf(en, 'countVio') + intOf(en, 'countOther'));
 const kindOf = (en) => ev(en, 'kind');
 /** 選んだ日曜メニュー（タトゥー以外）のラジオボタン。タトゥー・アートメイク・未選択なら null */
 const itemOf = (en) => {
@@ -152,7 +154,7 @@ function entryBody(en) {
   if (!item) return { ...b, rects: rects(en), color: ev(en, 'color'), anesthesia: ev(en, 'anesthesia') };
   return {
     ...b, group: ev(en, 'group'), parts: checkedParts(en).map(Number), count: countVal(en), anesthesiaType: ev(en, 'anesthesiaType'),
-    sex: ev(en, 'sex'), needleAnes: ev(en, 'needleAnes'), cream: ev(en, 'cream'), countVio: intOf(en, 'countVio'), countOther: intOf(en, 'countOther'),
+    sex: ev(en, 'sex'), needleAnes: ev(en, 'needleAnes'), cream: ev(en, 'cream'), countVio: cntOf(en, 'countVio'), countOther: cntOf(en, 'countOther'),
   };
 }
 
@@ -246,7 +248,7 @@ function syncEntry(en, index, total) {
   R(en, 'cream-wait-note').hidden = !(creamWait && ev(en, 'cream') === 'yes');
   // 針脱毛の料金の概算：性別・本数・局所麻酔注射がそろったら、日時を選べるかに関係なくすぐ出す（院長 11/20）
   const needleReady = !!item && item.dataset.needle === '1' && sd === '有' && needleTotal(en) > 0 && !!ev(en, 'sex') && !!ev(en, 'needleAnes');
-  const estKey = needleReady ? `item=${encodeURIComponent(item.value.slice(2))}&visit=repeat&countVio=${intOf(en, 'countVio')}&countOther=${intOf(en, 'countOther')}&sex=${encodeURIComponent(ev(en, 'sex'))}&needleAnes=${encodeURIComponent(ev(en, 'needleAnes'))}` : '';
+  const estKey = needleReady ? `item=${encodeURIComponent(item.value.slice(2))}&visit=${visitOf(en) || 'repeat'}&countVio=${encodeURIComponent(cntOf(en, 'countVio'))}&countOther=${encodeURIComponent(cntOf(en, 'countOther'))}&sex=${encodeURIComponent(ev(en, 'sex'))}&needleAnes=${encodeURIComponent(ev(en, 'needleAnes'))}` : '';
   if (estKey !== (en.dataset.estKey || '')) {
     en.dataset.estKey = estKey;
     showEstimate(en, '');
@@ -304,7 +306,7 @@ function singleQuery(en) {
   if (visit === 'repeat') q += `&status=${encodeURIComponent(ev(en, 'status'))}`;
   if (item.dataset.cream === '1') q += `&cream=${encodeURIComponent(ev(en, 'cream'))}`;
   if (parts) return q + parts;
-  if (item.dataset.needle === '1') return `${q}&countVio=${intOf(en, 'countVio')}&countOther=${intOf(en, 'countOther')}&sex=${encodeURIComponent(ev(en, 'sex'))}&needleAnes=${encodeURIComponent(ev(en, 'needleAnes'))}`;
+  if (item.dataset.needle === '1') return `${q}&countVio=${encodeURIComponent(cntOf(en, 'countVio'))}&countOther=${encodeURIComponent(cntOf(en, 'countOther'))}&sex=${encodeURIComponent(ev(en, 'sex'))}&needleAnes=${encodeURIComponent(ev(en, 'needleAnes'))}`;
   if (item.dataset.count === '1') return `${q}&count=${countVal(en)}`;
   return q;
 }
@@ -859,7 +861,7 @@ function fillFrom(input) {
     if (e.group !== undefined && e.group !== null && e.group !== '') setIn(nm('group'), e.group, en);
     if (Array.isArray(e.parts)) setIn(nm('parts'), e.parts.map(String), en);
     for (const k of ['anesthesiaType', 'cream', 'sex', 'needleAnes', 'color', 'anesthesia', 'part']) if (e[k]) setIn(nm(k), e[k], en);
-    for (const k of ['count', 'countVio', 'countOther']) if (Number(e[k]) > 0) setIn(nm(k), e[k], en);
+    for (const k of ['count', 'countVio', 'countOther']) if (Number(e[k]) > 0 || e[k] === '無制限') setIn(nm(k), e[k], en);
     (Array.isArray(e.rects) ? e.rects : []).forEach(([a, b], i) => { setIn(nm(`r${i}a`), a, en); setIn(nm(`r${i}b`), b, en); });
   }
   syncInputs();
@@ -877,6 +879,16 @@ function startChange(it, d) {
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.querySelector('#change-stop')?.addEventListener('click', () => location.reload());
+// 針脱毛の「無制限（時間いっぱい）」ボタン：本数の欄に「無制限」を入れる（院長 12/12）
+form.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-unlimited]');
+  if (!b) return;
+  e.preventDefault();
+  const input = b.closest('label')?.querySelector('input');
+  if (!input) return;
+  input.value = '無制限';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+});
 document.querySelector('#date-undecided')?.addEventListener('click', () => {
   undecided = !undecided;
   if (undecided) {

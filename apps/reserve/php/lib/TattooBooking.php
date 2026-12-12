@@ -1133,7 +1133,7 @@ final class TattooBooking
             return (count($it['partGroups']) > 1 ? $g['name'] . '：' : '') . implode('・', $names);
         }
         if (($it['countPerMinute'] ?? 0) > 0) {
-            return (int) ($pick['count'] ?? 0) . '本';
+            return !empty($it['needle']) && self::needleUnlimited($pick) ? '無制限（時間いっぱい）' : (int) ($pick['count'] ?? 0) . '本';
         }
         return '';
     }
@@ -1148,10 +1148,24 @@ final class TattooBooking
     public const INJECTION_YEN = 5500;
     public const ESTIMATE_NOTE = '料金は仮の概算です。当日の診察によって異なる場合があります。';
 
-    /** 針脱毛の本数（VIO・VIO以外。同じ日に両方受ける方もいる）。[VIO, VIO以外]。数でなければ 0 */
+    /** 針脱毛の「無制限」（本数の制限なく時間いっぱい。院長 12/11）：1回の上限（90分）いっぱいになる本数として数える（4本で1分 × 90分） */
+    public const NEEDLE_UNLIMITED = 360;
+
+    private static function isUnlimited(mixed $v): bool
+    {
+        return is_string($v) && preg_match('/^\s*(無制限|むせいげん|制限なし)\s*$/u', normalize_width($v)) === 1;
+    }
+
+    /** 針脱毛で「無制限」を選んだか */
+    public static function needleUnlimited(array $pick): bool
+    {
+        return self::isUnlimited($pick['countVio'] ?? null) || self::isUnlimited($pick['countOther'] ?? null);
+    }
+
+    /** 針脱毛の本数（VIO・VIO以外。同じ日に両方受ける方もいる）。[VIO, VIO以外]。数でなければ 0、「無制限」は NEEDLE_UNLIMITED */
     public static function needleCounts(array $pick): array
     {
-        $n = fn($k) => is_numeric($pick[$k] ?? null) ? max(0, (int) $pick[$k]) : 0;
+        $n = fn($k) => self::isUnlimited($pick[$k] ?? null) ? self::NEEDLE_UNLIMITED : (is_numeric($pick[$k] ?? null) ? max(0, (int) $pick[$k]) : 0);
         return [$n('countVio'), $n('countOther')];
     }
 
@@ -1159,13 +1173,17 @@ final class TattooBooking
      * 針脱毛の料金の概算（税込）。ホームページの料金表（取り込み済みの「医療ニードル脱毛」）から：VIO・VIO以外それぞれ 20本までの料金＋21本目からの1本ごと、針代1本、局所麻酔注射（約両手面積1つ分）。
      * 選び方が足りない・料金表にないときは null。['lines' => [[名前, 円], ...], 'total' => 円, 'text' => 1行の文]
      */
-    public static function needleEstimate(array $pick): ?array
+    public static function needleEstimate(array $pick, bool $first = true): ?array
     {
         $sex = (string) ($pick['sex'] ?? '');
         $anes = (string) ($pick['needleAnes'] ?? '');
         [$vio, $other] = self::needleCounts($pick);
         if (!isset(self::NEEDLE_SEX[$sex], self::YES_NO[$anes]) || $vio + $other < 1 || $vio + $other > self::MAX_COUNT) {
             return null;
+        }
+        // 無制限：本数が決まらないので、料金は当日の本数で決まる
+        if (self::needleUnlimited($pick)) {
+            return ['lines' => [], 'total' => 0, 'text' => '本数の制限なし（時間いっぱい）のため、料金は当日の施術本数で決まります'];
         }
         $yen = [];
         foreach (Store::getPriceList()['items'] as $x) {
@@ -1188,12 +1206,16 @@ final class TattooBooking
         if (!isset($yen['針代'])) {
             return null;
         }
-        $lines[] = ['針代（1本）', $yen['針代']];
+        // 脱毛針：初診の方は最低1本ご購入。再診の方は、同じ部位なら劣化しない限りご自身の脱毛針を使える（院長 12/11）
+        if ($first) {
+            $lines[] = ['脱毛針（1本）', $yen['針代']];
+        }
         if ($anes === 'yes') {
             $lines[] = ['局所麻酔注射（約両手面積1つ分）', self::INJECTION_YEN];
         }
         $total = array_sum(array_column($lines, 1));
-        $text = implode('＋', array_map(fn($l) => $l[0] . ' ' . number_format($l[1]) . '円', $lines)) . '＝合計 ' . number_format($total) . '円（税込）';
+        $text = implode('＋', array_map(fn($l) => $l[0] . ' ' . number_format($l[1]) . '円', $lines)) . '＝合計 ' . number_format($total) . '円（税込）'
+            . ($first ? '' : '。脱毛針は、同じ部位で劣化していなければお持ちの脱毛針をお使いいただけます（新しく購入する場合は1本 ' . number_format($yen['針代']) . '円）');
         return ['lines' => $lines, 'total' => $total, 'text' => $text];
     }
 
@@ -1293,7 +1315,7 @@ final class TattooBooking
         return implode('／', array_filter([
             !self::isFlow($it) && isset(self::STATUSES[(string) ($pick['status'] ?? '')]) ? '今回の治療内容：' . self::STATUSES[$pick['status']] : null,
             $what !== '' ? ((($it['countPerMinute'] ?? 0) > 0 && !self::isFlow($it)) ? '本数：' : (self::isFlow($it) ? '' : self::pickLabel($it) . '：')) . $what : null,
-            ...self::needleLines($it, $pick),
+            ...self::needleLines($it, $pick, (bool) ($e['first'] ?? true)),
             ...self::creamLines($it, $pick),
             $pick['part'] !== '' ? '部位：' . $pick['part'] : null,
             ...$iso,
@@ -1328,15 +1350,16 @@ final class TattooBooking
     }
 
     /** 予約メモ・確定の連絡に書く、針脱毛の性別・部位・麻酔と料金の概算 */
-    private static function needleLines(array $it, array $pick): array
+    private static function needleLines(array $it, array $pick, bool $first = true): array
     {
         if (empty($it['needle'])) {
             return [];
         }
-        $e = self::needleEstimate($pick);
+        $e = self::needleEstimate($pick, $first);
         [$vio, $other] = self::needleCounts($pick);
+        $cnt = fn($k, $n) => self::isUnlimited($pick[$k] ?? null) ? '無制限' : "{$n}本";
         return [
-            '性別：' . (self::NEEDLE_SEX[(string) ($pick['sex'] ?? '')] ?? '') . "／VIO：{$vio}本／VIO以外：{$other}本／局所麻酔注射：" . (self::YES_NO[(string) ($pick['needleAnes'] ?? '')] ?? ''),
+            '性別：' . (self::NEEDLE_SEX[(string) ($pick['sex'] ?? '')] ?? '') . '／VIO：' . $cnt('countVio', $vio) . '／VIO以外：' . $cnt('countOther', $other) . '／局所麻酔注射：' . (self::YES_NO[(string) ($pick['needleAnes'] ?? '')] ?? ''),
             $e !== null ? '料金の概算：' . $e['text'] . '（' . self::ESTIMATE_NOTE . '）' : null,
         ];
     }
@@ -3472,7 +3495,7 @@ final class TattooBooking
                 $it['name'] . self::webTag() . ($first ? '初診' : '再診') . "（{$len}分）",
                 ...($f['clinicLines'] ?? []),
                 $what !== '' ? (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：') . $what : null,
-                ...self::needleLines($it, $pick),
+                ...self::needleLines($it, $pick, $first),
                 ...self::creamLines($it, $pick),
                 ...self::isoLines($it, $pick),
                 $first && self::variable($it) && empty($it['firstFixed']) && (int) $it['firstMinutes'] > 0 ? "初診の説明：{$it['firstMinutes']}分（この予約の最初）" : null,
@@ -4261,7 +4284,7 @@ final class TattooBooking
                 '区分：' . (!empty($f['zoCounsel']) ? 'ゼオスキンのカウンセリング（オンラインショップからの方用・ご来院）' : ($first ? '初診' : '再診')),
                 !empty($f['zoCounsel']) ? 'カウンセリング料：' . number_format(self::ZO_FEE) . '円（税込）。当日に美容皮膚科の施術を受けられた方は無料です。' : null,
                 self::pickText($it, $f['pick'] ?? []) !== '' ? ((self::isFlow($it) ? '' : (($it['countPerMinute'] ?? 0) > 0 ? '本数：' : self::pickLabel($it) . '：')) . self::pickText($it, $f['pick'] ?? [])) : null,
-                ...self::needleLines($it, $f['pick'] ?? []),
+                ...self::needleLines($it, $f['pick'] ?? [], $first),
                 ...self::creamLines($it, $f['pick'] ?? []),
                 $p['accessUrl'] !== '' ? 'アクセス：' . $p['accessUrl'] : ($p['address'] !== '' ? '場所：' . $p['address'] : null),
                 '',

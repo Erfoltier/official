@@ -122,3 +122,6 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 
 /* その他の日付未定（院長 12/11） */
 .tt-undecided{margin-top:12px;width:100%}.tt-undecided.is-on{background:#6b5a4e;color:#fff}
+
+/* 針脱毛の無制限ボタン（院長 12/12） */
+.tt-unlimited{margin-top:6px;padding:6px 12px;border:1px solid var(--line,#d9cfc5);border-radius:999px;background:#fff;font-size:.82rem;color:#5a4630;cursor:pointer}

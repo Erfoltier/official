@@ -50,7 +50,7 @@ try {
             $jobs = TattooBooking::jobsOf($entries, $sNow);
             $chain = TattooBooking::planChain($jobs, (bool) array_filter($entries, fn($e) => $e['first']), $sNow);
             // 針脱毛の料金の概算（施術ごと）
-            $est = array_map(fn($e) => $e['sameDay'] && $e['item'] !== null && !empty($e['item']['needle']) ? ((TattooBooking::needleEstimate($e['pick'])['text'] ?? '') !== '' ? TattooBooking::needleEstimate($e['pick'])['text'] . '（' . TattooBooking::ESTIMATE_NOTE . '）' : '') : '', $entries);
+            $est = array_map(fn($e) => $e['sameDay'] && $e['item'] !== null && !empty($e['item']['needle']) ? ((TattooBooking::needleEstimate($e['pick'], $e['first'])['text'] ?? '') !== '' ? TattooBooking::needleEstimate($e['pick'], $e['first'])['text'] . '（' . TattooBooking::ESTIMATE_NOTE . '）' : '') : '', $entries);
             return ['ok' => true, 'open' => TattooBooking::open(), 'slots' => (object) array_map(fn($l) => array_map(fn($c) => $c[0], $l), $chain), 'duration' => TattooBooking::chainDurationText($jobs), 'estimates' => $est, 'today' => now_in_clinic()['date']];
         }
         // 日曜メニュー（タトゥー以外）：item で選んだメニューの空き
@@ -65,7 +65,7 @@ try {
             }
             $plan = $it ? TattooBooking::planItem($it, $first, null, $pick) : [];
             // 針脱毛：料金の概算（税込）
-            $est = $it && !empty($it['needle']) ? TattooBooking::needleEstimate($pick) : null;
+            $est = $it && !empty($it['needle']) ? TattooBooking::needleEstimate($pick, $first) : null;
             return ['ok' => true, 'open' => TattooBooking::open(), 'slots' => (object) array_map(fn($l) => array_map(fn($c) => $c[0], $l), $plan), 'duration' => $it && TattooBooking::accepts($it, $first) ? TattooBooking::itemDurationText($it, $first, $pick) : '', 'estimate' => isset($est['text']) ? $est['text'] . '（' . TattooBooking::ESTIMATE_NOTE . '）' : '', 'today' => now_in_clinic()['date']];
         }
         $open = TattooBooking::ready();
