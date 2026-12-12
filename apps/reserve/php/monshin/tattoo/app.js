@@ -60,9 +60,9 @@ const countVal = (en) => {
   const n = intOf(en, 'count');
   return n >= 1 ? n : 0;
 };
-// 針脱毛の本数：数のほか「無制限」（本数の制限なく時間いっぱい。院長 12/12）
-const cntOf = (en, name) => (/^\s*(無制限|むせいげん|制限なし)\s*$/.test(half(ev(en, name))) ? '無制限' : intOf(en, name));
-const needleTotal = (en) => (cntOf(en, 'countVio') === '無制限' || cntOf(en, 'countOther') === '無制限' ? 1 : intOf(en, 'countVio') + intOf(en, 'countOther'));
+// 針脱毛の本数（希望本数だけ。院長 12/12：「無制限」はやめた）
+const cntOf = (en, name) => intOf(en, name);
+const needleTotal = (en) => intOf(en, 'countVio') + intOf(en, 'countOther');
 const kindOf = (en) => ev(en, 'kind');
 /** 選んだ日曜メニュー（タトゥー以外）のラジオボタン。タトゥー・アートメイク・未選択なら null */
 const itemOf = (en) => {
@@ -382,8 +382,6 @@ function showLoading(on) {
   }
 }
 
-let ends = {};
-let frameNote = '';
 async function load() {
   const key = loadedKey;
   const list = entries();
@@ -399,16 +397,11 @@ async function load() {
     if (key !== loadedKey) return;
     showLoading(false);
     slots = data.slots && typeof data.slots === 'object' ? data.slots : {};
-    // 針脱毛の「無制限」：その日に長めに取れる時間帯の終わり（院長 12/12）
-    ends = data.ends && typeof data.ends === 'object' ? data.ends : {};
-    frameNote = typeof data.frameNote === 'string' ? data.frameNote : '';
     price = Number(data.price) || 0;
     duration = typeof data.duration === 'string' ? data.duration : '';
   } catch (_) {
     showLoading(false);
     slots = {};
-    ends = {};
-    frameNote = '';
   }
   const durationBox = document.querySelector('#duration-note');
   if (durationBox) {
@@ -499,21 +492,13 @@ function render() {
   }
   const checked = form.querySelector('input[name="time"]:checked')?.value;
   times.replaceChildren();
-  const dayEnds = ends[selected] || {};
-  const ranged = Object.keys(dayEnds).length > 0;
-  times.classList.toggle('tt-ranged', ranged);
-  const on = document.querySelector('#open-note');
-  if (on) {
-    on.textContent = ranged ? `この日に長めにお取りできる時間帯です（時刻はご来院〜終了の目安）。${frameNote}` : '';
-    on.hidden = !ranged;
-  }
   for (const t of slots[selected] || []) {
     const label = document.createElement('label');
     label.className = 'pill';
     const input = document.createElement('input');
     Object.assign(input, { type: 'radio', name: 'time', value: t, checked: t === checked });
     const span = document.createElement('span');
-    span.textContent = dayEnds[t] ? `${t}〜${dayEnds[t]}` : `${t} ご来院`;
+    span.textContent = `${t} ご来院`;
     label.append(input, span);
     times.append(label);
   }
@@ -876,7 +861,7 @@ function fillFrom(input) {
     if (e.group !== undefined && e.group !== null && e.group !== '') setIn(nm('group'), e.group, en);
     if (Array.isArray(e.parts)) setIn(nm('parts'), e.parts.map(String), en);
     for (const k of ['anesthesiaType', 'cream', 'sex', 'needleAnes', 'color', 'anesthesia', 'part']) if (e[k]) setIn(nm(k), e[k], en);
-    for (const k of ['count', 'countVio', 'countOther']) if (Number(e[k]) > 0 || e[k] === '無制限') setIn(nm(k), e[k], en);
+    for (const k of ['count', 'countVio', 'countOther']) if (Number(e[k]) > 0) setIn(nm(k), e[k], en);
     (Array.isArray(e.rects) ? e.rects : []).forEach(([a, b], i) => { setIn(nm(`r${i}a`), a, en); setIn(nm(`r${i}b`), b, en); });
   }
   syncInputs();
@@ -894,16 +879,6 @@ function startChange(it, d) {
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.querySelector('#change-stop')?.addEventListener('click', () => location.reload());
-// 針脱毛の「無制限（時間いっぱい）」ボタン：本数の欄に「無制限」を入れる（院長 12/12）
-form.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-unlimited]');
-  if (!b) return;
-  e.preventDefault();
-  const input = b.closest('label')?.querySelector('input');
-  if (!input) return;
-  input.value = '無制限';
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-});
 document.querySelector('#date-undecided')?.addEventListener('click', () => {
   undecided = !undecided;
   if (undecided) {
@@ -1051,7 +1026,7 @@ form.addEventListener('submit', async (event) => {
         before.textContent = notes.join('\n');
         before.hidden = notes.length === 0;
       }
-      document.querySelector('#done-when').textContent = `${ja(body.date)} ${body.time}〜${data.end || ''}（${data.duration || ''}）。${body.time} にご来院ください${data.frameNote ? `。${data.frameNote}` : ''}`;
+      document.querySelector('#done-when').textContent = `${ja(body.date)} ${body.time}〜${data.end || ''}（${data.duration || ''}）。${body.time} にご来院ください`;
       document.querySelector('#done-mail').textContent = data.lined
         ? 'LINE に、ご予約の内容をお送りしました。'
         : data.mailed
