@@ -2849,6 +2849,16 @@ final class TattooBooking
         foreach ($out as $date => $cands) {
             $top = max($lenOf[$date]);
             $cands = array_values(array_filter($cands, fn($c) => $lenOf[$date][$c[0]] >= $top - self::NEEDLE_OPEN_SPAN));
+            // ほかの時間帯にすっぽり入る短い時間帯（16:30〜18:30 があるときの 17:00〜18:30）は出さない
+            $endOf = fn($c) => $c[1] + $lenOf[$date][$c[0]];
+            $cands = array_values(array_filter($cands, function ($c) use ($cands, $endOf) {
+                foreach ($cands as $d) {
+                    if ($d[0] !== $c[0] && $d[1] <= $c[1] && $endOf($d) >= $endOf($c)) {
+                        return false;
+                    }
+                }
+                return true;
+            }));
             usort($cands, fn($a, $b) => strcmp($a[0], $b[0]));
             $out[$date] = $cands;
             foreach ($cands as $c) {
