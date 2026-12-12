@@ -1095,6 +1095,10 @@ final class TattooBooking
         }
         $min = (int) (ceil($min / 5) * 5);
         $max = (int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES;
+        // 針脱毛：上限（3時間）を超える本数は、3時間の枠でその中でできる限り施術（院長 12/12）
+        if (!empty($it['needle']) && $min > $max) {
+            return $max;
+        }
         return $min >= 5 && $min <= $max ? $min : null;
     }
 
@@ -1146,6 +1150,13 @@ final class TattooBooking
     /** 麻酔クリームを塗って待つメニュー（ルビーフラクショナル）で、希望したときにその場で出す（院長 12/8） */
     public const CREAM_WAIT_NOTICE = '麻酔クリームをご希望の方は、ご来院後に麻酔クリームを塗り、効いてくるまで1時間前後、待合室でお待ちいただく必要があります。ご来院の時刻は麻酔クリームを塗る時刻です。麻酔クリームは1回2,750円（税込）が別途かかります。';
     public const INJECTION_YEN = 5500;
+    /** 針脱毛で上限を超える本数のとき（院長 12/12） */
+    private static function needleOverText(int $max): string
+    {
+        $t = $max % 60 === 0 ? ($max / 60) . '時間' : "{$max}分";
+        return "1回のご予約は{$t}までです。その中でできる限り施術いたします（{$t}を超える枠をご希望の方は、別途 LINE のメッセージ〈手入力〉でご相談ください）。";
+    }
+
     public const ESTIMATE_NOTE = '料金は仮の概算です。当日の診察によって異なる場合があります。';
 
     /** 針脱毛の本数（VIO・VIO以外。同じ日に両方受ける方もいる）。[VIO, VIO以外]。数でなければ 0 */
@@ -1340,7 +1351,11 @@ final class TattooBooking
         $e = self::needleEstimate($pick, $first);
         [$vio, $other] = self::needleCounts($pick);
         $cnt = fn($k, $n) => "{$n}本";
+        $max = (int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES;
+        $cpm = (int) ($it['countPerMinute'] ?? 0);
+        $raw = $cpm > 0 ? ($first ? (int) ($it['firstMinutes'] ?? 0) + (int) ($it['firstBase'] ?? 0) : (int) ($it['repeatMinutes'] ?? 0)) + (int) ceil(($vio + $other) / $cpm) : 0;
         return [
+            $raw > $max ? self::needleOverText($max) : null,
             '性別：' . (self::NEEDLE_SEX[(string) ($pick['sex'] ?? '')] ?? '') . '／VIO：' . $cnt('countVio', $vio) . '／VIO以外：' . $cnt('countOther', $other) . '／局所麻酔注射：' . (self::YES_NO[(string) ($pick['needleAnes'] ?? '')] ?? ''),
             $e !== null ? '料金の概算：' . $e['text'] . '（' . self::ESTIMATE_NOTE . '）' : null,
         ];

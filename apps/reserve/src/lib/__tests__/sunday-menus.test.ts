@@ -201,7 +201,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     // 「無制限」はやめた（院長 12/12：3時間押さえて100本だと枠がむだになる）。希望本数だけ
     expect((await slots(`item=needlehair&visit=repeat&countVio=${encodeURIComponent("無制限")}&sex=female&needleAnes=no`)).slots).toEqual({});
     // 1回の上限は180分（院長 12/12）：800本（200分）は取れない
-    expect((await slots("item=needlehair&visit=repeat&countVio=500&countOther=300&sex=female&needleAnes=no")).slots).toEqual({});
+    // 超える本数（800本＝200分）は3時間の枠で、その中でできる限り施術（院長 12/12）
+    expect((await slots("item=needlehair&visit=repeat&countVio=500&countOther=300&sex=female&needleAnes=no")).duration).toBe("約180分");
     const needle = (extra: object) => person(day, "10:00", { item: "needlehair", ...extra }, "09088889999");
     // 上限いっぱいの720本（180分）で予約（3時間入る日で）
     const day2 = addDays(day, 7);
@@ -224,7 +225,12 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(one.length).toBeGreaterThan(0);
     // あとの確かめのため、この予約は消す
     await h.srv.php(`Db::i()->delete('reservation', '${um.id}'); foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
-    expect((await book(needle({ countVio: 500, countOther: 300, sex: "male", needleAnes: "no" }))).data.fields).toContain("count");
+    const over = await book({ ...needle({ countVio: 500, countOther: 300, sex: "male", needleAnes: "no" }), phone: "09070000007", date: day2, time: "10:00" });
+    expect(over.status).toBe(201);
+    expect(over.data.end).toBe("13:00");
+    const om = (await c.get(`/day?date=${day2}`)).reservations.find((x: any) => String(x.memo).includes("VIO：500本"));
+    expect(om.memo).toContain("1回のご予約は3時間までです。その中でできる限り施術いたします");
+    await h.srv.php(`Db::i()->delete('reservation', '${om.id}'); foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
     expect((await book({ ...needle({ countVio: 200, countOther: 100 }), phone: "09070000004" })).data.fields).toContain("needle");
     expect((await book(needle({ countVio: 200, countOther: 100, sex: "male", needleAnes: "yes" }))).status).toBe(201);
     const n = (await c.get(`/day?date=${day}`)).reservations.find((x: any) => x.laneId === L3);
