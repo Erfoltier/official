@@ -170,7 +170,9 @@ function needleTimeText(item, en) {
   const first = visitOf(en) === 'first';
   const min = Math.ceil(((first ? firstAdd : repeatAdd) + Math.ceil(n / cpm)) / 5) * 5;
   if (min > max) return `1回のご予約は最大${max / 60 >= 1 && max % 60 === 0 ? `${max / 60}時間` : `${max}分`}までです。本数を減らしてください。`;
-  const hm = min >= 60 ? `${Math.floor(min / 60)}時間${min % 60 ? `${min % 60}分` : ''}` : `${min}分`;
+  // 案内は15分単位に切り上げ（院長 12/12：35分なら45分）。予約で押さえる時間は5分刻みのまま
+  const show = Math.ceil(min / 15) * 15;
+  const hm = show >= 60 ? `${Math.floor(show / 60)}時間${show % 60 ? `${show % 60}分` : ''}` : `${show}分`;
   return `所要時間の目安：約${hm}（ご来院の時刻から終了まで${first ? '。初診の説明を含みます' : ''}）`;
 }
 
