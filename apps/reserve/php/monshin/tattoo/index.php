@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261212-3';
+$v = '20261212-4';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -238,7 +238,7 @@ $v = '20261212-3';
 <?php elseif ($m['key'] === 'artmake'): ?>
             <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="artmake"><span>アートメイク（眉）<?= $items !== [] ? 'の除去' : '' ?></span></label>
 <?php else: $it = $m['item']; ?>
-            <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="m:<?= $h($it['id']) ?>" data-first="<?= $it['first'] ? '1' : '' ?>" data-repeat="<?= $it['repeat'] ? '1' : '' ?>" data-note="<?= $h($it['note']) ?>" data-groups="<?= $h(json_encode($it['groups'], JSON_UNESCAPED_UNICODE)) ?>" data-count="<?= $it['count'] ? '1' : '' ?>" data-one="<?= $it['one'] ? '1' : '' ?>" data-pick-label="<?= $h($it['pickLabel']) ?>" data-flow="<?= $it['flow'] ? '1' : '' ?>" data-noinj="<?= $it['noInjection'] ? '1' : '' ?>" data-needle="<?= $it['needle'] ? '1' : '' ?>" data-cream="<?= $it['creamAsk'] ? '1' : '' ?>" data-free="<?= $it['freeText'] ? '1' : '' ?>" data-creamwait="<?= $it['creamWait'] ? '1' : '' ?>" data-notice="<?= $h($it['notice']) ?>" data-iso="<?= $it['askIso'] ? '1' : '' ?>"><span><?= $h($it['name']) ?></span></label>
+            <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="m:<?= $h($it['id']) ?>" data-first="<?= $it['first'] ? '1' : '' ?>" data-repeat="<?= $it['repeat'] ? '1' : '' ?>" data-note="<?= $h($it['note']) ?>" data-groups="<?= $h(json_encode($it['groups'], JSON_UNESCAPED_UNICODE)) ?>" data-count="<?= $it['count'] ? '1' : '' ?>" data-one="<?= $it['one'] ? '1' : '' ?>" data-pick-label="<?= $h($it['pickLabel']) ?>" data-flow="<?= $it['flow'] ? '1' : '' ?>" data-noinj="<?= $it['noInjection'] ? '1' : '' ?>" data-needle="<?= $it['needle'] ? '1' : '' ?>" data-needle-time="<?= $h(json_encode($it['needleTime'] ?? null)) ?>" data-cream="<?= $it['creamAsk'] ? '1' : '' ?>" data-free="<?= $it['freeText'] ? '1' : '' ?>" data-creamwait="<?= $it['creamWait'] ? '1' : '' ?>" data-notice="<?= $h($it['notice']) ?>" data-iso="<?= $it['askIso'] ? '1' : '' ?>"><span><?= $h($it['name']) ?></span></label>
 <?php endif; ?>
 <?php endforeach; ?>
           </div>
@@ -313,6 +313,7 @@ $v = '20261212-3';
           <label class="field"><span>VIOの脱毛希望本数</span><input name="countVio" type="text" inputmode="numeric" maxlength="5" placeholder="受けない場合は空のまま"></label>
           <label class="field"><span>VIO以外（体毛・眉毛など）の脱毛希望本数</span><input name="countOther" type="text" inputmode="numeric" maxlength="5" placeholder="受けない場合は空のまま"></label>
           <p class="field-note">同じ日に両方受ける場合は、それぞれの本数を入力してください（どちらか一方は必須）。本数によってご予約いただける時間が変わります（1回のご予約は最大3時間まで）。</p>
+          <p class="field-note tt-needle-time" data-r="needle-time" aria-live="polite" hidden></p>
           <fieldset class="field">
             <legend>局所麻酔注射 <em>必須</em></legend>
             <div class="choice-grid two tt-two">

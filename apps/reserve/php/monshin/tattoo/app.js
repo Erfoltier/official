@@ -159,6 +159,21 @@ function entryBody(en) {
 }
 
 /** 針脱毛の料金の概算を出す（1行に1つずつ。「＋」「＝」の前で改行） */
+/** 針脱毛の本数から所要時間の目安（予約の時間と同じ計算：本数÷1分の本数を切り上げ、初診は説明の分を足し、5分刻みに切り上げ） */
+function needleTimeText(item, en) {
+  if (!item || item.dataset.needle !== '1') return '';
+  let t = null;
+  try { t = JSON.parse(item.dataset.needleTime || 'null'); } catch (_) { t = null; }
+  const n = needleTotal(en);
+  if (!Array.isArray(t) || n < 1) return '';
+  const [cpm, firstAdd, repeatAdd, max] = t;
+  const first = visitOf(en) === 'first';
+  const min = Math.ceil(((first ? firstAdd : repeatAdd) + Math.ceil(n / cpm)) / 5) * 5;
+  if (min > max) return `1回のご予約は最大${max / 60 >= 1 && max % 60 === 0 ? `${max / 60}時間` : `${max}分`}までです。本数を減らしてください。`;
+  const hm = min >= 60 ? `${Math.floor(min / 60)}時間${min % 60 ? `${min % 60}分` : ''}` : `${min}分`;
+  return `所要時間の目安：約${hm}（ご来院の時刻から終了まで${first ? '。初診の説明を含みます' : ''}）`;
+}
+
 function showEstimate(en, t) {
   const est = R(en, 'needle-est');
   est.textContent = t ? `料金の概算\n${t.replace(/＋/g, '\n＋').replace('＝', '\n＝').replace('（料金は', '\n（料金は')}` : '';
@@ -246,6 +261,10 @@ function syncEntry(en, index, total) {
   const fee = R(en, 'cream-fee');
   if (fee) fee.textContent = creamWait ? fee.dataset.wait : fee.dataset.hair;
   R(en, 'cream-wait-note').hidden = !(creamWait && ev(en, 'cream') === 'yes');
+  // 針脱毛の所要時間の目安：本数を入れたらすぐ（院長 12/12：クリニックを出たい時間が決まっている方も）
+  const nt = R(en, 'needle-time');
+  if (nt) nt.textContent = needleTimeText(item, en);
+  if (nt) nt.hidden = nt.textContent === '';
   // 針脱毛の料金の概算：性別・本数・局所麻酔注射がそろったら、日時を選べるかに関係なくすぐ出す（院長 11/20）
   const needleReady = !!item && item.dataset.needle === '1' && sd === '有' && needleTotal(en) > 0 && !!ev(en, 'sex') && !!ev(en, 'needleAnes');
   const estKey = needleReady ? `item=${encodeURIComponent(item.value.slice(2))}&visit=${visitOf(en) || 'repeat'}&countVio=${encodeURIComponent(cntOf(en, 'countVio'))}&countOther=${encodeURIComponent(cntOf(en, 'countOther'))}&sex=${encodeURIComponent(ev(en, 'sex'))}&needleAnes=${encodeURIComponent(ev(en, 'needleAnes'))}` : '';
