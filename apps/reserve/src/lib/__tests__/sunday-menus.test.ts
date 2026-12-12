@@ -124,7 +124,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(laser.partGroups[1].parts.map((x: any) => x.name)).toContain("両頬");
     expect(women.some((x: string) => x.includes("+顎"))).toBe(false);
     expect(laser).toMatchObject({ neobo: false, creamAsk: true });
-    expect(presets.find((x: any) => x.id === "needlehair")).toMatchObject({ name: "針脱毛", countPerMinute: 4, maxMinutes: 90, firstMinutes: 15, firstLaneIds: [L3, L1], firstMenuId: "menu-s0000A43A3", needle: true, machine: "針脱毛の機器" });
+    expect(presets.find((x: any) => x.id === "needlehair")).toMatchObject({ name: "針脱毛", countPerMinute: 4, maxMinutes: 180, firstMinutes: 15, firstLaneIds: [L3, L1], firstMenuId: "menu-s0000A43A3", needle: true, machine: "針脱毛の機器" });
     // 針脱毛は確定の連絡に、約14日前に一度剃って伸ばしてくる案内（院長 11/28）
     expect(presets.find((x: any) => x.id === "needlehair").note).toContain("約14日前");
     await c.patch("/clinic", { sundayMenus: presets.map((x: any) => (["laserhair", "needlehair"].includes(x.id) ? { ...x, enabled: true } : x)) });
@@ -198,24 +198,38 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect((await slots("item=needlehair&visit=repeat&countOther=30&sex=female&needleAnes=no")).estimate).toContain("VIO以外（30本） 14,300円＝合計 14,300円（税込）");
     // 初診は脱毛針を最低1本ご購入
     expect((await slots("item=needlehair&visit=first&countOther=30&sex=female&needleAnes=no")).estimate).toContain("VIO以外（30本） 14,300円＋脱毛針（1本） 4,400円＝合計 18,700円（税込）");
-    // 無制限（本数の制限なく時間いっぱい）：1回の上限90分。料金は当日の本数で決まる（院長 12/12）
+    // 無制限（本数の制限なく時間いっぱい）：1回の上限180分（院長 12/12：最大3時間）。料金は当日の本数で決まる
     const un = await slots(`item=needlehair&visit=repeat&countVio=${encodeURIComponent("無制限")}&sex=female&needleAnes=no`);
-    expect(un.duration).toBe("約90分");
+    expect(un.duration).toBe("約180分");
     expect(un.estimate).toContain("料金は当日の施術本数で決まります");
-    expect((await slots("item=needlehair&visit=repeat&countVio=300&countOther=100&sex=female&needleAnes=no")).slots).toEqual({});
+    // 1回の上限は180分（院長 12/12）：800本（200分）は取れない
+    expect((await slots("item=needlehair&visit=repeat&countVio=500&countOther=300&sex=female&needleAnes=no")).slots).toEqual({});
     const needle = (extra: object) => person(day, "10:00", { item: "needlehair", ...extra }, "09088889999");
-    // 無制限で予約：予約メモは「無制限」（360本とは書かない）
-    const un2 = un;
-    const ud = Object.keys(un2.slots)[0];
-    const u = await book({ ...needle({ countVio: "無制限", countOther: "", sex: "female", needleAnes: "no" }), phone: "09070000005", date: ud, time: un2.slots[ud][0] });
+    // 無制限で予約（3時間入る日で）：予約メモは「無制限」（本数は書かない）
+    const day2 = addDays(day, 7);
+    await c.patch("/clinic", { tattooSlots: [`${day} 10:00-12:00`, `${day2} 10:00-18:00`] });
+    await staffAll([`${day2} 10:00-18:00`]);
+    const un2 = await slots(`item=needlehair&visit=repeat&countVio=${encodeURIComponent("無制限")}&sex=female&needleAnes=no`);
+    expect(un2.slots[day2]?.[0]).toBe("10:00");
+    const u = await book({ ...needle({ countVio: "無制限", countOther: "", sex: "female", needleAnes: "no" }), phone: "09070000005", date: day2, time: "10:00" });
     expect(u.status).toBe(201);
-    const um = (await c.get(`/day?date=${ud}`)).reservations.find((x: any) => String(x.memo).includes("VIO：無制限"));
+    const um = (await c.get(`/day?date=${day2}`)).reservations.find((x: any) => String(x.memo).includes("VIO：無制限"));
     expect(um.memo).toContain("本数：無制限（時間いっぱい）");
-    expect(um.memo).not.toContain("360本");
-    expect((Date.parse(um.endAt) - Date.parse(um.startAt)) / 60000).toBe(90);
+    expect(um.memo).not.toContain("720本");
+    expect([um.startAt, um.endAt]).toEqual([toIso(day2, 600), toIso(day2, 780)]);
+    // 看護師が2人の日：3時間の枠のすぐ後（13:00）にも別の針脱毛を取れる
+    const short = "item=needlehair&visit=repeat&countOther=120&sex=female&needleAnes=no";
+    const two = (await slots(short)).slots[day2] ?? [];
+    expect(two).toContain("13:00");
+    // 看護師が1人の日（1番・3番が同じ人）：3時間の枠の前後30分には別の針脱毛を入れない（院長 12/12：腰の負担）
+    await h.srv.php(`Db::i()->put('dayStaff', '${day2}|lane-3', ['date' => '${day2}', 'laneId' => 'lane-3', 'text' => 'スタッフlane-1', 'updatedAt' => now_iso()]); return true;`);
+    const one = (await slots(short)).slots[day2] ?? [];
+    const tooClose = one.filter((t: string) => t > "12:30" && t < "13:30");
+    expect(tooClose).toEqual([]);
+    expect(one.length).toBeGreaterThan(0);
     // あとの確かめのため、この予約は消す
     await h.srv.php(`Db::i()->delete('reservation', '${um.id}'); foreach (Db::i()->all('tattooRate') as $k => $v) Db::i()->delete('tattooRate', (string) $k); return true;`);
-    expect((await book(needle({ countVio: 300, countOther: 100, sex: "male", needleAnes: "no" }))).data.fields).toContain("count");
+    expect((await book(needle({ countVio: 500, countOther: 300, sex: "male", needleAnes: "no" }))).data.fields).toContain("count");
     expect((await book({ ...needle({ countVio: 200, countOther: 100 }), phone: "09070000004" })).data.fields).toContain("needle");
     expect((await book(needle({ countVio: 200, countOther: 100, sex: "male", needleAnes: "yes" }))).status).toBe(201);
     const n = (await c.get(`/day?date=${day}`)).reservations.find((x: any) => x.laneId === L3);

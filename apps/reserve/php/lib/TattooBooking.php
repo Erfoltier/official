@@ -581,7 +581,7 @@ final class TattooBooking
         $lane = fn(array $ids) => array_values(array_intersect($ids, $lanes));
         $menu = fn(string $id) => in_array($id, $menus, true) ? $id : '';
         // 医療脱毛（シート1・予約エンジンルール「複合/脱毛初回」）：初回は看護師レーンで説明15分を先に取り、続けて部位の照射。
-        // 針脱毛は4本で1分。初診は説明15分を足す（1件の上限は90分：一人の看護師が続けて行うのは1時間半を超えるなら1件まで）
+        // 針脱毛は4本で1分。初診は説明15分を足す（1件の上限は180分。院長 12/12：最大3時間まで）
         $out[] = [
             'id' => 'laserhair', 'name' => '医療レーザー脱毛', 'enabled' => false,
             // 機器（ジェントルマックスプロ）は1台で1番レーンだけ（院長 11/20）
@@ -659,7 +659,7 @@ final class TattooBooking
             'firstMinutes' => 15, 'firstLaneIds' => $lane(['lane-3', 'lane-1']), 'firstMenuId' => $menu('menu-s0000A43A3'),
             // 針脱毛の機器は1台。なるべく3番、だめなら1番（院長 11/28）
             'repeatMinutes' => 0, 'repeatLaneIds' => $lane(['lane-3', 'lane-1']), 'repeatMenuId' => $menu('menu-s0000B6B1C'),
-            'machine' => ClinicRules::NEEDLE, 'note' => self::NEEDLE_NOTICE, 'partGroups' => [], 'countPerMinute' => 4, 'maxMinutes' => 90, 'needle' => true,
+            'machine' => ClinicRules::NEEDLE, 'note' => self::NEEDLE_NOTICE, 'partGroups' => [], 'countPerMinute' => 4, 'maxMinutes' => 180, 'needle' => true,
         ];
         // 体・唇の黒ずみ美白トーニング（女性看護師が照射。機器はディスカバリーピコプラス：タトゥー・シミ取りと同じ。院長 11/21）
         // 初診：脱毛と同じく1番・3番で説明10分＋照射（1部位10分、追加1部位ごとに5分）。再診：1部位10分、追加1部位ごとに5分（院長 11/21）
@@ -1086,6 +1086,9 @@ final class TattooBooking
             foreach ($left as $i) {
                 $min += (int) $g['parts'][$i]['minutes'];
             }
+        } elseif (!empty($it['needle']) && self::needleUnlimited($pick)) {
+            // 針脱毛の「無制限」：1回の上限いっぱい（初診の説明も含めて上限まで。院長 12/12）
+            return (int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES;
         } elseif (($it['countPerMinute'] ?? 0) > 0) {
             $n = is_numeric($pick['count'] ?? null) ? (int) $pick['count'] : 0;
             if ($n < 1 || $n > self::MAX_COUNT) {
@@ -1148,8 +1151,8 @@ final class TattooBooking
     public const INJECTION_YEN = 5500;
     public const ESTIMATE_NOTE = '料金は仮の概算です。当日の診察によって異なる場合があります。';
 
-    /** 針脱毛の「無制限」（本数の制限なく時間いっぱい。院長 12/11）：1回の上限（90分）いっぱいになる本数として数える（4本で1分 × 90分） */
-    public const NEEDLE_UNLIMITED = 360;
+    /** 針脱毛の「無制限」（本数の制限なく時間いっぱい。院長 12/11）：本数として数えるときの値（4本で1分 × 180分）。時間は itemMinutes で上限いっぱい */
+    public const NEEDLE_UNLIMITED = 720;
 
     private static function isUnlimited(mixed $v): bool
     {
@@ -1720,6 +1723,33 @@ final class TattooBooking
      * 機器が使われている時間。ピコは2番ベッド（メイン）に置いてあるので、メインで炭酸ガスをしている時間も使えない。
      * 炭酸ガスの側（メインで入れてよいか）は co2Fits で見る
      */
+    /** 3時間の針脱毛の枠の前後に空ける分（看護師が1人の日だけ。院長 12/12：腰が痛くなるので続けて取らない） */
+    public const NEEDLE_LONG = 180;
+    public const NEEDLE_REST = 30;
+
+    /** 看護師が1人の日か（1番・3番の出勤スタッフの名前が1人だけ。同じ名前は1人） */
+    private static function oneNurse(string $date): bool
+    {
+        $st = Store::dayStaffOn($date);
+        $names = [];
+        foreach (['lane-1', 'lane-3'] as $l) {
+            $n = trim((string) ($st[$l] ?? ''));
+            if ($n !== '') {
+                $names[$n] = true;
+            }
+        }
+        return count($names) <= 1;
+    }
+
+    /** 針脱毛の機器の使用中に、看護師が1人の日は3時間の枠の前後30分も足す（取ろうとする枠が3時間なら、ほかの針脱毛の前後にも） */
+    private static function needleRest(string $date, array $busy, int $len): array
+    {
+        if ($busy === [] || !self::oneNurse($date)) {
+            return $busy;
+        }
+        return array_map(fn($b) => $len >= self::NEEDLE_LONG || $b[1] - $b[0] >= self::NEEDLE_LONG ? [$b[0] - self::NEEDLE_REST, $b[1] + self::NEEDLE_REST] : $b, $busy);
+    }
+
     private static function machineBusyOf(string $date, string $machine, array $s): array
     {
         if ($machine === '') {
@@ -2813,6 +2843,10 @@ final class TattooBooking
         $co2 = $mach === self::CO2;
         foreach (self::mergeWindows($byDate) as $date => $windows) {
             $machineBusy = self::machineBusyOf($date, $mach, $s);
+            // 針脱毛：看護師が1人の日は、3時間の枠の前後30分に別の針脱毛を入れない（院長 12/12）
+            if ($mach === ClinicRules::NEEDLE) {
+                $machineBusy = self::needleRest($date, $machineBusy, $len);
+            }
             $picoBusy = $co2 ? self::machineBusyOf($date, self::PICO, $s) : [];
             $found = [];
             $forced = [];
@@ -3858,7 +3892,7 @@ final class TattooBooking
                         $moves[] = $m;
                     }
                 }
-                if ($machine !== '' && self::overlaps($machineBusy($machine), $a + $machOff, $b)) {
+                if ($machine !== '' && self::overlaps($machine === ClinicRules::NEEDLE ? self::needleRest($date, $machineBusy($machine), $b - $a) : $machineBusy($machine), $a + $machOff, $b)) {
                     return false;
                 }
                 foreach ($placed as $g) {
