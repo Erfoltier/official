@@ -499,7 +499,7 @@ function render() {
   document.querySelector('#next-month').disabled = !months.some((m) => m > cur);
   selectedLabel.textContent = undecided ? 'ご希望日：日付未定（内容を確認のうえ、当院からご連絡します）' : selected ? `ご希望日：${ja(selected)}${tentativeDates.includes(selected) ? ' 祝日（診療日未確定）' : ''}` : '日付を選んでください';
   document.querySelector('#date-undecided')?.classList.toggle('is-on', undecided);
-  // 日曜日のご来院について（裏の扉・到着の連絡）は、日曜メニュー限定日を選んだときだけ（1本のページ。院長 12/9）
+  // 日曜日・限定メニュー日のご来院について（裏の扉・到着の連絡）は、日曜メニュー限定日を選んだときだけ（1本のページ。院長 12/9）
   if (form.dataset.weekday) {
     const sun = sundayDates.includes(selected);
     document.querySelector('#visit-agree')?.toggleAttribute('hidden', !sun);
@@ -552,7 +552,7 @@ const LABELS = {
   iso: '体重（数字）と最後の採血の時期を入力してください',
   kind: document.querySelector('#entry-tpl').content.querySelector('input[value^="m:"]') ? 'ご希望の施術を選んでください' : '除去したいものを選んでください', visit: 'はじめてか2回目以降かを選んでください', clinicVisit: '当院の美容皮膚科の初診・再診を選んでください', patientSex: '性別を選んでください', jointUseConsent: '個人情報の共同利用への同意にチェックしてください', initialInfo: '保険通院歴を選んでください', status: '今回の治療内容を選んでください', area: '希望照射面積（長い辺・短い辺）を入力してください',
   name: 'お名前を入力してください', kana: 'フリガナを入力してください', birthDate: '生年月日を正しく入力してください', sameDay: '施術ごとに当日の施術/購入のご希望（有・無）を選んでください', entries: 'ご希望の施術を選び直してください',
-  phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: `同意事項（ご来院前のお願い・${dayWord ? '日曜日のご来院について・' : ''}料金規定）のすべてにチェックを入れてください`, email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
+  phone: '電話番号を半角数字で入力してください', parts: 'ご希望の部位を選んでください', flow: '今回の治療内容と麻酔を選んでください', count: '本数を入力してください', needle: '性別と局所麻酔注射の有無を選んでください', needleCount: 'VIO または VIO以外の本数を入力してください', cream: '麻酔クリームの有無を選んでください', agree: `同意事項（ご来院前のお願い・${dayWord ? '日曜日・限定メニュー日のご来院について・' : ''}料金規定）のすべてにチェックを入れてください`, email: 'メールアドレスを正しく入力してください', slot: 'ご希望の日時を選んでください',
 };
 
 form.addEventListener('input', (e) => { if (!['time', 'name', 'kana', 'birthDate', 'phone', 'email', 'notes', 'agreeBefore', 'agreeVisit', 'agreeCancel', 'agreeAll'].includes(e.target.name)) syncInputs(); });
@@ -572,7 +572,7 @@ form.addEventListener('change', (e) => {
 });
 // 「すべてに同意しました」を入れると各項目にもチェック。各項目がそろえば「すべて」にもチェック
 const agreeAll = form.querySelector('[name="agreeAll"]');
-// 隠れている同意（日曜以外の日の「日曜日のご来院について」）は数えない
+// 隠れている同意（日曜以外の日の「日曜日・限定メニュー日のご来院について」）は数えない
 function agreeItems() { return [...form.querySelectorAll('[data-agree]')].filter((x) => !x.closest('[hidden]')); }
 agreeAll.addEventListener('change', () => { agreeItems().forEach((x) => { x.checked = agreeAll.checked; }); });
 form.querySelectorAll('[data-agree]').forEach((x) => x.addEventListener('change', () => { agreeAll.checked = agreeItems().every((y) => y.checked); }));

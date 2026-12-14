@@ -421,8 +421,8 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
         Reminder::compose(['patient' => $p, 'date' => '${monday}', 'arrivalAt' => '${monday}T10:00:00+09:00', 'menuNames' => [], 'menuIds' => ['${PEEL}']], 'd1', 'line')['text'],
       ];
     `);
-    expect(out[0]).toContain("【日曜日のご来院について】");
-    expect(out[1]).not.toContain("日曜日のご来院");
+    expect(out[0]).toContain("【日曜日・限定メニュー日のご来院について】");
+    expect(out[1]).not.toContain("限定メニュー日のご来院");
   });
   it("予約ページは設定の並び順。メニューが7つ以上で分類が2つ以上なら、まず分類を選ぶ", async () => {
     const day = nextSunday();
@@ -443,9 +443,9 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     // 分類は、いちばん上にあるメニューの分類から：ピーリング → 注射・注入 → 除去
     const cats = [...html.matchAll(/name="cat" value="([^"]+)"/g)].map((m) => m[1]);
     expect(cats).toEqual(["ピーリング", "注射・注入", "タトゥー・アートメイク除去"]);
-    // 施術は並び順どおり（並び順にないものは後ろに、もとの順で）
+    // 施術は並び順どおり。並び順にないものは、設定の一覧ですぐ上のメニューのすぐ下に（院長 12/14）
     const kinds = [...html.matchAll(/name="kind" value="([^"]+)"/g)].map((m) => m[1]);
-    expect(kinds).toEqual(["m:peel0001", "m:inj02", "tattoo", "m:botox01", "artmake", "m:inj01", "m:inj03", "m:inj04"]);
+    expect(kinds).toEqual(["m:peel0001", "m:inj01", "m:inj02", "m:inj03", "m:inj04", "tattoo", "artmake", "m:botox01"]);
     expect(html).toContain('data-cat="注射・注入"');
   });
 
@@ -850,7 +850,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     expect(await lanesOn(c, day, L1)).toEqual([[toIso(day, 610), toIso(day, 625)]]);
   });
 
-  it("日曜の確定の連絡：【重要：予約時刻について】は1回だけで、【日曜日のご来院について】に予約時刻の一文は重ねない（院長 12/11）", async () => {
+  it("日曜の確定の連絡：【重要：予約時刻について】は1回だけで、【日曜日・限定メニュー日のご来院について】に予約時刻の一文は重ねない（院長 12/11）", async () => {
     const day = nextSunday(2);
     const c = await h.srv.as("staff-admin");
     await c.patch("/clinic", { tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: TATTOO, tattooSlots: [`${day} 10:00-12:00`], sundayMenus: [botox, peel] });
@@ -858,7 +858,7 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     const body = Buffer.from(JSON.stringify(person(day, "10:00", {}, "09071710001"))).toString("base64");
     const r = (await h.srv.php(`TattooBooking::$demo = true; return TattooBooking::demoBook(json_decode(base64_decode('${body}'), true), '127.0.0.6');`)) as any;
     const msg: string = r.demoMessage;
-    expect(msg).toContain("【日曜日のご来院について】");
+    expect(msg).toContain("【日曜日・限定メニュー日のご来院について】");
     expect(msg.split("【重要：予約時刻について】").length).toBe(2);
     expect(msg).not.toContain("ご来院時間のご予約");
   });

@@ -394,9 +394,9 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
         Reminder::compose(['patient' => $p, 'arrivalAt' => $at, 'menuNames' => [], 'menuIds' => ['menu-other']], 'd1', 'line')['text'],
       ];
     `);
-    expect(out[0]).toContain("【日曜日のご来院について】");
+    expect(out[0]).toContain("【日曜日・限定メニュー日のご来院について】");
     expect(out[0]).toContain("美容皮膚科予約済の方専用入口");
-    expect(out[1]).not.toContain("日曜日のご来院");
+    expect(out[1]).not.toContain("限定メニュー日のご来院");
   });
 });
 

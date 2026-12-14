@@ -940,7 +940,18 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (nex
 /** 予約ページの並び順：保存した順に、まだ入っていないもの（新しいメニューなど）を後ろへ */
 function fullOrder(order: string[], items: SundayMenu[]): string[] {
   const keys = ["tattoo", "artmake", ...items.map((it) => it.id)];
-  return [...order.filter((k) => keys.includes(k)), ...keys.filter((k) => !order.includes(k))];
+  const out = order.filter((k) => keys.includes(k));
+  // 並び順にまだないメニュー（あとから足したもの）は、一覧ですぐ上のメニューのすぐ下に（院長 12/14）
+  keys.forEach((k, i) => {
+    if (out.includes(k)) return;
+    let at = out.length;
+    for (let p = i - 1; p >= 0; p -= 1) {
+      const j = out.indexOf(keys[p]);
+      if (j >= 0) { at = j + 1; break; }
+    }
+    out.splice(at, 0, k);
+  });
+  return out;
 }
 
 const newMenuId = () => `n${Math.random().toString(36).slice(2, 10)}`.slice(0, 12).padEnd(5, "0");

@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261212-6';
+$v = '20261214-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -437,7 +437,7 @@ $v = '20261212-6';
         </div>
 <?php /* 裏の扉・到着の連絡は日曜メニュー限定日を選んだときだけ（院長 12/9） */ ?>
         <div class="tt-consent-item" id="visit-agree"<?= $weekday ? ' hidden' : '' ?>>
-          <label class="tt-agree-head"><input type="checkbox" name="agreeVisit" value="1" data-agree><em>必須</em><b>日曜日のご来院について</b></label>
+          <label class="tt-agree-head"><input type="checkbox" name="agreeVisit" value="1" data-agree><em>必須</em><b>日曜日・限定メニュー日のご来院について</b></label>
 <?php foreach (TattooBooking::VISIT_NOTICE as $line): ?>
           <p>・<?= TattooBooking::strongHtml($line) ?></p>
 <?php endforeach; ?>
@@ -469,7 +469,7 @@ $v = '20261212-6';
           <p id="done-before" style="white-space:pre-line" data-shave="<?= $h(TattooBooking::SHAVE_NOTICE_PAGE) ?>"<?= $tattooOn ? '' : ' hidden' ?>><?= $tattooOn ? $h(TattooBooking::SHAVE_NOTICE_PAGE) : '' ?></p>
         </div>
         <div id="done-visit"<?= $weekday ? ' hidden' : '' ?>>
-        <h3>日曜日のご来院について</h3>
+        <h3>日曜日・限定メニュー日のご来院について</h3>
 <?php foreach (TattooBooking::VISIT_NOTICE as $line): ?>
         <p><?= $h($line) ?></p>
 <?php endforeach; ?>

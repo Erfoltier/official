@@ -41,7 +41,7 @@ describe("水曜・祝日の予約ページ", () => {
     const token = await h.srv.php(`return TattooBooking::previewToken();`);
     const demo = await (await fetch(`${h.srv.base}/monshin/weekday/?preview=${token}`)).text();
     expect(demo).toContain("美容皮膚科のご予約");
-    // 日曜日のご来院について（裏の扉）は、日曜メニュー限定日を選ぶまで隠す
+    // 日曜日・限定メニュー日のご来院について（裏の扉）は、日曜メニュー限定日を選ぶまで隠す
     expect(demo).toContain('id="visit-agree" hidden');
     expect(demo).toContain('id="done-visit" hidden');
     expect(demo).toContain("当日の施術/購入のご希望");
@@ -217,7 +217,7 @@ describe("水曜・祝日の予約ページ", () => {
     const res = (await c.get(`/day?date=${day}`)).reservations.filter((x: any) => x.status !== "cancelled");
     expect(res.length).toBe(1);
     expect(res[0].memo).toContain("（Web予約・水曜祝日）");
-    const body = await h.srv.php(`TattooBooking::$weekday = true; return TattooBooking::forDay("日曜日のご予約を承りました。\\n日時：x\\n\\n【日曜日のご来院について】\\n・裏\\n・表\\n\\n【キャンセル】");`);
+    const body = await h.srv.php(`TattooBooking::$weekday = true; return TattooBooking::forDay("日曜日のご予約を承りました。\\n日時：x\\n\\n【日曜日・限定メニュー日のご来院について】\\n・裏\\n・表\\n\\n【キャンセル】");`);
     expect(body).not.toContain("日曜");
     expect(body).toContain("【キャンセル】");
   });
@@ -320,5 +320,15 @@ describe("水曜・祝日の予約ページ", () => {
     expect(r[1]).toBe(true);
     expect(r[2]).toBe(false);
     expect(r[3]).toContain(thu);
+  });
+
+  it("並び順にまだないメニュー（あとから足したもの）は、設定の一覧ですぐ上のメニューのすぐ下に出す（院長 12/14）", async () => {
+    const a = { ...botox, id: "aaa01", name: "A" };
+    const a2 = { ...botox, id: "aaa02", name: "A＋追加" };
+    const b = { ...botox, id: "bbb01", name: "B" };
+    await setup({ sundayMenus: [a, a2, b] });
+    await h.srv.php(`$c = Db::i()->meta('clinic'); $c['sundayOrder'] = ['bbb01', 'aaa01']; Db::i()->setMeta('clinic', $c); return true;`);
+    const keys = (await h.srv.php(`return array_column(TattooBooking::under(true, fn() => TattooBooking::publicMenus()), 'key');`)) as string[];
+    expect(keys.filter((k) => k.startsWith("m:"))).toEqual(["m:bbb01", "m:aaa01", "m:aaa02"]);
   });
 });

@@ -26,7 +26,7 @@ final class TattooBooking
     public const MAX_ITEMS = 60;
     private const MAX_ITEM_MINUTES = 180;
     /** 日曜のご来院の案内（院長の文面 11/18）。予約ページ・確定メール・リマインド（タトゥー除去のメニューの予約）で同じ文を出す */
-    /** 確定の連絡の【日曜日のご来院について】：予約時刻の一文は【重要：予約時刻について】と重なるので除く（院長 12/11。予約ページ・リマインドはそのまま） */
+    /** 確定の連絡の【日曜日・限定メニュー日のご来院について】：予約時刻の一文は【重要：予約時刻について】と重なるので除く（院長 12/11。予約ページ・リマインドはそのまま） */
     private static function visitNoticeMail(): array
     {
         return array_values(array_filter(self::VISIT_NOTICE, fn($l) => !str_contains($l, 'ご来院時間のご予約')));
@@ -39,7 +39,7 @@ final class TattooBooking
     ];
 
     public const VISIT_NOTICE = [
-        '日曜日は表のシャッターが閉まっております。建物左側面の駐車場に沿った奥に「美容皮膚科予約済の方専用入口」と掲示された扉がございますので、そちらからお入りください。',
+        '日曜日・限定メニュー日は表のシャッターが閉まっております。建物左側面の駐車場に沿った奥に「美容皮膚科予約済の方専用入口」と掲示された扉がございますので、そちらからお入りください。',
         'この日は受付がおりませんので、到着されましたら当院の LINE に「到着済」とご送信いただき、待合室におかけになってお待ちください。',
         'ご予約の時間は「ご来院時間のご予約」であり、診療開始時刻ではございません。前の方の処置の状況や混雑により、お呼び出しが遅れる場合がございます。後のご予定には十分に余裕をもってお越しください。',
     ];
@@ -1445,13 +1445,35 @@ final class TattooBooking
             $all[$it['id']] = ['key' => 'm:' . $it['id'], 'category' => $it['category'] !== '' ? $it['category'] : 'その他', 'item' => $it];
         }
         $out = [];
+        $prev = [];
+        $last = null;
+        foreach (array_keys($all) as $k) {
+            $prev[$k] = $last;
+            $last = $k;
+        }
         foreach ($s['order'] as $k) {
             if (isset($all[$k])) {
                 $out[] = $all[$k];
                 unset($all[$k]);
             }
         }
-        return [...$out, ...array_values($all)];
+        // 並び順にまだないメニュー（あとから足したもの）は、設定の一覧ですぐ上にあるメニューのすぐ下に（院長 12/14：
+        // ベビーコラーゲン＋バイリズンはベビーコラーゲンのすぐ下。言われなくても見やすく並べる）
+        foreach ($all as $k => $e) {
+            $at = count($out);
+            for ($p = $prev[$k]; $p !== null; $p = $prev[$p]) {
+                $i = array_search('m:' . $p, array_column($out, 'key'), true);
+                if ($i === false && in_array($p, ['tattoo', 'artmake'], true)) {
+                    $i = array_search($p, array_column($out, 'key'), true);
+                }
+                if ($i !== false) {
+                    $at = $i + 1;
+                    break;
+                }
+            }
+            array_splice($out, $at, 0, [$e]);
+        }
+        return $out;
     }
 
     /** 分類を選ばせるか：分類が2つ以上で、メニューが7つ以上あるとき（少なければ一覧のまま） */
@@ -4159,7 +4181,7 @@ final class TattooBooking
         if (!self::$weekday) {
             return $text;
         }
-        $text = (string) preg_replace("/【日曜日のご来院について】\n(?:[^\n]+\n)*\n?/u", '', $text);
+        $text = (string) preg_replace("/【日曜日・限定メニュー日のご来院について】\n(?:[^\n]+\n)*\n?/u", '', $text);
         $text = str_replace(['タトゥー・アートメイク除去は日曜日の診療です。ほかの美容皮膚科の診療日（水曜・祝日）とは異なりますのでご注意ください。', '日曜日のご予約', '（日曜日）', self::webTag()], ['', 'ご予約', '', '（Web予約・水曜祝日）'], $text);
         if ($date !== '' && in_array($date, HomepageDays::tentativeDates(), true)) {
             $text = (string) preg_replace('/^(日時：[^\n]*)$/mu', '$1' . "\n" . self::TENTATIVE_NOTE, $text, 1);
@@ -4291,7 +4313,7 @@ final class TattooBooking
                 ...$notes,
                 '',
                 ...self::guardLines($f),
-                '【日曜日のご来院について】',
+                '【日曜日・限定メニュー日のご来院について】',
                 ...self::visitNoticeMail(),
                 '',
                 self::changeLine($phone),
@@ -4326,7 +4348,7 @@ final class TattooBooking
                 ($it['note'] ?? '') !== '' ? $it['note'] : null,
                 '',
                 ...self::guardLines($f),
-                '【日曜日のご来院について】',
+                '【日曜日・限定メニュー日のご来院について】',
                 ...self::visitNoticeMail(),
                 '',
                 self::changeLine($phone),
@@ -4360,7 +4382,7 @@ final class TattooBooking
             self::SHAVE_NOTICE[$f['kind'] === 'artmake' ? 'artmake' : 'tattoo'],
             '',
             ...self::guardLines($f),
-            '【日曜日のご来院について】',
+            '【日曜日・限定メニュー日のご来院について】',
             ...self::visitNoticeMail(),
             '',
             self::changeLine($phone),
