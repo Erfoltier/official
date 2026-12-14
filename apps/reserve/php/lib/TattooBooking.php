@@ -1822,7 +1822,8 @@ final class TattooBooking
         // 裏の扉・到着の連絡などの案内は日曜（日曜メニュー限定日）だけ。水曜・祝日は表のシャッターが開いているので出さない（院長 12/9）。
         // タトゥー除去も水曜・祝日の来院なら出さない
         $date = (string) ($v['date'] ?? substr((string) ($v['arrivalAt'] ?? ''), 0, 10));
-        if (!is_date_string($date) || (new DateTimeImmutable($date))->format('w') !== '0') {
+        // 日曜日のほか、日曜の Web 予約の受付日時を書いた日（12/31 など。院長 12/14：日曜メニュー限定日と同じ扱い）
+        if (!ClinicRules::sundayMenuDay($date)) {
             return false;
         }
         $ids = array_filter([$s['menuId'], $s['explainMenuId']], fn($x) => $x !== '');

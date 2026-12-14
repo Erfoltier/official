@@ -318,4 +318,4 @@
 - `GET /api/v1/reservations/{id}/history`（スタッフ全員）。reservationLog より前の分は監査ログ（target＝予約ID、「予約を…」）から action=legacy で出す（前後の値なし）
 - 画面：予約の詳細の「変更履歴」（開いたときに読む）
 - 予約表の「変更前」：updateReservation で日時かレーンを動かしたとき `movedFrom`（k1＝前の日付）に前の場所を残し、DayBundle の `movedFrom` で返す（その予約が同じ場所に戻ったもの・消えたものは出さない）。画面はキャンセル表示のときだけ出す
-
+- 日曜メニュー限定日：日曜日のほか、日曜の Web 予約の受付日時に書いた日（12/31 など）も同じ扱い（`ClinicRules::sundayMenuDay`。裏の扉・到着の連絡・前日の連絡・4番の出勤・日曜の時間の決め方。院長 12/14）

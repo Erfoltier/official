@@ -309,4 +309,16 @@ describe("水曜・祝日の予約ページ", () => {
     expect(single.length).toBeGreaterThan(0);
     expect((await c.get(`/day?date=${sun}`)).reservations.filter((x: any) => x.status !== "cancelled").length).toBe(0);
   });
+
+  it("日曜の受付日時に書いた日曜以外の日（12/31 など）は、日曜メニュー限定日と同じ扱い：裏の扉の案内・日曜の決め方（院長 12/14）", async () => {
+    let thu = addDays(nowInClinic().date, 3);
+    while (new Date(`${thu}T00:00:00Z`).getUTCDay() !== 4) thu = addDays(thu, 1);
+    const both = { ...botox, enabled: true, weekdayEnabled: true };
+    await setup({ tattooEnabled: true, tattooLaneId: MAIN, tattooMenuId: CONSULT, tattooSlots: [`${thu} 10:00-12:00`], sundayMenus: [both] });
+    const r = (await h.srv.php(`return [ClinicRules::sundayMenuDay('${thu}'), TattooBooking::inVisit(['date' => '${thu}', 'menuIds' => ['${CONSULT}']]), TattooBooking::modeOfDate('${thu}'), TattooBooking::under(false, fn() => TattooBooking::openDates())];`)) as any;
+    expect(r[0]).toBe(true);
+    expect(r[1]).toBe(true);
+    expect(r[2]).toBe(false);
+    expect(r[3]).toContain(thu);
+  });
 });

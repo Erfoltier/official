@@ -256,8 +256,7 @@ final class ClinicRules
             return true;
         }
         $anyone = array_filter($staff, fn($v, $l) => self::needsStaff((string) $l) && trim((string) $v) !== '', ARRAY_FILTER_USE_BOTH) !== [];
-        $sunday = (int) (new DateTimeImmutable($date . 'T12:00:00+09:00'))->format('w') === 0;
-        return !$anyone && !$sunday && in_array($lane, self::UNSCHEDULED_LANES, true);
+        return !$anyone && !self::sundayMenuDay($date) && in_array($lane, self::UNSCHEDULED_LANES, true);
     }
 
     /** そのレーンに予約を入れるには、出勤スタッフの行に名前が要るか（$date が日曜メニュー限定日なら4番も要る） */
