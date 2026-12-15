@@ -126,6 +126,8 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
   const [limit, setLimit] = useState(PAGE);
   /** 「変更」を押した予約 */
   const [changing, setChanging] = useState<Res | null>(null);
+  /** 「予約を追加」を押した */
+  const [adding, setAdding] = useState(false);
   const onChange = readOnly ? undefined : (r: Res) => setChanging(r);
 
   /** カルテ（施術記録）：画面を開いたときと、書いたあとに読み直す */
@@ -248,6 +250,11 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
         <summary className={styles.histTitle}>
           今後の予約 <span className={styles.histCount}>{detail.upcoming.length}件</span>
         </summary>
+        {!readOnly && (
+          <button type="button" className={styles.addResBtn} onClick={() => setAdding(true)}>
+            ＋予約を追加
+          </button>
+        )}
         <UpcomingTable items={detail.upcoming} detail={detail} nth={nth} onChange={onChange} />
       </details>
       {chartDate && (
@@ -264,6 +271,18 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
             onFilesChanged();
           }}
           onChanged={loadCharts}
+        />
+      )}
+      {adding && (
+        <ReservationEditDialog
+          createFor={{ patientId: detail.patient.id }}
+          patientName={detail.patient.name}
+          canCancel={!!canManage}
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            setAdding(false);
+            onReservationChanged?.();
+          }}
         />
       )}
       {changing && (

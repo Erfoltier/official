@@ -1479,3 +1479,17 @@ details:not([open]) > summary.histTitle {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* 今後の予約の「予約を追加」 */
+.addResBtn {
+  margin: 6px 0 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius, 8px);
+  background: var(--surface, #fff);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
