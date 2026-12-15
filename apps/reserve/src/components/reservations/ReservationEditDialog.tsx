@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ClinicSettings, Lane, Menu, Reservation } from "@/lib/domain/types";
 import { INACTIVE_STATUSES } from "@/lib/domain/types";
-import { addDays, clinicDateOf, formatDateJa, formatHm, minutesOfDay, nowInClinic, toIso } from "@/lib/domain/time";
+import { addDays, clinicDateOf, formatDateJa, formatHm, minutesOfDay, toIso } from "@/lib/domain/time";
 import { searchKey } from "@/lib/domain/text";
-import { ApiError, fetchDayOnline, fetchSettings, patchReservation, postReservation } from "@/components/calendar/api";
+import { ApiError, fetchDayOnline, fetchSettings, patchReservation } from "@/components/calendar/api";
 import { MenuManagerDialog } from "@/components/settings/MenuManagerDialog";
 import styles from "./reservations.module.css";
 import { durationChoices, MAX_RESERVATION_MINUTES, minutesLabel } from "@/components/calendar/menuFormat";
@@ -21,10 +21,7 @@ export interface EditableReservation {
 }
 
 interface Props {
-  /** 変更する予約。予約を追加するとき（createFor）は省く */
-  reservation?: EditableReservation;
-  /** 患者画面の「予約を追加」：この患者の新しい予約を入れる */
-  createFor?: { patientId: string };
+  reservation: EditableReservation;
   patientName: string;
   /** 予約を取り消せるか（院長・管理者と受付） */
   canCancel: boolean;
@@ -35,15 +32,8 @@ interface Props {
 
 const MAX_MENUS = 5;
 
-/** 予約の変更：日時・時間・レーン・メニュー、予約の取り消し。createFor のときは同じ画面で新しい予約を入れる */
-export function ReservationEditDialog({ reservation, createFor, patientName, canCancel, onClose, onSaved }: Props) {
-  const creating = !reservation && !!createFor;
-  // 追加のときの下書き：今日の10:00・レーンは読み込んだあと最初のレーン・メニューなし
-  const [draft] = useState<EditableReservation>(() => {
-    const d = nowInClinic().date;
-    return { id: "", version: 0, startAt: toIso(d, 600), endAt: toIso(d, 610), laneId: "", menuIds: [] };
-  });
-  const r = reservation ?? draft;
+/** 予約の変更：日時・時間・レーン・メニュー、予約の取り消し */
+export function ReservationEditDialog({ reservation: r, patientName, canCancel, onClose, onSaved }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [lanes, setLanes] = useState<Lane[] | null>(null);
   const [menus, setMenus] = useState<Menu[]>([]);
@@ -70,9 +60,7 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
   const loadSettings = () =>
     fetchSettings().then(
       (s) => {
-        const sorted = [...s.lanes].sort((a, b) => a.order - b.order);
-        setLanes(sorted);
-        if (creating) setLaneId((cur) => cur || sorted.find((l) => l.active)?.id || "");
+        setLanes([...s.lanes].sort((a, b) => a.order - b.order));
         setMenus(s.menus);
         setClinic(s.clinic);
       },
@@ -80,8 +68,6 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
     );
   useEffect(() => {
     loadSettings();
-    // 開いたときに一度だけ読む（追加か変更かは開いている間に変わらない）
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [manageMenus, setManageMenus] = useState(false);
 
@@ -120,8 +106,8 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
   const end = start + dur;
   const startAt = toIso(date, start);
   const endAt = toIso(date, end);
-  const changed = creating || startAt !== r.startAt || endAt !== r.endAt || laneId !== r.laneId || menuIds.join() !== r.menuIds.join();
-  const valid = menuIds.length > 0 && end <= 1440 && !!laneId;
+  const changed = startAt !== r.startAt || endAt !== r.endAt || laneId !== r.laneId || menuIds.join() !== r.menuIds.join();
+  const valid = menuIds.length > 0 && end <= 1440;
 
   /** 選んだ日の予約（同じレーンで時間が重なる予約を知らせる） */
   const [dayRes, setDayRes] = useState<{ date: string; items: Reservation[] } | null>(null);
@@ -144,11 +130,6 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
     setBusy(true);
     setError(null);
     try {
-      if (creating && createFor) {
-        const created = await postReservation({ patientId: createFor.patientId, laneId, menuIds, startAt, endAt });
-        onSaved(created, "changed");
-        return;
-      }
       const next = await patchReservation(r.id, {
         version: r.version,
         ...(startAt !== r.startAt && { startAt }),
@@ -158,7 +139,7 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
       });
       onSaved(next, "changed");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : creating ? "予約を入れられませんでした" : "変更できませんでした");
+      setError(err instanceof ApiError ? err.message : "変更できませんでした");
     } finally {
       setBusy(false);
     }
@@ -180,22 +161,19 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
   const laneName = (id: string) => lanes?.find((l) => l.id === id)?.shortName ?? "";
 
   return (
-    <dialog ref={ref} className={styles.dialog} onCancel={onClose} aria-label={creating ? "予約を追加" : "予約を変更"}>
+    <dialog ref={ref} className={styles.dialog} onCancel={onClose} aria-label="予約を変更">
       <div className={styles.head}>
         <h2>
-          {creating ? "予約を追加" : "予約を変更"}
-          <small>{patientName} 様</small>
+          予約を変更<small>{patientName} 様</small>
         </h2>
         <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="閉じる">
           ×
         </button>
       </div>
-      {!creating && (
       <p className={styles.current}>
         いまの予約：{formatDateJa(clinicDateOf(r.startAt))} {formatHm(start0)}–{formatHm(start0 + dur0)}・{laneName(r.laneId)}・
         {r.menuIds.map((id) => menuOf.get(id)?.name ?? "").join("、")}
       </p>
-      )}
 
       <section className={styles.block}>
         <h3>日時・レーン</h3>
@@ -321,7 +299,7 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
       )}
 
       <div className={styles.actions}>
-        {canCancel && !creating &&
+        {canCancel &&
           (confirmCancel ? (
             <span className={styles.confirm}>
               予約を取り消します。よろしいですか？
@@ -342,7 +320,7 @@ export function ReservationEditDialog({ reservation, createFor, patientName, can
           キャンセル
         </button>
         <button type="button" className={styles.primaryBtn} onClick={save} disabled={!changed || !valid || busy}>
-          {busy ? "保存中…" : creating ? "予約を入れる" : "保存"}
+          {busy ? "保存中…" : "保存"}
         </button>
       </div>
     </dialog>

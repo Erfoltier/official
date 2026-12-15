@@ -22,6 +22,11 @@ export function patientPath(id: string): string {
   return `/patients/view/?id=${encodeURIComponent(id)}`;
 }
 
+/** 予約表を「この患者の予約を入れる」形で開く（空いている枠を押すと、その患者が入った新しい予約の画面が開く） */
+export function bookForPath(patientId: string): string {
+  return `/?book=${encodeURIComponent(patientId)}`;
+}
+
 /** カレンダーの指定日（next/link 用） */
 export function calendarPath(date?: string): string {
   return date ? `/?date=${date}` : "/";

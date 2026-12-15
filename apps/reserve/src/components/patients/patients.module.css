@@ -1482,6 +1482,8 @@ details:not([open]) > summary.histTitle {
 
 /* 今後の予約の「予約を追加」 */
 .addResBtn {
+  display: inline-block;
+  text-decoration: none;
   margin: 6px 0 8px;
   padding: 6px 12px;
   border: 1px solid var(--accent);

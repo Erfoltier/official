@@ -28,7 +28,7 @@ function loadPrices(): Promise<PriceItem[]> {
   );
   return pricesOnce;
 }
-import { calendarPath, withBase } from "@/lib/paths";
+import { bookForPath, calendarPath, withBase } from "@/lib/paths";
 
 export interface VisitSave {
   note: string;
@@ -126,8 +126,6 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
   const [limit, setLimit] = useState(PAGE);
   /** 「変更」を押した予約 */
   const [changing, setChanging] = useState<Res | null>(null);
-  /** 「予約を追加」を押した */
-  const [adding, setAdding] = useState(false);
   const onChange = readOnly ? undefined : (r: Res) => setChanging(r);
 
   /** カルテ（施術記録）：画面を開いたときと、書いたあとに読み直す */
@@ -251,9 +249,10 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
           今後の予約 <span className={styles.histCount}>{detail.upcoming.length}件</span>
         </summary>
         {!readOnly && (
-          <button type="button" className={styles.addResBtn} onClick={() => setAdding(true)}>
-            ＋予約を追加
-          </button>
+          // 空き状況を見ながら入れるよう、予約表をこの患者の予約を入れる形で開く
+          <a href={withBase(bookForPath(detail.patient.id))} className={styles.addResBtn}>
+            ＋予約を追加（予約表で空いている枠を選ぶ）
+          </a>
         )}
         <UpcomingTable items={detail.upcoming} detail={detail} nth={nth} onChange={onChange} />
       </details>
@@ -271,18 +270,6 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
             onFilesChanged();
           }}
           onChanged={loadCharts}
-        />
-      )}
-      {adding && (
-        <ReservationEditDialog
-          createFor={{ patientId: detail.patient.id }}
-          patientName={detail.patient.name}
-          canCancel={!!canManage}
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false);
-            onReservationChanged?.();
-          }}
         />
       )}
       {changing && (

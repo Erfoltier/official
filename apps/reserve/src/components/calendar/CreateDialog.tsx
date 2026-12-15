@@ -22,6 +22,8 @@ interface Props {
   onMenusChanged?: () => Promise<void>;
   /** 受付箱から開いたときの申請の文面（開いたときに読み取って入れる） */
   initialRequestText?: string;
+  /** 患者画面の「予約を追加」から：最初からこの患者を入れておく */
+  initialPatient?: Patient;
 }
 
 interface NewPatientForm {
@@ -43,12 +45,12 @@ function sexOf(v?: string): NewPatientForm["sex"] {
   return "";
 }
 
-export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClose, onCreated, onMenusChanged, initialRequestText }: Props) {
+export function CreateDialog({ bundle, date, laneId: initialLane, minute, onClose, onCreated, onMenusChanged, initialRequestText, initialPatient }: Props) {
   const [manageMenus, setManageMenus] = useState(false);
   const { clinic } = bundle;
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Patient[]>([]);
-  const [patient, setPatient] = useState<Patient | null>(null);
+  const [patient, setPatient] = useState<Patient | null>(initialPatient ?? null);
   const [newPatient, setNewPatient] = useState<NewPatientForm | null>(
     null,
   );

@@ -10,11 +10,16 @@ import { isDateString, nowInClinic } from "@/lib/domain/time";
  */
 export default function Page() {
   const [date, setDate] = useState<string | null>(null);
+  const [bookFor, setBookFor] = useState<string | null>(null);
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("date");
+    const sp = new URLSearchParams(window.location.search);
+    const q = sp.get("date");
+    const b = sp.get("book");
     // URL を読めるのは表示後のため、ここで初期化する
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDate(q && isDateString(q) ? q : nowInClinic().date);
+    // 患者画面の「予約を追加」から：この患者の予約を入れる
+    if (b && /^[A-Za-z0-9_-]{1,64}$/.test(b)) setBookFor(b);
   }, []);
-  return date ? <CalendarApp initialDate={date} /> : null;
+  return date ? <CalendarApp initialDate={date} bookFor={bookFor} /> : null;
 }
