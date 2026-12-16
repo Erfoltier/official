@@ -2216,7 +2216,8 @@ final class Store
             return false;
         }
         // 氏名・フリガナは姓と名の間にスペースがあること（デジカルには全角スペースで入れる。院長 12/16）
-        return self::m3SplitName((string) ($patient['name'] ?? '')) !== null && self::m3SplitName((string) ($patient['kana'] ?? '')) !== null
+        $split = fn($x) => preg_match('/\S[\s　]+\S/u', trim((string) $x)) === 1;
+        return $split($patient['name'] ?? '') && $split($patient['kana'] ?? '')
             && in_array($patient['sex'] ?? '', ['male', 'female'], true)
             && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($patient['birthDate'] ?? '')) === 1;
     }

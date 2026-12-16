@@ -3,6 +3,9 @@
 const LANE = "https://reserve.ishidahihuka.jp";
 const DIGIKAR = "https://digikar.jp";
 const MAX_PER_RUN = 5;
+// 氏名の直し（院長 12/16）は1回に3人まで
+const MAX_NAME_FIX = 3;
+const SPLIT = /\S[\s\u3000]+\S/;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -222,6 +225,8 @@ async function registerNewPatient(laneId, item) {
   const missing = [
     !p.name && "氏名",
     !p.kana && "フリガナ",
+    // 姓と名の間のスペースがないと、デジカルで姓と名を分けられない（院長 12/16）
+    p.name && p.kana && !(SPLIT.test(p.name.trim()) && SPLIT.test(p.kana.trim())) && "氏名・フリガナの姓と名の間のスペース",
     !(p.sex === "male" || p.sex === "female") && "性別（男性か女性）",
     !/^\d{4}-\d{2}-\d{2}$/.test(p.birthDate || "") && "生年月日",
   ].filter(Boolean);
@@ -423,7 +428,9 @@ async function run(manual) {
       }
     }
     const miss = listMiss.length ? `\nデジカルの受付一覧を読めず次の回に回した日：${listMiss.join("・")}` : "";
-    await setStatus({ state: "ok", message: (items.length ? `${done}件を写しました（残り${q.data.items.length - done}件）` : "写す予約はありません") + miss, done });
+    const fixed = await fixNames(lt.id, s, q.data.nameFixes || []);
+    if (fixed.stop) return;
+    await setStatus({ state: "ok", message: (items.length ? `${done}件を写しました（残り${q.data.items.length - done}件）` : "写す予約はありません") + fixed.message + miss, done });
   } catch (e) {
     await setStatus({ state: "error", message: String(e?.message || e) });
   } finally {
@@ -454,4 +461,36 @@ function m3Phone(raw) {
   if (/^0[36]\d{8}$/.test(d)) return `${d.slice(0, 2)}-${d.slice(2, 6)}-${d.slice(6)}`;
   if (/^0\d{9}$/.test(d)) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
   return d;
+}
+
+/** 今日の日付（院の時刻） */
+const clinicToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+
+/**
+ * デジカルの氏名の直し（院長 12/16）：LANE RESERVE でスタッフが姓と名の区切りを確かめた患者の、デジカルの氏名・フリガナを直す。
+ * 1人ずつ受付一覧を開き直してから。要確認が出たらその回は止める
+ */
+async function fixNames(laneId, s, list) {
+  let done = 0;
+  for (const x of list.slice(0, MAX_NAME_FIX)) {
+    await lane(laneId, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label });
+    const today = clinicToday();
+    let res;
+    try {
+      const tab = await digikarTab(receptionUrl(today));
+      res = await digikar(tab, "fixName", { patientNo: x.chartNo, name: x.name, kana: x.kana, pageDate: today });
+    } catch (e) {
+      const msg = String(e?.message || e);
+      res = TAB_BUSY.test(msg) ? { result: "not-ready" } : { result: "review", reason: msg };
+    }
+    if (res.result === "not-ready") return { message: "", stop: false };
+    const result = res.result === "done" ? "done" : "review";
+    await lane(laneId, "POST", `/api/v1/m3-sync/name-fixes/${encodeURIComponent(x.patientId)}/result`, { result, ...(result === "review" && { reason: String(res.reason || "直せませんでした").slice(0, 280) }) });
+    if (result === "review") {
+      await setStatus({ state: "review", message: `氏名の直し（患者番号 ${x.chartNo}）：${res.reason}` });
+      return { message: "", stop: true };
+    }
+    done++;
+  }
+  return { message: done ? `\nデジカルの氏名を${done}人直しました（残り${list.length - done}人）` : "", stop: false };
 }
