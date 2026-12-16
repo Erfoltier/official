@@ -360,7 +360,8 @@
 
   /** "1943(S18)/04/20" → "1943-04-20" */
   const birthKey = (s) => {
-    const m = (s || "").match(/(\d{4})\D*?\/(\d{1,2})\/(\d{1,2})/);
+    // 和暦のかっこの中にも数字がある（「(S18)」）。前は \D*? で読めず、生年月日の照合がいつも外れていた（12/16 に気づいた）
+    const m = (s || "").match(/(\d{4})\s*(?:\([^)]*\))?\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/);
     return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
   };
 
@@ -371,6 +372,13 @@
     // （スタッフが別の方と確かめた番号 notSame は除く。院長 12/11）
     await openSearch();
     const byKana = (await searchRows(zen.replace("　", " "))).filter((r) => kanaKey(r.kana) === kanaKey(zen) && !notSame.includes(r.no));
+    // 同じフリガナで生年月日も同じ方が1人だけなら同じ方（院長 12/16：要確認にせず、その番号を LANE RESERVE に書き戻す）。
+    // 前の回に登録したのに確かめが間に合わなかった方（「登録したかもしれません」）も、ここで見つかって書き戻される
+    const sameBirth = byKana.filter((r) => birthKey(r.birth) === birthDate);
+    if (sameBirth.length === 1 && byKana.length === sameBirth.length) {
+      closeSearchPanel();
+      return { result: "registered", patientNo: sameBirth[0].no, existing: true };
+    }
     if (byKana.length) {
       closeSearchPanel();
       return review(`同じフリガナの患者がデジカルにいます（患者番号 ${byKana.map((r) => r.no).join("・")}）。同じ方ならカルテ番号を LANE RESERVE に入れてください`);
@@ -446,11 +454,20 @@
         .slice(0, 200);
       throw new Error(`患者情報登録の画面が閉じません（デジカル：${msgs || "メッセージなし"}）`);
     }
-    // 登録できたか：新しい番号で探し、フリガナが同じこと
-    const after = (await searchRows(newNo)).filter((r) => r.no === newNo);
+    // 登録できたか：新しい番号で探し、フリガナが同じこと。
+    // 検索は 2.5 秒で読んでいたため、デジカルが遅いと前の検索（生年月日）の表のまま読んで「確かめられません」になっていた（12/13・12/16 の3件）。
+    // 新しい番号の行が出るまで、検索し直しながら最大30秒待つ
+    let after = [];
+    for (let i = 0; i < 6 && !after.length; i++) {
+      if (i) await sleep(2500);
+      after = (await searchRows(newNo)).filter((r) => r.no === newNo);
+    }
     closeSearchPanel();
-    if (after.length !== 1 || kanaKey(after[0].kana) !== kanaKey(zen)) {
-      return review(`デジカルに患者番号 ${newNo} で登録したかもしれませんが確かめられません。デジカルで確かめてください`);
+    if (after.length !== 1) {
+      return review(`デジカルに患者番号 ${newNo} で登録したかもしれませんが、検索で見つかりません。デジカルで確かめてください`);
+    }
+    if (kanaKey(after[0].kana) !== kanaKey(zen)) {
+      return review(`デジカルに患者番号 ${newNo} で登録しましたが、フリガナが入れたものと違って見えます。デジカルで確かめてください`);
     }
     return { result: "registered", patientNo: newNo };
   }

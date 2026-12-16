@@ -225,6 +225,8 @@ async function registerNewPatient(laneId, item) {
   const missing = [
     !p.name && "氏名",
     !p.kana && "フリガナ",
+    // フリガナに漢字などが入っているとデジカルが「不正な値です」で登録しない（12/14・12/15 の要確認）
+    p.kana && !/^[ァ-ヶー\s\u3000]+$/.test(p.kana.normalize("NFKC").replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).trim()) && "フリガナ（カタカナだけ）",
     // 姓と名の間のスペースがないと、デジカルで姓と名を分けられない（院長 12/16）
     p.name && p.kana && !(SPLIT.test(p.name.trim()) && SPLIT.test(p.kana.trim())) && "氏名・フリガナの姓と名の間のスペース",
     !(p.sex === "male" || p.sex === "female") && "性別（男性か女性）",
@@ -247,13 +249,13 @@ async function registerNewPatient(laneId, item) {
     postalCode: ((p.postalCode || "").normalize("NFKC").replace(/\D/g, "").match(/^\d{7}$/) || [""])[0],
   });
   if (reg.result !== "registered") return reg;
-  // LANE RESERVE に番号を書き戻す（版をそろえてから）
+  // LANE RESERVE に番号を書き戻す（版をそろえてから。デジカルにもういた方〈同じフリガナ・生年月日〉の番号も同じ）
   const cur = await lane(laneId, "GET", `/api/v1/patients/${encodeURIComponent(p.id)}`);
   const version = cur.data?.patient?.version;
   const put = version
     ? await lane(laneId, "POST", `/api/v1/patients/${encodeURIComponent(p.id)}`, { version, m3ChartNo: reg.patientNo }, { "X-HTTP-Method-Override": "PATCH" })
     : { ok: false };
-  if (!put.ok) return { result: "review", reason: `デジカルに患者番号 ${reg.patientNo} で新規患者登録しましたが、LANE RESERVE にカルテ番号を書き戻せませんでした。手で ${reg.patientNo} を入れてください` };
+  if (!put.ok) return { result: "review", reason: `デジカルに患者番号 ${reg.patientNo} ${reg.existing ? "の同じ方がいましたが" : "で新規患者登録しましたが"}、LANE RESERVE にカルテ番号を書き戻せませんでした。手で ${reg.patientNo} を入れてください` };
   return reg;
 }
 

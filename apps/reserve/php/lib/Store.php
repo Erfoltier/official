@@ -2217,7 +2217,9 @@ final class Store
         }
         // 氏名・フリガナは姓と名の間にスペースがあること（デジカルには全角スペースで入れる。院長 12/16）
         $split = fn($x) => preg_match('/\S[\s　]+\S/u', trim((string) $x)) === 1;
-        return $split($patient['name'] ?? '') && $split($patient['kana'] ?? '')
+        // フリガナはカタカナ（ひらがな・半角も可）だけ。漢字などはデジカルが「不正な値です」ではじく（12/16）
+        $kanaOnly = preg_match('/^[ァ-ヶー\s　]+$/u', trim(mb_convert_kana((string) ($patient['kana'] ?? ''), 'KVC'))) === 1;
+        return $split($patient['name'] ?? '') && $split($patient['kana'] ?? '') && $kanaOnly
             && in_array($patient['sex'] ?? '', ['male', 'female'], true)
             && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($patient['birthDate'] ?? '')) === 1;
     }
