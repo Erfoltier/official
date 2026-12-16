@@ -231,11 +231,13 @@ async function registerNewPatient(laneId, item) {
     // スタッフが「別の方」と確かめた患者番号（LANE RESERVE の要確認の「別の方として新規登録」）
     notSame: item.previous?.notSame || [],
     pageDate: item.reservation.date,
-    name: p.name,
+    // 姓と名の間は全角スペース（院長 12/16）
+    name: m3Name(p.name),
     kana: p.kana,
     sex: p.sex,
     birthDate: p.birthDate,
-    phone: (p.phone || "").replace(/[^\d-]/g, ""),
+    // 電話番号は半角ハイフン区切り（院長 12/16）
+    phone: m3Phone(p.phone),
     // デジカルの郵便番号は半角数字7文字だけ（ハイフンがあると「郵便番号は半角数字7文字で入力して下さい」で登録できない。11/24 練習患者で確認）
     postalCode: ((p.postalCode || "").normalize("NFKC").replace(/\D/g, "").match(/^\d{7}$/) || [""])[0],
   });
@@ -428,4 +430,28 @@ async function run(manual) {
     await closeDigikarTabs();
     running = false;
   }
+}
+
+/** デジカルに入れる氏名：前後の空白を取り、姓と名の間（半角・全角・複数の空白）は全角スペース1つにそろえる */
+function m3Name(name) {
+  return (name || "").trim().replace(/[\s\u3000]+/g, "\u3000");
+}
+
+/**
+ * デジカルに入れる電話番号：半角数字を半角ハイフンで区切る。
+ * - LANE RESERVE にハイフン付きで入っていれば、その区切りのまま（全角は半角に）
+ * - 携帯・IP電話（060/070/080/090/050）11桁：3-4-4。0120：4-3-3。0800：4-3-4
+ * - 固定電話10桁：03・06 は 2-4-4、それ以外は 3-3-4（市外局番の桁が違う地域は、患者情報にハイフン付きで入れておけばそのまま使う）
+ */
+function m3Phone(raw) {
+  const s = (raw || "").normalize("NFKC").replace(/[‐-‒–—―−ー]/g, "-").replace(/[^\d-]/g, "");
+  const d = s.replace(/-/g, "");
+  if (!d) return "";
+  if (/^\d+(-\d+)+$/.test(s) && /^0/.test(d)) return s;
+  if (/^0120\d{6}$/.test(d)) return `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}`;
+  if (/^0800\d{7}$/.test(d)) return `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}`;
+  if (/^0[5-9]0\d{8}$/.test(d)) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (/^0[36]\d{8}$/.test(d)) return `${d.slice(0, 2)}-${d.slice(2, 6)}-${d.slice(6)}`;
+  if (/^0\d{9}$/.test(d)) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  return d;
 }
