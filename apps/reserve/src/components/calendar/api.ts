@@ -1143,6 +1143,29 @@ export function newPatientM3Sync(reservationId: string): Promise<{ ok: boolean }
   return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/new-patient`, { method: "POST", body: "{}" });
 }
 
+export interface M3NameFix {
+  patientId: string;
+  chartNo: string;
+  state: "todo" | "ready" | "done" | "review";
+  name: string;
+  kana: string;
+  reason: string | null;
+  at: string | null;
+}
+
+/** デジカルの氏名の直し（姓と名の間を全角スペースに。院長 12/16） */
+export function fetchM3NameFixes(): Promise<{ items: M3NameFix[] }> {
+  return call(`/api/v1/m3-sync/name-fixes`);
+}
+
+export function confirmM3NameFix(patientId: string, name: string, kana: string): Promise<{ ok: boolean }> {
+  return call(`/api/v1/m3-sync/name-fixes/${encodeURIComponent(patientId)}`, { method: "POST", body: JSON.stringify({ name, kana }) });
+}
+
+export function skipM3NameFix(patientId: string): Promise<{ ok: boolean }> {
+  return call(`/api/v1/m3-sync/name-fixes/${encodeURIComponent(patientId)}/skip`, { method: "POST", body: "{}" });
+}
+
 export function retryM3Sync(reservationId: string): Promise<{ ok: boolean }> {
   return call(`/api/v1/m3-sync/reservations/${encodeURIComponent(reservationId)}/retry`, { method: "POST", body: "{}" });
 }
