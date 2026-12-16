@@ -331,4 +331,40 @@ describe("水曜・祝日の予約ページ", () => {
     const keys = (await h.srv.php(`return array_column(TattooBooking::under(true, fn() => TattooBooking::publicMenus()), 'key');`)) as string[];
     expect(keys.filter((k) => k.startsWith("m:"))).toEqual(["m:bbb01", "m:aaa01", "m:aaa02"]);
   });
+
+  it("予約申請・院内で入れた予約も、本人が LINE の予約の確認で空きから日時を変えられる。同じ形（レーン・長さ・間隔）のまま動かす（院長 12/16）", async () => {
+    const c = await setup({ weekdayLive: true, weekdayHours: "10:00-12:00", tattooLiffId: "1234567890-AbCdEfGh" });
+    const USER = "U" + "e".repeat(32);
+    const tt = async (body: object) => {
+      const res = await fetch(`${h.srv.base}/monshin/tattoo/api.php`, { method: "POST", headers: { "Content-Type": "application/json", Origin: h.srv.base }, body: JSON.stringify({ idToken: `test:${USER}`, ...body }) });
+      return { status: res.status, data: (await res.json()) as any };
+    };
+    const day = nextWed();
+    const day2 = nextWed(1);
+    const p = await c.post("/patients", { name: "申請 花子", kana: "シンセイ ハナコ", birthDate: "1985-05-05", phone: "09031313131" });
+    const other = await c.post("/patients", { name: "ほか 太郎", kana: "ホカ タロウ", birthDate: "1970-01-01", phone: "09032323232" });
+    const r1 = await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 620) });
+    const r2 = await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [BOTOX_RE], startAt: toIso(day, 620), endAt: toIso(day, 640) });
+    await c.post("/reservations", { patientId: other.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 660), endAt: toIso(day, 680) });
+    expect((await tt({ action: "linkSelf", kana: "シンセイ ハナコ", birthDate: "1985-05-05", phone: "09031313131" })).data.ok).toBe(true);
+    const it0 = (await tt({ action: "visits" })).data.items[0];
+    expect(it0.ids.sort()).toEqual([r1.id, r2.id].sort());
+    const sl = (await tt({ action: "visitSlots", ids: it0.ids })).data.slots;
+    // 自分の予約は空いているものとして、ほかの方の予約（11:00〜11:20）とは重ならない時刻だけ。今の時刻（10:00）は出さない
+    expect(sl[day]).toEqual(["10:20", "11:20"]);
+    expect(sl[day2]).toContain("10:00");
+    // 埋まっている時刻には変えられない
+    expect((await tt({ action: "moveVisit", ids: it0.ids, date: day, time: "10:40" })).status).toBe(409);
+    const done = await tt({ action: "moveVisit", ids: it0.ids, date: day, time: "10:20" });
+    expect(done.data).toMatchObject({ ok: true, fee: "" });
+    expect(done.data.chatText).toContain("【予約を変更しました（予約ページから）】");
+    const got = (await h.srv.php(`return [Db::i()->get('reservation', '${r1.id}'), Db::i()->get('reservation', '${r2.id}')];`)) as any[];
+    expect(got.map((x) => [x.laneId, x.startAt, x.endAt, x.status])).toEqual([[MAIN, toIso(day, 620), toIso(day, 640), "booked"], [MAIN, toIso(day, 640), toIso(day, 660), "booked"]]);
+    expect(got[0].memo).toContain("予約の変更（変更前：");
+    // 別の日へ
+    const it1 = (await tt({ action: "visits" })).data.items[0];
+    expect(it1).toMatchObject({ date: day, time: "10:20" });
+    expect((await tt({ action: "moveVisit", ids: it1.ids, date: day2, time: "10:00" })).data.ok).toBe(true);
+    expect((await tt({ action: "visits" })).data.items[0]).toMatchObject({ date: day2, time: "10:00" });
+  });
 });

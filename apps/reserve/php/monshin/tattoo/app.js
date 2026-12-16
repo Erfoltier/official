@@ -764,7 +764,55 @@ function linkBox(open) {
   const more = el('button', { type: 'button', class: 'secondary-button', text: '表示されないご予約がある方（ご家族の分など）', onclick: () => { fields.hidden = false; more.hidden = true; } });
   return el('div', {}, more, fields);
 }
-/** 院内などで入ったご予約：取り消しだけ（日時の変更は LINE のトークで） */
+/**
+ * 日時の変更：空いている日をカレンダーで選び、時刻を選ぶ（院長 12/16）。skip(day, t) が true の時刻（今の予約）は出さない。
+ * 選んだら onPick(day, t, confirmBox)
+ */
+function slotPicker(slots, skip, onPick) {
+  const days = Object.keys(slots || {}).filter((d) => (slots[d] || []).some((t) => !skip(d, t))).sort();
+  const box = el('div', { class: 'tt-mini' });
+  if (!days.length) return null;
+  const head = el('div', { class: 'tt-mini-head' });
+  const grid = el('div', { class: 'tt-mini-grid' });
+  const times = el('div', { class: 'tt-mine-times' });
+  const confirm = el('div');
+  let cur = new Date(`${days[0]}T00:00:00`);
+  cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
+  let chosen = '';
+  const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const first = new Date(`${days[0]}T00:00:00`);
+  const last = new Date(`${days[days.length - 1]}T00:00:00`);
+  const pickDay = (day) => {
+    chosen = day;
+    draw();
+    fill(times, ...(slots[day] || []).filter((t) => !skip(day, t)).map((t) => el('button', { type: 'button', class: 'pill-button', text: t, onclick: () => onPick(day, t, confirm) })));
+    fill(confirm);
+  };
+  const draw = () => {
+    const y = cur.getFullYear();
+    const m = cur.getMonth();
+    const prev = el('button', { type: 'button', class: 'tt-mini-nav', text: '‹', 'aria-label': '前の月', onclick: () => { cur = new Date(y, m - 1, 1); draw(); } });
+    const next = el('button', { type: 'button', class: 'tt-mini-nav', text: '›', 'aria-label': '次の月', onclick: () => { cur = new Date(y, m + 1, 1); draw(); } });
+    prev.disabled = y * 12 + m <= first.getFullYear() * 12 + first.getMonth();
+    next.disabled = y * 12 + m >= last.getFullYear() * 12 + last.getMonth();
+    fill(head, prev, el('strong', { text: `${y}年 ${m + 1}月` }), next);
+    const cells = ['日', '月', '火', '水', '木', '金', '土'].map((w) => el('span', { class: 'tt-mini-w', text: w }));
+    for (let i = 0; i < new Date(y, m, 1).getDay(); i += 1) cells.push(el('span'));
+    for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d += 1) {
+      const day = isoOf(new Date(y, m, d));
+      const ok = days.includes(day);
+      const b = el('button', { type: 'button', class: day === chosen ? 'selected' : '', text: String(d), onclick: () => pickDay(day) });
+      b.disabled = !ok;
+      cells.push(b);
+    }
+    fill(grid, ...cells);
+  };
+  draw();
+  box.append(el('p', { class: 'tt-mine-note', text: '変更できる日を選んでください（色の付いた日がご予約いただける日です）。' }), head, grid, times, confirm);
+  return box;
+}
+
+/** 院内・予約申請で入ったご予約：日時の変更（空きから選ぶ。院長 12/16）と取り消し */
 function visitCard(it) {
   const area = el('div', { class: 'tt-mine-area' });
   const msg = (text, bad = false) => fill(area, el('p', { class: bad ? 'tt-mine-err' : 'tt-mine-ok', text }));
@@ -782,11 +830,31 @@ function visitCard(it) {
     reason.addEventListener('input', () => { go.disabled = !reason.value.trim(); });
     fill(area, el('p', { text: 'このご予約を取り消しますか？' }), feeNote(it.fee, 'キャンセル'), el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason), go);
   } });
+  const changeBtn = el('button', { type: 'button', class: 'secondary-button', text: '日時を変更', onclick: async () => {
+    fill(area, el('p', { text: '空いている日時を確認しています…' }));
+    const d = await post({ action: 'visitSlots', ids: it.ids });
+    if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE のトークでご連絡ください。', true);
+    const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
+      fill(confirm,
+        el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }),
+        feeNote(it.fee, '日程変更'),
+        el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
+          e.target.disabled = true;
+          const r = await post({ action: 'moveVisit', ids: it.ids, date: day, time: t });
+          if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE のトークでご連絡ください。'), true); }
+          await tellClinic(r.chatText);
+          msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
+          setTimeout(reloadList, 2500);
+        } }),
+      );
+    });
+    if (!picker) return msg('ほかに選べる日時がありません。LINE のトークでご連絡ください。', true);
+    fill(area, picker);
+  } });
   return el('div', { class: 'tt-mine-card' },
     el('p', { class: 'tt-mine-when', text: `${dayJa(it.date)} ${it.time}〜${it.name ? `　${it.name} 様` : ''}` }),
     it.label ? el('p', { class: 'tt-mine-what', text: it.label }) : null,
-    el('p', { class: 'tt-mine-note', text: '日時の変更をご希望の方は、LINE のトークでご連絡ください。' }),
-    el('div', { class: 'tt-mine-btns' }, cancelBtn), area);
+    el('div', { class: 'tt-mine-btns' }, changeBtn, cancelBtn), area);
 }
 function card(it) {
   const area = el('div', { class: 'tt-mine-area' });
@@ -795,31 +863,22 @@ function card(it) {
     fill(area, el('p', { text: '空いている日時を確認しています…' }));
     const d = await post({ action: 'changeSlots', bookingId: it.id });
     if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE でご連絡ください。', true);
-    const days = Object.keys(d.slots || {}).sort();
-    if (days.length === 0) return msg('ほかに選べる日時がありません。LINE でご連絡ください。', true);
-    const times = el('div', { class: 'tt-mine-times' });
-    const confirm = el('div');
-    const pickDay = (day) => {
-      fill(times, ...d.slots[day].filter((t) => !(day === it.date && t === it.time)).map((t) => el('button', { type: 'button', class: 'pill-button', text: t, onclick: () => {
-        fill(confirm, 
-          el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }),
-          feeNote(it.fee, '日程変更'),
-          el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
-            e.target.disabled = true;
-            const r = await post({ action: 'change', bookingId: it.id, date: day, time: t });
-            if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
-            await tellClinic(r.chatText);
-            msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
-            setTimeout(reloadList, 2500);
-          } }),
-        );
-      } })));
-      if (!times.children.length) fill(times, el('p', { text: 'この日はほかに選べる時刻がありません。' }));
-      fill(confirm);
-    };
-    const sel = el('select', { class: 'tt-mine-day', onchange: (e) => pickDay(e.target.value) }, ...days.map((x) => el('option', { value: x, text: dayJa(x) })));
-    fill(area, el('label', { class: 'field' }, el('span', { text: '変更後の日付' }), sel), times, confirm);
-    pickDay(days[0]);
+    const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
+      fill(confirm,
+        el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }),
+        feeNote(it.fee, '日程変更'),
+        el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
+          e.target.disabled = true;
+          const r = await post({ action: 'change', bookingId: it.id, date: day, time: t });
+          if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
+          await tellClinic(r.chatText);
+          msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
+          setTimeout(reloadList, 2500);
+        } }),
+      );
+    });
+    if (!picker) return msg('ほかに選べる日時がありません。LINE でご連絡ください。', true);
+    fill(area, picker);
   } });
   const cancelBtn = el('button', { type: 'button', class: 'secondary-button', text: '取り消す', onclick: () => {
     // キャンセルの理由は必須（院長 12/10）

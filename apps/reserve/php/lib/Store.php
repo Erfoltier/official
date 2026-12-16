@@ -1052,12 +1052,15 @@ final class Store
     }
 
     /** その日・そのレーンの予約（取り消し・来院なしを除く）の [開始分, 終了分]。日をまたぐ終わりは 24:00 */
+    /** 空きを計算するとき、無いものとして扱う予約の id（本人が日時を変える予約。院長 12/16） */
+    public static array $ignore = [];
+
     public static function busyMinutes(string $date, string $laneId): array
     {
         $lanes = self::sameStaffLanes($date, $laneId);
         $out = [];
         foreach (self::reservationsOn($date) as $r) {
-            if (in_array($r['laneId'], $lanes, true) && !self::inactive($r)) {
+            if (in_array($r['laneId'], $lanes, true) && !self::inactive($r) && !isset(self::$ignore[$r['id']])) {
                 $out[] = [minutes_of_day($r['startAt']), clinic_date_of($r['endAt']) > $date ? 24 * 60 : minutes_of_day($r['endAt'])];
             }
         }
@@ -1078,7 +1081,7 @@ final class Store
         }
         $out = [];
         foreach (self::reservationsOn($date) as $r) {
-            if (!self::inactive($r) && ($laneId === null || $r['laneId'] === $laneId) && array_intersect($menuIds, $r['menuIds'] ?? []) !== []) {
+            if (!self::inactive($r) && !isset(self::$ignore[$r['id']]) && ($laneId === null || $r['laneId'] === $laneId) && array_intersect($menuIds, $r['menuIds'] ?? []) !== []) {
                 $out[] = [minutes_of_day($r['startAt']), clinic_date_of($r['endAt']) > $date ? 24 * 60 : minutes_of_day($r['endAt'])];
             }
         }

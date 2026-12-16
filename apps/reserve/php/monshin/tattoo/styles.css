@@ -126,3 +126,14 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 
 /* 針脱毛の所要時間の目安（院長 12/12） */
 .tt-needle-time{font-weight:700;color:#5a4630}
+
+/* 日時の変更のカレンダー（院長 12/16） */
+.tt-mini{margin-top:8px}
+.tt-mini-head{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.tt-mini-nav{border:1px solid #d9cfc5;background:#fff;border-radius:8px;width:36px;height:32px;font-size:1.1rem;cursor:pointer}
+.tt-mini-nav:disabled{opacity:.3;cursor:default}
+.tt-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.tt-mini-w{font-size:.75rem;color:#8a7a6c}
+.tt-mini-grid button{padding:8px 0;border:1px solid #e2d6c9;border-radius:8px;background:#f6efe7;color:#3d2f24;font-weight:700;cursor:pointer}
+.tt-mini-grid button:disabled{background:transparent;border-color:transparent;color:#c9beb3;font-weight:400;cursor:default}
+.tt-mini-grid button.selected{background:#6b5a4e;color:#fff;border-color:#6b5a4e}

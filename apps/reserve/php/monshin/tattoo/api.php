@@ -101,7 +101,7 @@ try {
     if (TattooBooking::$demo && $act !== '') {
         $out(403, ['ok' => false, 'error' => 'demo']); // デモでは本人の予約の変更・取り消しはしない
     }
-    if (in_array($act, ['mine', 'profiles', 'visits', 'linkSelf', 'cancelVisit', 'changeSlots', 'change', 'cancel', 'changeLoad', 'changeQuery', 'changeFull'], true)) {
+    if (in_array($act, ['mine', 'profiles', 'visits', 'linkSelf', 'cancelVisit', 'visitSlots', 'moveVisit', 'changeSlots', 'change', 'cancel', 'changeLoad', 'changeQuery', 'changeFull'], true)) {
         $tok = (string) ($in['idToken'] ?? '');
         $bid = (string) ($in['bookingId'] ?? '');
         try {
@@ -112,6 +112,9 @@ try {
                 // LINE が紐付いた患者は、氏名などを入力済みで開く（院長 12/11）
                 'profiles' => ['ok' => true, 'items' => TattooBooking::profiles($tok)],
                 'linkSelf' => TattooBooking::linkSelf($tok, $in),
+                // 予約申請・院内で入れた予約も、本人が空きから日時を変える（院長 12/16）
+                'visitSlots' => TattooBooking::visitSlots($tok, is_array($in['ids'] ?? null) ? $in['ids'] : []),
+                'moveVisit' => TattooBooking::moveVisit($tok, is_array($in['ids'] ?? null) ? $in['ids'] : [], (string) ($in['date'] ?? ''), (string) ($in['time'] ?? '')),
                 'cancelVisit' => TattooBooking::cancelVisit($tok, is_array($in['ids'] ?? null) ? $in['ids'] : [], (string) ($in['reason'] ?? '')),
                 'changeSlots' => TattooBooking::across(fn() => TattooBooking::changeSlots($tok, $bid)),
                 'change' => $atDate(fn() => TattooBooking::change($tok, $bid, (string) ($in['date'] ?? ''), (string) ($in['time'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''))),

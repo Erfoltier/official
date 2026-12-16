@@ -4595,6 +4595,42 @@ final class TattooBooking
         return Store::linkLineBySelf($sub, (string) ($in['kana'] ?? ''), (string) ($in['birthDate'] ?? ''), (string) ($in['phone'] ?? ''));
     }
 
+    /** 本人の LINE の、Web 以外の予約（同じ患者・同じ日の1件分）。$ids が本人のものでなければ StoreError */
+    private static function visitRs(string $sub, array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('strval', $ids))));
+        if ($ids === [] || count($ids) > 20) {
+            throw new StoreError('not_found', 'このご予約は見つかりません');
+        }
+        $mine = [];
+        foreach (Store::upcomingForLine($sub) as ['reservation' => $x]) {
+            $mine[$x['id']] = $x;
+        }
+        // Web の予約の分は、その予約の「取り消す」から（控えの記録と食い違わないように。点検 12/11）
+        foreach (Db::i()->all('sundayBooking') as $wb) {
+            if (($wb['sub'] ?? null) === $sub && ($wb['status'] ?? '') === 'booked') {
+                foreach ((array) ($wb['ids'] ?? []) as $wid) {
+                    unset($mine[(string) $wid]);
+                }
+            }
+        }
+        $nowMs = (int) floor(microtime(true) * 1000);
+        $rs = [];
+        foreach ($ids as $id) {
+            $x = $mine[$id] ?? null;
+            if ($x === null || strtotime((string) $x['startAt']) * 1000 <= $nowMs) {
+                throw new StoreError('not_found', 'このご予約は見つかりません（ご予約の時刻を過ぎた予約は取り消し・変更できません）');
+            }
+            $rs[] = $x;
+        }
+        usort($rs, fn($a, $b) => strcmp((string) $a['startAt'], (string) $b['startAt']));
+        // 1回で取り消せるのは、画面の1件（同じ患者・同じ日）だけ
+        if (count(array_unique(array_map(fn($x) => $x['patientId'] . '|' . clinic_date_of((string) $x['startAt']), $rs))) !== 1) {
+            throw new StoreError('not_found', 'このご予約は見つかりません');
+        }
+        return $rs;
+    }
+
     /**
      * Web 以外の予約（院内・スタッフが入れた予約）を本人が取り消す（院長 12/10）。同じ日の、その患者の予約をまとめて取り消す。
      * 理由は必須、キャンセル料の決まりは Web の予約と同じ（前々日14時まで無料）
@@ -4611,32 +4647,7 @@ final class TattooBooking
             throw new StoreError('not_found', 'このご予約は見つかりません');
         }
         $r = Db::i()->transaction(function () use ($sub, $ids, $reason) {
-            $mine = [];
-            foreach (Store::upcomingForLine($sub) as ['reservation' => $x]) {
-                $mine[$x['id']] = $x;
-            }
-            // Web の予約の分は、その予約の「取り消す」から（控えの記録と食い違わないように。点検 12/11）
-            foreach (Db::i()->all('sundayBooking') as $wb) {
-                if (($wb['sub'] ?? null) === $sub && ($wb['status'] ?? '') === 'booked') {
-                    foreach ((array) ($wb['ids'] ?? []) as $wid) {
-                        unset($mine[(string) $wid]);
-                    }
-                }
-            }
-            $nowMs = (int) floor(microtime(true) * 1000);
-            $rs = [];
-            foreach ($ids as $id) {
-                $x = $mine[$id] ?? null;
-                if ($x === null || strtotime((string) $x['startAt']) * 1000 <= $nowMs) {
-                    throw new StoreError('not_found', 'このご予約は見つかりません（ご予約の時刻を過ぎた予約は取り消せません）');
-                }
-                $rs[] = $x;
-            }
-            usort($rs, fn($a, $b) => strcmp((string) $a['startAt'], (string) $b['startAt']));
-            // 1回で取り消せるのは、画面の1件（同じ患者・同じ日）だけ
-            if (count(array_unique(array_map(fn($x) => $x['patientId'] . '|' . clinic_date_of((string) $x['startAt']), $rs))) !== 1) {
-                throw new StoreError('not_found', 'このご予約は見つかりません');
-            }
+            $rs = self::visitRs($sub, $ids);
             $date = clinic_date_of((string) $rs[0]['startAt']);
             $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
             $fee = self::feeText($date, $made);
@@ -4649,6 +4660,191 @@ final class TattooBooking
             return ['when' => format_date_ja($date) . ' ' . self::hm(minutes_of_day((string) $rs[0]['startAt'])), 'label' => implode('・', $names), 'fee' => $fee, 'reason' => $reason];
         });
         return self::cancelDone($sub, $r);
+    }
+
+    /**
+     * Web 以外の予約（予約申請・院内で入れた予約）の日時を、本人が空きから選んで変える（院長 12/16）。
+     * 同じ患者・同じ日の予約（レーン・メニュー・長さ・間隔）をそのままの形で動かす。日曜メニュー限定日へは、日曜に受け付けているメニューだけ。
+     * 日付 => [[来院の時刻, 開始分], ...]
+     */
+    private static function visitPlan(array $rs, ?bool $only = null): array
+    {
+        self::$lateWho = false; // 医師の延長の枠は使わない（予約申請・院内の予約は初めての方のこともある）
+        $t0 = minutes_of_day((string) $rs[0]['startAt']);
+        $segs = [];
+        foreach ($rs as $r) {
+            $a = minutes_of_day((string) $r['startAt']);
+            $segs[] = [(string) $r['laneId'], (array) ($r['menuIds'] ?? []), $a - $t0, max(5, minutes_of_day((string) $r['endAt']) - $a)];
+        }
+        $span = max(array_map(fn($g) => $g[2] + $g[3], $segs));
+        $menuIds = array_values(array_unique(array_merge(...array_map(fn($g) => $g[1], $segs))));
+        $fromDate = clinic_date_of((string) $rs[0]['startAt']);
+        $now = now_in_clinic();
+        $out = [];
+        Store::$ignore = array_fill_keys(array_column($rs, 'id'), true);
+        try {
+            foreach (self::modes() as $wd) {
+                if ($only !== null && $only !== $wd) {
+                    continue;
+                }
+                self::under($wd, function () use ($wd, $segs, $span, $menuIds, $fromDate, $t0, $now, &$out) {
+                    $s = self::settings();
+                    if (!$s['enabled']) {
+                        return;
+                    }
+                    // 日曜メニュー限定日へは、日曜に受け付けているメニューの予約だけ
+                    if (!$wd) {
+                        $ok = array_filter([$s['tattooOn'] || $s['artmakeOn'] ? $s['menuId'] : '', $s['tattooOn'] || $s['artmakeOn'] ? $s['explainMenuId'] : '']);
+                        foreach ($s['items'] as $it) {
+                            if (($it['enabled'] ?? true) !== false) {
+                                foreach (['firstMenuId', 'repeatMenuId', 'creamMenuId', 'neoboMenuId', 'doctorMenuId'] as $k) {
+                                    $ok[] = (string) ($it[$k] ?? '');
+                                }
+                            }
+                        }
+                        if (array_diff($menuIds, $ok) !== []) {
+                            return;
+                        }
+                    }
+                    // 機器を使うメニュー（ピコ・針脱毛など）は、ほかのレーンで同じ機器を使っている時間に入れない
+                    $machOf = [];
+                    foreach ($segs as $i => $g) {
+                        foreach (array_keys(ClinicRules::MACHINES) as $m) {
+                            if (array_intersect(self::machineMenus($m, $s), $g[1]) !== []) {
+                                $machOf[$i] = $m;
+                                break;
+                            }
+                        }
+                    }
+                    $byDate = [];
+                    foreach ($s['slots'] as $line) {
+                        $w = OnlineCs::parseWindow($line);
+                        if ($w && $w['date'] >= $now['date']) {
+                            $byDate[$w['date']][] = [$w['start'], $w['end']];
+                        }
+                    }
+                    foreach (self::mergeWindows($byDate) as $date => $windows) {
+                        $mBusy = [];
+                        foreach (array_unique($machOf) as $m) {
+                            $mBusy[$m] = self::machineBusyOf($date, $m, $s);
+                        }
+                        $lane0 = $segs[0][0];
+                        $starts = [];
+                        foreach (self::gaps(self::laneWin($windows, $lane0, $date), self::laneBusy($date, $lane0)) as [$gs, $ge, $ws]) {
+                            $starts = [...$starts, $gs, $ge - $span, ...self::gridStarts($gs, $ge, $ws, $span, true)];
+                        }
+                        foreach ($mBusy as $mb) {
+                            $starts = [...$starts, ...array_column($mb, 1)];
+                        }
+                        $found = [];
+                        foreach (self::withSnapped($starts) as $t) {
+                            if (!self::okArrive($t) || ($date === $fromDate && $t === $t0) || ($date === $now['date'] && $t <= $now['minutes'])) {
+                                continue;
+                            }
+                            $fit = true;
+                            foreach ($segs as $i => [$lane, , $off, $len]) {
+                                $a = $t + $off;
+                                $b = $a + $len;
+                                $inWin = false;
+                                foreach (self::laneWin($windows, $lane, $date) as [$ws, $we]) {
+                                    $inWin = $inWin || ($a >= $ws && $b <= $we);
+                                }
+                                if (!$inWin || self::overlaps(self::laneBusy($date, $lane), $a, $b) || (isset($machOf[$i]) && self::overlaps($mBusy[$machOf[$i]], $a, $b))) {
+                                    $fit = false;
+                                    break;
+                                }
+                            }
+                            if ($fit) {
+                                $found[$t] = [self::hm($t), $t, $lane0];
+                            }
+                        }
+                        ksort($found);
+                        $found = self::tidy($date, $windows, array_values($found), fn($c) => array_map(fn($g) => [$g[0], $c[1] + $g[2], $c[1] + $g[2] + $g[3], ''], $segs));
+                        if ($found) {
+                            $out[$date] = $found;
+                        }
+                    }
+                });
+            }
+        } finally {
+            Store::$ignore = [];
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /** 予約申請・院内で入れた予約の、変えられる日時：日付 => ["10:00", ...]（院長 12/16） */
+    public static function visitSlots(string $idToken, array $ids): array
+    {
+        $rs = self::visitRs(self::subOf($idToken), $ids);
+        return ['ok' => true, 'slots' => (object) array_map(fn($l) => array_column($l, 0), self::visitPlan($rs))];
+    }
+
+    /**
+     * 予約申請・院内で入れた予約の日時を本人が変える（院長 12/16）。予約はそのまま動かす（同じ予約の記録の日時を書き換える）。
+     * 前々日14時を過ぎたら日程変更の料金（キャンセルと同じ決まり）
+     */
+    public static function moveVisit(string $idToken, array $ids, string $date, string $time): array
+    {
+        $sub = self::subOf($idToken);
+        if (!is_date_string($date) || !preg_match('/^\d{2}:\d{2}$/', $time)) {
+            return ['ok' => false, 'error' => 'slot_taken'];
+        }
+        $r = Db::i()->transaction(function () use ($sub, $ids, $date, $time) {
+            $rs = self::visitRs($sub, $ids);
+            $slot = null;
+            foreach (self::visitPlan($rs, self::modeOfDate($date))[$date] ?? [] as $c) {
+                if ($c[0] === $time) {
+                    $slot = $c;
+                }
+            }
+            if ($slot === null) {
+                return ['ok' => false, 'error' => 'slot_taken'];
+            }
+            $fromDate = clinic_date_of((string) $rs[0]['startAt']);
+            $t0 = minutes_of_day((string) $rs[0]['startAt']);
+            $from = format_date_ja($fromDate) . ' ' . self::hm($t0);
+            $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
+            $fee = self::feeText($fromDate, $made);
+            $menus = array_column(Store::sortedMenus(), 'name', 'id');
+            $names = array_values(array_unique(array_filter(array_map(fn($m) => (string) ($menus[$m] ?? ''), array_merge(...array_map(fn($x) => (array) ($x['menuIds'] ?? []), $rs))))));
+            // 同じ日で後ろへずらすときは後ろの予約から動かす（自分の予約と重ならないように）
+            $order = $rs;
+            if ($date === $fromDate && $slot[1] > $t0) {
+                $order = array_reverse($rs);
+            }
+            foreach ($order as $x) {
+                $a = $slot[1] + minutes_of_day((string) $x['startAt']) - $t0;
+                $len = max(5, minutes_of_day((string) $x['endAt']) - minutes_of_day((string) $x['startAt']));
+                Store::bookingUpdate($x['id'], [
+                    'startAt' => to_iso($date, $a),
+                    'endAt' => to_iso($date, $a + $len),
+                    'memo' => trim((string) ($x['memo'] ?? '') . "\n予約の変更（変更前：{$from}。本人が LINE の予約の確認で変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : '')),
+                    'version' => $x['version'],
+                ], ['id' => 'line-self', 'name' => '本人（LINE の予約の確認で変更）']);
+            }
+            return ['ok' => true, 'when' => format_date_ja($date) . ' ' . $time, 'date' => $date, 'from' => $from, 'label' => implode('・', $names), 'fee' => $fee];
+        });
+        if (!$r['ok']) {
+            return $r;
+        }
+        $p = Store::publicInfo();
+        $sunday = !self::modeOfDate($date) && ClinicRules::sundayMenuDay($date);
+        self::pushAfter($sub, implode("\n", array_filter([
+            'ご予約の日時を変更しました。',
+            '',
+            '変更後：' . $r['when'],
+            '変更前：' . $r['from'],
+            $r['label'] !== '' ? '内容：' . $r['label'] : null,
+            $r['fee'] !== '' ? "\n日程変更の料金：{$r['fee']}がかかります。次回ご来院時にお支払いください。" : null,
+            '',
+            ...self::TIME_NOTICE,
+            ...($sunday ? ['', '【日曜日・限定メニュー日のご来院について】', ...self::visitNoticeMail()] : []),
+            '',
+            $p['publicName'],
+        ], fn($l) => $l !== null)));
+        $chat = implode("\n", array_filter(['【予約を変更しました（予約ページから）】', '日時：' . $r['when'], $r['label'] !== '' ? '内容：' . $r['label'] : null, '変更前：' . $r['from'], $r['fee'] !== '' ? "変更の料金：{$r['fee']}" : null], fn($l) => $l !== null));
+        return ['ok' => true, 'chatText' => $chat] + $r;
     }
 
     /** 取り消しのあと：本人の LINE に控えを送り、院へ送る文を返す */
