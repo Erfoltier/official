@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ClinicSettings, Lane, Menu, Reservation } from "@/lib/domain/types";
+import { INACTIVE_STATUSES } from "@/lib/domain/types";
 import { addDays, clinicDateOf, formatDateJa, formatHm, minutesOfDay, toIso } from "@/lib/domain/time";
 import { searchKey } from "@/lib/domain/text";
-import { ApiError, fetchSettings, patchReservation } from "@/components/calendar/api";
+import { ApiError, fetchDayOnline, fetchSettings, patchReservation } from "@/components/calendar/api";
 import { MenuManagerDialog } from "@/components/settings/MenuManagerDialog";
 import styles from "./reservations.module.css";
 import { durationChoices, MAX_RESERVATION_MINUTES, minutesLabel } from "@/components/calendar/menuFormat";
@@ -107,6 +108,22 @@ export function ReservationEditDialog({ reservation: r, patientName, canCancel, 
   const endAt = toIso(date, end);
   const changed = startAt !== r.startAt || endAt !== r.endAt || laneId !== r.laneId || menuIds.join() !== r.menuIds.join();
   const valid = menuIds.length > 0 && end <= 1440;
+
+  /** 選んだ日の予約（同じレーンで時間が重なる予約を知らせる） */
+  const [dayRes, setDayRes] = useState<{ date: string; items: Reservation[] } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetchDayOnline(date).then(
+      (b) => alive && setDayRes({ date, items: b.reservations }),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [date]);
+  const overlaps = (dayRes?.date === date ? dayRes.items : []).filter(
+    (x) => x.id !== r.id && x.laneId === laneId && !INACTIVE_STATUSES.has(x.status) && Date.parse(x.startAt) < Date.parse(endAt) && Date.parse(x.endAt) > Date.parse(startAt),
+  );
 
   const save = async () => {
     if (!changed || !valid || busy) return;
@@ -270,6 +287,11 @@ export function ReservationEditDialog({ reservation: r, patientName, canCancel, 
         → {formatDateJa(date)} {formatHm(start)}–{formatHm(end)}・{laneName(laneId)}・{menuIds.map((id) => menuOf.get(id)?.name ?? "").join("、")}
       </p>
       {end > 1440 && <p className={styles.error}>終了時刻が日付をまたいでいます。開始時刻か時間を修正してください</p>}
+      {overlaps.length > 0 && (
+        <p className={styles.warn}>
+          このレーンのこの時間には、ほかの予約が{overlaps.length}件あります（{overlaps.map((x) => `${formatHm(minutesOfDay(x.startAt))}–${formatHm(minutesOfDay(x.endAt))}`).join("、")}）
+        </p>
+      )}
       {error && (
         <p className={styles.error} role="alert">
           {error}

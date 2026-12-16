@@ -3189,3 +3189,18 @@ a.btn:visited {
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
+
+/* 患者画面の「予約を追加」から来たとき：だれの予約を入れるか */
+.bookForBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius, 8px);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 13px;
+}

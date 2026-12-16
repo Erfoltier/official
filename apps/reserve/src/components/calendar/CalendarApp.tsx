@@ -7,7 +7,7 @@ import { INACTIVE_STATUSES } from "@/lib/domain/types";
 import { offlineEnabled, refreshAhead, registerOfflineWorker, type OfflineBundle } from "@/lib/offline";
 import { addDays, clinicDateOf, formatDateJa, formatHm, minutesOfDay, nowInClinic, toIso } from "@/lib/domain/time";
 import { DEFAULT_PX_PER_MIN, MAX_PX_PER_MIN, MIN_PX_PER_MIN, clampScale } from "@/lib/calendar/scale";
-import { ApiError, fetchDay, fetchDayOnline, fetchIntake, fetchMe, logout, patchReservation, putDayNote, putDayStaff, putReceptionNote, updatePatient } from "./api";
+import { ApiError, fetchDay, fetchDayOnline, fetchIntake, fetchMe, logout, patchReservation, putDayNote, putDayStaff, putReceptionNote, updatePatient, fetchPatient } from "./api";
 import { DayGrid, type DayGridHandle, type MoveTarget } from "./DayGrid";
 import { DetailPanel } from "./DetailPanel";
 import { CreateDialog } from "./CreateDialog";
@@ -27,13 +27,33 @@ import { isBlockInfo, type BlockInfo, UI_SIZES, applyUiSize, isUiSize, type UiSi
 const POLL_MS = 20_000;
 const ALL_LANES = "all";
 
-export function CalendarApp({ initialDate }: { initialDate: string }) {
+export function CalendarApp({ initialDate, bookFor: bookForId }: { initialDate: string; bookFor?: string | null }) {
   const [date, setDate] = useState(initialDate);
   const [bundle, setBundle] = useState<OfflineBundle | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; kind: "info" | "error" } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [createAt, setCreateAt] = useState<{ laneId: string; minute: number; requestText?: string } | null>(null);
+  /** 患者画面の「予約を追加」から来たとき：その患者（空いている枠を押すと、この患者が入った予約の画面が開く） */
+  const [bookFor, setBookFor] = useState<Patient | null>(null);
+  useEffect(() => {
+    if (!bookForId) return;
+    fetchPatient(bookForId).then(
+      (d) => setBookFor(d.patient),
+      () => {},
+    );
+  }, [bookForId]);
+  const endBookFor = () => {
+    setBookFor(null);
+    // 読み直しても予約を入れる形に戻らないよう、URL から外す
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("book");
+      window.history.replaceState(null, "", u.toString());
+    } catch {
+      /* そのままでも動く */
+    }
+  };
   /** 受付箱：未対応の申請の数と、開いているか */
   const [inboxOpen, setInboxOpen] = useState(false);
   const [inboxCount, setInboxCount] = useState(0);
@@ -597,6 +617,14 @@ export function CalendarApp({ initialDate }: { initialDate: string }) {
             ⚙<span className={styles.cap}>設定</span>
           </Link>
         </div>
+        {bookFor && (
+          <div className={styles.bookForBar} role="status">
+            <b>{bookFor.name} 様</b>の予約を入れます。日付を選び、空いている枠を押してください（患者が入った予約の画面が開きます）。
+            <button type="button" className={styles.btn} onClick={endBookFor}>
+              やめる
+            </button>
+          </div>
+        )}
         {bundle?.offlinePreview && bundle.offlineSavedAt && (
           <div className={styles.offlineBar} role="status">
             <b>確認用の表示</b>：この端末にダウンロードした {formatDateJa(bundle.date)} の予約表（{new Date(bundle.offlineSavedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} 時点）です。障害時はこれと同じ画面が表示されます。閲覧のみで、変更はできません。日付は今日〜7日先を切り替えられます。{" "}
@@ -689,10 +717,12 @@ export function CalendarApp({ initialDate }: { initialDate: string }) {
           laneId={createAt.laneId}
           minute={createAt.minute}
           initialRequestText={createAt.requestText}
+          initialPatient={createAt.requestText ? undefined : (bookFor ?? undefined)}
           onClose={() => setCreateAt(null)}
           onMenusChanged={me?.canManage ? () => load(date) : undefined}
           onCreated={(r) => {
             setCreateAt(null);
+            if (bookFor && r.patientId === bookFor.id) endBookFor();
             showToast("予約を登録しました");
             load(date).then(() => setSelectedId(r.id));
           }}

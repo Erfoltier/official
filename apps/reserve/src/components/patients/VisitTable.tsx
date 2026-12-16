@@ -28,7 +28,7 @@ function loadPrices(): Promise<PriceItem[]> {
   );
   return pricesOnce;
 }
-import { calendarPath, withBase } from "@/lib/paths";
+import { bookForPath, calendarPath, withBase } from "@/lib/paths";
 
 export interface VisitSave {
   note: string;
@@ -248,6 +248,12 @@ export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, can
         <summary className={styles.histTitle}>
           今後の予約 <span className={styles.histCount}>{detail.upcoming.length}件</span>
         </summary>
+        {!readOnly && (
+          // 空き状況を見ながら入れるよう、予約表をこの患者の予約を入れる形で開く
+          <a href={withBase(bookForPath(detail.patient.id))} className={styles.addResBtn}>
+            ＋予約を追加（予約表で空いている枠を選ぶ）
+          </a>
+        )}
         <UpcomingTable items={detail.upcoming} detail={detail} nth={nth} onChange={onChange} />
       </details>
       {chartDate && (
