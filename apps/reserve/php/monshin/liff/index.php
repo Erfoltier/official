@@ -90,21 +90,26 @@ $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     const kana = el('input', { type: 'text', maxlength: '60', autocomplete: 'off', placeholder: '例：イシダ ハナコ' });
     const birth = el('input', { type: 'date', min: '1900-01-01' });
     const phone = el('input', { type: 'tel', maxlength: '20', inputmode: 'tel', placeholder: '例：09012345678' });
+    // 診察券番号も（院長 12/17）
+    const cardNo = el('input', { type: 'text', maxlength: '12', inputmode: 'numeric', autocomplete: 'off', placeholder: '例：12345' });
     const go = el('button', { type: 'button', text: '確認する', onclick: async () => {
-      if (!kana.value.trim() || !birth.value || !phone.value.trim()) { msg.textContent = 'カナ・生年月日・電話番号をご入力ください。'; return; }
+      if (!kana.value.trim() || !birth.value || !phone.value.trim() || !cardNo.value.trim()) { msg.textContent = 'カナ・生年月日・電話番号・診察券番号をご入力ください。'; return; }
       go.disabled = true;
-      const { data } = await api({ action: 'link', kana: kana.value, birthDate: birth.value, phone: phone.value });
+      const { data } = await api({ action: 'link', kana: kana.value, birthDate: birth.value, phone: phone.value, cardNo: cardNo.value });
       go.disabled = false;
       if (data.ok) { ctx = (await api({ action: 'context' })).data; return list(); }
       msg.textContent = data.error === 'other_line'
         ? 'この方のご登録には、別の LINE が使われています。お手数ですが、LINE のトークでご連絡ください。'
-        : (data.message || 'ご登録の内容と一致しませんでした。ご来院時にお伝えいただいたカナ・生年月日・電話番号をお確かめください。分からないときは、LINE のトークでご連絡ください。');
+        : data.error === 'nocard'
+          ? '診察券番号がまだ登録されていないため、ここでは確認できません。お手数ですが、LINE のトークでご連絡ください。'
+          : (data.message || 'ご登録の内容と一致しませんでした。カナ・生年月日・電話番号・診察券番号をお確かめください。分からないときは、LINE のトークでご連絡ください。');
     } });
     const card = el('div', { class: 'card' },
       el('p', { text: 'ご予約があるのに表示されない方は、ご本人の確認をお願いします（はじめの一度だけです）。' }),
       el('span', { class: 'q', text: 'お名前（カナ）' }), kana,
       el('span', { class: 'q', text: '生年月日' }), birth,
       el('span', { class: 'q', text: '電話番号' }), phone,
+      el('span', { class: 'q', text: '診察券番号' }), cardNo,
       msg, go);
     window.birthInput?.(birth); // 数字で直接入力もできる（院長 12/17）
     return card;

@@ -341,12 +341,12 @@ describe("水曜・祝日の予約ページ", () => {
     };
     const day = nextWed();
     const day2 = nextWed(1);
-    const p = await c.post("/patients", { name: "申請 花子", kana: "シンセイ ハナコ", birthDate: "1985-05-05", phone: "09031313131" });
+    const p = await c.post("/patients", { name: "申請 花子", kana: "シンセイ ハナコ", birthDate: "1985-05-05", phone: "09031313131", chartNo: "3131" });
     const other = await c.post("/patients", { name: "ほか 太郎", kana: "ホカ タロウ", birthDate: "1970-01-01", phone: "09032323232" });
     const r1 = await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 600), endAt: toIso(day, 620) });
     const r2 = await c.post("/reservations", { patientId: p.id, laneId: MAIN, menuIds: [BOTOX_RE], startAt: toIso(day, 620), endAt: toIso(day, 640) });
     await c.post("/reservations", { patientId: other.id, laneId: MAIN, menuIds: [CONSULT], startAt: toIso(day, 660), endAt: toIso(day, 680) });
-    expect((await tt({ action: "linkSelf", kana: "シンセイ ハナコ", birthDate: "1985-05-05", phone: "09031313131" })).data.ok).toBe(true);
+    expect((await tt({ action: "linkSelf", kana: "シンセイ ハナコ", birthDate: "1985-05-05", phone: "09031313131", cardNo: "3131" })).data.ok).toBe(true);
     const it0 = (await tt({ action: "visits" })).data.items[0];
     expect(it0.ids.sort()).toEqual([r1.id, r2.id].sort());
     const sl = (await tt({ action: "visitSlots", ids: it0.ids })).data.slots;

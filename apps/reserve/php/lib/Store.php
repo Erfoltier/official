@@ -3596,7 +3596,11 @@ final class Store
      * ほかの LINE が紐付いている患者には触れない。回数制限あり（同じ LINE・全体）
      * 戻り値：['ok' => true, 'name' => 氏名] か ['ok' => false, 'error' => 'notfound' | 'other_line']
      */
-    public static function linkLineBySelf(string $uid, string $kana, string $birthDate, string $phone, ?int $nowMs = null): array
+    /**
+     * 本人が LINE の画面でカナ・生年月日・電話番号・診察券番号を入れて、LINE を自分の患者情報に紐付ける。
+     * 診察券番号は、診察券（院の番号）かデジカルの患者番号のどちらかと合えばよい（先頭の0は見ない。院長 12/17：家族の予約を探すときの確かめを1段階強く）
+     */
+    public static function linkLineBySelf(string $uid, string $kana, string $birthDate, string $phone, string $cardNo = '', ?int $nowMs = null): array
     {
         self::init();
         $nowMs ??= (int) floor(microtime(true) * 1000);
@@ -3606,8 +3610,9 @@ final class Store
         $k = search_key(fold_name_variants(normalize_width($kana)));
         $birth = normalize_width(trim($birthDate));
         $tel = digits_only(normalize_width($phone));
-        if ($k === '' || !is_date_string($birth) || strlen($tel) < 10) {
-            throw new StoreError('invalid', 'カナ・生年月日・電話番号をご入力ください');
+        $card = self::refKey($cardNo);
+        if ($k === '' || !is_date_string($birth) || strlen($tel) < 10 || $card === '') {
+            throw new StoreError('invalid', 'カナ・生年月日・電話番号・診察券番号をご入力ください');
         }
         $ok = rate_take([
             ['lineSelfLink', hash('sha256', 'link:' . $uid), [[3_600_000, 5], [86_400_000, 10]]],
@@ -3627,12 +3632,20 @@ final class Store
             return ['ok' => false, 'error' => 'notfound'];
         }
         $p = $hits[0];
+        $cards = array_values(array_filter([self::refKey($p['chartNo'] ?? ''), self::refKey($p['m3ChartNo'] ?? '')]));
+        // 診察券番号がまだない方（初めてのご来院前など）は、ここでは確かめられない
+        if ($cards === []) {
+            return ['ok' => false, 'error' => 'nocard'];
+        }
+        if (!in_array($card, $cards, true)) {
+            return ['ok' => false, 'error' => 'notfound'];
+        }
         if (!empty($p['lineUserId'])) {
             return $p['lineUserId'] === $uid ? ['ok' => true, 'name' => (string) $p['name']] : ['ok' => false, 'error' => 'other_line'];
         }
         $now = now_iso();
         self::putPatient([...$p, 'lineUserId' => $uid, 'version' => $p['version'] + 1, 'updatedAt' => $now]);
-        self::recordChange((string) $p['id'], ['LINE紐付け（本人が LINE の画面でカナ・生年月日・電話番号を入力）'], $now, ['id' => 'line-self', 'name' => '本人（LINE の画面）']);
+        self::recordChange((string) $p['id'], ['LINE紐付け（本人が LINE の画面でカナ・生年月日・電話番号・診察券番号を入力）'], $now, ['id' => 'line-self', 'name' => '本人（LINE の画面）']);
         return ['ok' => true, 'name' => (string) $p['name']];
     }
 

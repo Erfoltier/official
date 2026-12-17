@@ -751,21 +751,26 @@ function linkBox(open) {
   const kana = el('input', { type: 'text', maxlength: '60', autocomplete: 'off', placeholder: '例：イシダ ハナコ' });
   const birth = el('input', { type: 'date', min: '1900-01-01' });
   const phone = el('input', { type: 'tel', maxlength: '20', inputmode: 'tel', placeholder: '例：09012345678' });
+  // 診察券番号も（院長 12/17：家族の予約を探すときの確かめを1段階強く）
+  const card = el('input', { type: 'text', maxlength: '12', inputmode: 'numeric', autocomplete: 'off', placeholder: '例：12345' });
   const go = el('button', { type: 'button', class: 'submit-button', text: '確認する', onclick: async (e) => {
-    if (!kana.value.trim() || !birth.value || !phone.value.trim()) return fill(area, el('p', { class: 'tt-mine-err', text: 'カナ・生年月日・電話番号をご入力ください。' }));
+    if (!kana.value.trim() || !birth.value || !phone.value.trim() || !card.value.trim()) return fill(area, el('p', { class: 'tt-mine-err', text: 'カナ・生年月日・電話番号・診察券番号をご入力ください。' }));
     e.target.disabled = true;
-    const r = await post({ action: 'linkSelf', kana: kana.value, birthDate: birth.value, phone: phone.value });
+    const r = await post({ action: 'linkSelf', kana: kana.value, birthDate: birth.value, phone: phone.value, cardNo: card.value });
     e.target.disabled = false;
     if (r.ok) { fill(area, el('p', { class: 'tt-mine-ok', text: `${r.name} 様のご登録を確認しました。` })); return setTimeout(loadVisits, 1500); }
     fill(area, el('p', { class: 'tt-mine-err', text: r.error === 'other_line'
       ? 'この方のご登録には、別の LINE が使われています。お手数ですが、LINE のトークでご連絡ください。'
-      : (r.message || 'ご登録の内容と一致しませんでした。ご来院時にお伝えいただいたカナ・生年月日・電話番号をお確かめください。分からないときは、LINE のトークでご連絡ください。') }));
+      : r.error === 'nocard'
+        ? '診察券番号がまだ登録されていないため、ここでは確認できません。お手数ですが、LINE のトークでご連絡ください。'
+        : (r.message || 'ご登録の内容と一致しませんでした。カナ・生年月日・電話番号・診察券番号をお確かめください。分からないときは、LINE のトークでご連絡ください。') }));
   } });
   const fields = el('div', { class: 'tt-mine-link' },
     el('p', { class: 'tt-mine-note', text: 'ご来院時にご登録いただいた内容をご入力ください（はじめの一度だけです。次からは自動で表示されます）。' }),
     el('label', { class: 'field' }, el('span', { text: 'お名前（カナ）' }), kana),
     el('label', { class: 'field' }, el('span', { text: '生年月日' }), birth),
     el('label', { class: 'field' }, el('span', { text: '電話番号' }), phone),
+    el('label', { class: 'field' }, el('span', { text: '診察券番号' }), card),
     go, area);
   window.birthInput?.(birth); // 数字で直接入力もできる（院長 12/17）
   if (open) return fields;

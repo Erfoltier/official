@@ -29,7 +29,7 @@ const lineOf = async (c: any, id: string) => {
 describe("予約の変更・キャンセル（どの入口の予約も）", () => {
   it("紐付けがないと本人の確認を求め、カナ・生年月日・電話番号が合えば紐付けて院内で入れた予約も出す。取り消しは理由が必須で、予約は取り消しになる", async () => {
     const c = await setup();
-    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09011112222" });
+    const p = await c.post("/patients", { name: "院内 花子", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09011112222", chartNo: "1201" });
     const day = addDays(nowInClinic().date, 10);
     const r1 = await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, 600), endAt: toIso(day, 620) });
     const r2 = await c.post("/reservations", { patientId: p.id, laneId: "lane-1", menuIds: [MENU], startAt: toIso(day, 620), endAt: toIso(day, 650) });
@@ -37,14 +37,18 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     let v = await tt({ action: "visits" });
     expect(v.data).toMatchObject({ ok: true, linked: false, items: [] });
     // 合わない（電話が違う）・足りないは紐付けない
-    expect((await tt({ action: "linkSelf", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09099999999" })).data).toMatchObject({ ok: false, error: "notfound" });
-    expect((await tt({ action: "linkSelf", kana: "", birthDate: "1988-08-08", phone: "09011112222" })).status).toBe(409);
+    expect((await tt({ action: "linkSelf", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09099999999", cardNo: "1201" })).data).toMatchObject({ ok: false, error: "notfound" });
+    expect((await tt({ action: "linkSelf", kana: "", birthDate: "1988-08-08", phone: "09011112222", cardNo: "1201" })).status).toBe(409);
     expect(await lineOf(c, p.id)).toBeUndefined();
     // 全角・空白の違いは同じとみなす
-    expect((await tt({ action: "linkSelf", kana: "ｲﾝﾅｲﾊﾅｺ", birthDate: "1988-08-08", phone: "090-1111-2222" })).data).toMatchObject({ ok: true, name: "院内 花子" });
+    expect((await tt({ action: "linkSelf", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09011112222" })).status).toBe(409);
+    // 診察券番号が違えば紐付けない（院長 12/17：もう1段階の確かめ）
+    expect((await tt({ action: "linkSelf", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09011112222", cardNo: "9999" })).data).toMatchObject({ ok: false, error: "notfound" });
+    expect(await lineOf(c, p.id)).toBeUndefined();
+    expect((await tt({ action: "linkSelf", kana: "ｲﾝﾅｲﾊﾅｺ", birthDate: "1988-08-08", phone: "090-1111-2222", cardNo: "００１２０１" })).data).toMatchObject({ ok: true, name: "院内 花子" });
     expect(await lineOf(c, p.id)).toBe(USER);
     // ほかの LINE からは、同じ人に紐付けられない
-    expect((await tt({ action: "linkSelf", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09011112222" }, OTHER)).data).toMatchObject({ ok: false, error: "other_line" });
+    expect((await tt({ action: "linkSelf", kana: "インナイ ハナコ", birthDate: "1988-08-08", phone: "09011112222", cardNo: "1201" }, OTHER)).data).toMatchObject({ ok: false, error: "other_line" });
 
     v = await tt({ action: "visits" });
     expect(v.data.linked).toBe(true);
@@ -70,20 +74,20 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect(page).toContain("<h1>ご予約の確認・変更・キャンセル</h1>");
     expect(page).toContain('data-mine="1"');
     expect(await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text()).not.toContain('data-mine="1"');
-    const p = await c.post("/patients", { name: "問診 花子", kana: "モンシン ハナコ", birthDate: "1977-07-07", phone: "09044440000" });
-    const res = await fetch(`${h.srv.base}/monshin/liff/api.php`, { method: "POST", headers: { "Content-Type": "application/json", Origin: h.srv.base }, body: JSON.stringify({ idToken: `test:${USER}`, action: "link", kana: "モンシン ハナコ", birthDate: "1977-07-07", phone: "09044440000" }) });
+    const p = await c.post("/patients", { name: "問診 花子", kana: "モンシン ハナコ", birthDate: "1977-07-07", phone: "09044440000", chartNo: "1202" });
+    const res = await fetch(`${h.srv.base}/monshin/liff/api.php`, { method: "POST", headers: { "Content-Type": "application/json", Origin: h.srv.base }, body: JSON.stringify({ idToken: `test:${USER}`, action: "link", kana: "モンシン ハナコ", birthDate: "1977-07-07", phone: "09044440000", cardNo: "1202" }) });
     expect(await res.json()).toMatchObject({ ok: true, name: "問診 花子" });
     expect(await lineOf(c, p.id)).toBe(USER);
   });
 
   it("取り消しは画面の1件（同じ患者・同じ日）ずつ。別の日の予約をまとめて送っても取り消さない（点検 12/11）", async () => {
     const c = await setup();
-    const p = await c.post("/patients", { name: "二日 花子", kana: "フツカ ハナコ", birthDate: "1966-06-06", phone: "09055556666" });
+    const p = await c.post("/patients", { name: "二日 花子", kana: "フツカ ハナコ", birthDate: "1966-06-06", phone: "09055556666", chartNo: "1203" });
     const d1 = addDays(nowInClinic().date, 8);
     const d2 = addDays(nowInClinic().date, 9);
     await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(d1, 600), endAt: toIso(d1, 620) });
     await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(d2, 600), endAt: toIso(d2, 620) });
-    expect((await tt({ action: "linkSelf", kana: "フツカ ハナコ", birthDate: "1966-06-06", phone: "09055556666" })).data.ok).toBe(true);
+    expect((await tt({ action: "linkSelf", kana: "フツカ ハナコ", birthDate: "1966-06-06", phone: "09055556666", cardNo: "1203" })).data.ok).toBe(true);
     const v = (await tt({ action: "visits" })).data.items;
     expect(v).toHaveLength(2);
     expect((await tt({ action: "cancelVisit", ids: [...v[0].ids, ...v[1].ids], reason: "都合" })).status).toBe(409);
@@ -92,9 +96,9 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
 
   it("LINE が紐付いた患者は、予約ページで氏名などを入力済みにする（本人の LINE にだけ返す。院長 12/11）", async () => {
     const c = await setup();
-    await c.post("/patients", { name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp" });
+    await c.post("/patients", { name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp", chartNo: "1204" });
     expect((await tt({ action: "profiles" })).data.items).toEqual([]);
-    expect((await tt({ action: "linkSelf", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888" })).data.ok).toBe(true);
+    expect((await tt({ action: "linkSelf", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", cardNo: "1204" })).data.ok).toBe(true);
     expect((await tt({ action: "profiles" })).data.items).toEqual([{ name: "入力 花子", kana: "ニュウリョク ハナコ", birthDate: "1981-01-01", phone: "09077778888", email: "h@example.jp", patientSex: "" }]);
     expect((await tt({ action: "profiles" }, OTHER)).data.items).toEqual([]);
   });
@@ -111,13 +115,22 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect(out).toEqual(["new@example.jp", "old@example.jp"]);
   });
 
+  it("診察券番号がまだない方は、本人の画面では紐付けず LINE のトークへ（院長 12/17）。デジカルの患者番号でもよい", async () => {
+    const c = await setup();
+    const a = await c.post("/patients", { name: "番号 なし", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000" });
+    expect((await tt({ action: "linkSelf", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000", cardNo: "1" })).data).toMatchObject({ ok: false, error: "nocard" });
+    expect(await lineOf(c, a.id)).toBeUndefined();
+    await h.srv.php(`$p = Db::i()->get('patient', '${a.id}'); Db::i()->put('patient', '${a.id}', [...$p, 'm3ChartNo' => '00777']); return true;`);
+    expect((await tt({ action: "linkSelf", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000", cardNo: "777" })).data.ok).toBe(true);
+  });
+
   it("家族で1つの LINE のときは、どなたの予約かを出す", async () => {
     const c = await setup();
     const day = addDays(nowInClinic().date, 12);
     for (const [name, kana, birth, phone, min] of [["家族 一郎", "カゾク イチロウ", "1970-01-01", "09033330001", 600], ["家族 二郎", "カゾク ジロウ", "2000-02-02", "09033330002", 700]] as const) {
-      const p = await c.post("/patients", { name, kana, birthDate: birth, phone });
+      const p = await c.post("/patients", { name, kana, birthDate: birth, phone, chartNo: phone.slice(-4) });
       await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, min), endAt: toIso(day, min + 20) });
-      expect((await tt({ action: "linkSelf", kana, birthDate: birth, phone })).data.ok).toBe(true);
+      expect((await tt({ action: "linkSelf", kana, birthDate: birth, phone, cardNo: phone.slice(-4) })).data.ok).toBe(true);
     }
     const v = await tt({ action: "visits" });
     expect(v.data.items.map((x: any) => x.name)).toEqual(["家族 一郎", "家族 二郎"]);

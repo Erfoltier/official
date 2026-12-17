@@ -4599,7 +4599,7 @@ final class TattooBooking
     public static function linkSelf(string $idToken, array $in): array
     {
         $sub = self::subOf($idToken);
-        return Store::linkLineBySelf($sub, (string) ($in['kana'] ?? ''), (string) ($in['birthDate'] ?? ''), (string) ($in['phone'] ?? ''));
+        return Store::linkLineBySelf($sub, (string) ($in['kana'] ?? ''), (string) ($in['birthDate'] ?? ''), (string) ($in['phone'] ?? ''), (string) ($in['cardNo'] ?? ''));
     }
 
     /** 本人の LINE の、Web 以外の予約（同じ患者・同じ日の1件分）。$ids が本人のものでなければ StoreError */
