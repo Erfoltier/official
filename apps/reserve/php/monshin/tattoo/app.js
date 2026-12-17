@@ -290,6 +290,13 @@ function syncEntry(en, index, total) {
     inj.hidden = noInj;
     if (noInj) inj.querySelector('input').checked = false;
   }
+  // モニタープログラム中（ネオボ撮影がある顔のメニュー）は、院内で撮影してから麻酔クリームを塗るので「ご自身で塗ってくる」を出さない（院長 12/17）
+  const noSelf = flow && item.dataset.neobo === '1' && ev(en, 'status') === 'monitor';
+  const selfPill = R(en, 'anes-self');
+  if (selfPill) {
+    selfPill.hidden = noSelf;
+    if (noSelf) selfPill.querySelector('input').checked = false;
+  }
   inputs(en, 'part')[0].placeholder = item ? '例：額・わき' : '例：左腕・眉';
   // イソトレチノイン：部位の代わりに体重と最後の採血の時期（院長 12/8）
   // 再診（この治療が初めてでない方）には聞かない（院長 12/9）
@@ -393,13 +400,13 @@ function syncInputs() {
 /** 空いている日時を読んでいる間：0.3秒より長くかかるときだけ、回る印と「探しています…」を出し、カレンダーを薄くする（院長 12/10） */
 let loadingTimer = 0;
 function showLoading(on) {
-  const box = document.querySelector('#slots-loading');
+  const boxes = [document.querySelector('#slots-loading'), document.querySelector('#slots-loading-float')].filter(Boolean);
   const cal = document.querySelector('#calendar-grid');
   clearTimeout(loadingTimer);
   if (on) {
-    loadingTimer = setTimeout(() => { if (box) box.hidden = false; cal?.classList.add('tt-dim'); }, 300);
+    loadingTimer = setTimeout(() => { boxes.forEach((b) => { b.hidden = false; }); cal?.classList.add('tt-dim'); }, 300);
   } else {
-    if (box) box.hidden = true;
+    boxes.forEach((b) => { b.hidden = true; });
     cal?.classList.remove('tt-dim');
   }
 }
@@ -831,7 +838,7 @@ function visitCard(it) {
     fill(area, el('p', { text: 'このご予約を取り消しますか？' }), feeNote(it.fee, 'キャンセル'), el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason), go);
   } });
   const changeBtn = el('button', { type: 'button', class: 'secondary-button', text: '日時を変更', onclick: async () => {
-    fill(area, el('p', { text: '空いている日時を確認しています…' }));
+    fill(area, el('div', { class: 'tt-loading', role: 'status' }, el('span', { class: 'tt-spin', 'aria-hidden': 'true' }), el('span', { text: '空いている日時を探しています…' })));
     const d = await post({ action: 'visitSlots', ids: it.ids });
     if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE のトークでご連絡ください。', true);
     const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
@@ -860,7 +867,7 @@ function card(it) {
   const area = el('div', { class: 'tt-mine-area' });
   const msg = (text, bad = false) => fill(area, el('p', { class: bad ? 'tt-mine-err' : 'tt-mine-ok', text }));
   const changeBtn = el('button', { type: 'button', class: 'secondary-button', text: '日時を変更', onclick: async () => {
-    fill(area, el('p', { text: '空いている日時を確認しています…' }));
+    fill(area, el('div', { class: 'tt-loading', role: 'status' }, el('span', { class: 'tt-spin', 'aria-hidden': 'true' }), el('span', { text: '空いている日時を探しています…' })));
     const d = await post({ action: 'changeSlots', bookingId: it.id });
     if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE でご連絡ください。', true);
     const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {

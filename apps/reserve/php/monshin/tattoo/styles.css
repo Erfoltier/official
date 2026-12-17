@@ -99,7 +99,9 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 /* 空いている日時を探している間（院長 12/10） */
 .tt-loading{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.6);color:var(--muted);font-size:.86rem;font-weight:700}
 .tt-loading[hidden]{display:none!important}
-.tt-spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--green);animation:tt-spin .8s linear infinite;flex:none}
+.tt-spin{width:22px;height:22px;border-radius:50%;border:3px solid #e2d6c9;border-top-color:#6b5a4e;animation:tt-spin .8s linear infinite;flex:none}
+.tt-loading{color:#5a4630;background:#fff;border:1px solid #e2d6c9}
+.tt-loading-float{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;margin:0;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(60,40,20,.18);white-space:nowrap}
 @keyframes tt-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.tt-spin{animation-duration:2.4s}}
 .calendar-grid.tt-dim{opacity:.35;pointer-events:none;transition:opacity .2s}

@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261216-1';
+$v = '20261217-2';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -238,7 +238,7 @@ $v = '20261216-1';
 <?php elseif ($m['key'] === 'artmake'): ?>
             <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="artmake"><span>アートメイク（眉）<?= $items !== [] ? 'の除去' : '' ?></span></label>
 <?php else: $it = $m['item']; ?>
-            <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="m:<?= $h($it['id']) ?>" data-first="<?= $it['first'] ? '1' : '' ?>" data-repeat="<?= $it['repeat'] ? '1' : '' ?>" data-note="<?= $h($it['note']) ?>" data-groups="<?= $h(json_encode($it['groups'], JSON_UNESCAPED_UNICODE)) ?>" data-count="<?= $it['count'] ? '1' : '' ?>" data-one="<?= $it['one'] ? '1' : '' ?>" data-pick-label="<?= $h($it['pickLabel']) ?>" data-flow="<?= $it['flow'] ? '1' : '' ?>" data-noinj="<?= $it['noInjection'] ? '1' : '' ?>" data-needle="<?= $it['needle'] ? '1' : '' ?>" data-needle-time="<?= $h(json_encode($it['needleTime'] ?? null)) ?>" data-cream="<?= $it['creamAsk'] ? '1' : '' ?>" data-free="<?= $it['freeText'] ? '1' : '' ?>" data-creamwait="<?= $it['creamWait'] ? '1' : '' ?>" data-notice="<?= $h($it['notice']) ?>" data-iso="<?= $it['askIso'] ? '1' : '' ?>"><span><?= $h($it['name']) ?></span></label>
+            <label class="pill" data-cat="<?= $h($m['category']) ?>"><input type="radio" name="kind" value="m:<?= $h($it['id']) ?>" data-first="<?= $it['first'] ? '1' : '' ?>" data-repeat="<?= $it['repeat'] ? '1' : '' ?>" data-note="<?= $h($it['note']) ?>" data-groups="<?= $h(json_encode($it['groups'], JSON_UNESCAPED_UNICODE)) ?>" data-count="<?= $it['count'] ? '1' : '' ?>" data-one="<?= $it['one'] ? '1' : '' ?>" data-pick-label="<?= $h($it['pickLabel']) ?>" data-flow="<?= $it['flow'] ? '1' : '' ?>" data-noinj="<?= $it['noInjection'] ? '1' : '' ?>" data-neobo="<?= !empty($it['neobo']) ? '1' : '' ?>" data-needle="<?= $it['needle'] ? '1' : '' ?>" data-needle-time="<?= $h(json_encode($it['needleTime'] ?? null)) ?>" data-cream="<?= $it['creamAsk'] ? '1' : '' ?>" data-free="<?= $it['freeText'] ? '1' : '' ?>" data-creamwait="<?= $it['creamWait'] ? '1' : '' ?>" data-notice="<?= $h($it['notice']) ?>" data-iso="<?= $it['askIso'] ? '1' : '' ?>"><span><?= $h($it['name']) ?></span></label>
 <?php endif; ?>
 <?php endforeach; ?>
           </div>
@@ -380,6 +380,8 @@ $v = '20261216-1';
         </div>
         <!-- 空いている日時を読んでいる間の表示（院長 12/10：時間がかかるときに不具合と思われないように） -->
         <div class="tt-loading" id="slots-loading" role="status" aria-live="polite" hidden><span class="tt-spin" aria-hidden="true"></span><span>空いている日時を探しています…</span></div>
+        <!-- 画面のどこを見ていても気づけるよう、下に浮かべて出す（院長 12/17：施術を選んだ位置からはカレンダーの表示が見えなかった） -->
+        <div class="tt-loading tt-loading-float" id="slots-loading-float" aria-hidden="true" hidden><span class="tt-spin" aria-hidden="true"></span><span>空いている日時を探しています…</span></div>
         <p class="field-note" id="month-note" hidden></p>
         <div class="calendar-toolbar">
           <button type="button" class="icon-button" id="prev-month" aria-label="前の月">‹</button>

@@ -1044,6 +1044,10 @@ final class TattooBooking
             if ($fp === null || ($fp[1] === 'injection' && (int) ($it['injectionMinutes'] ?? 0) === 0)) {
                 return null;
             }
+            // モニタープログラム中（顔のメニュー）は院内でネオボ撮影をしてから麻酔クリームを塗るので、ご自身で塗ってくるは選べない（院長 12/17）
+            if ($fp[0] === 'monitor' && $fp[1] === 'self' && self::face($it)) {
+                return null;
+            }
             // 範囲で施術の時間が決まるもの（炭酸ガス：全顔15分・部分10分。麻酔の種類によらない。院長 11/20）
             if (($it['partGroups'] ?? []) !== []) {
                 return self::partsMinutes($it, $pick, 0);
@@ -1414,6 +1418,8 @@ final class TattooBooking
                     'flow' => self::isFlow($it),
                     'noInjection' => self::isFlow($it) && (int) ($it['injectionMinutes'] ?? 0) === 0,
                     'needle' => !empty($it['needle']),
+                    // モニターの方はネオボ撮影が要る（顔のメニュー）：「ご自身で麻酔クリームを塗ってくる」は選べない（院長 12/17）
+                    'neobo' => self::face($it),
                     // 本数から所要時間の目安をその場で出す（院長 12/12：クリニックを出たい時間が決まっている方も）。[1分の本数, 初診の足す分, 再診の足す分, 上限]
                     'needleTime' => !empty($it['needle']) && ($it['countPerMinute'] ?? 0) > 0 ? [(int) $it['countPerMinute'], (int) ($it['firstMinutes'] ?? 0) + (int) ($it['firstBase'] ?? 0), (int) ($it['repeatMinutes'] ?? 0), (int) ($it['maxMinutes'] ?? 0) ?: self::MAX_ITEM_MINUTES] : null,
                     'creamAsk' => !empty($it['creamAsk']),

@@ -728,6 +728,11 @@ describe("日曜メニュー（タトゥー以外の日曜の Web 予約）", ()
     // 1番ベッドの炭酸ガスでのほくろ除去（1番）は、2番ベッドの炭酸ガスフラクショナルを止めない
     await c.post("/reservations", { patientId: p.id, laneId: L1, menuIds: [hokuro.firstMenuId], startAt: toIso(day, 675), endAt: toIso(day, 690) });
     expect((await slots("item=co2frac&visit=repeat&status=continue&anesthesia=self&group=0&parts=0")).slots[day]).toContain("11:15");
+    // モニタープログラム中（ネオボ撮影がある顔のメニュー）は、院内で撮影してから麻酔クリームを塗るので「ご自身で塗ってくる」は選べない（院長 12/17）
+    expect((await slots("item=co2frac&visit=repeat&status=monitor&anesthesia=self&group=0&parts=0")).slots).toEqual({});
+    expect((await slots("item=co2frac&visit=repeat&status=monitor&anesthesia=cream&group=0&parts=0")).duration).not.toBe("");
+    const page = await (await fetch(`${h.srv.base}/monshin/tattoo/`)).text();
+    expect(page).toMatch(/value="m:co2frac"[^>]*data-neobo="1"/);
     expect(await h.srv.php(`return [ClinicRules::lanes(['lane-main'], ClinicRules::CO2, 'ほくろ除去'), ClinicRules::machineAt(ClinicRules::CO2, 'ほくろ除去', 'lane-1'), ClinicRules::machineAt(ClinicRules::CO2, '炭酸ガスフラクショナル', 'lane-1')];`)).toEqual([["lane-main", "lane-1"], "炭酸ガス（1番ベッド）", "炭酸ガス"]);
   });
 
