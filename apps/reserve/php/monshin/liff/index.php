@@ -44,6 +44,7 @@ $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 <div id="app"><p class="muted">問診票を開いています…</p></div>
 </main>
 <?php if (!$test): ?><script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script><?php endif; ?>
+<script src="../assets/birth-input.js?v=20261217-1"></script>
 <script>
 (() => {
   const LIFF_ID = <?= json_encode($liffId) ?>;
@@ -99,12 +100,14 @@ $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         ? 'この方のご登録には、別の LINE が使われています。お手数ですが、LINE のトークでご連絡ください。'
         : (data.message || 'ご登録の内容と一致しませんでした。ご来院時にお伝えいただいたカナ・生年月日・電話番号をお確かめください。分からないときは、LINE のトークでご連絡ください。');
     } });
-    return el('div', { class: 'card' },
+    const card = el('div', { class: 'card' },
       el('p', { text: 'ご予約があるのに表示されない方は、ご本人の確認をお願いします（はじめの一度だけです）。' }),
       el('span', { class: 'q', text: 'お名前（カナ）' }), kana,
       el('span', { class: 'q', text: '生年月日' }), birth,
       el('span', { class: 'q', text: '電話番号' }), phone,
       msg, go);
+    window.birthInput?.(birth); // 数字で直接入力もできる（院長 12/17）
+    return card;
   }
 
   function doneView(it) {

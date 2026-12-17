@@ -23,7 +23,7 @@ try {
     $open = false;
 }
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261210-2';
+$v = '20261217-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -75,7 +75,7 @@ $v = '20261210-2';
         </div>
         <label class="field"><span>お名前 <em>必須</em></span><input name="name" autocomplete="name" maxlength="60" placeholder="例：山田 花子"></label>
         <label class="field"><span>フリガナ <em>必須</em></span><input name="kana" maxlength="60" placeholder="例：ヤマダ ハナコ"></label>
-        <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01"></label>
+        <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01" data-birth></label>
         <label class="field"><span>電話番号 <em>必須</em></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="例：09012345678"></label>
         <label class="field"><span>メールアドレス <em>必須</em></span><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="ご予約確定のメールをお送りします"></label>
         <label class="field"><span>LINEの表示名 <em>必須</em></span><input name="lineName" maxlength="60"><small class="field-note">シミクレール公式LINEでのご連絡に使います。</small></label>
@@ -139,6 +139,7 @@ $v = '20261210-2';
       <p id="done-when"></p>
       <p id="done-mail"></p>
     </section>
+    <script src="../assets/birth-input.js?v=<?= $v ?>"></script>
     <script type="module" src="./app.js?v=<?= $v ?>"></script>
 <?php endif; ?>
   </main>

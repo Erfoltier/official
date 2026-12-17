@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261217-4';
+$v = '20261217-5';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -404,7 +404,7 @@ $v = '20261217-4';
         </div>
         <label class="field"><span>お名前 <em>必須</em></span><input name="name" autocomplete="name" maxlength="60" placeholder="例：山田 花子"></label>
         <label class="field"><span>フリガナ <em>必須</em></span><input name="kana" maxlength="60" placeholder="例：ヤマダ ハナコ"></label>
-        <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01"></label>
+        <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01" data-birth></label>
         <fieldset class="field">
           <legend>性別 <em>必須</em></legend>
           <div class="choice-grid two tt-two">
@@ -490,6 +490,7 @@ $v = '20261217-4';
 <?php endif; ?>
     <script type="application/json" id="guard-rules"><?= json_encode(InsuranceGuard::forPage(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
     <script src="../assets/insurance-guard.js?v=<?= $v ?>"></script>
+    <script src="../assets/birth-input.js?v=<?= $v ?>"></script>
     <script type="module" src="<?= $base ?>app.js?v=<?= $v ?>" data-liff="<?= $h($liffId) ?>"></script>
 <?php endif; ?>
   </main>

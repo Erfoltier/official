@@ -767,6 +767,7 @@ function linkBox(open) {
     el('label', { class: 'field' }, el('span', { text: '生年月日' }), birth),
     el('label', { class: 'field' }, el('span', { text: '電話番号' }), phone),
     go, area);
+  window.birthInput?.(birth); // 数字で直接入力もできる（院長 12/17）
   if (open) return fields;
   fields.hidden = true;
   const more = el('button', { type: 'button', class: 'secondary-button', text: '表示されないご予約がある方（ご家族の分など）', onclick: () => { fields.hidden = false; more.hidden = true; } });
