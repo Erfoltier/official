@@ -3598,7 +3598,7 @@ final class Store
      */
     /**
      * 本人が LINE の画面でカナ・生年月日・電話番号・診察券番号を入れて、LINE を自分の患者情報に紐付ける。
-     * 診察券番号は、診察券（院の番号）かデジカルの患者番号のどちらかと合えばよい（先頭の0は見ない。院長 12/17：家族の予約を探すときの確かめを1段階強く）
+     * 診察券番号は、デジカルの患者番号（診察券に印字されている番号）と照らす。デジカルの番号がない方だけ院の番号で（先頭の0は見ない。院長 12/17：家族の予約を探すときの確かめを1段階強く）
      */
     public static function linkLineBySelf(string $uid, string $kana, string $birthDate, string $phone, string $cardNo = '', ?int $nowMs = null): array
     {
@@ -3632,7 +3632,9 @@ final class Store
             return ['ok' => false, 'error' => 'notfound'];
         }
         $p = $hits[0];
-        $cards = array_values(array_filter([self::refKey($p['chartNo'] ?? ''), self::refKey($p['m3ChartNo'] ?? '')]));
+        // 診察券に印字されているのはデジカルの患者番号（院長 12/17）。デジカルの番号がない方だけ院の番号で
+        $m3 = self::refKey($p['m3ChartNo'] ?? '');
+        $cards = array_values(array_filter([$m3 !== '' ? $m3 : self::refKey($p['chartNo'] ?? '')]));
         // 診察券番号がまだない方（初めてのご来院前など）は、ここでは確かめられない
         if ($cards === []) {
             return ['ok' => false, 'error' => 'nocard'];

@@ -115,12 +115,15 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect(out).toEqual(["new@example.jp", "old@example.jp"]);
   });
 
-  it("診察券番号がまだない方は、本人の画面では紐付けず LINE のトークへ（院長 12/17）。デジカルの患者番号でもよい", async () => {
+  it("診察券番号がまだない方は、本人の画面では紐付けず LINE のトークへ（院長 12/17）。照らすのはデジカルの患者番号（診察券に印字）、ない方だけ院の番号", async () => {
     const c = await setup();
     const a = await c.post("/patients", { name: "番号 なし", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000" });
     expect((await tt({ action: "linkSelf", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000", cardNo: "1" })).data).toMatchObject({ ok: false, error: "nocard" });
     expect(await lineOf(c, a.id)).toBeUndefined();
     await h.srv.php(`$p = Db::i()->get('patient', '${a.id}'); Db::i()->put('patient', '${a.id}', [...$p, 'm3ChartNo' => '00777']); return true;`);
+    // デジカルの番号があれば、院の番号（食い違っているもの）では通さない
+    await h.srv.php(`$p = Db::i()->get('patient', '${a.id}'); Db::i()->put('patient', '${a.id}', [...$p, 'chartNo' => '555']); return true;`);
+    expect((await tt({ action: "linkSelf", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000", cardNo: "555" })).data).toMatchObject({ ok: false, error: "notfound" });
     expect((await tt({ action: "linkSelf", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000", cardNo: "777" })).data.ok).toBe(true);
   });
 
