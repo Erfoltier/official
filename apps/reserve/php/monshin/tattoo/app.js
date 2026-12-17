@@ -400,7 +400,8 @@ function syncInputs() {
 /** 空いている日時を読んでいる間：0.3秒より長くかかるときだけ、回る印と「探しています…」を出し、カレンダーを薄くする（院長 12/10） */
 let loadingTimer = 0;
 function showLoading(on) {
-  const boxes = [document.querySelector('#slots-loading'), document.querySelector('#slots-loading-float')].filter(Boolean);
+  // カレンダーの中だけに出す（院長 12/17：画面の下にも出すと二か所で煩わしい）
+  const boxes = [document.querySelector('#slots-loading')].filter(Boolean);
   const cal = document.querySelector('#calendar-grid');
   clearTimeout(loadingTimer);
   if (on) {

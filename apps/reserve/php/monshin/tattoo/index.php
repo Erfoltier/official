@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261217-3';
+$v = '20261217-4';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -380,8 +380,6 @@ $v = '20261217-3';
         </div>
         <!-- 空いている日時を読んでいる間の表示（院長 12/10：時間がかかるときに不具合と思われないように） -->
         <div class="tt-loading" id="slots-loading" role="status" aria-live="polite" hidden><span class="tt-spin" aria-hidden="true"></span><span>空いている日時を探しています…</span></div>
-        <!-- 画面のどこを見ていても気づけるよう、下に浮かべて出す（院長 12/17：施術を選んだ位置からはカレンダーの表示が見えなかった） -->
-        <div class="tt-loading tt-loading-float" id="slots-loading-float" aria-hidden="true" hidden><span class="tt-spin" aria-hidden="true"></span><span>空いている日時を探しています…</span></div>
         <p class="field-note" id="month-note" hidden></p>
         <div class="calendar-toolbar">
           <button type="button" class="icon-button" id="prev-month" aria-label="前の月">‹</button>
