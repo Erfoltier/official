@@ -360,7 +360,8 @@
 
   /** "1943(S18)/04/20" → "1943-04-20" */
   const birthKey = (s) => {
-    const m = (s || "").match(/(\d{4})\D*?\/(\d{1,2})\/(\d{1,2})/);
+    // 和暦のかっこの中にも数字がある（「(S18)」）。前は \D*? で読めず、生年月日の照合がいつも外れていた（12/16 に気づいた）
+    const m = (s || "").match(/(\d{4})\s*(?:\([^)]*\))?\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/);
     return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
   };
 
@@ -371,6 +372,13 @@
     // （スタッフが別の方と確かめた番号 notSame は除く。院長 12/11）
     await openSearch();
     const byKana = (await searchRows(zen.replace("　", " "))).filter((r) => kanaKey(r.kana) === kanaKey(zen) && !notSame.includes(r.no));
+    // 同じフリガナで生年月日も同じ方が1人だけなら同じ方（院長 12/16：要確認にせず、その番号を LANE RESERVE に書き戻す）。
+    // 前の回に登録したのに確かめが間に合わなかった方（「登録したかもしれません」）も、ここで見つかって書き戻される
+    const sameBirth = byKana.filter((r) => birthKey(r.birth) === birthDate);
+    if (sameBirth.length === 1 && byKana.length === sameBirth.length) {
+      closeSearchPanel();
+      return { result: "registered", patientNo: sameBirth[0].no, existing: true };
+    }
     if (byKana.length) {
       closeSearchPanel();
       return review(`同じフリガナの患者がデジカルにいます（患者番号 ${byKana.map((r) => r.no).join("・")}）。同じ方ならカルテ番号を LANE RESERVE に入れてください`);
@@ -446,13 +454,169 @@
         .slice(0, 200);
       throw new Error(`患者情報登録の画面が閉じません（デジカル：${msgs || "メッセージなし"}）`);
     }
-    // 登録できたか：新しい番号で探し、フリガナが同じこと
-    const after = (await searchRows(newNo)).filter((r) => r.no === newNo);
+    // 登録できたか：新しい番号で探し、フリガナが同じこと。
+    // 検索は 2.5 秒で読んでいたため、デジカルが遅いと前の検索（生年月日）の表のまま読んで「確かめられません」になっていた（12/13・12/16 の3件）。
+    // 新しい番号の行が出るまで、検索し直しながら最大30秒待つ
+    let after = [];
+    for (let i = 0; i < 6 && !after.length; i++) {
+      if (i) await sleep(2500);
+      after = (await searchRows(newNo)).filter((r) => r.no === newNo);
+    }
     closeSearchPanel();
-    if (after.length !== 1 || kanaKey(after[0].kana) !== kanaKey(zen)) {
-      return review(`デジカルに患者番号 ${newNo} で登録したかもしれませんが確かめられません。デジカルで確かめてください`);
+    if (after.length !== 1) {
+      return review(`デジカルに患者番号 ${newNo} で登録したかもしれませんが、検索で見つかりません。デジカルで確かめてください`);
+    }
+    if (kanaKey(after[0].kana) !== kanaKey(zen)) {
+      return review(`デジカルに患者番号 ${newNo} で登録しましたが、フリガナが入れたものと違って見えます。デジカルで確かめてください`);
     }
     return { result: "registered", patientNo: newNo };
+  }
+
+  // ---- 氏名の直し（院長 12/16：0.3.8 までに新規登録した患者の姓と名の間を全角スペースに。docs/M3-SYNC.md「デジカルの氏名の直し」） ----
+  // デジカルの患者情報の編集画面は実機で確かめていない（12/16、クラウドで作成）。開き方は候補を順に試し、
+  // 開いた画面の患者番号が同じで、今の氏名・フリガナがスペースの違いだけのときにだけ書き換える。それ以外は何もせず要確認
+
+  const noSpace = (s) => (s || "").normalize("NFKC").replace(/[\s　]/g, "");
+  const nameForm = () => {
+    const kanji = [...document.querySelectorAll('input[name="kanji-name"]')].find(visible);
+    const kanaIn = [...document.querySelectorAll('input[name="kana-name"]')].find(visible);
+    const no = document.querySelector('input[name="orca-patient-id"]');
+    return kanji && kanaIn ? { kanji, kanaIn, no } : null;
+  };
+  /** 画面のボタンの名前（原因を調べるため。短い名前だけ・数字を含むものは除く＝患者の情報を入れない） */
+  const buttonLabels = (root = document) =>
+    [...new Set([...root.querySelectorAll("button")].filter(visible).map((b) => text(b) || `印${(b.querySelector("path")?.getAttribute("d") || "").slice(0, 9)}`).filter((t) => t.length <= 9 && !/\d{2,}/.test(t)))].slice(0, 20).join("・");
+  const EDIT_PEN = "M19.575 9.326";
+  const isEditButton = (b) => visible(b) && (["編集", "患者情報", "患者情報編集", "患者編集", "詳細"].includes(text(b)) || (b.querySelector("path")?.getAttribute("d") || "").startsWith(EDIT_PEN));
+
+  /** 患者検索で番号の行を探す（検索がもう開いていればそのまま使う。検索のボタンをもう一度押して閉じないため） */
+  async function searchRow(patientNo) {
+    const box = [...document.querySelectorAll('input[placeholder^="患者番号"]')].find(visible) || (await openSearch());
+    box.focus();
+    setValue(box, patientNo);
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+    await sleep(1500);
+    return waitFor(() => {
+      const rows = [...document.querySelectorAll("tr")].filter((r) => visible(r) && r.querySelector("td") && [...(r.closest("table")?.querySelectorAll("th") ?? [])].some((th) => text(th) === "生年月日"));
+      return rows.find((r) => text(r.querySelector("td")) === patientNo) || null;
+    }, 10000);
+  }
+
+  /** 患者検索の行から、患者情報の編集画面（漢字氏名・カナ氏名の欄）を開く */
+  async function openNameForm(patientNo) {
+    const tried = [];
+    const steps = [
+      // ① 行の中の「編集」「患者情報」などのボタン
+      async (row) => {
+        const b = [...row.querySelectorAll("button")].find(isEditButton);
+        if (!b) return false;
+        tried.push(`行のボタン「${text(b) || "鉛筆"}」`);
+        b.click();
+        return true;
+      },
+      // ② 行（フリガナの欄）を押す
+      async (row) => {
+        const td = row.querySelectorAll("td")[1] || row.querySelector("td");
+        tried.push("行を押す");
+        td.click();
+        return true;
+      },
+      // ③ 行を2回押す
+      async (row) => {
+        const td = row.querySelectorAll("td")[1] || row.querySelector("td");
+        tried.push("行を2回押す");
+        td.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        return true;
+      },
+    ];
+    for (const step of steps) {
+      const row = await searchRow(patientNo);
+      if (!row) return { reason: `デジカルに患者番号 ${patientNo} の患者が見つかりません` };
+      if (!(await step(row))) continue;
+      // 編集の画面がそのまま開くか、患者情報の画面が開いてそこに「編集」があるか
+      let f = await waitFor(nameForm, 4000);
+      if (!f) {
+        const eb = await waitFor(() => [...document.querySelectorAll("button")].find((b) => isEditButton(b) && !b.closest("tr")) || null, 3000);
+        if (eb) {
+          tried.push(`開いた画面のボタン「${text(eb) || "鉛筆"}」`);
+          eb.click();
+          f = await waitFor(nameForm, 5000);
+        }
+      }
+      if (f) return { form: f, how: tried.join("→") };
+      // 開いたものを閉じてから次を試す
+      [...document.querySelectorAll("button")].filter((b) => visible(b) && ["キャンセル", "閉じる"].includes(text(b))).pop()?.click();
+      await sleep(500);
+    }
+    return { reason: `患者情報の編集画面を開けません（試したこと：${tried.join("・")}／見えているボタン：${buttonLabels()}）` };
+  }
+
+  async function fixName({ patientNo, name, kana }) {
+    const want = (name || "").trim().replace(/[\s　]+/g, "　");
+    const zen = toZenKana(kana);
+    if (!/^\d{1,12}$/.test(patientNo) || !/　/.test(want) || !/　/.test(zen)) return review("直す氏名・フリガナの形が違います");
+    const opened = await openNameForm(patientNo);
+    if (!opened.form) {
+      closeSearchPanel();
+      return review(opened.reason);
+    }
+    const f = opened.form;
+    const cancelForm = async () => {
+      [...document.querySelectorAll("button")].filter((b) => visible(b) && text(b) === "キャンセル").pop()?.click();
+      await sleep(500);
+      closeSearchPanel();
+    };
+    // 開いた画面がこの患者か（患者番号の欄）。欄がない・違うときは触らない
+    const shownNo = (f.no?.value || "").trim();
+    if (shownNo !== patientNo) {
+      await cancelForm();
+      return review(`開いた画面の患者番号を確かめられません（${shownNo ? "番号が違う" : "番号の欄がない"}。開き方：${opened.how}）`);
+    }
+    // 今の氏名・フリガナが、スペースを除いて同じときだけ（デジカルで別の字に直されていたら触らない）
+    if (noSpace(f.kanji.value) !== noSpace(want) || kanaKey(f.kanaIn.value) !== kanaKey(zen)) {
+      await cancelForm();
+      return review("デジカルの氏名かフリガナが、スペース以外も LANE RESERVE と違います（手で確かめてください）");
+    }
+    if (f.kanji.value === want && f.kanaIn.value === zen) {
+      await cancelForm();
+      return { result: "done", note: "すでに直っていました" };
+    }
+    setValue(f.kanji, want);
+    setValue(f.kanaIn, zen);
+    await sleep(500);
+    if (f.kanji.value !== want || f.kanaIn.value !== zen) {
+      await cancelForm();
+      return review("氏名・フリガナの入力を確かめられません");
+    }
+    // 保存のボタン（「登録して受付」は押さない）
+    const dialog = f.kanji.closest("[role=dialog]") || document;
+    const labels = ["更新", "保存", "登録"];
+    const save = labels.map((l) => [...dialog.querySelectorAll("button")].filter((b) => visible(b) && text(b) === l).pop()).find(Boolean);
+    if (!save) {
+      await cancelForm();
+      return review(`保存のボタンが見つかりません（見えているボタン：${buttonLabels(dialog)}）`);
+    }
+    save.click();
+    const closed = await waitFor(() => !nameForm(), 10000);
+    if (!closed) {
+      const msgs = text(dialog)
+        .split("\n")
+        .filter((l) => /です|ください|できません|エラー|正しく|不正/.test(l) && !l.includes(want) && !/\d{3,}/.test(l))
+        .join("／")
+        .slice(0, 150);
+      await cancelForm();
+      return review(`「${text(save)}」の後に画面が閉じません（デジカル：${msgs || "メッセージなし"}）`);
+    }
+    await sleep(800);
+    // 読み直して確かめる（同じ開き方でもう一度開き、値を見て、保存せずに閉じる）
+    const again = await openNameForm(patientNo);
+    if (!again.form) {
+      closeSearchPanel();
+      return review(`保存しましたが、読み直して確かめられません（${again.reason}）`);
+    }
+    const ok = again.form.kanji.value === want && again.form.kanaIn.value === zen && (again.form.no?.value || "").trim() === patientNo;
+    await cancelForm();
+    return ok ? { result: "done", note: `開き方：${opened.how}` } : review("保存しましたが、読み直した氏名・フリガナが直っていません");
   }
 
   // ---- 取消（デバッグの仕組みで本物のクリックを送るための位置を返す。background.js の cancelByDebugger） ----
@@ -579,7 +743,7 @@
       }
       if (op === "state") return { state };
       if (state !== "ok") return { result: "not-ready", state };
-      const fn = { create, edit, cancel, verify, locateCancel, locateCancelItem, checkGone, registerPatient }[op];
+      const fn = { create, edit, cancel, verify, locateCancel, locateCancelItem, checkGone, registerPatient, fixName }[op];
       if (!fn) return review("知らない操作です");
       return await fn(args);
     } catch (e) {

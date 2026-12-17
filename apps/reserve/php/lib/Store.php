@@ -2079,7 +2079,113 @@ final class Store
                 $items[] = self::m3Item($action, $r, $patient, $fp, is_array($rec) ? $rec : null, $startMs, $sameDay);
             }
         }
-        return ['startAt' => $start, 'trial' => $trial, 'items' => $items, 'review' => $review];
+        return ['startAt' => $start, 'trial' => $trial, 'items' => $items, 'review' => $review, 'nameFixes' => self::m3NameFixes('ready')];
+    }
+
+    // ---- デジカルの氏名の直し（院長 12/16：拡張機能が新規登録した患者の姓と名の間に全角スペースがない） ----
+    // 患者ごとに1件（id は患者ID）。todo（スタッフが姓名の区切りを確かめる）→ ready（拡張機能が直す）→ done／review（直せなかった）。外した分は消す
+    private const M3_NAME_KIND = 'm3NameFix';
+
+    /** 姓と名の間を全角スペース1つに。区切りがなければ null */
+    public static function m3SplitName(string $s): ?string
+    {
+        $t = preg_replace('/[\s　]+/u', '　', trim(mb_convert_kana($s, 's')));
+        return preg_match('/^[^　]+　[^　]+$/u', (string) $t) === 1 ? $t : null;
+    }
+
+    /** 直す一覧（state を渡すとその状態だけ）。氏名・フリガナは今の LANE RESERVE の患者のもの、確かめた後は直す中身 */
+    public static function m3NameFixes(?string $state = null): array
+    {
+        $out = [];
+        foreach (Db::i()->all(self::M3_NAME_KIND) as $id => $rec) {
+            if ($state !== null && ($rec['state'] ?? '') !== $state) {
+                continue;
+            }
+            $p = self::patients()[$id] ?? null;
+            if ($p === null || !empty($p['deleted'])) {
+                continue;
+            }
+            $out[] = [
+                'patientId' => $id,
+                'chartNo' => (string) ($p['m3ChartNo'] ?? $rec['chartNo'] ?? ''),
+                'state' => $rec['state'],
+                'name' => $rec['name'] ?? (string) ($p['name'] ?? ''),
+                'kana' => $rec['kana'] ?? (string) ($p['kana'] ?? ''),
+                'reason' => $rec['reason'] ?? null,
+                'at' => $rec['at'] ?? null,
+            ];
+        }
+        usort($out, fn($a, $b) => strnatcmp($a['chartNo'], $b['chartNo']));
+        return $out;
+    }
+
+    /** 直す一覧に入れる（本番で一度だけ。11/20 以降に M3カルテ番号だけが入った＝デジカルに新規登録して書き戻した患者） */
+    public static function seedM3NameFixes(string $since, int $minChartNo): int
+    {
+        return Db::i()->transaction(function () use ($since, $minChartNo) {
+            $added = 0;
+            foreach (Db::i()->all('patientHistory') as $pid => $list) {
+                foreach ((array) $list as $e) {
+                    if ((array) ($e['fields'] ?? []) !== ['M3カルテ番号'] || (string) ($e['at'] ?? '') < $since) {
+                        continue;
+                    }
+                    $p = self::patients()[(string) $pid] ?? null;
+                    $no = (string) ($p['m3ChartNo'] ?? '');
+                    if ($p === null || !empty($p['deleted']) || !ctype_digit($no) || (int) $no < $minChartNo || Db::i()->get(self::M3_NAME_KIND, (string) $pid) !== null) {
+                        break;
+                    }
+                    Db::i()->put(self::M3_NAME_KIND, (string) $pid, ['state' => 'todo', 'chartNo' => $no, 'at' => now_iso()]);
+                    $added++;
+                    break;
+                }
+            }
+            return $added;
+        });
+    }
+
+    /** スタッフが姓名の区切りを確かめた：LANE RESERVE の患者の氏名・フリガナも同じに直し、拡張機能が直す待ちにする */
+    public static function confirmM3NameFix(string $pid, string $name, string $kana, ?array $by = null): array
+    {
+        return Db::i()->transaction(function () use ($pid, $name, $kana, $by) {
+            $rec = Db::i()->get(self::M3_NAME_KIND, $pid);
+            if ($rec === null) {
+                throw new StoreError('not_found', '直す一覧にない患者です');
+            }
+            $n = self::m3SplitName($name);
+            $k = self::m3SplitName(mb_convert_kana($kana, 'KVC'));
+            if ($n === null || $k === null) {
+                throw new StoreError('invalid', '氏名とフリガナは、姓と名の間にスペースを1つ入れてください');
+            }
+            $p = self::patient($pid);
+            // LANE RESERVE の氏名は半角スペースで持つ（patientFields がそろえる）。同じなら何もしない
+            self::updatePatient($pid, ['version' => $p['version'], 'name' => $n, 'kana' => $k], $by);
+            Db::i()->put(self::M3_NAME_KIND, $pid, ['state' => 'ready', 'chartNo' => (string) ($p['m3ChartNo'] ?? ''), 'name' => $n, 'kana' => $k, 'at' => now_iso()]);
+            return ['ok' => true];
+        });
+    }
+
+    /** 一覧から外す（デジカルで手で直した・直さなくてよい） */
+    public static function skipM3NameFix(string $pid): array
+    {
+        Db::i()->delete(self::M3_NAME_KIND, $pid);
+        return ['ok' => true];
+    }
+
+    /** 拡張機能が直した結果（done／review。review は理由つきで一覧に戻す） */
+    public static function recordM3NameFix(string $pid, string $result, string $reason, ?array $by = null): array
+    {
+        return Db::i()->transaction(function () use ($pid, $result, $reason, $by) {
+            $rec = Db::i()->get(self::M3_NAME_KIND, $pid);
+            if ($rec === null || ($rec['state'] ?? '') !== 'ready') {
+                throw new StoreError('invalid', '直す待ちの患者ではありません');
+            }
+            if ($result === 'review' && trim($reason) === '') {
+                throw new StoreError('invalid', '直せなかった理由を入れてください');
+            }
+            Db::i()->put(self::M3_NAME_KIND, $pid, drop_null([...$rec, 'state' => $result, 'reason' => $result === 'review' ? mb_substr(trim($reason), 0, 300) : null, 'at' => now_iso()]));
+            Auth::audit($by ?? self::INTEGRATION_ACTOR, $result === 'done' ? 'デジカルの氏名を直した' : 'デジカルの氏名を直せなかった', $pid);
+            return ['ok' => true];
+        });
     }
 
     /** 要確認の理由が「患者情報が足りない」か（印 needsPatient。印のない前の記録は理由の文言で見分ける） */
@@ -2109,7 +2215,11 @@ final class Store
         if (self::m3PatientReason((string) ($rec['reason'] ?? '')) === 'chart') {
             return false;
         }
-        return trim((string) ($patient['name'] ?? '')) !== '' && trim((string) ($patient['kana'] ?? '')) !== ''
+        // 氏名・フリガナは姓と名の間にスペースがあること（デジカルには全角スペースで入れる。院長 12/16）
+        $split = fn($x) => preg_match('/\S[\s　]+\S/u', trim((string) $x)) === 1;
+        // フリガナはカタカナ（ひらがな・半角も可）だけ。漢字などはデジカルが「不正な値です」ではじく（12/16）
+        $kanaOnly = preg_match('/^[ァ-ヶー\s　]+$/u', trim(mb_convert_kana((string) ($patient['kana'] ?? ''), 'KVC'))) === 1;
+        return $split($patient['name'] ?? '') && $split($patient['kana'] ?? '') && $kanaOnly
             && in_array($patient['sex'] ?? '', ['male', 'female'], true)
             && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($patient['birthDate'] ?? '')) === 1;
     }

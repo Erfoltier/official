@@ -918,6 +918,25 @@ try {
             $me();
             Http::json(Store::m3SyncMemo(V::id($p[2])));
         }
+        // デジカルの氏名の直し（院長 12/16）。一覧・確かめる・外すはスタッフ、結果は拡張機能
+        if ($sub === 'name-fixes') {
+            $s = $me();
+            if ($method === 'GET' && $n === 2) {
+                Http::json(['items' => Store::m3NameFixes()]);
+            }
+            if ($method === 'POST' && $n === 3) {
+                $in = V::shape(Http::readJson(), ['name' => fn($x) => V::str($x, 60), 'kana' => fn($x) => V::str($x, 60)]);
+                Http::json(Store::confirmM3NameFix(V::id($p[2]), $in['name'], $in['kana'], $actor($s)));
+            }
+            if ($method === 'POST' && $n === 4 && $p[3] === 'skip') {
+                Http::json(Store::skipM3NameFix(V::id($p[2])));
+            }
+            if ($method === 'POST' && $n === 4 && $p[3] === 'result') {
+                $in = V::shape(Http::readJson(), ['result' => fn($x) => V::enum($x, ['done', 'review']), 'reason?' => fn($x) => V::str($x, 300)]);
+                $a = $actor($s);
+                Http::json(Store::recordM3NameFix(V::id($p[2]), $in['result'], $in['reason'] ?? '', ['id' => $a['id'], 'name' => $a['name'] . '（デジカル写し）']));
+            }
+        }
         if ($method === 'POST' && $n === 3 && $sub === 'reservations') {
             $s = $me();
             $a = $actor($s);

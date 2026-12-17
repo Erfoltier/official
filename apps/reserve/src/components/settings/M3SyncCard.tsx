@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchM3SyncQueue, fetchM3SyncStatus, resolveM3Sync, newPatientM3Sync, retryM3Sync, saveM3SyncSettings, startM3Sync, type M3SyncReviewItem, type M3SyncStatus } from "@/components/calendar/api";
 import { withBase } from "@/lib/paths";
+import { M3NameFixList } from "./M3NameFixList";
 import styles from "./settings.module.css";
 
 const stamp = (iso?: string | number | null) =>
@@ -214,6 +215,7 @@ export function M3SyncCard({ isAdmin, notify, fail }: { isAdmin: boolean; notify
               <small>原因を直したら「もう一度写す」を押してください（LANE RESERVE の予約を直したときは押さなくても写し直します）。患者情報が足りない要確認は、患者詳細に性別・生年月日（またはM3カルテ番号）を入れると、次の回に自動で写し直します。デジカルで手で直した場合は「対応済み」を押すと一覧から外れます（その後に予約が変わればいつもどおり写します）。</small>
             </div>
           )}
+          <M3NameFixList notify={notify} fail={fail} />
         </>
       )}
       <p className={styles.hint}>
