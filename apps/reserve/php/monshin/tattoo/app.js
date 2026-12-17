@@ -392,7 +392,7 @@ function syncInputs() {
     selected = '';
     slots = {};
     if (key) load();
-    else render();
+    else { showLoading(false); render(); } // 読み込みの途中で選択が未完了に戻ったら、探している表示も消す
   }
 }
 
