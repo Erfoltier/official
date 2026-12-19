@@ -4110,13 +4110,13 @@ final class TattooBooking
     private static function mailSubjectRaw(string $kind, string $itemName = ''): string
     {
         if ($kind === 'multi') {
-            return '【' . Store::publicInfo()['publicName'] . '】日曜日のご予約を承りました';
+            return '【' . Store::publicInfo()['publicName'] . '】ご予約を承りました'; // 「日曜日の」は付けない（日時は本文に。院長 12/19）
         }
         if ($kind === 'menu') {
             return '【' . Store::publicInfo()['publicName'] . '】' . $itemName . 'のご予約を承りました';
         }
         $what = $kind === 'artmake' ? 'アートメイク除去' : 'タトゥー除去';
-        return '【' . Store::publicInfo()['publicName'] . '】' . $what . '（日曜日）のご予約を承りました';
+        return '【' . Store::publicInfo()['publicName'] . '】' . $what . 'のご予約を承りました';
     }
 
     /**
@@ -4303,7 +4303,7 @@ final class TattooBooking
             return implode("\n", array_filter([
                 "{$f['name']} 様",
                 '',
-                '日曜日のご予約を承りました。',
+                'ご予約を承りました。', // 「日曜日の」で始めない（日時はすぐ下に。院長 12/19）
                 ...$qLines,
                 '',
                 '日時：' . format_date_ja($f['date']) . " {$f['time']}",
