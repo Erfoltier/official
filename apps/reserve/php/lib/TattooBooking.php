@@ -4110,13 +4110,13 @@ final class TattooBooking
     private static function mailSubjectRaw(string $kind, string $itemName = ''): string
     {
         if ($kind === 'multi') {
-            return '【' . Store::publicInfo()['publicName'] . '】ご予約を承りました'; // 「日曜日の」は付けない（日時は本文に。院長 12/19）
+            return '【' . Store::publicInfo()['bookingName'] . '】ご予約を承りました'; // 「日曜日の」は付けない（日時は本文に。院長 12/19）
         }
         if ($kind === 'menu') {
-            return '【' . Store::publicInfo()['publicName'] . '】' . $itemName . 'のご予約を承りました';
+            return '【' . Store::publicInfo()['bookingName'] . '】' . $itemName . 'のご予約を承りました';
         }
         $what = $kind === 'artmake' ? 'アートメイク除去' : 'タトゥー除去';
-        return '【' . Store::publicInfo()['publicName'] . '】' . $what . 'のご予約を承りました';
+        return '【' . Store::publicInfo()['bookingName'] . '】' . $what . 'のご予約を承りました';
     }
 
     /**
@@ -4235,14 +4235,14 @@ final class TattooBooking
             '内容を確認のうえ、当院からご連絡いたします。', '',
             'ご希望の日時：' . $when,
             'ご希望の内容：' . $f['wish'], '',
-            Store::publicInfo()['publicName'],
+            Store::publicInfo()['bookingName'],
         ]);
         self::$demoMessage = self::$demo ? $msg : '';
         $mail = function () use ($f, $msg): bool {
             if ($f['email'] === '' || self::$demo || !Reminder::mailReady()) {
                 return false;
             }
-            [$ok] = Reminder::sendText($f['email'], '【' . Store::publicInfo()['publicName'] . '】ご相談の申請を受け付けました', $msg);
+            [$ok] = Reminder::sendText($f['email'], '【' . Store::publicInfo()['bookingName'] . '】ご相談の申請を受け付けました', $msg);
             return (bool) $ok;
         };
         $lined = false;
@@ -4328,7 +4328,7 @@ final class TattooBooking
                 '【キャンセル・日程変更にかかる料金規定】',
                 ...self::CANCEL_POLICY,
                 '',
-                $p['publicName'],
+                $p['bookingName'],
             ], fn($l) => $l !== null));
         }
         if ($f['kind'] === 'menu') {
@@ -4363,7 +4363,7 @@ final class TattooBooking
                 '【キャンセル・日程変更にかかる料金規定】',
                 ...self::CANCEL_POLICY,
                 '',
-                $p['publicName'],
+                $p['bookingName'],
             ], fn($l) => $l !== null));
         }
         $what = $f['kind'] === 'artmake' ? 'アートメイク除去' : 'タトゥー除去';
@@ -4397,7 +4397,7 @@ final class TattooBooking
             '【キャンセル・日程変更にかかる料金規定】',
             ...self::CANCEL_POLICY,
             '',
-            $p['publicName'],
+            $p['bookingName'],
         ], fn($l) => $l !== null));
     }
 
@@ -4849,7 +4849,7 @@ final class TattooBooking
             ...self::TIME_NOTICE,
             ...($sunday ? ['', '【日曜日・限定メニュー日のご来院について】', ...self::visitNoticeMail()] : []),
             '',
-            $p['publicName'],
+            $p['bookingName'],
         ], fn($l) => $l !== null)));
         $chat = implode("\n", array_filter(['【予約を変更しました（予約ページから）】', '日時：' . $r['when'], $r['label'] !== '' ? '内容：' . $r['label'] : null, '変更前：' . $r['from'], $r['fee'] !== '' ? "変更の料金：{$r['fee']}" : null], fn($l) => $l !== null));
         return ['ok' => true, 'chatText' => $chat] + $r;
@@ -4985,7 +4985,7 @@ final class TattooBooking
             '',
             'またのご予約をお待ちしております。',
             '',
-            $p['publicName'],
+            $p['bookingName'],
         ], fn($l) => $l !== null)));
         // 本人の LINE から院へ送る文（チャットの一覧に未読で出て、スタッフが気づく。院長 12/10）
         $chat = implode("\n", array_filter(['【キャンセルしました（予約ページから）】', '日時：' . $r['when'], $r['label'] !== '' ? '内容：' . $r['label'] : null, '理由：' . $r['reason'], $r['fee'] !== '' ? "キャンセル料：{$r['fee']}" : null], fn($l) => $l !== null));

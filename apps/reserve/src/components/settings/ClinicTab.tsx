@@ -289,6 +289,7 @@ function PublicCard({
 }) {
   const [publicName, setPublicName] = useState(clinic.publicName ?? "");
   const [publicNameEn, setPublicNameEn] = useState(clinic.publicNameEn ?? "");
+  const [bookingName, setBookingName] = useState(clinic.bookingName ?? "");
   const [department, setDepartment] = useState(clinic.department ?? "");
   const [privacyUrl, setPrivacyUrl] = useState(clinic.privacyUrl ?? "");
   const [homepageUrl, setHomepageUrl] = useState(clinic.homepageUrl ?? "");
@@ -312,6 +313,7 @@ function PublicCard({
       await saveClinic({
         publicName,
         publicNameEn,
+        bookingName,
         department,
         privacyUrl: privacyUrl.trim(),
         homepageUrl: homepageUrl.trim(),
@@ -342,6 +344,12 @@ function PublicCard({
         <label className={styles.field}>
           <span>英語の院名（空欄の場合は出しません）</span>
           <input className={styles.input} value={publicNameEn} maxLength={80} onChange={(ev) => setPublicNameEn(ev.target.value)} disabled={!canEdit} placeholder="例：○○ Dermatology" />
+        </label>
+      </div>
+      <div className={styles.timeRow}>
+        <label className={styles.field}>
+          <span>美容皮膚科の予約ページから送る文面の院名（空欄の場合は正式な院名。控えの件名・署名に使います）</span>
+          <input className={styles.input} value={bookingName} maxLength={60} onChange={(ev) => setBookingName(ev.target.value)} disabled={!canEdit} placeholder="例：○○美容皮膚科" />
         </label>
       </div>
       <div className={styles.timeRow}>

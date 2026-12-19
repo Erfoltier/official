@@ -719,6 +719,8 @@ export interface ClinicSettings {
   /** 患者向けの表示（LINE の予約申請フォーム・問診票の見出し）。正式な院名・英語の院名・診療科の名前 */
   publicName?: string;
   publicNameEn?: string;
+  /** 美容皮膚科の予約ページから送る文面の院名（空なら publicName） */
+  bookingName?: string;
   department?: string;
   /** プライバシーポリシー・ホームページのアドレス（https://） */
   privacyUrl?: string;

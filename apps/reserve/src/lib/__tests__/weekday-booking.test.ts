@@ -367,4 +367,13 @@ describe("水曜・祝日の予約ページ", () => {
     expect((await tt({ action: "moveVisit", ids: it1.ids, date: day2, time: "10:00" })).data.ok).toBe(true);
     expect((await tt({ action: "visits" })).data.items[0]).toMatchObject({ date: day2, time: "10:00" });
   });
+
+  it("美容皮膚科の予約ページから送る文面の院名は設定で変えられる（空なら正式な院名。院長 12/19）", async () => {
+    const c = await setup({ publicName: "テスト皮フ科／美容皮膚科" });
+    expect(await h.srv.php(`return Store::publicInfo()['bookingName'];`)).toBe("テスト皮フ科／美容皮膚科");
+    await c.patch("/clinic", { bookingName: "テスト美容皮膚科" });
+    expect((await c.get("/settings")).clinic.bookingName).toBe("テスト美容皮膚科");
+    expect(await h.srv.php(`return [Store::publicInfo()['bookingName'], Store::publicInfo()['publicName']];`)).toEqual(["テスト美容皮膚科", "テスト皮フ科／美容皮膚科"]);
+    expect(await h.srv.php(`$m = new ReflectionMethod('TattooBooking', 'mailSubject'); return $m->invoke(null, 'multi');`)).toBe("【テスト美容皮膚科】ご予約を承りました");
+  });
 });

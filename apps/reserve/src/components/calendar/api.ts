@@ -723,6 +723,7 @@ export function saveClinic(
       | "theme"
       | "publicName"
       | "publicNameEn"
+      | "bookingName"
       | "department"
       | "privacyUrl"
       | "homepageUrl"

@@ -280,6 +280,8 @@ final class Store
             'name' => $name,
             'publicName' => (string) ($c['publicName'] ?? '') ?: ((string) ($c['docName'] ?? '') ?: $name),
             'publicNameEn' => (string) ($c['publicNameEn'] ?? ''),
+            // 美容皮膚科の予約ページから送る文面（控え・件名・署名）の院名。空なら正式な院名（院長 12/19：いしだ美容皮膚科）
+            'bookingName' => (string) ($c['bookingName'] ?? '') ?: ((string) ($c['publicName'] ?? '') ?: ((string) ($c['docName'] ?? '') ?: $name)),
             'department' => (string) ($c['department'] ?? ''),
             'privacyUrl' => (string) ($c['privacyUrl'] ?? ''),
             'homepageUrl' => (string) ($c['homepageUrl'] ?? ''),
@@ -318,7 +320,7 @@ final class Store
             }
         }
         // 患者向けの表示（空で消す）
-        foreach ([['publicName', '患者向けの院名', 60], ['publicNameEn', '英語の院名', 80], ['department', '診療科の名前', 30]] as [$k, $label, $max]) {
+        foreach ([['publicName', '患者向けの院名', 60], ['publicNameEn', '英語の院名', 80], ['department', '診療科の名前', 30], ['bookingName', '予約ページの文面の院名', 60]] as [$k, $label, $max]) {
             if (isset($input[$k])) {
                 $v = self::checkText($label, $input[$k], $max, false);
                 if ($v !== '') {

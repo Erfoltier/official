@@ -535,6 +535,7 @@ final class Schema
             // 患者向けの表示（LINE の予約申請フォーム・問診票の見出しなど）
             'publicName?' => fn($x) => V::str($x, 80),
             'publicNameEn?' => fn($x) => V::str($x, 100),
+            'bookingName?' => fn($x) => V::str($x, 80),
             'department?' => fn($x) => V::str($x, 40),
             'privacyUrl?' => fn($x) => V::str($x, 300),
             'accessUrl?' => fn($x) => V::str($x, 300),
