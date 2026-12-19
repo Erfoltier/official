@@ -1260,6 +1260,14 @@ describe("日曜の予約：希望施術を複数・当日施術なし（相談�
     const r2 = await plan({ clinicVisit: "returning", status: "continue", entries: [{ kind: "m:peel0001", sameDay: "有" }, { kind: "m:laser01", sameDay: "有" }] });
     expect(r2.duration).toMatch(/^約35分〜（顔のレーザー15分・マッサージピール20分/);
   });
+  it("炭酸ガス（ほくろ除去）を含む複数の施術でも、選べる時刻を出す（12/18・12/19 本番でエラーになっていた）", async () => {
+    const day = nextSunday();
+    const presets = (await (await h.srv.as("staff-admin")).get("/settings")).clinic.sundayMenus;
+    await open(day, { sundayMenus: [{ ...presets.find((x: any) => x.id === "hokuro"), enabled: true }, botox] });
+    const r = await plan({ clinicVisit: "returning", entries: [{ kind: "m:hokuro", sameDay: "有", status: "new", group: "0", parts: [0] }, { kind: "m:botox01", sameDay: "有", status: "continue" }] });
+    expect(r.ok).toBe(true);
+    expect(Object.keys(r.slots)).toContain(day);
+  });
   it("今回の治療内容は施術ごと（この治療は初めて → 初診の時間、継続 → 再診の時間）。再診で当日施術ありなら必須", async () => {
     const day = nextSunday();
     const c = await open(day, { sundayMenus: [botox, laser] });

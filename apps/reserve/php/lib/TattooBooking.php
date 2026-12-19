@@ -3933,7 +3933,7 @@ final class TattooBooking
                 return $moves !== [] ? $moves : true;
             };
             // 仕事 $j の段 $k を $start から置く。置けたら全部の枠、置けなければ null
-            $place = function (int $j, int $k, int $start, array $placed) use (&$place, $jobs, $free, $date, $windows): ?array {
+            $place = function (int $j, int $k, int $start, array $placed) use (&$place, $jobs, $free, $date, $windows, $machineBusy, $laneBusy): ?array {
                 if ($j >= count($jobs)) {
                     return $placed;
                 }
@@ -4860,17 +4860,31 @@ final class TattooBooking
      * 院からの LINE の控えを、返事を返した数秒あとに送る（院長 12/11：本人の LINE から院へのメッセージ〈tellClinic〉が先、院の控えがあとに並ぶように。
      * 逆だと「院が取り消しました」の後に「本人がキャンセルしました」と並んで不自然）。送れなければ $onFail（メールなど）
      */
-    public const PUSH_DELAY = 5;
+    public const PUSH_DELAY = 12;
+    /** 返信で送る控えを待つ時間（秒）。これを過ぎた控えは返信に使わない */
+    private const PENDING_TTL = 600;
 
+    /**
+     * 院の控えは、本人の LINE から院へ届いた「【予約しました…】」への返信として送る（院長 12/19：月の無料通数〈200通〉を使い切り、控えが届かなくなった。
+     * 返信は通数に数えられない）。数秒待っても返信で送れなかった（院へのメッセージが届かなかった）ときだけ、プッシュで送る（送れなければ $onFail）
+     */
     private static function pushAfter(string $uid, string $msg, ?callable $onFail = null): void
     {
-        $send = function () use ($uid, $msg, $onFail) {
+        $later = function_exists('fastcgi_finish_request');
+        $id = bin2hex(random_bytes(8));
+        if ($later) {
+            self::pendingPut($uid, $id, $msg);
+        }
+        $send = function () use ($uid, $id, $msg, $onFail, $later) {
+            if ($later && !self::pendingTake($uid, $id)) {
+                return; // 返信で送った
+            }
             [$ok] = Reminder::pushText($uid, $msg);
             if (!$ok && $onFail !== null) {
                 $onFail();
             }
         };
-        if (!function_exists('fastcgi_finish_request')) {
+        if (!$later) {
             $send();
             return;
         }
@@ -4878,6 +4892,46 @@ final class TattooBooking
             fastcgi_finish_request();
             sleep(self::PUSH_DELAY);
             $send();
+        });
+    }
+
+    /** 返信で送る控えを預ける（LINE の利用者ごと） */
+    private static function pendingPut(string $uid, string $id, string $msg): void
+    {
+        $db = Db::i();
+        $cur = $db->get('linePending', $uid);
+        $items = array_values(array_filter((array) ($cur['items'] ?? []), fn($x) => time() - (int) ($x['at'] ?? 0) < self::PENDING_TTL));
+        $items[] = ['id' => $id, 'text' => $msg, 'at' => time()];
+        $db->put('linePending', $uid, ['items' => array_slice($items, -5)]);
+    }
+
+    /** 預けた控えがまだ残っていれば取り出す（返信で送れていなかった） */
+    private static function pendingTake(string $uid, string $id): bool
+    {
+        return (bool) Db::i()->transaction(function () use ($uid, $id) {
+            $db = Db::i();
+            $cur = $db->get('linePending', $uid);
+            $items = (array) ($cur['items'] ?? []);
+            $left = array_values(array_filter($items, fn($x) => ($x['id'] ?? '') !== $id));
+            if (count($left) === count($items)) {
+                return false;
+            }
+            $left === [] ? $db->delete('linePending', $uid) : $db->put('linePending', $uid, ['items' => $left]);
+            return true;
+        });
+    }
+
+    /** 本人から「【予約しました…】」などが届いたとき：預けた控えを全部取り出す（返信で送る。LineLink::handleWebhook から） */
+    public static function pendingFor(string $uid): array
+    {
+        return (array) Db::i()->transaction(function () use ($uid) {
+            $db = Db::i();
+            $cur = $db->get('linePending', $uid);
+            if (!is_array($cur)) {
+                return [];
+            }
+            $db->delete('linePending', $uid);
+            return array_values(array_map(fn($x) => (string) $x['text'], array_filter((array) ($cur['items'] ?? []), fn($x) => time() - (int) ($x['at'] ?? 0) < self::PENDING_TTL)));
         });
     }
 

@@ -141,6 +141,15 @@ final class LineLink
             }
             $text = (string) ($e['message']['text'] ?? '');
             self::noteIntakeMessage($e, $text);
+            // 予約ページから本人の LINE で院へ送った「【予約しました…】」などには、院の控え（確定の連絡）を返信で送る（返信は月の通数に数えない。院長 12/19）
+            $uid = (string) ($e['source']['userId'] ?? '');
+            if (preg_match('/^【(予約しました|予約を変更しました|キャンセルしました|その他のご相談の申請)/u', $text) && preg_match('/^U[0-9a-f]{32}$/', $uid)) {
+                $pending = TattooBooking::pendingFor($uid);
+                if ($pending !== [] && self::replyTexts((string) $e['replyToken'], $pending)) {
+                    $n++;
+                    continue;
+                }
+            }
             $reply = self::replyFor($text);
             if ($reply !== null && self::reply((string) $e['replyToken'], $reply)) {
                 $n++;
@@ -644,7 +653,14 @@ final class LineLink
 
     private static function reply(string $token, string $text): bool
     {
-        $body = json_encode(['replyToken' => $token, 'messages' => [['type' => 'text', 'text' => mb_substr($text, 0, 4900)]]], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        return self::replyTexts($token, [$text]);
+    }
+
+    /** 返信（1回で5通まで） */
+    private static function replyTexts(string $token, array $texts): bool
+    {
+        $msgs = array_map(fn($t) => ['type' => 'text', 'text' => mb_substr((string) $t, 0, 4900)], array_slice(array_values($texts), 0, 5));
+        $body = json_encode(['replyToken' => $token, 'messages' => $msgs], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if (self::testMode()) {
             Db::i()->setMeta('lineTestOutbox', json_decode($body, true));
             return true;

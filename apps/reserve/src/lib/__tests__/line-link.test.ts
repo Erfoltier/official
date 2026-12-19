@@ -45,6 +45,21 @@ describe("LINE の問診票", () => {
     expect((await webhook([text("駐車場はありますか")])).data.replied).toBe(0);
   });
 
+  it("予約ページから届いた「【予約しました…】」には、預けておいた院の控えを返信で送る（返信は月の通数に数えない。院長 12/19）", async () => {
+    await setup();
+    await h.srv.php(`Db::i()->put('linePending', '${USER}', ['items' => [['id' => 'a1', 'text' => 'ご予約を承りました。', 'at' => time()], ['id' => 'a2', 'text' => '古い控え', 'at' => time() - 3600]]]); return true;`);
+    // 関係ない文では使わない
+    expect((await webhook([text("駐車場はありますか")])).data.replied).toBe(0);
+    expect((await webhook([text("【予約しました（予約ページから）】\n日時：x")])).data.replied).toBe(1);
+    const out = (await h.srv.php(`return Db::i()->meta('lineTestOutbox');`)) as any;
+    expect(out.messages.map((m: any) => m.text)).toEqual(["ご予約を承りました。"]); // 10分を過ぎた控えは送らない
+    expect(await h.srv.php(`return Db::i()->get('linePending', '${USER}');`)).toBeNull();
+    // もう預けたものがなければ返信しない
+    expect((await webhook([text("【予約しました（予約ページから）】\n日時：x")])).data.replied).toBe(0);
+    // 返信で送れなかった控えは、あとでプッシュに回す（取り出せるのは1回だけ）
+    expect(await h.srv.php(`$put = new ReflectionMethod('TattooBooking', 'pendingPut'); $take = new ReflectionMethod('TattooBooking', 'pendingTake');
+      $put->invoke(null, '${USER}', 'b1', 'x'); return [$take->invoke(null, '${USER}', 'b1'), $take->invoke(null, '${USER}', 'b1')];`)).toEqual([true, false]);
+  });
   it("LIFF：本人の予約だけが出て、氏名などは書かずに送れる。二重には送れない", async () => {
     const c = await setup();
     const p = await c.post("/patients", { name: "線 花子", kana: "セン ハナコ", birthDate: "1991-02-03", phone: "090-1234-5678" });
