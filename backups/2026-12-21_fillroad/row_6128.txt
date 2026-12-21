@@ -1,0 +1,256 @@
+/* ==================================================
+   フィルロード
+   スキンブースター比較表
+   スマホ横スクロール＋左端列80px固定
+================================================== */
+
+/* 横スクロール案内文 */
+.fillroad-scroll-guide {
+    display: none;
+}
+
+/* 横スクロール領域 */
+.fillroad-table-scroll {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin: 26px 0 30px;
+    padding: 0 0 9px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #87b4bf #edf3f4;
+}
+
+/* 比較表本体 */
+.fillroad-table-scroll table.rj-comparison-table {
+    width: 890px !important;
+    min-width: 890px !important;
+    max-width: 890px !important;
+    margin: 0 !important;
+    border-spacing: 0;
+    border-collapse: separate;
+    table-layout: fixed !important;
+}
+
+/* 全セル共通 */
+.fillroad-table-scroll table.rj-comparison-table th,
+.fillroad-table-scroll table.rj-comparison-table td {
+    box-sizing: border-box;
+    padding: 14px 13px;
+    vertical-align: top;
+    line-height: 1.7;
+    word-break: normal;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+/* 1列目：製剤・治療 */
+.fillroad-table-scroll table.rj-comparison-table th:nth-child(1),
+.fillroad-table-scroll table.rj-comparison-table td:nth-child(1) {
+    width: 80px !important;
+    min-width: 80px !important;
+    max-width: 80px !important;
+}
+
+/* 2列目：主な成分 */
+.fillroad-table-scroll table.rj-comparison-table th:nth-child(2),
+.fillroad-table-scroll table.rj-comparison-table td:nth-child(2) {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+}
+
+/* 3列目：治療コンセプト */
+.fillroad-table-scroll table.rj-comparison-table th:nth-child(3),
+.fillroad-table-scroll table.rj-comparison-table td:nth-child(3) {
+    width: 290px !important;
+    min-width: 290px !important;
+    max-width: 290px !important;
+}
+
+/* 4列目：検討されるお悩み */
+.fillroad-table-scroll table.rj-comparison-table th:nth-child(4),
+.fillroad-table-scroll table.rj-comparison-table td:nth-child(4) {
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+}
+
+/* スクロールバー */
+.fillroad-table-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+
+.fillroad-table-scroll::-webkit-scrollbar-track {
+    background: #edf3f4;
+    border-radius: 20px;
+}
+
+.fillroad-table-scroll::-webkit-scrollbar-thumb {
+    background: #87b4bf;
+    border: 1px solid #edf3f4;
+    border-radius: 20px;
+}
+
+
+/* ==================================================
+   スマホ表示
+================================================== */
+
+@media screen and (max-width: 767px) {
+
+    /* 横スクロール案内 */
+    .fillroad-scroll-guide {
+        display: block;
+        margin: 4px 0 8px;
+        color: #58747b;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        text-align: right;
+    }
+
+    .fillroad-scroll-guide::before {
+        content: "← ";
+    }
+
+    .fillroad-scroll-guide::after {
+        content: " →";
+    }
+
+    .fillroad-table-scroll {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 28px;
+        padding-bottom: 9px;
+    }
+
+    /* 表をスマホ幅へ縮小させない */
+    .fillroad-table-scroll table.rj-comparison-table {
+        width: 890px !important;
+        min-width: 890px !important;
+        max-width: 890px !important;
+        table-layout: fixed !important;
+    }
+
+    /* スマホ用セル */
+    .fillroad-table-scroll table.rj-comparison-table th,
+    .fillroad-table-scroll table.rj-comparison-table td {
+        padding: 10px 8px;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    /* 左端列を80pxで固定 */
+    .fillroad-table-scroll table.rj-comparison-table th:nth-child(1),
+    .fillroad-table-scroll table.rj-comparison-table td:nth-child(1) {
+        position: -webkit-sticky;
+        position: sticky;
+        left: 0;
+        z-index: 2;
+
+        width: 80px !important;
+        min-width: 80px !important;
+        max-width: 80px !important;
+
+        padding: 9px 3px;
+        background: #ffffff;
+        border-right: 2px solid #b8d2d8;
+        box-shadow: 5px 0 8px -7px rgba(35, 69, 77, 0.75);
+
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: center;
+
+        word-break: normal;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    /* 左上の見出しセル */
+    .fillroad-table-scroll table.rj-comparison-table thead th:nth-child(1) {
+        z-index: 4;
+        background: #dceff2;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    /* 偶数行の固定列 */
+    .fillroad-table-scroll table.rj-comparison-table tbody tr:nth-child(even) th:nth-child(1),
+    .fillroad-table-scroll table.rj-comparison-table tbody tr:nth-child(even) td:nth-child(1) {
+        background: #f7fafb;
+    }
+
+    /* 奇数行の固定列 */
+    .fillroad-table-scroll table.rj-comparison-table tbody tr:nth-child(odd) th:nth-child(1),
+    .fillroad-table-scroll table.rj-comparison-table tbody tr:nth-child(odd) td:nth-child(1) {
+        background: #ffffff;
+    }
+
+    /* 製剤名リンク */
+    .fillroad-table-scroll table.rj-comparison-table th:nth-child(1) a,
+    .fillroad-table-scroll table.rj-comparison-table td:nth-child(1) a {
+        display: block;
+        margin: 0;
+        padding: 0;
+        font-size: inherit;
+        font-weight: 700;
+        line-height: inherit;
+        text-align: center;
+        word-break: normal;
+        overflow-wrap: anywhere;
+    }
+}
+/* =========================================================
+   フィルロードページ
+   スマートフォン表示の修正
+========================================================= */
+
+@media screen and (max-width: 767px) {
+
+  body.postid-1895 #single_service_title_area .title {
+    position: relative !important;
+    z-index: 2 !important;
+    height: auto !important;
+    min-height: 50px !important;
+    margin: 0 !important;
+    padding: 11px 18px !important;
+    box-sizing: border-box !important;
+    line-height: 1.5 !important;
+    overflow: visible !important;
+  }
+
+  body.postid-1895 #single_service_title_area .title span {
+    display: block !important;
+    line-height: 1.5 !important;
+  }
+
+  body.postid-1895 #single_service_title_area .image {
+    position: relative !important;
+    z-index: 1 !important;
+    clear: both !important;
+    margin-top: 0 !important;
+  }
+
+  body.postid-1895 .cf_catch .catch {
+    font-size: clamp(16px, 4.4vw, 17px) !important;
+    line-height: 1.75 !important;
+    letter-spacing: -0.01em !important;
+    padding-right: 4px !important;
+    padding-left: 4px !important;
+    box-sizing: border-box !important;
+    text-wrap: balance;
+  }
+}
+/* LCE: top-page ih-button preset, scoped to aftercare */
+.lce-aftercare-link a.ih-button.lce-preset-button{--ih-blue-deep:#496977;box-sizing:border-box;min-width:230px;max-width:100%;display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:14px 25px;border:1px solid var(--ih-blue-deep);border-radius:2px;font-size:14px;font-weight:600;letter-spacing:.07em;text-decoration:none!important;background:var(--ih-blue-deep);color:#fff!important;margin-top:14px;line-height:1.6;text-align:center;white-space:normal;}
+.lce-aftercare-link a.ih-button.lce-preset-button:hover{opacity:.9;transform:translateY(-1px);}
+@media(max-width:600px){.lce-aftercare-link a.ih-button.lce-preset-button{width:100%;min-width:0;}}
+
+#single_service_title_area .image { background-image: url("https://ishidahihuka.jp/wp-content/uploads/2026/12/fillroad-studio-wide.webp") !important; background-size: auto 100% !important; background-color: white !important; }
+@media(max-width:767px){ #single_service_title_area .image { background-size: auto min(100%, 55vw) !important; } }

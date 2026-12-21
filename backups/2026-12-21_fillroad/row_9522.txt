@@ -1,0 +1,389 @@
+a:1:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:46546:"<article class="itn itn-pastel">
+
+
+
+<header class="itn-hero">
+<div class="itn-glass amalfi-intro">
+<div class="amalfi-copy">
+<p><small>埼玉県さいたま市・東大宮駅東口 徒歩1分　｜　皮膚科専門医が診察　｜　自由診療</small></p>
+<h1 class="itn-main-title">肌そのものを育てるPN注射<br />リジュランヒーラー</h1>
+<p>頬のちりめんジワ、たるみ毛穴、肌のハリやキメが気になる方に、当院では肌育注射の選択肢としてリジュランヒーラーをご案内しています。サケ由来のポリヌクレオチド（PN）を肌の真皮に届け、ご自身の線維芽細胞（コラーゲンをつくる細胞）の働きを後押しして、肌の土台であるコラーゲンを育てることを目指します。</p>
+<p>1回（2cc）62,500円（税込・薬剤代）　｜　モニター価格あり</p>
+</div>
+<!-- <div class="amalfi-product"><img src="（製品写真のURL）" alt="リジュランヒーラーの製品" width="" height=""></div> -->
+</div>
+</header>
+
+<nav aria-label="ページ内メニュー"><a href="#about">リジュランとは</a><a href="#cause">しわ・毛穴の原因</a><a href="#mechanism">肌が育つしくみ</a><a href="#healer">ヒーラーを選ぶ理由</a><a href="#schedule">回数・経過</a><a href="#downtime">副作用・注意点</a><a href="#price">料金・モニター</a><a href="#faq">よくある質問</a></nav>
+
+<section id="about">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">リジュランとは</span></h2>
+<p>リジュランは、サケの精巣（白子）から抽出・精製したポリヌクレオチド（PN）という成分を、肌の真皮に注入する肌育注射（スキンブースター）です。PNはDNAのもとになる成分で、サケ由来であることから「サーモン注射」とも呼ばれます。韓国で開発され、PN製剤の先駆けとして広く使われてきました。</p>
+<p>ヒアルロン酸注射のように「物を入れてふくらませる」治療ではなく、<strong>ご自身の肌がコラーゲンをつくる力を後押しし、肌の土台そのものを整えていく</strong>のが特徴です。そのため、1回で劇的に変わる治療ではなく、回数を重ねて少しずつ肌質を育てていく治療です。</p>
+<p>埼玉県さいたま市、東大宮駅から徒歩1分の当院で、リジュランヒーラーを受けていただけます。当院の<a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a>も同じPN製剤です。フィルロードはPNの純度を高め、基剤の非架橋ヒアルロン酸の粘度を下げた製剤ですので併せてこちらもご検討ください。</p>
+</section>
+
+<section id="cause">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">ちりめんじわ・たるみ毛穴はなぜできる？　原因は「コラーゲンの質と量の低下」</span></h2>
+<h3>肌の土台はコラーゲン</h3>
+<p>顔の皮膚は、外側から表皮（厚さ約0.2mm）、真皮（約2mm）、その下の皮下組織（脂肪など）の3層でできています。肌のハリ・小じわ・毛穴の目立ちやすさなど、いわゆる「肌質」を大きく左右しているのは、表皮よりも厚みのある<strong>真皮</strong>です。</p>
+<figure style="margin:1.6em 0;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/skin-section-scaled.jpg" alt="皮膚の断面図：表皮・真皮・皮下脂肪と、毛穴・皮脂腺・汗腺・メラノサイト" width="2560" height="1811" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図1　皮膚の断面。表皮の下に厚い真皮があり、その中を網目状の線維（コラーゲンなど）が埋めています。表皮のいちばん下には、肌の色素をつくるメラノサイトが並んでいます。※わかりやすくするためのイメージ図です</figcaption></figure>
+<p>真皮の中には、太く丈夫な<strong>コラーゲン線維</strong>が網の目のように張りめぐらされています。コラーゲンは皮膚の6〜7割を占める、いわば肌の「土台」や「骨組み」です。そのすき間を、弾力を生むエラスチン（弾性線維）や、水分を抱えるヒアルロン酸が埋めています。そして、これらをつくり出しているのが、真皮の中に点在する<strong>線維芽細胞（せんいがさいぼう）</strong>という細胞です。</p>
+<p>若い肌は、このコラーゲンの網がぎっしりと密につまっているため、内側から押し返すようなハリがあり、毛穴のまわりもしっかり支えられています。</p>
+
+<h3>コラーゲンが減る2つの原因：加齢と紫外線（光老化）</h3>
+<div class="feature">
+<h3>① 加齢：コラーゲンをつくる細胞の働きが落ちる</h3>
+<p>年齢を重ねると、線維芽細胞の数が減り、一つひとつの働きも弱くなります。コラーゲンは体の中で少しずつ分解され、つくり直されることをくり返していますが、つくる量が減ってくると、分解されるペースに追いつかなくなり、真皮のコラーゲンは年々うすく、すかすかになっていきます。</p>
+</div>
+<div class="feature">
+<h3>② 紫外線：コラーゲンが壊される（光老化）</h3>
+<p>紫外線、とくに波長の長いUVAは真皮まで届き、コラーゲンを分解する酵素を増やしてしまいます。さらに、弾性線維が変性してかたまりのように残る「日光弾性線維症」という変化も起こります。これを<strong>光老化</strong>といいます。</p>
+<p>たとえば、日に当たりにくい二の腕の内側やお尻の皮膚は、同じ年齢でも顔よりハリが保たれていることが多いものです。顔や首に見られる肌の老化の多くは、年齢だけでなく、長年浴びてきた紫外線の影響が大きいと考えられています。</p>
+</div>
+<p>この「つくる力の低下」と「壊される量の増加」が重なることで、真皮のコラーゲンは質も量も年々低下していきます。</p>
+<figure style="margin:1.6em 0;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/dermis-uv-scaled.jpg" alt="加齢と紫外線による真皮の変化：ハリのある肌と光老化が進んだ肌のコラーゲンと弾性線維の比較図" width="2560" height="1811" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図2　加齢と紫外線による真皮の変化。左はハリのある肌、右は光老化が進んだ肌です。白いコラーゲンの束が減って細くなり、黄色の弾性線維が変性してかたまりになっています。※わかりやすくするためのイメージ図です</figcaption></figure>
+
+</section>
+<section id="rejuran-collagen-changes"><h2 class="itn-tint-violet"><span class="itn-heart-caption">コラーゲンが減ることによる見た目の変化</span></h2>
+<h3>① ちりめんジワ、たるみ毛穴が目立ってくる</h3>
+<p>真皮のコラーゲンが減ると、肌を内側から支える力が弱まります。目元や頬では、笑ったときに寄る細かいしわが、表情を戻したあとも残りやすくなります。毛穴の周りで支えが弱まると、頬の毛穴が縦長のしずく形に見えるようになります。</p>
+<details class="rej-detail"><summary>ちりめんじわ</summary><p>若い肌では、太いコラーゲンの束が真皮にぎっしりと詰まり、肌を下から支えています。皮膚は表情で曲がったり伸びたりしても、このクッションのおかげで、すぐ元の平らな状態に戻ります。</p>
+<p>コラーゲンが減って真皮がうすくなると、肌はたとえるなら「厚手の布」から「うすい和紙」のような状態に変わります。うすい紙を軽く寄せると細かいシワが入るのと同じように、笑ったときや乾燥したときに、細かく浅いしわが寄りやすくなります。これがちりめんじわです。はじめは表情を戻せば消えていたしわも、支えが弱い状態が続くと、くせのように残りやすくなっていきます。</p></details>
+<details class="rej-detail"><summary>たるみ毛穴</summary><p>毛穴は、まわりの真皮のコラーゲンによって、筒の形を保つように支えられています。コラーゲンが減ってこの支えがゆるむと、毛穴の壁が重力で下に引っぱられ、丸かった毛穴が縦長・しずく型に広がります。</p>
+<p>ひとつひとつの毛穴が下向きに伸び、それが頬に並ぶことで、毛穴が線のようにつながって見えるのがたるみ毛穴の特徴です。皮脂づまりの毛穴（黒ずみ毛穴）とは原因が違うため、洗顔やピーリングだけでは変わりにくく、真皮の土台を立て直すことが必要になります。</p></details>
+<details class="rej-detail"><summary>ハリ・キメの低下</summary><p>内側から押し返す力が弱まると、肌の表面はふっくらとした平らさを保てなくなり、キメが乱れて見えます。メイクのノリが悪くなった、ファンデーションが毛穴やしわに入り込むようになった、と感じる方も多くいらっしゃいます。</p></details>
+<h3>② くすみやすい肌になる</h3>
+<p>コラーゲンは、真皮を通る毛細血管の周りも支えています。コラーゲンが減ると、この支えが弱まり、毛細血管が広がりやすくなります。血管の周囲で炎症が続くと、サイトカインなどの信号が表皮の色素細胞（メラノサイト）を刺激します。その結果、メラニンが増え、肌が茶色くくすんで見えることがあります。</p>
+<figure id="rejuran-skin-signals" style="max-width:680px;margin:1em auto"><a href="https://ishidahihuka.jp/wp-content/uploads/2026/12/rejuran-collagen-capillary.webp" aria-label="皮膚の断面図を拡大する"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/rejuran-collagen-capillary.webp" width="1600" height="976" loading="lazy" style="display:block;width:100%;height:auto" alt="コラーゲンの減少で血管の支えが弱まり、毛細血管が広がりやすくなる。周囲の炎症に伴う信号が表皮のメラノサイトに届き、メラニンが増えるまでの皮膚断面図。"></a><figcaption>タップで図を拡大</figcaption></figure>
+<details class="rej-detail"><summary>コラーゲンをつくる細胞（線維芽細胞）の働きが落ちる</summary><p>加齢や紫外線によって、真皮でコラーゲンをつくる力が弱まります。</p></details>
+<details class="rej-detail"><summary>真皮がうすく、弾力のない状態になる</summary><p>コラーゲンが減ると真皮はうすくなり、その中を通る細い血管（毛細血管）を支える力も弱くなります。そのため、血管が広がりやすくなります。</p></details>
+<details class="rej-detail"><summary>表皮と真皮の境目（基底膜）が弱くなる</summary><p>表皮と真皮は「基底膜」という薄い膜でつながっています。若い肌では、この境目が波打つように入り組んで、しっかりかみ合っています。真皮の土台が弱ると、この膜が引き伸ばされて平らになり、弱くなっていきます。</p></details>
+<details class="rej-detail"><summary>肌のバリア機能が落ち、刺激が入りやすくなる</summary><p>土台が弱った肌は守る力も落ち、花粉やほこり、化粧品の成分などの刺激が入り込みやすくなります。すると、目に見えないほどの小さな炎症が、肌の中でくすぶり続けるようになります。</p></details>
+<details class="rej-detail"><summary>拡張した毛細血管の周囲で、どんな信号が生じる？</summary><p>肝斑のある皮膚では、真皮の浅いところに毛細血管の拡張や増加がみられることがあります。血管の周囲で炎症が続くと、炎症細胞からサイトカインなどの伝達物質が放出されます。血管の内側を覆う細胞も、メラノサイトに働きかけるエンドセリン1などの因子を放出します。</p></details>
+<details class="rej-detail"><summary>血管の周りで生じた刺激が、なぜ茶色いくすみになる？</summary><p>表皮のいちばん下には、枝を伸ばした色素細胞（メラノサイト）があります。炎症に伴う信号などでこの細胞が刺激されると、茶色い色素であるメラニンの産生が促されます。メラニンは枝の先から周りの表皮細胞へ受け渡され、増えた部分が肌の表面から茶色い色むらやくすみとして見えます。</p></details>
+</section>
+
+<section id="hyaluronic">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">ヒアルロン酸を入れても、コラーゲンは戻らない</span></h2>
+<p>「肌のハリ＝ヒアルロン酸」というイメージをお持ちの方も多いと思います。ヒアルロン酸注射は、ほうれい線などの深いしわや、こけた部分のボリュームを補うのに適した治療です（<a href="https://ishidahihuka.jp/service/hyaluronic-acid/">ヒアルロン酸注射</a>）。</p>
+<p>しかし、注入したヒアルロン酸は、すき間を埋める「詰め物」であり、<strong>コラーゲンに変わるわけではありません</strong>。時間とともに体に吸収されていきます。また、ちりめんじわやたるみ毛穴のような、真皮のごく浅い部分に広く起きている変化を、詰め物で整えようとすると、凸凹になりやすいという難しさもあります。</p>
+<p>コラーゲンやヒアルロン酸を配合した化粧品も同様で、肌表面の保湿には役立ちますが、表皮のバリアがあるため、塗ったコラーゲンがそのまま真皮のコラーゲンになることはありません。</p>
+<p>だからこそ、ちりめんじわ・たるみ毛穴には、<strong>真皮に直接届けて、ご自身のコラーゲンをつくる力そのものに働きかける</strong>肌育注射が適していると当院は考えています。</p>
+</section>
+
+<section id="mechanism">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">PN（ポリヌクレオチド）で、自前のコラーゲンが育つしくみ</span></h2>
+<p>リジュランヒーラーの主成分であるPNは、真皮に注入されると、次のような働きをすることが期待されています。美容液やクリームは皮膚のバリア機能を担う表皮があるため真皮に効きづらいので、スキンケア品などより直接真皮に注入する方が効率が良いです。これが肌育注射(スキンブースター)という施術ジャンルです。</p>
+<div class="feature">
+<h3>① 線維芽細胞の働きを後押しする</h3>
+<p>PNは、弱ってきた線維芽細胞に働きかけ、細胞が増えたり、コラーゲンなどをつくる働きが高まったりすることが研究で報告されています。</p>
+</div>
+<div class="feature">
+<h3>② 細胞が働くための「足場」になる</h3>
+<p>PNは長い鎖のような構造をしていて、真皮の中で細胞の足場のような役割を果たし、組織の修復を助けると考えられています。</p>
+</div>
+<div class="feature">
+<h3>③ うるおいを抱える</h3>
+<p>PNには水分を抱える性質があり、施術後の早い時期から、肌のうるおいやツヤを感じる方もいらっしゃいます。</p>
+</div>
+<p>こうして働きが高まった<strong>ご自身の線維芽細胞が、新しい自前のコラーゲンをつくる</strong>ことで、すかすかになった真皮の土台が少しずつ整い、ちりめんじわやたるみ毛穴の改善、ハリ・キメの向上が期待できます。</p>
+<p>ただし、コラーゲンが新しくつくられ、しっかりした線維に育つまでには数週間〜数か月かかります。PNは「詰め物」ではなく「肌を育てる」成分なので、<strong>期間と回数をかけて、段々と効果が積み重なっていく治療</strong>です。1回で大きく変わるものではないことを、あらかじめご理解ください。</p>
+</section>
+
+<section id="healer">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">当院がリジュラン「ヒーラー」だけを扱う理由</span></h2>
+<p>リジュランには、ヒーラーのほかに「HB」「i（アイ）」などの種類があります。当院では、次の理由からヒーラーだけを使用しています。</p>
+<div class="feature">
+<h3>① HBではなくヒーラーを選ぶ理由</h3>
+<p>HBは、肌育の主成分であるPNの濃度がヒーラーの半分です（メーカー資料より）。ここまでご説明したとおり、リジュランの目的はPNで線維芽細胞に働きかけ、コラーゲンを育てることです。当院はこの「肌を育てる力」を重視し、PNをしっかり届けられるヒーラーを選んでいます。痛みが心配な方には、麻酔クリームのほか、PN製剤のフィルロードもご用意しています。</p>
+</div>
+<div class="feature">
+<h3>② i（アイ）などを扱わない理由</h3>
+<p>目元用の「i」などは、PNの濃度はヒーラーと同じで、違いは一緒に配合されている非架橋ヒアルロン酸の固さです。肌育成分としての働きは変わらないのに、製品名が違うことで患者様のご負担が大きくなってしまうため、当院ではヒーラー1種類にしぼっています。</p>
+</div>
+<p>なお、目の下・目元など皮膚の薄い部分の小じわには、基本的に<a href="https://ishidahihuka.jp/service/snekos-injection/">スネコスパフォルマ注射</a>をおすすめしています。</p>
+</section>
+
+<section id="trouble">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">このようなお悩みに</span></h2>
+<ul>
+<li>頬のちりめんジワ（細かいしわ）</li>
+<li>たるみ毛穴（縦長・しずく型に広がった毛穴）</li>
+<li>肌のハリ・弾力の低下</li>
+<li>キメの乱れ、メイクのノリの悪さ</li>
+<li>長年の日焼けによる肌の衰え（光老化）が気になる方</li>
+<li>ダウンタイムの少ない肌質改善を希望される方</li>
+<li>ヒアルロン酸のような「ふくらませる」変化ではなく、自然な肌質改善を求める方</li>
+</ul>
+<p>毛穴やしわのお悩み全般については、<a href="https://ishidahihuka.jp/pore/">毛穴のページ</a>・<a href="https://ishidahihuka.jp/wrinkles/">しわのページ</a>でもご紹介しています。</p>
+</section>
+
+<section id="flow">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">施術の流れ</span></h2>
+<ol>
+<li><strong>診察・適応判定</strong>：皮膚科専門医が肌の状態を診察し、リジュランが適しているか、ほかの治療が合うかを判断します。</li>
+<li><strong>麻酔クリーム塗布</strong></li>
+<li><strong>注入（約10分）</strong></li>
+<li><strong>施術後のご説明・お帰り</strong></li>
+</ol>
+<p>1回2ccを、極細・極浅の針が複数ついたスタンプ注射で、皮膚の浅い部分（真皮）に細かく注入します。広い範囲に均一に届けやすいのがスタンプ注射の利点です。お肌の状態やご希望により、手打ちにも対応しています。</p>
+<p>麻酔クリームを事前に塗布し、痛みを軽減します。これにより注射針を刺す痛みはほぼありません。薬剤が皮膚に入っていく痛みは多少あります。痛みを感じやすい部分には局所麻酔注射の併用が可能です（基本的に不要な程度です）。</p>
+</section>
+
+<section id="schedule">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">おすすめの回数・間隔と、変化の目安</span></h2>
+<p>コラーゲンが育つには時間がかかるため、<strong>3回以上、できれば2〜3週に1回、遅くとも約月1回のペース</strong>で続けることをおすすめしています。</p>
+<div class="feature">
+<h3>施術直後〜翌日</h3>
+<p>注入部位が細かくプツプツと膨らみますが、翌日にはほぼ落ち着きます。この膨らみは効果ではなく、注入した薬剤によるものです。</p>
+</div>
+<div class="feature">
+<h3>1回目のあと〜数週間</h3>
+<p>うるおい感やツヤを感じる方もいらっしゃいますが、コラーゲンが育つのはこれからです。2回目を予定どおり受けていただくことが大切です。</p>
+</div>
+<div class="feature">
+<h3>2〜3回目以降</h3>
+<p>回数を重ねることで、ハリ・キメ・毛穴の目立ちにくさなど、肌質の変化を感じやすくなっていきます。</p>
+</div>
+<div class="feature">
+<h3>3回を終えたあと</h3>
+<p>Neovoir1plusの解析数値で治療前と比べ、変化を確認します。その後は肌の状態を見ながら、維持のための施術間隔をご相談します。</p>
+</div>
+<p>変化の感じ方や時期には個人差があります。また、紫外線はコラーゲンを壊す大きな原因なので、治療中も治療後も、毎日の日焼け止めが育てた肌を守ることにつながります。</p>
+</section>
+
+<section id="compare">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">ほかの治療との違い・組み合わせ</span></h2>
+<p>肌のお悩みは、原因がひとつとは限りません。当院では、どの治療が一番優れているかではなく、<strong>今のお肌に何が合っているか</strong>を診察で判断し、必要に応じて治療を組み合わせます。</p>
+<div class="feature"><h3>フィルロード（PN）</h3><div style="display:flex;align-items:center;gap:clamp(10px,2vw,24px)"><div style="display:grid;flex:none;gap:6px"><a href="https://ishidahihuka.jp/service/fillroad/" style="display:block;width:clamp(78px,11vw,140px);max-width:100%;color:#564358;font-size:.8em;line-height:1.4;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/fillroad-studio-wide.webp" alt="" style="display:block;width:100%;height:clamp(60px,8vw,94px);object-fit:contain;background:white;border-radius:6px" /><span>フィルロード</span></a></div><div style="min-width:0;flex:1"><p>リジュランと同じPN製剤で、痛みの少なさを重視して作られた製剤です。目的はリジュランと同じく真皮の肌質改善です。→<a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a></p></div></div></div>
+<div class="feature"><h3>ヒアルロン酸注射・ジュベルックボリューム</h3><div style="display:flex;align-items:center;gap:clamp(10px,2vw,24px)"><div style="display:grid;flex:none;gap:6px"><a href="https://ishidahihuka.jp/service/juvelookvolume/" style="display:block;width:clamp(78px,11vw,140px);max-width:100%;color:#564358;font-size:.8em;line-height:1.4;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/04/juvelook-box-scaled.jpg" alt="" style="display:block;width:100%;height:clamp(60px,8vw,94px);object-fit:contain;background:white;border-radius:6px" /><span>ジュベルックボリューム</span></a></div><div style="min-width:0;flex:1"><p>ほうれい線やマリオネットライン、頬のこけなど、深いしわや凹みのボリュームを補う治療です。浅いちりめんじわ・毛穴が中心ならリジュラン、深い溝が中心ならこれらの治療、と役割が異なります。→<a href="https://ishidahihuka.jp/service/hyaluronic-acid/">ヒアルロン酸注射</a>・<a href="https://ishidahihuka.jp/service/juvelookvolume/">ジュベルックボリューム</a></p></div></div></div>
+<div class="feature"><h3>スネコスパフォルマ</h3><div style="display:flex;align-items:center;gap:clamp(10px,2vw,24px)"><div style="display:grid;flex:none;gap:6px"><a href="https://ishidahihuka.jp/service/snekos-injection/" style="display:block;width:clamp(78px,11vw,140px);max-width:100%;color:#564358;font-size:.8em;line-height:1.4;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/sunekos-performa-product.webp" alt="" style="display:block;width:100%;height:clamp(60px,8vw,94px);object-fit:contain;background:white;border-radius:6px" /><span>スネコスパフォルマ</span></a></div><div style="min-width:0;flex:1"><p>コラーゲンの材料となるアミノ酸を補う注射で、目元など皮膚の薄い部分のちりめんじわには、当院では基本的にこちらをおすすめしています。→<a href="https://ishidahihuka.jp/service/snekos-injection/">スネコスパフォルマ注射</a></p></div></div></div>
+<div class="feature"><h3>ピンクグロー・リトゥオ</h3><div style="display:flex;align-items:center;gap:clamp(10px,2vw,24px)"><div style="display:grid;flex:none;gap:6px"><a href="https://ishidahihuka.jp/service/pinkglow/" style="display:block;width:clamp(78px,11vw,140px);max-width:100%;color:#564358;font-size:.8em;line-height:1.4;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/pinkglow-studio-product.webp" alt="" style="display:block;width:100%;height:clamp(60px,8vw,94px);object-fit:contain;background:white;border-radius:6px" /><span>ピンクグロー</span></a><a href="https://ishidahihuka.jp/service/re2o-juveacell/" style="display:block;width:clamp(78px,11vw,140px);max-width:100%;color:#564358;font-size:.8em;line-height:1.4;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/re2o-bnaju-cutout.webp" alt="" style="display:block;width:100%;height:clamp(60px,8vw,94px);object-fit:contain;background:white;border-radius:6px" /><span>リトゥオ</span></a></div><div style="min-width:0;flex:1"><p>くすみや色むらも気になる方には美白成分を含むピンクグロー、真皮の環境そのものに働きかけたい方にはリトゥオ・ジュブアセルという選択肢もあります。→<a href="https://ishidahihuka.jp/service/pinkglow/">ピンクグロー</a>・<a href="https://ishidahihuka.jp/service/re2o-juveacell/">リトゥオ・ジュブアセル</a></p></div></div></div>
+<div class="feature"><h3>医療ハイフ（HIFU）</h3><div style="display:flex;align-items:center;gap:clamp(10px,2vw,24px)"><div style="display:grid;flex:none;gap:6px"><a href="https://ishidahihuka.jp/service/hifu/" style="display:block;width:clamp(78px,11vw,140px);max-width:100%;color:#564358;font-size:.8em;line-height:1.4;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/hifu-ultracel-zi-product.webp" alt="" style="display:block;width:100%;height:clamp(60px,8vw,94px);object-fit:contain;background:white;border-radius:6px" /><span>ウルトラセルZi</span></a></div><div style="min-width:0;flex:1"><p>顔の深い層を引き締め、フェイスラインのたるみに働きかける治療です。肌の質感を育てるリジュランとは働く深さが違うため、たるみと肌質の両方が気になる方は組み合わせを検討します。→<a href="https://ishidahihuka.jp/service/hifu/">医療ハイフ</a></p></div></div></div>
+<p>肌育注射それぞれの違いは、<a href="https://ishidahihuka.jp/service/skin-booster-comparison/">肌育注射の違いと選び方</a>で、効果・痛み・ダウンタイム・回数・費用から比較しています。</p>
+</section>
+
+<section id="downtime">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">ダウンタイム・副作用</span></h2>
+<p>施術直後は細かくプツプツと注入部位が膨らんだ感じになります。直後からマスク着用可能です。翌日は膨らみはほぼ消失し、メイク可能です。洗顔・入浴は当日から可能です。</p>
+<p>注入部位に、赤み、腫れ、細かな膨らみ、内出血、痛みが生じることがあります。多くは数日以内に落ち着きますが、内出血は1〜2週間ほど残ることがあります。</p>
+<p>まれに、しこり、感染、アレルギー反応が起こる可能性があります。また、ごくまれに赤みが半年以上続いたという学会報告があります。気になる症状が出た場合は、すぐに当院へご連絡ください。</p>
+<p><strong>次の方は施術を受けられません</strong><br />
+・妊娠中・授乳中の方<br />
+・サケなど魚由来成分、魚卵にアレルギーのある方<br />
+・注入部位に炎症、感染、傷のある方</p>
+<p>効果や経過には個人差があります。</p>
+</section>
+
+<section id="aftercare">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">施術後の過ごし方</span></h2>
+<ul>
+<li>当日は、注入部位を強くこすったり、マッサージしたりしないでください。</li>
+<li>当日は、長風呂・サウナ・激しい運動・多量の飲酒など、血行が大きく良くなることは控えめにしてください（赤みや内出血が出やすくなります）。</li>
+<li>メイクは翌日から可能です。</li>
+<li>毎日の日焼け止めを続けてください。紫外線はコラーゲンを壊す大きな原因です。</li>
+</ul>
+<p>赤みや内出血などが落ち着くまでの数日間のケアには、当院でおすすめしているセベリア バームもご用意しています（院内および<a href="https://simiclair.myshopify.com/products/cebelia-193480740" rel="noopener" target="_blank">提携オンラインショップ</a>で購入できます）。</p>
+</section>
+
+<section id="rejuran-skincare"><h2 class="itn-tint-pink"><span class="itn-heart-caption">オススメの併用スキンケア</span></h2>
+<p>ゼオスキンの各製品を押すと、オンラインショップ「シミクレール」で詳細をご覧いただけます。施術後に使用を再開する時期は、診察時にご相談ください。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,45%),1fr));gap:1em .8em"><a href="https://simiclair.myshopify.com/products/zo-skin-health-193481013" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:.5em;align-items:center;text-align:center;min-width:0;color:#0018a8;text-decoration:underline;text-underline-offset:.2em;line-height:1.45"><img src="https://cdn.shopify.com/s/files/1/0863/2591/9988/files/zo-ivory-193481013.png?v=1794632689&amp;width=600" alt="" width="600" height="600" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain" /><span>デイリーPD</span></a><a href="https://simiclair.myshopify.com/products/zo-skin-health-193481159" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:.5em;align-items:center;text-align:center;min-width:0;color:#0018a8;text-decoration:underline;text-underline-offset:.2em;line-height:1.45"><img src="https://cdn.shopify.com/s/files/1/0863/2591/9988/files/skin-rds-clean.png?v=1795072663&amp;width=600" alt="" width="600" height="600" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain" /><span>スキンブライセラムRDS 0.3</span></a><a href="https://simiclair.myshopify.com/products/zo-skin-health-934500" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:.5em;align-items:center;text-align:center;min-width:0;color:#0018a8;text-decoration:underline;text-underline-offset:.2em;line-height:1.45"><img src="https://cdn.shopify.com/s/files/1/0863/2591/9988/files/w-rds-clean.png?v=1795072969&amp;width=600" alt="" width="600" height="600" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain" /><span>WテクスチャーリペアRDS 0.3</span></a><a href="https://simiclair.myshopify.com/products/zo-skin-health-193481021" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:.5em;align-items:center;text-align:center;min-width:0;color:#0018a8;text-decoration:underline;text-underline-offset:.2em;line-height:1.45"><img src="https://cdn.shopify.com/s/files/1/0863/2591/9988/files/zo-ivory-193481021.png?v=1794632690&amp;width=600" alt="" width="600" height="600" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain" /><span>Gファクターセラム</span></a><a href="https://simiclair.myshopify.com/products/zo-skin-health-193481020" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:.5em;align-items:center;text-align:center;min-width:0;color:#0018a8;text-decoration:underline;text-underline-offset:.2em;line-height:1.45"><img src="https://cdn.shopify.com/s/files/1/0863/2591/9988/files/zo-ivory-193481020.png?v=1794632689&amp;width=600" alt="" width="600" height="600" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain" /><span>ファーミングセラム</span></a><a href="https://simiclair.myshopify.com/products/zo-skin-health-per-%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%E3%82%BB%E3%83%B3%E3%83%88%E3%83%AC%E3%83%BC%E3%83%88" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:.5em;align-items:center;text-align:center;min-width:0;color:#0018a8;text-decoration:underline;text-underline-offset:.2em;line-height:1.45"><img src="https://cdn.shopify.com/s/files/1/0863/2591/9988/files/simiclair-per-eye-final.jpg?v=1795311110&amp;width=600" alt="" width="600" height="600" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain" /><span>PER アイコンセントレート（アイクリーム）</span></a></div>
+</section>
+
+<section id="monitor">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">モニター募集</span></h2>
+<p>以下にご同意いただける方に、モニター価格にて本治療の改善データ検証への参加を募集しております。規定の人数に達し次第、モニターは終了または価格を変更のうえ2次モニター募集となります。<br />
+ご自身の目安肌年齢が表示できる画像診断機Neovoir1plusを使用し、治療による改善率や相対的肌年齢の推移を集積します。</p>
+<ul>
+<li>3回以上受けていただくこと（できれば2〜3週に1回、遅くとも約月1回のペースで）</li>
+<li>当院で画像診断機Neovoir1plusを使用して経過を撮影し、画像および解析データを当院にご提供いただくこと</li>
+<li>年齢および毛穴・しわなどの解析数値を㈱シーラボ（Neovoir1plusの製造元）にご提供いただくこと（氏名・画像は提供されません）</li>
+<li>画像や集積データを当院にて患者様への説明資料・ホームページ・その他当院が出す広告に使用させていただくこと（ご希望により目元や非治療部位などをプライバシー保護のため隠します）</li>
+</ul>
+<p>毎回の解析データは無料でお持ち帰りいただけます。モニターをご希望されない方は通常料金となります。Neovoir1plusについては<a href="https://neovoir.com/lp/neovoir1.html">こちら</a></p>
+</section>
+
+<section id="price">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">料金</span></h2>
+<table class="compare"><tbody>
+<tr><th>2cc（1回）</th><th>料金（税込）</th></tr>
+<tr><td>通常料金<br />1回</td><td>62,500円<br />（薬剤代）</td></tr>
+<tr><td>第1次モニター料金<br />3回</td><td>138,600円<br />（1回あたり46,200円）</td></tr>
+</tbody></table>
+<p>・通常料金は薬剤代です。別途、スタンプ注射の針代2,200円、麻酔2,750円、Neovoir肌分析5,500円が1回ごとにかかります（1回の総額72,950円）。<br />
+・モニター料金は、針代・麻酔・Neovoir肌分析・診察代を含みます。</p>
+<div class="itn-book-actions"><a class="itn-btn" href="/service/price/">当院の料金表を見る</a><a class="itn-btn" href="https://lin.ee/OFlfdeH">LINEで予約・相談する</a></div>
+</section>
+
+<section id="unapproved">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">リジュランについてのご説明</span></h2>
+<p><strong>未承認医薬品等であること</strong><br />
+本治療に使用するリジュランヒーラーは、日本国内において医薬品医療機器等法上の承認を得ていない未承認医療機器です。</p>
+<p><strong>入手経路等</strong><br />
+国内の代理店より仕入れています。</p>
+<p><strong>国内の承認医薬品等の有無</strong><br />
+国内において、同一の成分や性能を有する承認医薬品・医療機器はありません。</p>
+<p><strong>諸外国における安全性等に係る情報</strong><br />
+韓国食品医薬品安全処（MFDS）の承認を取得しています。</p>
+<p><strong>医薬品副作用被害救済制度について</strong><br />
+未承認医薬品等の使用により万一副作用が生じた場合、国の医薬品副作用被害救済制度の対象外となります。</p>
+</section>
+
+<section id="faq">
+<h2 class="itn-tint-pink"><span class="itn-heart-caption">よくある質問</span></h2>
+<details>
+<summary>リジュランとサーモン注射は同じものですか？</summary><p>
+はい。リジュランの主成分PNがサケ由来であることから、「サーモン注射」とも呼ばれています。</p>
+</details>
+<details>
+<summary>フィルロードとどちらを選べばよいですか？</summary><p>
+どちらもPN製剤で、目的は真皮の肌質改善です。お肌の状態や痛みへのご不安などをうかがい、診察でご提案します。</p>
+</details>
+<details>
+<summary>1回で効果はありますか？</summary><p>
+うるおい感やツヤを感じる方もいらっしゃいますが、リジュランはご自身のコラーゲンを育てる治療のため、3回以上続けることで変化を感じやすくなります。変化には個人差があります。</p>
+</details>
+<details>
+<summary>どのくらいの頻度で受けると良いですか？</summary><p>
+3回以上、できれば2〜3週に1回、遅くとも約月1回のペースをおすすめしています。</p>
+</details>
+<details>
+<summary>痛みはありますか？</summary><p>
+麻酔クリームを塗ってから施術するため、針を刺す痛みはほぼありません。薬剤が入っていく痛みは多少あります。痛みを感じやすい部分には局所麻酔注射の併用も可能です。</p>
+</details>
+<details>
+<summary>ダウンタイムはどのくらいですか？</summary><p>
+直後は細かな膨らみが出ますが、翌日にはほぼ消失し、メイクが可能です。赤み・腫れは多くが数日以内に落ち着き、内出血が出た場合は1〜2週間ほど残ることがあります。</p>
+</details>
+<details>
+<summary>ヒアルロン酸注射とは何が違いますか？</summary><p>
+ヒアルロン酸はすき間を埋めてボリュームを出す「詰め物」で、コラーゲンには変わりません。リジュランはご自身の線維芽細胞に働きかけ、自前のコラーゲンを育てることを目指す治療です。</p>
+</details>
+<details>
+<summary>目の下にも打てますか？</summary><p>
+目の下・目元など皮膚の薄い部分には、基本的にスネコスパフォルマ注射をおすすめしています。</p>
+</details>
+<details>
+<summary>魚アレルギーがあっても受けられますか？</summary><p>
+サケなど魚由来成分や魚卵にアレルギーのある方は、施術を受けられません。</p>
+</details>
+<details>
+<summary>男性も受けられますか？</summary><p>
+はい、男性の方も受けていただけます。</p>
+</details>
+<details>
+<summary>予約はどうすればよいですか？</summary><p>
+LINEでのご予約・ご相談が最もスムーズです。美容皮膚科は水曜・祝日および特別診療日の完全予約制です。</p>
+</details>
+</section>
+
+<section id="clinic">
+<h2 class="itn-tint-violet"><span class="itn-heart-caption">埼玉でリジュランをお考えの方へ｜当院について</span></h2>
+<p>いしだ皮フ科・美容皮膚科は、1991年から埼玉県さいたま市見沼区で診療を続けている皮膚科です。長年の保険診療で積み上げた皮膚の知識をもとに、保険診療の休診日に美容皮膚科の診療を行っています。</p>
+<p>ちりめんじわやたるみ毛穴の原因が、真皮のコラーゲンの低下にあるのか、ほかの原因が大きいのかを見極めることが大切です。専門的な診察の上、リジュランが適していない場合は、ほかの治療をご提案します。</p>
+<p><strong>アクセス</strong><br />
+JR宇都宮線（上野東京ライン・湘南新宿ライン）東大宮駅 東口から徒歩1分。大宮駅から2駅です。さいたま市（見沼区・北区・大宮区・岩槻区など）、上尾市、蓮田市、伊奈町などからも通いやすい場所にあります。<br />
+〒337-0051　埼玉県さいたま市見沼区東大宮5-41-1　→<a href="https://ishidahihuka.jp/clinic/access/">診療時間・アクセス・駐車場</a></p>
+<p>院長　石田 卓（日本皮膚科学会認定 皮膚科専門医）</p>
+<div class="itn-book-actions"><a class="itn-btn" href="https://lin.ee/OFlfdeH">LINEで予約・相談する</a></div>
+</section>
+</article>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "@id": "https://ishidahihuka.jp/service/rejuran/#faq",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "リジュランとサーモン注射は同じものですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "はい。リジュランの主成分PNがサケ由来であることから、「サーモン注射」とも呼ばれています。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "フィルロードとどちらを選べばよいですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "どちらもPN製剤で、目的は真皮の肌質改善です。お肌の状態や痛みへのご不安などをうかがい、診察でご提案します。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "1回で効果はありますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "うるおい感やツヤを感じる方もいらっしゃいますが、リジュランはご自身のコラーゲンを育てる治療のため、3回以上続けることで変化を感じやすくなります。変化には個人差があります。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "どのくらいの頻度で受けると良いですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "3回以上、できれば2〜3週に1回、遅くとも約月1回のペースをおすすめしています。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "痛みはありますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "麻酔クリームを塗ってから施術するため、針を刺す痛みはほぼありません。薬剤が入っていく痛みは多少あります。痛みを感じやすい部分には局所麻酔注射の併用も可能です。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "ダウンタイムはどのくらいですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "直後は細かな膨らみが出ますが、翌日にはほぼ消失し、メイクが可能です。赤み・腫れは多くが数日以内に落ち着き、内出血が出た場合は1〜2週間ほど残ることがあります。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "ヒアルロン酸注射とは何が違いますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "ヒアルロン酸はすき間を埋めてボリュームを出す「詰め物」で、コラーゲンには変わりません。リジュランはご自身の線維芽細胞に働きかけ、自前のコラーゲンを育てることを目指す治療です。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "目の下にも打てますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "目の下・目元など皮膚の薄い部分には、基本的にスネコスパフォルマ注射をおすすめしています。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "魚アレルギーがあっても受けられますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "サケなど魚由来成分や魚卵にアレルギーのある方は、施術を受けられません。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "男性も受けられますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "はい、男性の方も受けていただけます。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "予約はどうすればよいですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "LINEでのご予約・ご相談が最もスムーズです。美容皮膚科は水曜・祝日および特別診療日の完全予約制です。"
+   }
+  }
+ ]
+}
+</script>";}}
