@@ -206,3 +206,5 @@ body.postid-2700 .itn #compare table{width:100%;min-width:0;table-layout:fixed}b
 
 .itn .itn-hero .amalfi-intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,44px)}.itn .amalfi-product img{display:block;width:100%;height:auto;margin:auto}.itn .amalfi-product p{margin:0}@media(max-width:680px){.itn .itn-hero .amalfi-intro{grid-template-columns:minmax(0,1fr) 31%;gap:7px 8px}.itn .amalfi-copy{display:contents}.itn .amalfi-copy small,.itn .amalfi-copy h1{grid-column:1}.itn .amalfi-copy p{grid-column:1/-1}.itn .amalfi-product{grid-column:2;grid-row:1/3}}
 .itn .itn-hero .amalfi-intro{grid-template-columns:minmax(0,1fr)!important}
+body.postid-2700 .itn #price table{width:100%;min-width:0;table-layout:fixed}
+body.postid-2700 .itn #price :is(td,th){white-space:normal;text-align:left;padding:.65em;overflow-wrap:anywhere}
