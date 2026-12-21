@@ -1,0 +1,50 @@
+{
+ "9519": {
+  "result": [
+   {
+    "column": "post_id",
+    "value": "2700"
+   },
+   {
+    "column": "meta_key",
+    "value": "_yoast_wpseo_title"
+   },
+   {
+    "column": "meta_value",
+    "value": "リジュランヒーラー｜PN肌育注射（サーモン注射）｜埼玉・大宮"
+   }
+  ]
+ },
+ "9520": {
+  "result": [
+   {
+    "column": "post_id",
+    "value": "2700"
+   },
+   {
+    "column": "meta_key",
+    "value": "_yoast_wpseo_content_score"
+   },
+   {
+    "column": "meta_value",
+    "value": "60"
+   }
+  ]
+ },
+ "9521": {
+  "result": [
+   {
+    "column": "post_id",
+    "value": "2700"
+   },
+   {
+    "column": "meta_key",
+    "value": "_yoast_wpseo_estimated-reading-time-minutes"
+   },
+   {
+    "column": "meta_value",
+    "value": "0"
+   }
+  ]
+ }
+}
