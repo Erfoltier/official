@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;background:transparent;}
+#panel{position:absolute;left:0;top:0;width:960px;height:1290px;overflow:hidden;
+  background:url(bg_portrait.png) -60px -250px/1080px 1920px no-repeat;}
+#veil{position:absolute;inset:0;background:rgba(255,255,255,0.735);}
+.slide{position:absolute;inset:0;opacity:0;}
+.t{position:absolute;left:0;width:960px;text-align:center;font-family:"Noto Serif CJK JP";color:#1c1615;
+   letter-spacing:0.02em;white-space:nowrap;}
+.b{font-weight:900;}
+.m{font-weight:500;}
+.acc{color:#8a434b;}
+.ill{position:absolute;left:30px;top:735px;width:900px;height:540px;}
+.info{position:absolute;left:58px;width:844px;font-family:"Noto Serif CJK JP";font-weight:500;color:#1c1615;
+  font-size:26px;line-height:1.6;text-align:left;}
+.info b{font-weight:700;color:#8a434b;}
+</style></head>
+<body>
+<div id="panel"><div id="veil"></div>
+
+<!-- slide 2 -->
+<div class="slide" id="s2">
+  <div class="t b" id="s2a" style="top:250px;font-size:150px;">…本当に？</div>
+  <div class="t m" id="s2b" style="top:510px;font-size:46px;line-height:1.6;">人の視線を、<br>機械で測った研究があります。</div>
+  <svg class="ill" viewBox="0 0 900 540" id="s2svg"></svg>
+</div>
+
+<!-- slide 3 -->
+<div class="slide" id="s3">
+  <div class="t m" id="s3a" style="top:95px;font-size:50px;">長く見られたのは、</div>
+  <div class="t b" id="s3b" style="top:215px;font-size:74px;">シミのある顔ではなく、</div>
+  <div class="t b acc" id="s3c" style="top:335px;font-size:74px;">色むらの少ない顔<span style="color:#1c1615">でした。</span></div>
+  <div class="t m" id="s3d" style="top:500px;font-size:36px;color:#6d5a57;">（39人の視線を測定）</div>
+  <svg class="ill" viewBox="0 0 900 540" id="s3svg"></svg>
+</div>
+
+<!-- slide 4 -->
+<div class="slide" id="s4">
+  <div class="t m" id="s4a" style="top:150px;font-size:50px;line-height:1.7;">つまり<br>「シミがあるから見られてる」は、</div>
+  <div class="t b acc" id="s4b" style="top:420px;font-size:92px;">思いこみ<span style="color:#1c1615">かも</span></div>
+  <div class="t b" id="s4c" style="top:545px;font-size:92px;">しれません。</div>
+  <svg class="ill" viewBox="0 0 900 540" id="s4svg"></svg>
+</div>
+
+<!-- slide 5 -->
+<div class="slide" id="s5">
+  <div class="t m" id="s5a" style="top:120px;font-size:48px;line-height:1.7;">教室でふり返った子が<br>探しているのは、</div>
+  <div class="t b" id="s5b" style="top:365px;font-size:88px;">シミじゃなくて、</div>
+  <div class="t b acc" id="s5c" style="top:500px;font-size:110px;">あなたの顔。</div>
+  <svg class="ill" viewBox="0 0 900 540" id="s5svg"></svg>
+</div>
+
+<!-- slide 6 -->
+<div class="slide" id="s6">
+  <div class="t m" id="s6a" style="top:48px;font-size:46px;line-height:1.6;">それでも、<br><span class="b acc" style="font-size:58px">自分のために整えたくなったら。</span></div>
+  <img id="s6img" src="case_photo.png" style="position:absolute;left:30px;top:250px;width:900px;height:540px;">
+  <div class="info" id="s6info" style="top:812px;">
+    <b>治療内容</b>　Qスイッチルビーレーザー、美白の水光スタンプ注射5回、<br>　　　　　　ゼオスキン、サプリメント<br>
+    <b>期間の目安</b>　3〜4か月　<b>写真</b>　施術前／5か月後<br>
+    <b>費用</b>　プロフィールのリンクから料金表をご覧ください<br>
+    <b>主なリスク</b>　赤み、痛み、腫れ、やけど、かさぶた、色素沈着、色素脱失、傷あと、内出血、感染、アレルギー、皮むけ、シミの残り・再発<br>
+    <span style="font-size:24px">経過には個人差があります。自由診療。<br>国内未承認の製剤を使用（詳しくは投稿文に記載）</span>
+  </div>
+</div>
+
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3);};
+const inout=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+function rise(id,t,start,dur=0.6,dist=26){const e=document.getElementById(id);const p=ease((t-start)/dur);e.style.opacity=p;e.style.transform=`translateY(${(1-p)*dist}px)`;}
+
+const SKIN='#f4dfd5', SKIN2='#ecd0c4', HAIR='#5b4644', HAIR2='#7a5f5b', LINE='#8c706b', CLOTH=['#c9a7a3','#b79c9f','#d8c0b6','#a98f94','#cdb4a4'];
+
+/* ---------- parents scene (slides 2 & 4) ---------- */
+function parentsScene(svg){
+  const g=el('g',{},svg);
+  // back wall & floor line
+  el('rect',{x:0,y:0,width:900,height:540,rx:18,fill:'#fbf5f1',opacity:.55},g);
+  el('line',{x1:0,y1:420,x2:900,y2:420,stroke:'#d9c4bd','stroke-width':3},g);
+  // notice board
+  el('rect',{x:330,y:40,width:240,height:95,rx:6,fill:'#efe2d8',stroke:'#d6c0b6','stroke-width':3},g);
+  for(let i=0;i<4;i++) el('rect',{x:348+i*56,y:58,width:40,height:52,fill:['#f7efe9','#f3e6ea','#f6efe2','#efe8ef'][i],stroke:'#dcc9c0','stroke-width':2},g);
+  const xs=[110,275,450,625,790], ys=[238,226,244,230,240];
+  const hairs=[0,1,2,0,1];
+  const heads=[];
+  xs.forEach((x,i)=>{
+    const y=ys[i], c=CLOTH[i];
+    const p=el('g',{},g);
+    el('path',{d:`M${x-82} 440 Q${x-80} ${y+70} ${x} ${y+62} Q${x+80} ${y+70} ${x+82} 440 Z`,fill:c},p);
+    el('rect',{x:x-14,y:y+34,width:28,height:34,fill:SKIN2},p);
+    // hair back
+    if(hairs[i]==0) el('path',{d:`M${x-50} ${y+40} Q${x-56} ${y-58} ${x} ${y-56} Q${x+56} ${y-58} ${x+50} ${y+40} Z`,fill:HAIR},p);
+    if(hairs[i]==1) el('path',{d:`M${x-46} ${y+10} Q${x-50} ${y-56} ${x} ${y-54} Q${x+50} ${y-56} ${x+46} ${y+10} Z`,fill:HAIR2},p);
+    if(hairs[i]==2) el('path',{d:`M${x-52} ${y+58} Q${x-60} ${y-60} ${x} ${y-56} Q${x+60} ${y-60} ${x+52} ${y+58} Z`,fill:HAIR},p);
+    el('ellipse',{cx:x,cy:y,rx:38,ry:46,fill:SKIN},p);
+    el('path',{d:`M${x-40} ${y-8} Q${x-30} ${y-56} ${x+6} ${y-48} Q${x+40} ${y-40} ${x+40} ${y-6} Q${x+10} ${y-30} ${x-40} ${y-8} Z`,fill:hairs[i]==1?HAIR2:HAIR},p);
+    // eyes & mouth
+    el('path',{d:`M${x-19} ${y+4} q6 -5 12 0`,stroke:LINE,'stroke-width':3,fill:'none','stroke-linecap':'round'},p);
+    el('path',{d:`M${x+7} ${y+4} q6 -5 12 0`,stroke:LINE,'stroke-width':3,fill:'none','stroke-linecap':'round'},p);
+    el('path',{d:`M${x-8} ${y+24} q8 5 16 0`,stroke:LINE,'stroke-width':3,fill:'none','stroke-linecap':'round'},p);
+    heads.push([x,y]);
+  });
+  // children heads seen from behind (foreground)
+  const kids=el('g',{},g);
+  [[60,520],[230,512],[400,524],[570,514],[740,522],[880,512]].forEach(([x,y],i)=>{
+    el('rect',{x:x-75,y:y-4,width:150,height:40,rx:8,fill:'#e2cfc3'},kids);
+    el('circle',{cx:x,cy:y-34,r:44,fill:i%2?HAIR:HAIR2},kids);
+  });
+  // gaze curves: pairs of heads
+  const pairs=[[0,2,-1],[1,3,-1],[2,4,-1],[3,0,1],[4,1,1],[0,1,-1],[2,3,1],[4,2,1]];
+  const curves=pairs.map(([a,b,s],k)=>{
+    const [x1,y1]=heads[a],[x2,y2]=heads[b];
+    const cx=(x1+x2)/2, cy=Math.min(y1,y2)-90-35*(k%3);
+    const dots=[];for(let j=0;j<40;j++)dots.push(el('circle',{r:4.2,fill:'#8a434b',opacity:0},g));
+    return {x1,y1,x2,y2,cx,cy,dots,delay:k*0.22};
+  });
+  return {curves};
+}
+function bez(c,u){const a=(1-u)*(1-u),b=2*u*(1-u),d=u*u;return [a*c.x1+b*c.cx+d*c.x2,a*(c.y1-30)+b*c.cy+d*(c.y2-30)];}
+function drawCurves(sc,t,show,fade){ // show: function(curve)->progress 0..1
+  sc.curves.forEach(c=>{
+    const p=show(c);
+    c.dots.forEach((d,j)=>{
+      const u=(j/40 + (t*0.12)%(1/40));
+      if(u<=p && u>0.06 && u<0.94){const [x,y]=bez(c,u);d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('opacity',(0.75*fade).toFixed(3));}
+      else d.setAttribute('opacity',0);
+    });
+  });
+}
+
+/* ---------- faces scene (slide 3) ---------- */
+function face(g,x,y,spots){
+  el('path',{d:`M${x-128} 540 Q${x-120} ${y+150} ${x} ${y+140} Q${x+120} ${y+150} ${x+128} 540 Z`,fill:'#d8c0b6'},g);
+  el('rect',{x:x-28,y:y+80,width:56,height:70,fill:SKIN2},g);
+  el('path',{d:`M${x-112} ${y+120} Q${x-130} ${y-150} ${x} ${y-148} Q${x+130} ${y-150} ${x+112} ${y+120} Z`,fill:HAIR},g);
+  const skin=spots?'#efd6c9':'#f5e2d9';
+  el('ellipse',{cx:x,cy:y,rx:92,ry:116,fill:skin},g);
+  if(spots){
+    const rnd=mulberry(7);
+    for(let i=0;i<46;i++){
+      const a=rnd()*Math.PI*2, r=Math.sqrt(rnd());
+      const sx=x+Math.cos(a)*r*70, sy=y+10+Math.sin(a)*r*80;
+      if(Math.abs(sx-x)<18 && sy>y-10 && sy<y+40) continue;
+      el('circle',{cx:sx,cy:sy,r:2+rnd()*6,fill:'#b98463',opacity:(0.18+rnd()*0.32).toFixed(2)},g);
+    }
+    for(let i=0;i<5;i++){const a=rnd()*6.28;el('ellipse',{cx:x+Math.cos(a)*52,cy:y+18+Math.sin(a)*40,rx:14+rnd()*10,ry:10+rnd()*7,fill:'#c3906f',opacity:.16},g);}
+  }
+  el('path',{d:`M${x-96} ${y-20} Q${x-80} ${y-128} ${x+10} ${y-112} Q${x+92} ${y-100} ${x+96} ${y-20} Q${x+40} ${y-80} ${x-96} ${y-20} Z`,fill:HAIR},g);
+  el('path',{d:`M${x-46} ${y+8} q14 -10 28 0`,stroke:LINE,'stroke-width':4,fill:'none','stroke-linecap':'round'},g);
+  el('path',{d:`M${x+18} ${y+8} q14 -10 28 0`,stroke:LINE,'stroke-width':4,fill:'none','stroke-linecap':'round'},g);
+  el('path',{d:`M${x-4} ${y+22} q-6 22 4 26`,stroke:'#d1b0a3','stroke-width':3,fill:'none','stroke-linecap':'round'},g);
+  el('path',{d:`M${x-18} ${y+68} q18 10 36 0`,stroke:'#b77d78','stroke-width':4,fill:'none','stroke-linecap':'round'},g);
+}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function facesScene(svg){
+  const g=el('g',{},svg);
+  el('rect',{x:0,y:0,width:900,height:540,rx:18,fill:'#fbf5f1',opacity:.55},g);
+  face(g,225,250,true); face(g,675,250,false);
+  el('line',{x1:450,y1:40,x2:450,y2:500,stroke:'#dcc7bf','stroke-width':3,'stroke-dasharray':'6 10'},g);
+  const lab=(x,txt)=>{const t=el('text',{x:x,y:40,'text-anchor':'middle','font-family':'Noto Serif CJK JP','font-weight':600,'font-size':30,fill:'#6d5a57'},g);t.textContent=txt;};
+  lab(225,'色むらの多い顔'); lab(675,'色むらの少ない顔');
+  const bars=[[225,0.42],[675,1.0]].map(([x,v])=>{el('rect',{x:x-150,y:58,width:300,height:12,rx:6,fill:'#eadbd4'},g);return {v,r:el('rect',{x:x-150,y:58,width:0,height:12,rx:6,fill:'#8a434b'},g)};});
+  const bl=el('text',{x:450,y:96,'text-anchor':'middle','font-family':'Noto Serif CJK JP','font-weight':500,'font-size':22,fill:'#8c7570'},g);bl.textContent='見られた時間のイメージ';
+  // gaze fixations
+  const rnd=mulberry(21); const fx=[];
+  for(let i=0;i<34;i++){
+    const right= i%4!==0; const cx=right?675:225;
+    const a=rnd()*6.28, r=Math.sqrt(rnd());
+    fx.push({x:cx+Math.cos(a)*r*80,y:250+Math.sin(a)*r*95,r:right?(10+rnd()*9):(7+rnd()*5),at:0.9+i*0.085,
+      c:el('circle',{r:0,fill:'#ffffff',stroke:'#8a434b','stroke-width':3,opacity:0},g), ring:el('circle',{r:0,fill:'none',stroke:'#8a434b','stroke-width':2,opacity:0},g)});
+  }
+  return {fx,bars};
+}
+
+/* ---------- classroom scene (slide 5) ---------- */
+function classScene(svg){
+  const g=el('g',{},svg);
+  el('rect',{x:0,y:0,width:900,height:540,rx:18,fill:'#fbf5f1',opacity:.55},g);
+  el('line',{x1:0,y1:300,x2:900,y2:300,stroke:'#d9c4bd','stroke-width':3},g);
+  // far parents (small)
+  const far=[[470,165,'#cdb4a4',HAIR2],[620,170,'#c9a7a3',HAIR],[790,160,'#a98f94',HAIR2]];
+  far.forEach(([x,y,c,h])=>{
+    el('path',{d:`M${x-46} 300 Q${x-44} ${y+40} ${x} ${y+36} Q${x+44} ${y+40} ${x+46} 300 Z`,fill:c,opacity:.75},g);
+    el('circle',{cx:x,cy:y,r:24,fill:SKIN,opacity:.9},g);
+    el('path',{d:`M${x-26} ${y} Q${x-26} ${y-30} ${x} ${y-28} Q${x+26} ${y-30} ${x+26} ${y} Q${x} ${y-16} ${x-26} ${y} Z`,fill:h,opacity:.9},g);
+  });
+  // the waving parent (slightly larger, highlighted)
+  const px=620, py=150;
+  const wp=el('g',{},g);
+  // waving arm (behind body), rotate around shoulder
+  const arm=el('g',{},wp);
+  el('path',{d:`M${px+40} ${py+62} L${px+78} ${py-4}`,stroke:'#c9a7a3','stroke-width':20,'stroke-linecap':'round'},arm);
+  el('circle',{cx:px+80,cy:py-12,r:13,fill:SKIN},arm);
+  el('path',{d:`M${px-58} 300 Q${px-56} ${py+52} ${px} ${py+46} Q${px+56} ${py+52} ${px+58} 300 Z`,fill:'#c9a7a3'},wp);
+  el('ellipse',{cx:px,cy:py,rx:30,ry:35,fill:SKIN},wp);
+  el('path',{d:`M${px-34} ${py+30} Q${px-40} ${py-46} ${px} ${py-44} Q${px+40} ${py-46} ${px+34} ${py+30} L${px+30} ${py} Q${px+8} ${py-24} ${px-30} ${py-4} Z`,fill:HAIR},wp);
+  el('path',{d:`M${px-15} ${py+2} q5 -5 10 0 M${px+5} ${py+2} q5 -5 10 0`,stroke:LINE,'stroke-width':3,fill:'none','stroke-linecap':'round'},wp);
+  el('path',{d:`M${px-9} ${py+16} q9 9 18 0`,stroke:'#b77d78','stroke-width':3,fill:'#fff','stroke-linecap':'round'},wp);
+  // hide the other parent at same spot
+  // sparkle near parent
+  const spk=el('path',{d:'M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z',fill:'#8a434b',opacity:0},g);
+  // desks rows
+  el('rect',{x:0,y:360,width:900,height:30,fill:'#e7d6cb'},g);
+  // child foreground (left-center)
+  const cx=300, cy=380;
+  const child=el('g',{},g);
+  el('path',{d:`M${cx-130} 540 Q${cx-126} ${cy+60} ${cx} ${cy+52} Q${cx+126} ${cy+60} ${cx+130} 540 Z`,fill:'#e9e1da'},child);
+  el('path',{d:`M${cx-40} ${cy+56} L${cx} ${cy+100} L${cx+40} ${cy+56}`,stroke:'#cdb9ad','stroke-width':6,fill:'none'},child);
+  // front face group
+  const front=el('g',{},child);
+  el('ellipse',{cx:cx,cy:cy-30,rx:78,ry:84,fill:SKIN},front);
+  el('path',{d:`M${cx-84} ${cy-10} Q${cx-92} ${cy-130} ${cx} ${cy-124} Q${cx+92} ${cy-130} ${cx+84} ${cy-10} Q${cx+60} ${cy-80} ${cx-84} ${cy-10} Z`,fill:HAIR},front);
+  el('circle',{cx:cx-28,cy:cy-18,r:6,fill:LINE},front);el('circle',{cx:cx+28,cy:cy-18,r:6,fill:LINE},front);
+  el('path',{d:`M${cx-12} ${cy+14} q12 8 24 0`,stroke:'#b77d78','stroke-width':4,fill:'none','stroke-linecap':'round'},front);
+  // back-of-head group
+  const back=el('g',{opacity:0},child);
+  el('ellipse',{cx:cx,cy:cy-30,rx:80,ry:86,fill:HAIR},back);
+  el('path',{d:`M${cx-30} ${cy-110} q30 -14 60 0`,stroke:'#6e5754','stroke-width':4,fill:'none'},back);
+  el('ellipse',{cx:cx-80,cy:cy-26,rx:10,ry:16,fill:SKIN2},back);el('ellipse',{cx:cx+80,cy:cy-26,rx:10,ry:16,fill:SKIN2},back);
+  // other kids heads (backs), smaller
+  [[640,400],[820,396]].forEach(([x,y])=>{el('path',{d:`M${x-80} 540 Q${x-78} ${y+40} ${x} ${y+36} Q${x+78} ${y+40} ${x+80} 540 Z`,fill:'#e3d8cf'},g);el('ellipse',{cx:x,cy:y-10,rx:52,ry:56,fill:HAIR2},g);});
+  return {arm,front,back,child,spk,px,py,cx,cy};
+}
+
+const s2sc=parentsScene(document.getElementById('s2svg'));
+const s3sc=facesScene(document.getElementById('s3svg'));
+const s4sc=parentsScene(document.getElementById('s4svg'));
+const s5sc=classScene(document.getElementById('s5svg'));
+
+// timeline (seconds from start of slide 2; total 25.5)
+const SL=[['s2',0,4.5],['s3',4.5,9.5],['s4',9.5,13.5],['s5',13.5,18.5],['s6',18.5,25.5]];
+function render(T){
+  SL.forEach(([id,a,b])=>{
+    const e=document.getElementById(id);
+    const fin=clamp((T-a)/0.35), fout=id==='s6'?1:clamp((b-T)/0.3);
+    e.style.opacity=(T>=a&&T<b)?Math.min(fin,fout):0;
+    if(id==='s2'&&T<0.35) e.style.opacity=1; // panel cut from cover: show at once (text animates itself)
+  });
+  // s2
+  let t=T;
+  rise('s2a',t,0.05,0.6,30); rise('s2b',t,0.75,0.6);
+  const ill2=document.getElementById('s2svg'); ill2.style.opacity=ease((t-0.3)/0.6);
+  drawCurves(s2sc,t,c=>clamp((t-1.3-c.delay)/0.9),1);
+  // s3
+  t=T-4.5;
+  rise('s3a',t,0.1); rise('s3b',t,0.55); rise('s3c',t,1.0); rise('s3d',t,1.4);
+  s3sc.fx.forEach(f=>{
+    const p=clamp((t-f.at)/0.35); const k=ease(p);
+    f.c.setAttribute('cx',f.x);f.c.setAttribute('cy',f.y);f.c.setAttribute('r',(f.r*k).toFixed(2));f.c.setAttribute('opacity',(0.55*p).toFixed(3));
+    f.ring.setAttribute('cx',f.x);f.ring.setAttribute('cy',f.y);f.ring.setAttribute('r',(f.r*(0.6+0.8*k)).toFixed(2));f.ring.setAttribute('opacity',(0.7*p*(1-p)).toFixed(3));
+  });
+  s3sc.bars.forEach(b=>b.r.setAttribute('width',(300*b.v*ease((t-0.9)/2.6)).toFixed(1)));
+  // s4: gaze lines shown full, then vanish
+  t=T-9.5;
+  rise('s4a',t,0.1); rise('s4b',t,0.9); rise('s4c',t,1.25);
+  const vanish=clamp((t-1.2)/1.2);
+  drawCurves(s4sc,T,c=>1-inout(clamp((t-1.2-c.delay*0.4)/0.9)),1);
+  // s5
+  t=T-13.5;
+  rise('s5a',t,0.1); rise('s5b',t,0.9); rise('s5c',t,1.5,0.7);
+  const turn=inout((t-0.8)/0.6);
+  s5sc.front.setAttribute('opacity',(1-turn).toFixed(3));
+  s5sc.back.setAttribute('opacity',turn.toFixed(3));
+  const sq=1-0.12*Math.sin(Math.PI*clamp((t-0.8)/0.6));
+  s5sc.child.setAttribute('transform',`translate(${s5sc.cx} 0) scale(${sq} 1) translate(${-s5sc.cx} 0)`);
+  const w=t>1.3?Math.sin((t-1.3)*7)*18:0;
+  s5sc.arm.setAttribute('transform',`rotate(${w} ${s5sc.px+40} ${s5sc.py+62})`);
+  const sp=clamp((t-1.6)/0.4)*(0.6+0.4*Math.sin(t*5));
+  s5sc.spk.setAttribute('opacity',(0.8*sp).toFixed(3));
+  s5sc.spk.setAttribute('transform',`translate(${s5sc.px+120} ${s5sc.py-50}) scale(${0.8+0.25*Math.sin(t*5)})`);
+  // s6
+  t=T-18.5;
+  rise('s6a',t,0.1); rise('s6img',t,0.5,0.6,20); rise('s6info',t,1.0,0.6,16);
+}
+window.render=render;
+</script>
+</body></html>
