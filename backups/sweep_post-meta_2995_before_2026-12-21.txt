@@ -1,0 +1,66 @@
+a:8:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:2185:"<section class="sn-section" id="sn-eye">
+<p class="sn-label">DELICATE AREA</p>
+<h2>目の下・目尻の<br class="sn-mobile">ちりめんじわに</h2>
+<p>目周りは顔の中でも皮膚が薄く、乾燥、紫外線、まばたきや笑顔などの動きが重なることで、細かな線が定着しやすい部位です。ヒアルロン酸フィラーで溝を直接持ち上げるのではなく、皮膚そのもののハリを時間をかけて整えたい場合に、スネコスパフォルマを検討します。</p>
+<div class="sn-suit-grid">
+<div><strong>目の下のちりめんじわ</strong><p>細かな線が網目状に見える、メイクがしわに入り込む方へ。</p></div>
+<div><strong>目尻の細かなシワ</strong><p>表情を戻しても薄い線が残る場合に、真皮のハリを育てます。</p></div>
+<div><strong>皮膚が薄い目元</strong><p>大きく膨らませず、自然な変化を希望する方に向く治療です。</p></div>
+</div>
+<div class="sn-note"><strong>当院での製剤の使い分け</strong><p>スネコスパフォルマは目周りや額など、限られた範囲の細かなシワを中心に使用します。頬を含む顔全体のハリ・毛穴・キメには、フィルロードやリトゥオ・ジュブアセルなどを広く注入する方法をご案内しています。</p><a href="https://ishidahihuka.jp/service/skin-booster-comparison/">肌育注射の製剤を比較する</a></div>
+<div class="sn-product-images">
+<img style="width:100%;height:auto;object-fit:contain" src="https://ishidahihuka.jp/wp-content/uploads/2026/12/sunekos-performa-product.webp" alt="スネコスパフォルマの製品箱と赤いキャップのバイアル2本">
+<img class="alignnone size-full wp-image-1239" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/snekoslogo.png" alt="スネコスパフォルマのロゴ" width="465" height="466">
+<img class="alignnone size-full wp-image-1237" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/Wellness-AW-2020-CY-Stickers-Silver.png" alt="スネコスパフォルマの受賞ロゴ" width="591" height="591">
+</div>
+</section>";}i:1;a:2:{s:8:"headline";s:0:"";s:7:"content";s:2393:"<section class="sn-section sn-cases">
+<p class="sn-label">CASES</p>
+<h2>目周りと額の<br class="sn-mobile">症例写真</h2>
+<p class="sn-caption">以下はメーカー提供症例です。効果には個人差があり、同じ結果を保証するものではありません。</p>
+<figure><img class="alignnone size-full wp-image-1240" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/01c6e53acfbfd1ffa16c3c0d0fab828f.jpg" alt="スネコスパフォルマ注射による目の下の症例写真" width="1010" height="355"></figure>
+<figure><img class="alignnone size-full wp-image-1242" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/a0362a060143c78fa6c88a952e7d7d5d.jpg" alt="スネコスパフォルマ注射による目周りの症例写真" width="1010" height="350"></figure>
+<figure><img class="alignnone size-full wp-image-1241" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/b37adb9c3f131e04cbbda6ced3ca9d95.jpg" alt="スネコスパフォルマ注射による青クマと目の下の症例写真" width="1010" height="342"><figcaption>目の下の青クマ・凹みの変化／3回施術後</figcaption></figure>
+<figure><img class="alignnone size-full wp-image-1244" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/6a4d7f2012b952124e4ecbbfa477180f.jpg" alt="スネコスパフォルマ注射による額の浅いしわの症例写真" width="1010" height="342"><figcaption>額の浅いしわ／3回施術後</figcaption></figure>
+<figure><img class="alignnone size-full wp-image-1251" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/SUNEKOS-4-before-after-4-sessions-age45-65.jpg" alt="スネコスパフォルマ注射による目尻のしわの症例写真" width="960" height="358"><figcaption>目尻のしわ／4回施術後</figcaption></figure>
+<div class="sn-before-after"><figure><img class="alignnone size-full wp-image-1246" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/SUNEKOS-1-before-age45-65.jpg" alt="スネコスパフォルマ注射施術前" width="511" height="758"><figcaption>施術前</figcaption></figure><figure><img class="alignnone size-full wp-image-1245" src="https://ishidahihuka.jp/wp-content/uploads/2023/08/SUNEKOS-1-after-4-sessions.jpg" alt="スネコスパフォルマ注射4回施術後" width="516" height="766"><figcaption>4回施術後</figcaption></figure></div>
+</section>";}i:2;a:2:{s:8:"headline";s:0:"";s:7:"content";s:1393:"<section class="sn-section" id="sn-forehead">
+<p class="sn-label">FOREHEAD LINES</p>
+<h2>額はボトックスで動きを抑え、<br>残った刻みじわを育てる</h2>
+<div class="sn-two-step"><div><span>STEP 1</span><h3>ボトックスで<br>しわが深くなる動きを抑える</h3><p>額の横じわは、眉を上げる前頭筋の動きによって繰り返し折りたたまれて生じます。まずボトックスで過剰な動きを適度に弱め、これ以上しわが刻まれ続ける状態を抑えることを推奨します。</p></div><div><span>STEP 2</span><h3>真顔でも残る浅い線を<br>スネコスパフォルマで整える</h3><p>ボトックスは筋肉の動きを抑える治療であり、すでに真顔でも残る刻みじわそのものを消す治療ではありません。残った浅い線にはスネコスパフォルマを注入し、真皮のハリを時間をかけて育てます。</p></div></div>
+<p class="sn-caution">目や眉の開き方、額の筋肉の使い方によっては、ボトックスの量や注入位置を慎重に調整する必要があります。診察のうえ、ボトックス単独、スネコスパフォルマ単独、または併用をご提案します。</p>
+<a class="sn-text-link" href="https://ishidahihuka.jp/service/botox/">額のボトックスについて詳しく見る</a>
+</section>";}i:3;a:2:{s:8:"headline";s:0:"";s:7:"content";s:2321:"<section class="sn-section sn-evidence" id="sn-evidence">
+<p class="sn-label">EVIDENCE</p>
+<h2>新しい研究から分かってきたこと</h2>
+<div class="sn-paper"><time datetime="2026-03">2026年3月</time><h3>HA＋アミノ酸注入の<br class="sn-mobile">系統的レビュー・メタ解析</h3><p>成人の顔面若返りを対象とした11研究をまとめた報告では、ヒアルロン酸とアミノ酸を組み合わせた注入治療で、しわの重症度、総合的な外観評価、真皮厚などの改善が報告されました。一方で、研究ごとの製剤や評価方法には違いがあり、著者らも、より大規模な前向き研究が必要としています。</p><p class="sn-source">Mosteirin M, et al. Journal of Cosmetic Dermatology. 2026. PMID: 41724989</p></div>
+<div class="sn-paper"><time datetime="2024">2024年</time><h3>超音波・組織学的に<br class="sn-mobile">真皮の変化を評価</h3><p>低分子ヒアルロン酸とアミノ酸の組み合わせを評価した研究では、超音波および組織学的評価による皮膚構造の変化が報告されています。これは、単に注入直後の水分や膨らみだけを見るのではなく、真皮の変化を検討した点が特徴です。</p><p class="sn-source">Scarano A, et al. Journal of Ultrasound. 2024;27:689–697.</p></div>
+<div class="sn-paper"><time datetime="2022">2022年</time><h3>スネコスパフォルマの<br class="sn-mobile">小規模パイロット研究</h3><p>40～67歳の女性10人を対象に、2週間隔で3回施術した研究では、VISIAによる額・目周りのしわ、肌質、弾力などの改善が報告されました。ただし、対照群のない少人数の研究であり、結果の解釈には限界があります。</p><p class="sn-source">Fasola E, Kutera E. J Dermat Cosmetol. 2022;6(3):74–77.</p></div>
+<div class="sn-evidence-note"><strong>研究結果の読み方</strong><p>2026年のメタ解析は「HA＋アミノ酸製剤」という治療カテゴリーを検討したもので、スネコスパフォルマだけの効果を証明するものではありません。当院では、研究の質と限界を踏まえ、診察所見と治療目的に合わせてご提案します。</p></div>
+</section>";}i:4;a:2:{s:8:"headline";s:0:"";s:7:"content";s:1122:"<section class="sn-section">
+<p class="sn-label">PROTOCOL</p>
+<h2>治療間隔・回数と施術の流れ</h2>
+<div class="sn-protocol"><div><strong>治療回数</strong><span>4回を1クール</span></div><div><strong>治療間隔</strong><span>約2～4週間に1回</span></div><div><strong>施術時間</strong><span>目安10分程度</span></div><div><strong>メンテナンス</strong><span>3か月～半年ごとに検討</span></div></div>
+<h3>施術の流れ</h3>
+<ol class="sn-flow"><li><span>01</span><div><strong>医師の診察</strong><p>しわが表情によるものか、真顔でも残る刻みじわか、凹みやたるみが主因かを確認します。</p></div></li><li><span>02</span><div><strong>必要に応じて麻酔</strong><p>極細針を使用するため通常は麻酔なしで行えます。麻酔テープを使用します（1枚100円、両側で標準的に2枚使用）。</p></div></li><li><span>03</span><div><strong>真皮へ少量ずつ注入</strong><p>目周りまたは額のしわに沿って、複数箇所へ丁寧に注入します。</p></div></li></ol>
+</section>";}i:5;a:2:{s:8:"headline";s:0:"";s:7:"content";s:2299:"<section class="sn-section">
+<p class="sn-label">DOWNTIME</p>
+<h2>ダウンタイムとリスク</h2>
+<div class="sn-risk-grid"><div><strong>注入直後の膨らみ・腫れ</strong><p>注入部位に小さな膨らみや腫れが生じます。多くは翌日までに目立ちにくくなります。</p></div><div><strong>内出血</strong><p>目周りは内出血が生じることがあります。通常は1～2週間程度で徐々に消退します。</p></div><div><strong>痛み・赤み</strong><p>針を刺す痛み、一時的な赤み、圧痛が生じることがあります。</p></div><div><strong>まれな症状</strong><p>感染、アレルギー、硬結、左右差などが起こる可能性があります。</p></div></div>
+<div class="sn-legal"><p>本治療は自由診療です。スネコスパフォルマは日本国内では未承認の医療機器です。欧州ではCEマーク クラスIIIを取得しています。当院の医師が国内販売代理店を通じて適法に入手しています。国内に同一性能の承認品はありません。</p><p><a href="https://www.mhlw.go.jp/topics/bukyoku/iyaku/kojinyunyu/050609-1.html">個人輸入において注意すべき医薬品等について（厚生労働省）</a></p></div>
+
+<aside class="simi-cb" aria-label="施術後のおすすめケア"><div class="simi-cb__pic"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/09/L.C.E.-Balm_3D-150x300.png" alt="セベリア L.C.E. バーム" width="150" height="300" loading="lazy"></div><div class="simi-cb__body"><p class="simi-cb__title"><span>施術後のケアに、</span><span>セベリア バーム</span></p><p class="simi-cb__text">赤みや内出血などが落ち着くまでの数日間、1日数回、気になる部分にやさしく塗ってお使いください。施術後の数日間のダウンタイムケアとして、当院がおすすめしています。院内及び提携オンラインショップでご購入いただけます。</p><a class="simi-buy" href="https://simiclair.myshopify.com/products/cebelia-193480740" target="_blank" rel="noopener"><span><small>SIMICLAIR ONLINE</small>オンラインで購入する</span><span class="simi-buy__arr" aria-hidden="true">→</span></a></div></aside>
+</section>";}i:6;a:2:{s:8:"headline";s:0:"";s:7:"content";s:819:"<section class="sn-section">
+<p class="sn-label">AFTER CARE</p>
+<h2>施術後の過ごし方・受けられない方</h2>
+<div class="sn-after"><div><h3>洗顔・入浴</h3><p>当日から可能です。注入部位を強くこすらず、長時間の入浴や激しい運動、飲酒は当日は控えてください。</p></div><div><h3>メイク</h3><p>注入部位以外は当日から可能です。注入部位は翌日からを推奨します。</p></div></div>
+<h3>治療を受けられない、または延期する場合</h3>
+<ul class="sn-check"><li>妊娠中・授乳中の方</li><li>治療部位に傷、感染症、強い皮膚炎がある方</li><li>成分に対するアレルギーが疑われる方</li><li>その他、診察で治療が適切でないと判断した場合</li></ul>
+</section>";}i:7;a:2:{s:8:"headline";s:0:"";s:7:"content";s:1916:"<section class="sn-section sn-faq" id="sn-price">
+<p class="sn-label">FAQ &amp; RESERVATION</p>
+<h2>よくあるご質問</h2>
+<details><summary>目の下のしわには何回必要ですか？</summary><p>約2週間間隔で3～4回を1クールとしてご案内しています。しわの深さや皮膚の状態によって必要回数は異なります。</p></details>
+<details><summary>額はスネコスパフォルマだけでも治療できますか？</summary><p>浅い刻みじわにはスネコスパフォルマ単独を検討できます。ただし、眉を上げる動きが強い場合は、ボトックスを併用して新たにしわが刻まれる動きを抑えるほうが合理的です。</p></details>
+<details><summary>フィルロードやリトゥオとの違いは何ですか？</summary><p>当院では、スネコスパフォルマは主に目周り・額の細かなシワへ局所的に使用します。フィルロードやリトゥオ・ジュブアセルは、頬を含む顔全体のハリ、毛穴、キメなどに広く注入する目的で使い分けています。</p></details>
+<details><summary>ヒアルロン酸のように膨らみますか？</summary><p>溝を大きく持ち上げる架橋ヒアルロン酸フィラーとは目的が異なります。注入直後は一時的な膨らみが出ますが、自然な肌のハリを時間をかけて整える治療です。</p></details>
+<div class="sn-cta"><p>目周りや額のしわは、原因によって適する治療が異なります。</p><strong>医師が表情の動きと、真顔で残るしわを診察します。</strong><div class="sn-buttons"><a class="ih-button ih-button--primary" href="https://lin.ee/OFlfdeH">LINEで予約・相談する</a><a class="ih-button ih-button--secondary" href="https://ishidahihuka.jp/inquiry-reservation/">お問い合わせ</a></div></div>
+</section>";}}

@@ -1,0 +1,147 @@
+a:2:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:8155:"<img class="alignnone size-full wp-image-1896" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/d0bc6e942b918ec368729a6eac3265df.png" alt="" width="1353" height="910" /><img class="alignnone size-full wp-image-1902" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/3c2e14435604861db5476c1927e6b32f.png" alt="" width="1540" height="868" /> <img class="alignnone size-full wp-image-1901" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/0ed57cc1ba0a1a46ce6e80f49bbec2d8.png" alt="" width="1558" height="877" /> <img class="alignnone size-full wp-image-1903" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/9aa02b2e28223f2ec11a4a28caddd414.png" alt="" width="1552" height="879" /><img class="alignnone size-full wp-image-1897" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/d7df995ee12d58ea3488d66ef9457da6.png" alt="" width="1351" height="779" /> <img class="alignnone size-full wp-image-1900" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/716725855e249a409ee50f6d0ebac009.png" alt="" width="1553" height="881" /> <img class="alignnone size-full wp-image-1905" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/7a3d22686ad0a537620347f10579222c.png" alt="" width="1553" height="878" /> <img class="alignnone size-full wp-image-1904" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/6f1ed26190d484cf01f4821395e7aed4.png" alt="" width="1548" height="875" /><img class="alignnone size-full wp-image-1898" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/fe99adba90d7bc30bc922d8eb453ddcc.png" alt="" width="1307" height="873" /><img class="alignnone size-full wp-image-1899" src="https://ishidahihuka.jp/wp-content/uploads/2025/04/7d38fe0329c42cf7c5f1bd8d25bf2e4e.png" alt="" width="1315" height="958" />
+
+<header class="rj-section-heading">
+<h2 id="rj-comparison-title" class="rj-section-heading__title">他のスキンブースターとの違い</h2>
+<p class="rj-section-heading__lead">主成分や製剤設計が異なるため、<br class="rj-pc-only" />目的や肌状態に合わせて選ぶことが大切です。</p>
+
+</header>
+<div class="rj-prose">
+
+美容医療では、ADM、PN、PDRN、PDLLA、ヒアルロン酸、アミノ酸など、
+さまざまな成分を用いたスキンブースターが使用されています。
+
+フィルロードは、
+肌育成分としてはPNを含有する製剤です。
+
+製剤ごとに期待される役割や適した部位、
+注入方法、治療間隔などが異なるため、
+「どの製剤が最も優れているか」ではなく、
+<strong>現在のお肌に何が適しているか</strong>を
+診察して選択します。
+
+</div>
+<p class="fillroad-scroll-guide">左右にスクロールしてご覧いただけます</p>
+
+<div class="fillroad-table-scroll">
+<table class="rj-comparison-table">
+<thead>
+<tr>
+<th style="width: 19.2671%;" scope="col">製剤・治療</th>
+<th style="width: 22.3404%;" scope="col">主な成分</th>
+<th style="width: 26.3593%;" scope="col">治療コンセプト</th>
+<th style="width: 31.9149%;" scope="col">検討されるお悩みの一例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/re2o-juveacell/">Re2O</a>
+<a href="https://ishidahihuka.jp/service/re2o-juveacell/">Juveacell 8％</a></th>
+<td style="width: 22.3404%;">hADM</td>
+<td style="width: 26.3593%;">ヒト真皮由来ECMを用いた
+肌質・真皮環境へのアプローチ</td>
+<td style="width: 31.9149%;">たるみ毛穴、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a>
+リジュラン
+プルリアルデンシファイ</th>
+<td style="width: 22.3404%;">PN(ポリヌクレオチド)
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">サケやマス由来PNを用いた
+肌質改善</td>
+<td style="width: 31.9149%;">たるみ毛穴、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;"><a href="https://ishidahihuka.jp/service/pinkglow/">ピンクグロー</a></th>
+<td style="width: 22.3404%;">PDRN
+グルタチオン、VC誘導体etc</td>
+<td style="width: 26.3593%;">サケ由来PDRNによるハリ改善＋美白のための成分を多種配合</td>
+<td style="width: 31.9149%;">色素沈着の改善、ハリ、たるみ毛穴、小ジワ</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/juvelookvolume/">ジュベルック</a>
+<a href="https://ishidahihuka.jp/service/juvelookvolume/">ボリューム</a>
+<a href="https://ishidahihuka.jp/service/juvelookvolume/">(レニスナ)</a></th>
+<td style="width: 22.3404%;">PDLLA
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">トウモロコシ・ジャガイモ由来PDLLAによるコラーゲン産生刺激</td>
+<td style="width: 31.9149%;">ほうれい線、マリオネット、頬のコケなど深い凹みの改善</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/snekos-injection/">スネコス</a>
+<a href="https://ishidahihuka.jp/service/snekos-injection/">パフォルマ</a></th>
+<td style="width: 22.3404%;">アミノ酸
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">コラーゲン合成のために必要なアミノ酸を最適配合で補充
+ECM再生とコラーゲン産生刺激</td>
+<td style="width: 31.9149%;">目周りなどのちりめんじわ</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;">バイリズン</th>
+<td style="width: 22.3404%;">超低架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">ボリュームのマイルドな充填とコラーゲン刺激</td>
+<td style="width: 31.9149%;">肌のハリ・弾力アップ、小ジワ、保水</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;">プロファイロ</th>
+<td style="width: 22.3404%;">低分子＋高分子の
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">バイオリモデリング</td>
+<td style="width: 31.9149%;">乾燥、ハリ、
+顔全体の質感</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+<aside class="simi-cb" aria-label="施術後のおすすめケア"><div class="simi-cb__pic"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/09/L.C.E.-Balm_3D-150x300.png" alt="セベリア L.C.E. バーム" width="150" height="300" loading="lazy"></div><div class="simi-cb__body"><p class="simi-cb__title"><span>施術後のケアに、</span><span>セベリア バーム</span></p><p class="simi-cb__text">赤みや内出血などが落ち着くまでの数日間、1日数回、気になる部分にやさしく塗ってお使いください。施術後の数日間のダウンタイムケアとして、当院がおすすめしています。院内及び提携オンラインショップでご購入いただけます。</p><a class="simi-buy" href="https://simiclair.myshopify.com/products/cebelia-193480740" target="_blank" rel="noopener"><span><small>SIMICLAIR ONLINE</small>オンラインで購入する</span><span class="simi-buy__arr" aria-hidden="true">→</span></a></div></aside>
+<div class="skin-booster-comparison-link" style="margin:28px 0;padding:22px 24px;border:1px solid #d8c6b3;background:linear-gradient(135deg,#fffafd 0%,#f8f0ea 100%);text-align:center;">
+<p style="margin:0 0 8px;font-size:17px;font-weight:700;line-height:1.7;color:#4b3e3e;">リジュランやほかの肌育注射との違いを知りたい方へ</p>
+<p style="margin:0 0 14px;line-height:1.8;">フィルロード、リジュラン、ジュベルック、スネコス、リトゥオ・ジュブアセルなどを、効果・痛み・ダウンタイム・回数・費用から比較しています。</p>
+<p style="margin:0;"><a href="https://ishidahihuka.jp/service/skin-booster-comparison/" style="display:inline-block;padding:10px 24px;border:1px solid #b89472;color:#6d4d55;font-weight:700;text-decoration:none;">肌育注射の違いと選び方を見る →</a></p>
+</div>";}i:1;a:2:{s:8:"headline";s:6:"料金";s:7:"content";s:2599:"<table style="border-collapse: collapse; width: 100%; height: 73px;">
+<thead>
+<tr style="background-color: #e8dbcf; height: 30px;">
+<th style="width: 33.3333%; height: 30px; text-align: center;"><strong>1本</strong></th>
+<th style="width: 33.3333%; height: 30px; text-align: center;"><strong>正規料金</strong></th>
+<th style="width: 33.3333%; height: 30px; text-align: center;"><strong>第１次モニター料金</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr style="height: 30px;">
+<td style="width: 33.3333%; height: 33px; text-align: center;">F（頬など、標準使用）</td>
+<td style="width: 33.3333%; height: 33px; text-align: center;">57,200円</td>
+<td style="width: 33.3333%; height: 33px; text-align: center;"><span style="color: #ff0000;">28,600円</span></td>
+</tr>
+<tr style="height: 30px;">
+<td style="width: 33.3333%; height: 10px; text-align: center;">S（やや深いシワ）</td>
+<td style="width: 33.3333%; height: 10px; text-align: center;">42,900円</td>
+<td style="width: 33.3333%; height: 10px; text-align: center;"><span style="color: #ff0000;">20,900円</span></td>
+</tr>
+</tbody>
+</table>
+&nbsp;
+<table style="border-collapse: collapse; width: 100%; height: 73px;">
+<thead>
+<tr style="background-color: #d2b48c; height: 30px;">
+<th style="width: 33.3333%; height: 30px; text-align: center;"><strong>3本</strong></th>
+<th style="width: 33.3333%; height: 30px; text-align: center;"><strong>正規料金</strong></th>
+<th style="width: 33.3333%; height: 30px; text-align: center;"><strong>第１次モニター料金</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr style="height: 30px;">
+<td style="width: 33.3333%; height: 33px; text-align: center;">F（頬など、標準使用）</td>
+<td style="width: 33.3333%; height: 33px; text-align: center;">115,500円</td>
+<td style="width: 33.3333%; height: 33px; text-align: center;"><span style="color: #ff0000;">66,000円</span></td>
+</tr>
+<tr style="height: 30px;">
+<td style="width: 33.3333%; height: 10px; text-align: center;">S（やや深いシワ）</td>
+<td style="width: 33.3333%; height: 10px; text-align: center;">84,700円</td>
+<td style="width: 33.3333%; height: 10px; text-align: center;"><span style="color: #ff0000;">55,000円</span></td>
+</tr>
+</tbody>
+</table>
+例) 両頬の場合、片頬１本ずつで1回に2本使用が標準推奨されるので、<span style="color: #ff0000;">3回で132,000円</span>となります。
+その他、特殊注入針が1回2200円かかります。モニターの場合診察代、麻酔クリーム代は込みとなります。";}}

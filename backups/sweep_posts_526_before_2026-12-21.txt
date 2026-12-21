@@ -1,0 +1,128 @@
+<!-- wp:html -->
+<main class="pore-page" aria-labelledby="pore-main-title">
+  <section class="pore-hero">
+    <div class="pore-container pore-hero__inner">
+      <p class="pore-eyebrow">PORE TREATMENT</p>
+      <h1 id="pore-main-title"><span>毛穴の種類を見分けて、</span><span>原因に合う治療を。</span></h1>
+      <p class="pore-hero__lead">毛穴は、皮脂詰まり、真皮のハリ低下、ニキビ跡に近い凹凸など、原因によって選ぶ治療が異なります。肉眼だけで決めつけず、必要に応じてダーモスコープで状態を確認します。</p>
+      <nav class="pore-nav" aria-label="ページ内メニュー">
+        <a href="#pore-types"><span class="pore-nav__en">TYPE</span><span>毛穴の種類</span><b>→</b></a>
+        <a href="#sagging-pores"><span class="pore-nav__en">FIRMNESS</span><span>たるみ毛穴</span><b>→</b></a>
+        <a href="#clogged-pores"><span class="pore-nav__en">SEBUM</span><span>詰まり・黒ずみ</span><b>→</b></a>
+        <a href="#strawberry-pores"><span class="pore-nav__en">TEXTURE</span><span>いちご状の凹凸</span><b>→</b></a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="pore-intro">
+    <div class="pore-container pore-narrow">
+      <p class="pore-section-label">DIAGNOSIS</p>
+      <h2><span>「毛穴」という同じ見え方でも、</span><span>治療は同じではありません。</span></h2>
+      <p>複数の原因が重なっていることも多く、皮脂を減らす治療、コラーゲンを育てる治療、凹凸を削って入れ替える治療では目的が異なります。当院では毛穴の形、皮脂、角栓、瘢痕の有無を確認し、治療の優先順位をご案内します。</p>
+      <aside class="pore-gold-note"><strong>最初に大切なのは、製剤名や機械名を決めることではなく、毛穴の種類を見分けることです。</strong></aside>
+    </div>
+  </section>
+
+  <section id="pore-types" class="pore-section pore-section--pale">
+    <div class="pore-container">
+      <div class="pore-heading">
+        <p class="pore-section-label">THREE TYPES</p>
+        <h2>代表的な3種類と、治療の方向性</h2>
+      </div>
+      <div class="pore-type-grid">
+        <article class="pore-type-card">
+          <span class="pore-type-card__number">01</span>
+          <h3>たるみ毛穴</h3>
+          <p>頬を中心に、楕円形や涙形に見える毛穴。真皮のコラーゲン低下や皮膚のハリ不足が関係します。</p>
+          <a href="#sagging-pores">肌育注射を中心に見る →</a>
+        </article>
+        <article class="pore-type-card">
+          <span class="pore-type-card__number">02</span>
+          <h3>皮脂詰まり・黒ずみ毛穴</h3>
+          <p>皮脂と角栓により毛穴が押し広げられ、鼻を中心に黒ずんで見える状態です。</p>
+          <a href="#clogged-pores">内服・ピーリングを見る →</a>
+        </article>
+        <article class="pore-type-card">
+          <span class="pore-type-card__number">03</span>
+          <h3>いちご状の凹凸毛穴</h3>
+          <p>角栓だけでなく、毛穴周囲の硬い凹みや浅いニキビ跡が混在し、表面がいちご状に見える状態です。</p>
+          <a href="#strawberry-pores">フラクショナルを見る →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="sagging-pores" class="pore-section">
+    <div class="pore-container pore-treatment">
+      <div class="pore-treatment__image"><img src="https://ishidahihuka.jp/wp-content/uploads/2023/04/pore-sagging830.jpg" alt="頬のたるみ毛穴" width="830" height="300" loading="lazy"></div>
+      <div class="pore-treatment__body">
+        <p class="pore-section-label">01 / SAGGING PORES</p>
+        <h2>たるみ毛穴には、<br>肌育注射を中心に検討</h2>
+        <p>頬の毛穴が楕円形に伸び、小じわやハリ低下も伴う場合は、皮脂だけを減らしても十分に改善しません。真皮のコラーゲンや細胞外マトリックスへ働きかける肌育注射を中心に検討します。</p>
+        <p>フィルロード、スネコス、リトゥオ・ジュブアセル、ジュベルックなどは、成分、注入方法、痛み、ダウンタイム、必要回数、費用が異なります。製剤名が決まっていない方は比較ページから確認できます。</p>
+        <a class="pore-button" href="https://ishidahihuka.jp/service/skin-booster-comparison/">肌育注射の製剤を比較する <span>→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="clogged-pores" class="pore-section pore-section--ivory">
+    <div class="pore-container pore-treatment pore-treatment--reverse">
+      <div class="pore-treatment__image"><img src="https://ishidahihuka.jp/wp-content/uploads/2023/04/pore-nose830.jpg" alt="鼻の皮脂詰まりと黒ずみ毛穴" width="830" height="300" loading="lazy"></div>
+      <div class="pore-treatment__body">
+        <p class="pore-section-label">02 / CLOGGED PORES</p>
+        <h2>皮脂詰まり・鼻の黒ずみには、<br>皮脂を減らす治療</h2>
+        <p>皮脂詰まりによって毛穴が押し広げられている場合は、詰まりを一度取るだけでなく、皮脂と角化の状態を継続的に整える必要があります。</p>
+        <p><strong>低用量イソトレチノイン内服は、ピーリングより高い効果が得られることが多く、皮脂が多い方や短期間で角栓が再発する方の有力な選択肢です。</strong>妊娠に関する制限や副作用があるため、診察と採血を行いながら使用します。</p>
+        <p>内服を希望しない場合や軽症では、サリチル酸マクロゴールピーリングを複数回行い、詰まりにくい状態を目指します。</p>
+        <div class="pore-button-row">
+          <a class="pore-button" href="https://ishidahihuka.jp/service/isotretinoin/">低用量イソトレチノインを見る <span>→</span></a>
+          <a class="pore-button pore-button--light" href="https://ishidahihuka.jp/service/salicylic-acid-macrogol-peeling/">ピーリングを見る <span>→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="strawberry-pores" class="pore-section">
+    <div class="pore-container pore-treatment">
+      <div class="pore-treatment__image"><img src="https://ishidahihuka.jp/wp-content/uploads/2023/03/icepick-scar1000.jpg" alt="鼻や頬のいちご状の毛穴とニキビ跡の凹凸" width="1000" height="666" loading="lazy"></div>
+      <div class="pore-treatment__body">
+        <p class="pore-section-label">03 / STRAWBERRY PORES</p>
+        <h2>いちご状の硬い凹凸には、<br>炭酸ガスフラクショナル</h2>
+        <p>鼻の表面がいちご状に凹凸を伴って見える場合は、皮脂詰まりだけでなく、毛穴周囲の瘢痕化や浅いニキビ跡が混在していることがあります。</p>
+        <p>このような硬い凹みには、炭酸ガスフラクショナルレーザーで皮膚に微細な治療孔を作り、皮膚の入れ替わりとコラーゲン再構築を促す方法を検討します。赤み、かさぶた、色素沈着などのダウンタイムを伴うため、状態に応じて出力を調整します。</p>
+        <a class="pore-button" href="https://ishidahihuka.jp/service/co2laser/">炭酸ガスフラクショナルを見る <span>→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pore-section pore-section--pale">
+    <div class="pore-container">
+      <div class="pore-heading">
+        <p class="pore-section-label">HOW TO CHOOSE</p>
+        <h2>迷う場合の目安</h2>
+      </div>
+      <div class="pore-choice-table-wrap" role="region" aria-label="毛穴治療の比較表" tabindex="0">
+        <table class="pore-choice-table">
+          <thead><tr><th>見え方・状態</th><th>中心となる治療</th><th>治療の目的</th></tr></thead>
+          <tbody>
+            <tr><th>頬の楕円形毛穴、ハリ不足、小じわ</th><td><a href="https://ishidahihuka.jp/service/skin-booster-comparison/">肌育注射</a></td><td>真皮のハリ・コラーゲン環境を整える</td></tr>
+            <tr><th>皮脂が多い、角栓がすぐ戻る</th><td><a href="https://ishidahihuka.jp/service/isotretinoin/">低用量イソトレチノイン</a></td><td>皮脂分泌を抑え、詰まりの再発を減らす</td></tr>
+            <tr><th>軽い詰まり、内服を希望しない</th><td><a href="https://ishidahihuka.jp/service/salicylic-acid-macrogol-peeling/">ピーリングを複数回</a></td><td>角質と毛穴詰まりを徐々に整える</td></tr>
+            <tr><th>いちご状の硬い凹凸、浅いニキビ跡</th><td><a href="https://ishidahihuka.jp/service/co2laser/">炭酸ガスフラクショナル</a></td><td>皮膚の入れ替わりと凹凸改善を図る</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pore-scroll-note">表は横にスクロールできます。</p>
+    </div>
+  </section>
+
+  <section class="pore-consult">
+    <div class="pore-container pore-narrow">
+      <p class="pore-section-label">CONSULTATION</p>
+      <h2><span>毛穴の種類が分からなくても、</span><span>ご相談いただけます。</span></h2>
+      <p>複数の毛穴タイプが混在している場合は、優先順位とご予算に合わせて治療を組み立てます。</p>
+      <a class="pore-line-button" href="https://lin.ee/OFlfdeH">LINEで毛穴治療を相談する <span>→</span></a>
+    </div>
+  </section>
+</main>
+<!-- /wp:html -->

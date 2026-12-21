@@ -1,0 +1,958 @@
+a:1:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:44312:"<div class="pg-page">
+
+<!-- HERO -->
+
+<section id="pg-overview" class="pg-hero">
+<div class="pg-hero__decor pg-hero__decor--one"></div>
+<div class="pg-hero__decor pg-hero__decor--two"></div>
+<div class="pg-hero__inner">
+<div class="pg-hero__content">
+<p class="pg-eyebrow">MESOHEAL® PINK GLOW</p>
+
+<h1 class="pg-hero__title">美白と肌育を、
+一度に少しずつ。</h1>
+<p class="pg-hero__catch">シミを取る治療ではなく、
+肌全体のくすみ・色ムラ・うるおい・ハリ・ツヤを整える
+美白水光注射です。</p>
+<p class="pg-hero__lead">Pink Glow（ピンクグロー）は、グルタチオン、ビタミン、アミノ酸、
+ペプチド、非架橋ヒアルロン酸など、50種類以上の成分を組み合わせた製剤を、
+肌の浅い層へ細かく注入する治療です。</p>
+<p class="pg-hero__lead">はっきりしたシミをレーザーで取る治療とは異なり、
+顔全体のくすみ、肝斑、レーザー後色素沈着、
+乾燥、キメ、ハリ、ツヤなどを一度に少しずつ整え、
+自然な透明感を目指します。</p>
+
+<ul class="pg-hero__tags">
+ 	<li>顔全体のくすみ</li>
+ 	<li>肝斑</li>
+ 	<li>レーザー後色素沈着</li>
+ 	<li>うるおい・ツヤ</li>
+ 	<li>ハリ・キメ</li>
+</ul>
+<div class="pg-buttons"><a class="pg-button pg-button--primary" href="https://lin.ee/OFlfdeH" target="_blank" rel="noopener">LINEで相談・予約する</a>
+<a class="pg-button pg-button--secondary" href="#pg-overview">治療の全貌を見る</a></div>
+</div>
+<div class="pg-hero__visual">
+<figure class="pg-product-visual">
+<div class="pg-product-visual__glow"></div>
+<img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/pinkglow-studio-product.webp" alt="メソヒール ピンクグローの製品パッケージと製剤" />
+
+<figcaption>Mesoheal® Pink Glow</figcaption></figure>
+</div>
+</div>
+</section><!-- PAGE INDEX -->
+
+<nav class="pg-page-index" aria-label="ページ内目次">
+<div class="pg-container">
+<p class="pg-page-index__label">CONTENTS</p>
+
+<h2 class="pg-page-index__title">目次</h2>
+<div class="pg-page-index__links"><a href="#pg-overview">Pink Glowとは</a>
+<a href="#pg-transparency">美白と肌育</a>
+<a href="#pg-treatment-selection">治療の選び方</a>
+<a href="#pg-main-components">主成分</a>
+<a href="#pg-flow">施術の流れ</a>
+<a href="#pg-price">料金</a>
+<a href="#pg-faq">よくある質問</a>
+<a href="#pg-component-detail">成分の詳しい解説</a>
+<a href="#pg-unapproved-drug">未承認医薬品等</a></div>
+</div>
+</nav><!-- TREATMENT OVERVIEW -->
+
+<section id="pg-overview" class="pg-overview">
+<div class="pg-container">
+<div class="pg-section-heading pg-section-heading--center">
+<p class="pg-section-heading__en">TREATMENT OVERVIEW</p>
+
+<h2>Pink Glowとは？
+くすみ・肝斑・肌質改善の
+美白水光注射</h2>
+<p class="pg-section-heading__lead">使用する製剤、施術方法、<br class="sp-br">施術頻度、ダウンタイムまで、<br class="sp-br">治療の全貌を最初にまとめてご説明します。</p>
+
+</div>
+<div class="pg-overview-grid"><article class="pg-overview-item pg-overview-item--concept">
+<div class="pg-overview-item__head">
+
+<span class="pg-overview-item__number">01</span>
+<p class="pg-overview-item__en">CONCEPT</p>
+
+</div>
+<h3>何のために行う治療？</h3>
+<p class="pg-overview-item__strong">シミを<br class="sp-br">一つずつ取るのではなく、
+肌全体の色調と肌質を整える<br class="sp-br">ために行います。</p>
+Pink Glowは、老人性色素斑などのはっきりしたシミを取るレーザー治療ではありません。
+
+顔全体のくすみ、肝斑、レーザー後色素沈着などの色調に関するお悩みと、
+乾燥、キメ、ハリ、ツヤなどの肌質に関するお悩みを、
+一度の施術で少しずつ整えることを目的とします。
+
+</article><article class="pg-overview-item pg-overview-item--medicine">
+<div class="pg-overview-item__head">
+
+<span class="pg-overview-item__number">02</span>
+<p class="pg-overview-item__en">MEDICINE</p>
+
+</div>
+<h3>使用する製剤</h3>
+<p class="pg-overview-item__medicine-name">Mesoheal® Pink Glow</p>
+<p class="pg-overview-item__strong">50種類以上の成分からなる、
+美白と肌育のための複合製剤</p>
+非架橋ヒアルロン酸、PDRN、グルタチオン、ビタミン類、アミノ酸、
+ペプチド、ミネラル、コエンザイムなど、さまざまな役割を持つ成分が組み合わされています。
+
+一つの成分だけで大きな変化を起こすのではなく、
+美白、抗酸化、保水、ハリ、キメなどをバランスよく補うことを目指した製剤です。<a class="pg-detail-link" href="#pg-component-detail">主成分の詳しい説明はこちら</a>
+
+</article><article class="pg-overview-item pg-overview-item--method">
+<div class="pg-overview-item__head">
+
+<span class="pg-overview-item__number">03</span>
+<p class="pg-overview-item__en">METHOD</p>
+
+</div>
+<h3>どのように注入する？</h3>
+<p class="pg-overview-item__strong">麻酔クリームを使用した後、
+極細で短い針が複数ついたスタンプ状の注入機で施術します。</p>
+
+<div class="pg-method-illustration" aria-hidden="true">
+<div class="pg-method-illustration__head"></div>
+<div class="pg-method-illustration__skin"></div>
+</div>
+とげのように細く短い針が複数ついたスタンプ状の注入機を肌へ当て、
+製剤を浅い層へ細かく均一に注入します。
+
+一般に「水光打ち」と呼ばれる方法です。
+痛みを軽減するため、施術前に麻酔クリームを使用します。
+
+</article><article class="pg-overview-item pg-overview-item--frequency">
+<div class="pg-overview-item__head">
+
+<span class="pg-overview-item__number">04</span>
+<p class="pg-overview-item__en">FREQUENCY</p>
+
+</div>
+<h3>どのくらいの頻度で行う？</h3>
+<div class="pg-frequency-phase">
+<div class="pg-frequency-phase__item">
+<p class="pg-frequency-phase__label">改善を図る時期</p>
+<p class="pg-frequency-phase__main">約3〜4週間に1回</p>
+肌全体の色調や肌質を整えていく時期は、
+約3〜4週間に1回を目安に複数回行います。
+
+</div>
+<div class="pg-frequency-phase__arrow" aria-hidden="true">↓</div>
+<div class="pg-frequency-phase__item">
+<p class="pg-frequency-phase__label">維持する時期</p>
+<p class="pg-frequency-phase__main">無理のない頻度で</p>
+必要な頻度には個人差があります。
+実際にPink Glowを受けてみて、肌の調子や仕上がりが気に入った場合に、
+例えば2〜3か月に1回など、無理のない頻度で続けます。
+
+</div>
+</div>
+<p class="pg-overview-item__note">維持治療を必ず決まった頻度で続けなければならないわけではありません。</p>
+
+</article><article class="pg-overview-item pg-overview-item--effect">
+<div class="pg-overview-item__head">
+
+<span class="pg-overview-item__number">05</span>
+<p class="pg-overview-item__en">RESULT TIMING</p>
+
+</div>
+<h3>効果は<br class="sp-br">どのくらいで出るの？</h3>
+<p class="pg-overview-item__strong">施術直後に<br class="sp-br">白くなる治療ではなく、
+時間をかけて<br class="sp-br">少しずつ整えていく治療です。</p>
+Pink Glowは、肌を漂白する治療ではありません。
+肌が本来持つ働きを支えながら、美白と肌質改善を少しずつ目指します。
+
+3〜4週間に1回の間隔で施術した場合、
+2〜3か月ほどで変化を実感される方が多い傾向があります。
+<p class="pg-overview-item__note">効果の現れ方には個人差があり、イメージどおりの結果を保証するものではありません。</p>
+
+</article><article class="pg-overview-item pg-overview-item--downtime">
+<div class="pg-overview-item__head">
+
+<span class="pg-overview-item__number">06</span>
+<p class="pg-overview-item__en">DOWNTIME</p>
+
+</div>
+<h3>ダウンタイムは？</h3>
+<p class="pg-overview-item__strong">美容皮膚科の<br class="sp-br">注入施術の中では、
+ダウンタイムが<br class="sp-br">かなり少ない部類です。</p>
+
+<div class="pg-downtime-summary">
+<div class="pg-downtime-summary__item">内出血
+<strong>一般的にゼロ〜数日</strong>
+<small>細かな針跡程度</small></div>
+<div class="pg-downtime-summary__item">赤み・小さな膨らみ
+<strong>当日〜翌日程度</strong>
+<small>個人差があります</small></div>
+<div class="pg-downtime-summary__item">日常生活
+<strong>翌日は通常生活が可能なことが多い</strong>
+<small>メイクで隠せる程度が一般的です</small></div>
+</div>
+内出血や赤みの出方には個人差がありますが、
+一般には、強い腫れや広い内出血が長く続く治療ではなく、
+翌日の仕事や日常生活へ影響しにくいことがPink Glowの大きな特徴です。
+
+
+<aside class="simi-cb" aria-label="施術後のおすすめケア"><div class="simi-cb__pic"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/09/L.C.E.-Balm_3D-150x300.png" alt="セベリア L.C.E. バーム" width="150" height="300" loading="lazy"></div><div class="simi-cb__body"><p class="simi-cb__title"><span>施術後のケアに、</span><span>セベリア バーム</span></p><p class="simi-cb__text">赤みや内出血などが落ち着くまでの数日間、1日数回、気になる部分にやさしく塗ってお使いください。施術後の数日間のダウンタイムケアとして、当院がおすすめしています。院内及び提携オンラインショップでご購入いただけます。</p><a class="simi-buy" href="https://simiclair.myshopify.com/products/cebelia-193480740" target="_blank" rel="noopener"><span><small>SIMICLAIR ONLINE</small>オンラインで購入する</span><span class="simi-buy__arr" aria-hidden="true">→</span></a></div></aside>
+</article></div>
+<div class="pg-overview-summary">
+<div class="pg-overview-summary__line"></div>
+<p class="pg-overview-summary__small">Pink Glowを簡潔にまとめると</p>
+<p class="pg-overview-summary__main">50種類以上の<br class="sp-br">成分を含む製剤を、
+麻酔後に極細針で<br class="sp-br">肌の浅い層へ細かく注入し、
+少ないダウンタイムで<br class="sp-br">美白と肌育を同時に少しずつ行う治療です。</p>
+
+</div>
+<div class="pg-buttons pg-buttons--center"><a class="pg-button pg-button--primary" href="https://lin.ee/OFlfdeH" target="_blank" rel="noopener">LINEで相談・予約する</a>
+<a class="pg-button pg-button--secondary" href="#pg-price">料金を見る</a></div>
+</div>
+</section><!-- CONCERNS -->
+
+<section class="pg-section pg-section--soft">
+<div class="pg-container pg-container--narrow">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">YOUR CONCERNS</p>
+
+<h2>こんなお悩みは<br class="sp-br">ありませんか？</h2>
+</div>
+<ul class="pg-check-list">
+ 	<li>シミ取りレーザーを受けたのに、顔全体はまだ暗く見える</li>
+ 	<li>はっきりしたシミというより、顔全体のくすみや色ムラが気になる</li>
+ 	<li>肝斑を刺激しすぎずに、顔全体の透明感を整えたい</li>
+ 	<li>レーザー後の色素沈着を少しずつ整えたい</li>
+ 	<li>美白だけでなく、うるおい、ハリ、キメ、ツヤもほしい</li>
+ 	<li>顔の形を変えず、自然に肌全体をきれいに見せたい</li>
+ 	<li>翌日の仕事や予定へ影響しにくい治療を希望している</li>
+</ul>
+<p class="pg-emphasis-text">このような方に、Pink Glowが選択肢となることがあります。</p>
+
+</div>
+</section><!-- TRANSPARENCY & CONCEPT -->
+
+<section id="pg-transparency" class="pg-section pg-section--soft">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">BRIGHTENING × SKIN QUALITY</p>
+
+<h2>美白と肌育を組み合わせて、肌全体の透明感を整える</h2>
+</div>
+<div class="pg-prose pg-prose--narrow">
+
+透明感は、シミが少ないことや肌が白いことだけで決まるものではありません。
+くすみや色ムラが少ないこと、キメが整っていること、
+肌にうるおい・ツヤ・ハリがあることなど、
+複数の要素が整った結果として生まれる肌全体の印象です。
+<h3 class="pg-subheading">ピンクグローが担う肌育とは</h3>
+顔の皮膚の厚さは表皮約0.2mm、真皮約2mmです。
+肌のハリ、小ジワ、たるみ毛穴などの肌質には、
+表皮だけでなく真皮の質が大きく影響します。
+
+真皮を改善したい場合、単純にヒアルロン酸などの充填物を入れるだけでは、
+注入方法によっては凹凸が生じることがあり、製剤も時間とともに分解されます。
+顔の形を作るのではなく、自分自身の真皮環境を整えてハリを出す方が、
+より自然な肌質改善につながります。
+
+真皮の主要な構成要素はコラーゲンであり、エラスチンやヒアルロン酸、
+その他の構造物と合わせてECM（細胞外マトリックス）と総称されます。
+これらを作り、保ちやすい真皮環境へ整える考え方が「肌育」です。
+
+美容液やクリームは、皮膚のバリア機能を担う表皮があるため、
+真皮へ十分な量を直接届けることは容易ではありません。
+必要な成分を針で皮内へ直接届ける施術ジャンルが、
+肌育注射（スキンブースター）です。
+
+Pink Glowは、肌育成分としてPDRNや非架橋ヒアルロン酸を含み、
+さらに美白・抗酸化を目的とするグルタチオンやビタミン類などを組み合わせています。
+「くすみの改善」と「小ジワ・たるみ毛穴・肌のハリの改善」のための成分を、
+両方真皮に直接届ける製剤です。
+
+</div>
+<div class="pg-two-column">
+<div class="pg-feature-panel">
+<p class="pg-feature-panel__label">BRIGHTENING</p>
+
+<h3>肌色を整える</h3>
+<ul>
+ 	<li>顔全体のくすみ</li>
+ 	<li>肝斑による色ムラ</li>
+ 	<li>レーザー後色素沈着</li>
+ 	<li>肌の明るさ・均一感</li>
+</ul>
+</div>
+<div class="pg-feature-panel">
+<p class="pg-feature-panel__label">SKIN QUALITY</p>
+
+<h3>肌質を育てる</h3>
+<ul>
+ 	<li>乾燥とキメの乱れ</li>
+ 	<li>自然なツヤ</li>
+ 	<li>ハリ不足</li>
+ 	<li>小ジワ・たるみ毛穴</li>
+</ul>
+</div>
+</div>
+</div>
+</section><!-- TREATMENT SELECTION -->
+
+<section id="pg-treatment-selection" class="pg-section">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">TREATMENT SELECTION</p>
+
+<h2>シミを取る治療、<br class="sp-br" />肌を整える治療、<br class="sp-br" />肌を育てる治療</h2>
+</div>
+<p class="pg-intro">「シミが気になる」というご相談でも、実際には老人性色素斑、肝斑、
+炎症後色素沈着、乾燥、キメの乱れなどが重なっていることがあります。
+同じ説明を繰り返すのではなく、目的と治療の役割を一つの表にまとめます。</p>
+<p class="pg-scroll-guide">表は左右にスクロールしてご覧いただけます。</p>
+
+<div class="pg-table-wrap" tabindex="0">
+<table class="pg-table pg-table--wide">
+<thead>
+<tr>
+<th>治療の役割</th>
+<th>主なお悩み・目的</th>
+<th>治療の例</th>
+<th>できること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>取る</th>
+<td>老人性色素斑など、輪郭のあるシミ</td>
+<td>Qスイッチルビーレーザー</td>
+<td>部分的な色素を狙って取り除く</td>
+</tr>
+<tr class="pg-table__highlight">
+<th>整える＋育てる</th>
+<td>くすみ、肝斑、レーザー後色素沈着、乾燥、ハリ、ツヤ</td>
+<td>Pink Glow</td>
+<td>美白と肌育を一度に少しずつ行う</td>
+</tr>
+<tr>
+<th>育てる</th>
+<td>たるみ毛穴、キメ、ハリ、小ジワ</td>
+<td>Re2O・ジュブアセル、フィルロードなど</td>
+<td>肌質・真皮環境の改善をより重視する</td>
+</tr>
+<tr>
+<th>部位特化</th>
+<td>目周りの細かなシワ、頬のこけ、深い凹み</td>
+<td>スネコス、ジュベルックボリュームなど</td>
+<td>部位や深さに合わせて治療する</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="pg-note">どの製剤が最も優れているかではなく、現在の肌にどの役割が必要かを診察して選択します。</p>
+
+</div>
+</section><!-- PIH -->
+
+<section class="pg-section">
+<div class="pg-container pg-container--narrow">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">POST-INFLAMMATORY PIGMENTATION</p>
+
+<h2>レーザー後色素沈着に使用することがある理由</h2>
+</div>
+シミ取りレーザー後には、かさぶたが取れた部分が一時的に茶色く見えることがあります。
+これはシミが残っているのではなく、レーザー照射後の炎症に伴う色素沈着である可能性があります。
+
+この時期に「まだ茶色いから」と再度レーザーを照射することが、必ずしも適切とは限りません。
+<div class="pg-point-list">紫外線対策
+摩擦を避ける
+美白外用
+内服治療
+美白施術</div>
+当院では肌状態を診察したうえで、選択肢のひとつとしてPink Glowをご提案することがあります。
+
+</div>
+</section><!-- MELASMA -->
+
+<section class="pg-section pg-section--line">
+<div class="pg-container pg-container--narrow">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">MELASMA</p>
+
+<h2>肝斑は
+Cure(完治)するものではなく
+Care(ケア)するものです</h2>
+</div>
+肝斑は、老人性色素斑のように、ひとつの色素斑をレーザーで取り除けば終わるものではありません。
+
+紫外線、摩擦、炎症、ホルモン、日々のスキンケアなど、
+さまざまな要素の影響を受けながら色調が変化します。
+
+Pink Glowも肝斑を一度で消す治療ではありません。
+肝斑の色調を抑えながら、顔全体のくすみ、乾燥、キメ、ツヤなども
+一緒に整えたい方に検討する治療です。
+
+</div>
+</section><!-- PRODUCT COMPARISON -->
+
+<section class="pg-section pg-section--soft">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">SKIN BOOSTER COMPARISON</p>
+
+<h2>他のスキンブースターとの<br class="sp-br" />詳しい違い</h2>
+</div>
+<p class="pg-scroll-guide">表は左右にスクロールしてご覧いただけます。</p>
+
+<div class="pg-table-wrap" tabindex="0">
+<table class="pg-table pg-table--product">
+<thead>
+<tr>
+<th>製剤・治療</th>
+<th>主な成分</th>
+<th>治療コンセプト</th>
+<th>検討されるお悩みの例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th><a href="https://ishidahihuka.jp/service/re2o-juveacell/">Re2O・ジュブアセル8％</a></th>
+<td>ヒト真皮由来ECM（hADM）</td>
+<td>ヒト真皮由来の細胞外マトリックスを用い、肌質と真皮環境へアプローチ</td>
+<td>たるみ毛穴、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr>
+<th><a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a></th>
+<td>PN、非架橋ヒアルロン酸など</td>
+<td>PNを中心に、肌の修復、保水、ハリを目指す</td>
+<td>たるみ毛穴、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr>
+<th>リジュラン</th>
+<td>PN（ポリヌクレオチド）</td>
+<td>サケ由来PNを用いて肌質改善を目指す</td>
+<td>キメ、ハリ、小ジワ、目周りを含む肌質</td>
+</tr>
+<tr>
+<th>プルリアル デンシファイ</th>
+<td>PN、非架橋ヒアルロン酸</td>
+<td>PNと保水成分を組み合わせ、肌質と水分環境を整える</td>
+<td>乾燥、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr class="pg-table__highlight">
+<th>Pink Glow</th>
+<td>グルタチオン、ビタミン類、非架橋ヒアルロン酸、ペプチド、アミノ酸など</td>
+<td>美白成分と肌育成分を組み合わせ、肌色と肌質を両方少しずつ整える</td>
+<td>くすみ、肝斑、レーザー後色素沈着、乾燥、ハリ、ツヤ、小ジワ</td>
+</tr>
+<tr>
+<th><a href="https://ishidahihuka.jp/service/juvelook-volume/">ジュベルックボリューム／レニスナ</a></th>
+<td>PDLLA、非架橋ヒアルロン酸</td>
+<td>PDLLAによってコラーゲン産生を刺激し、時間をかけてボリューム改善を目指す</td>
+<td>ほうれい線、マリオネットライン、頬のこけ、深い凹み</td>
+</tr>
+<tr>
+<th><a href="https://ishidahihuka.jp/service/snekos-injection/">スネコス パフォルマ</a></th>
+<td>アミノ酸、非架橋ヒアルロン酸</td>
+<td>コラーゲンやエラスチンの材料を補い、ECMの再構築を目指す</td>
+<td>目周りのちりめんジワ、細かなシワ、自然なハリ</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><!-- MAIN INGREDIENTS -->
+
+<section id="pg-main-components" class="pg-section">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">MAIN COMPONENTS</p>
+
+<h2>Pink Glowの主成分</h2>
+</div>
+<p class="pg-intro">Pink Glowには、ヒアルロン酸、PDRN、グルタチオン、
+各種ビタミン、ペプチド、アミノ酸、コエンザイムQ10など、
+50種類以上の成分が組み合わされています。
+一つの成分だけを主役とするのではなく、保水、抗酸化、肌色、修復環境、
+コラーゲン産生、真皮の材料補給を多方面から支える構成です。</p>
+
+<div class="pg-ingredient-grid pg-ingredient-grid--balanced"><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">HYDRATION</p>
+
+<h3>非架橋ヒアルロン酸</h3>
+ヒアルロン酸ナトリウムとして配合され、肌の水分環境を支えます。
+顔の形を作る架橋ヒアルロン酸とは異なり、
+乾燥、キメ、なめらかさ、自然なツヤを整える目的で用いられます。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">REPAIR SUPPORT</p>
+
+<h3>PDRN</h3>
+核酸関連成分として、肌の修復や組織環境を支える目的で配合されています。
+Pink Glowでは単独成分としてではなく、
+ヒアルロン酸、ペプチド、ビタミンなどと組み合わせて使用されます。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">BRIGHTENING</p>
+
+<h3>グルタチオン</h3>
+体内にも存在する抗酸化物質です。
+酸化ストレスやメラニン生成に関わる経路を考え、
+顔全体のくすみや色ムラを整える目的で配合されています。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">VITAMIN COMPLEX</p>
+
+<h3>ビタミン類</h3>
+ビタミンB1・B3・B5・B6・B7・B9・B12、
+ビタミンC誘導体、ビタミンA、ビタミンEを含みます。
+抗酸化、肌の代謝、保湿、コラーゲン合成などを多面的に支えます。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">PEPTIDE COMPLEX</p>
+
+<h3>複数のペプチド</h3>
+パルミトイルトリペプチド-5、銅トリペプチド-1、
+オクタペプチド-7、複数のsh-オリゴペプチド・ポリペプチドなどを含みます。
+ハリ、弾力、キメ、コラーゲン環境を支える目的で組み合わされています。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">AMINO ACIDS</p>
+
+<h3>17種類のアミノ酸</h3>
+グリシン、プロリン、リシン、アルギニン、ロイシンなど、
+コラーゲンやエラスチンを構成する材料となるアミノ酸を幅広く含みます。
+真皮の材料を直接補う考え方です。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">COLLAGEN SUPPORT</p>
+
+<h3>加水分解コラーゲン・アデノシン</h3>
+加水分解コラーゲンは皮膚を構成するたんぱく質由来成分です。
+アデノシンは肌のハリや小ジワを考える成分として、
+他の肌育成分と組み合わせて配合されています。
+
+</article><article class="pg-ingredient-item">
+<p class="pg-ingredient-item__label">ANTIOXIDANT SUPPORT</p>
+
+<h3>コエンザイムQ10</h3>
+ユビキノンとして配合される補酵素です。
+細胞内のエネルギー産生や抗酸化を支える成分として、
+ビタミン類やグルタチオンとともに肌環境を補助します。
+
+</article></div>
+<div class="pg-component-jump">
+
+各成分が肌で担う役割を詳しく知りたい方へ
+
+<a href="#pg-component-detail">主成分の詳しい説明はこちら</a>
+
+</div>
+</div>
+</section><!-- FLOW -->
+
+<section class="pg-section pg-section--line">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">TREATMENT FLOW</p>
+
+<h2 id="pg-flow">施術の流れ</h2>
+</div>
+<ol class="pg-step-list">
+ 	<li><span class="pg-step-list__number">01</span>
+<div>
+<h3>診察</h3>
+肌状態を確認し、適応を判断します。
+
+</div></li>
+ 	<li><span class="pg-step-list__number">02</span>
+<div>
+<h3>洗顔</h3>
+メイクや日焼け止めを落としていただきます。
+
+</div></li>
+ 	<li><span class="pg-step-list__number">03</span>
+<div>
+<h3>麻酔</h3>
+痛みを軽減するため、麻酔クリームを使用します。
+
+</div></li>
+ 	<li><span class="pg-step-list__number">04</span>
+<div>
+<h3>施術</h3>
+極細で短い針が複数ついたスタンプ状の注入機で、肌の浅い層へ細かく注入します。痛みは軽微なもので、これまで当院で痛みのため施術を中断した方はいません。
+
+</div></li>
+ 	<li><span class="pg-step-list__number">05</span>
+<div>
+<h3>施術後の確認</h3>
+赤み、出血、腫れなどを確認し、注意事項をご説明します。
+
+</div></li>
+</ol>
+</div>
+</section><!-- CLINICAL PROGRESS -->
+
+<section id="pg-clinical-progress" class="pg-section">
+<div class="pg-container pg-container--narrow">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">CLINICAL PROGRESS</p>
+
+<h2>施術経過例</h2>
+</div>
+<figure class="pg-progress-figure"><!-- 現在の旧ページに掲載中の「メーカー提供写真 3週おきに2回施術」の画像URLへ差し替え -->
+<img src="https://ishidahihuka.jp/wp-content/uploads/2025/09/748cb43be8054d3fa733e93122c8171c.png" alt="Pink Glowを3週間おきに2回施術したメーカー提供の施術経過例" /><figcaption>メーカー提供写真／3週間おきに2回施術</figcaption></figure>
+<p class="pg-note">写真は一例であり、効果や経過には個人差があります。</p>
+
+</div>
+</section><!-- PRICE -->
+
+<section id="pg-price" class="pg-section pg-section--price">
+<div class="pg-container pg-container--narrow">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">PRICE</p>
+
+<h2>施術料金</h2>
+</div>
+<div class="pg-table-wrap" tabindex="0">
+<table class="pg-table pg-table--price">
+<thead>
+<tr>
+<th>部位</th>
+<th>1回</th>
+<th>2回セット</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>頬</th>
+<td>39,600円</td>
+<td><strong>63,800円</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="pg-notes">
+ 	<li>価格は税込です。</li>
+ 	<li>注入機の使い捨て特殊極細針代として、1回2,200円が別途必要です。</li>
+ 	<li>診察の結果、別の治療をご提案することがあります。</li>
+</ul>
+</div>
+</section><!-- RISKS -->
+
+<section class="pg-section pg-section--line">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">RISKS</p>
+
+<h2>リスク・副作用・施術を受けられない方</h2>
+</div>
+<div class="pg-two-column">
+<div class="pg-list-panel">
+<h3>起こり得る症状</h3>
+<ul>
+ 	<li>疼痛、赤み、腫れ、むくみ</li>
+ 	<li>ヒリつき、かゆみ</li>
+ 	<li>点状出血、内出血</li>
+ 	<li>一時的な膨らみ</li>
+ 	<li>感染、アレルギー反応</li>
+ 	<li>効果を十分に感じられない</li>
+</ul>
+</div>
+<div class="pg-list-panel pg-list-panel--muted">
+<h3>施術できない・慎重な判断が必要な方</h3>
+<ul>
+ 	<li>妊娠中または授乳中</li>
+ 	<li>施術部位に感染や強い炎症がある</li>
+ 	<li>配合成分にアレルギーがある</li>
+ 	<li>出血しやすい病気がある</li>
+ 	<li>抗凝固薬・抗血小板薬を服用している</li>
+ 	<li>医師が施術困難と判断した場合</li>
+</ul>
+</div>
+</div>
+</div>
+</section><!-- FAQ -->
+
+<section class="pg-section">
+<div class="pg-container pg-container--narrow">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">FAQ</p>
+
+<h2>よくあるご質問</h2>
+</div>
+<div class="pg-faq"><details><summary>Pink Glowでシミは取れますか？</summary>
+<div>
+
+老人性色素斑など、はっきりしたシミを取り除く治療ではありません。顔全体のくすみ、肝斑、レーザー後色素沈着、色ムラなどを整える治療です。
+
+</div>
+</details><details><summary>肝斑にも受けられますか？</summary>
+<div>
+
+肝斑がある方にも検討することがあります。内服、外用、紫外線対策、摩擦を避けるケアなどを組み合わせます。
+
+</div>
+</details><details><summary>顔が膨らみませんか？</summary>
+<div>
+
+顔の形やボリュームを変えることを目的としたヒアルロン酸注入ではありません。
+
+</div>
+</details><details><summary>痛みはありますか？</summary>
+<div>
+
+麻酔クリームを使用しますが、針を刺す刺激や注入時の痛みはあります。
+
+</div>
+</details><details><summary>ダウンタイムはどのくらいですか？</summary>
+<div>
+
+美容皮膚科の注入施術の中では少ない部類です。内出血は一般的にゼロ〜数日で、細かな針跡程度です。
+
+</div>
+</details><details><summary>何回受ければよいですか？</summary>
+<div>
+
+改善を図る時期は約3〜4週間に1回が目安です。維持期は、例えば2〜3か月に1回など、無理のない頻度で続けます。
+
+</div>
+</details></div>
+</div>
+</section><!-- FINAL -->
+
+<section class="pg-final-message">
+<div class="pg-container pg-container--narrow">
+<p class="pg-final-message__en">OUR APPROACH</p>
+
+<h2>シミを取ることと、肌全体をきれいに見せることは同じではありません。</h2>
+当院では、シミの数だけを減らすことを治療のゴールとは考えていません。
+<p class="pg-final-message__strong">患者さんが鏡を見たときに、
+「肌全体がきれいになった」と<br class="sp-br">感じられる状態を目指します。</p>
+
+</div>
+</section><section class="pg-cta pg-cta--final">
+<div class="pg-container pg-container--narrow">
+<p class="pg-cta__label">LINE RESERVATION</p>
+
+<h2>施術名を決めてからご来院いただく必要はありません</h2>
+肌状態を診察し、Pink Glow、レーザー、ホームケア、
+ほかの肌育治療の中から、現在のお悩みに合う方法をご提案します。
+
+<a class="pg-button pg-button--primary" href="https://lin.ee/OFlfdeH" target="_blank" rel="noopener">LINEで診察を予約する</a>
+
+</div>
+</section><!-- SPECIALIST DETAIL -->
+
+<section id="pg-component-detail" class="pg-section pg-section--expert">
+<div class="pg-container">
+<div class="pg-section-heading">
+<p class="pg-section-heading__en">SPECIALIST DETAIL</p>
+
+<h2>Pink Glowの主成分の詳しい解説</h2>
+</div>
+<nav class="pg-detail-toc" aria-label="主成分解説の目次"><a href="#pg-ha">ヒアルロン酸</a>
+<a href="#pg-sodium-dna">PDRN</a>
+<a href="#pg-glutathione">グルタチオン</a>
+<a href="#pg-vitamins">ビタミン類</a>
+<a href="#pg-peptides">ペプチド</a>
+<a href="#pg-amino-acids">アミノ酸</a>
+<a href="#pg-collagen-support">コラーゲン関連</a>
+<a href="#pg-coenzyme">コエンザイムQ10</a></nav><article id="pg-ha" class="pg-expert-block">
+<p class="pg-expert-block__label">01 / SODIUM HYALURONATE</p>
+
+<h3>ヒアルロン酸ナトリウム：肌の水分環境を支える</h3>
+<div class="pg-prose">
+
+Pink Glowにはヒアルロン酸ナトリウムが配合されています。
+鼻、あご、唇、ほうれい線などへ使用する一般的なヒアルロン酸注入は、
+形を保ちやすいよう架橋された製剤を用います。
+
+一方、Pink Glowに配合されるヒアルロン酸は、
+顔の形やボリュームを作るためのものではありません。
+肌の浅い層へ細かく届けることで、
+水分保持、乾燥、キメ、なめらかさ、自然なツヤを支える役割を担います。
+
+真皮ではヒアルロン酸もECMの一部として働きます。
+コラーゲンやエラスチンだけでなく、
+水分を保持できる環境を整えることも肌育には重要です。
+
+</div>
+</article><article id="pg-sodium-dna" class="pg-expert-block">
+<p class="pg-expert-block__label">02 / SODIUM DNA</p>
+
+<h3>PDRN：肌の修復環境を<br class="sp-br">支える核酸関連成分</h3>
+<div class="pg-prose">
+
+成分表示ではSodium DNAと記載されています。当院では一般的な呼称としてPDRNと表記しています。
+核酸関連成分は、美容医療では肌の修復や組織環境を支える目的で用いられます。
+
+Pink GlowではDNAナトリウムだけを単独で使用するのではなく、
+ヒアルロン酸、グルタチオン、ビタミン、ペプチド、
+アミノ酸など多数の成分と組み合わせています。
+
+そのため、単一の核酸製剤としてではなく、
+色調、保水、真皮の材料補給、肌の修復環境を
+同時に支える複合製剤として理解するのが適切です。
+
+</div>
+</article><article id="pg-glutathione" class="pg-expert-block">
+<p class="pg-expert-block__label">03 / GLUTATHIONE</p>
+
+<h3>グルタチオン：抗酸化と肌色を考える中心成分</h3>
+<div class="pg-prose">
+
+グルタチオンは、グルタミン酸、システイン、グリシンからなる
+体内にも存在する抗酸化物質です。
+酸化ストレスから細胞を守る働きに関わっています。
+
+美容医療では、メラニン生成に関わる酸化反応を考え、
+顔全体のくすみ、色ムラ、透明感を整える目的で使用されます。
+
+ただし、グルタチオンを注入すれば老人性色素斑が取れるわけではありません。
+輪郭のあるシミにはレーザーなどの除去治療が必要であり、
+Pink Glowは顔全体の色調を少しずつ整える治療です。
+
+</div>
+</article><article id="pg-vitamins" class="pg-expert-block">
+<p class="pg-expert-block__label">04 / VITAMIN COMPLEX</p>
+
+<h3>複数のビタミン：<br class="sp-br">抗酸化・代謝・保湿・<br class="sp-br">コラーゲン合成を支える</h3>
+<div class="pg-prose">
+
+Pink Glowには、シアノコバラミン（ビタミンB12）、
+ナイアシンアミド（ビタミンB3）、パンテノール（プロビタミンB5）、
+ビオチン（ビタミンB7）、チアミン（ビタミンB1）、
+ピリドキシン（ビタミンB6）、葉酸（ビタミンB9）が含まれます。
+
+さらに、リン酸アスコルビルナトリウム（ビタミンC誘導体）、
+酢酸トコフェロール（ビタミンE）、
+パルミチン酸レチノール（ビタミンA）も配合されています。
+
+これらは、抗酸化、皮膚代謝、保湿、皮脂バランス、
+コラーゲン合成、肌のキメなどに関わる成分です。
+一種類のビタミンを高濃度で使用するのではなく、
+複数のビタミンを組み合わせて肌状態を多面的に支えます。
+
+</div>
+</article><article id="pg-peptides" class="pg-expert-block">
+<p class="pg-expert-block__label">05 / PEPTIDE COMPLEX</p>
+
+<h3>複数のペプチド：肌のハリと真皮環境を多方向から支える</h3>
+<div class="pg-prose">
+
+Pink Glowには、パルミトイルトリペプチド-5、
+オクタペプチド-7、銅トリペプチド-1、
+ガロイルペンタペプチド-33などが含まれています。
+
+さらに、sh-ペンタペプチド-19、sh-オリゴペプチド-9、
+sh-オクタペプチド-4、sh-デカペプチド-7、
+sh-ポリペプチド-1、sh-オリゴペプチド-1、
+sh-ポリペプチド-9、sh-ポリペプチド-3、
+sh-ポリペプチド-22、sh-オリゴペプチド-2など、
+多数のペプチドが組み合わされています。
+
+ペプチドは複数のアミノ酸が結合した成分です。
+製剤全体として、ハリ、弾力、キメ、
+コラーゲンを含む真皮環境を支える目的で配合されています。
+
+</div>
+</article><article id="pg-amino-acids" class="pg-expert-block">
+<p class="pg-expert-block__label">06 / AMINO ACIDS</p>
+
+<h3>17種類のアミノ酸：<br class="sp-br">コラーゲンや<br class="sp-br">エラスチンの材料を補う</h3>
+<div class="pg-prose">
+
+Pink Glowには、グリシン、セリン、グルタミン酸、アスパラギン酸、
+ロイシン、アラニン、リシン、アルギニン、チロシン、
+フェニルアラニン、スレオニン、プロリン、バリン、
+イソロイシン、ヒスチジン、メチオニン、システインが記載されています。
+
+アミノ酸は、コラーゲン、エラスチン、
+各種酵素や皮膚を構成するたんぱく質の材料です。
+特にグリシン、プロリン、リシンなどは、
+コラーゲン構造を考えるうえで重要なアミノ酸です。
+
+美容液やクリームでは真皮へ十分な量を直接届けることが容易ではないため、
+肌育注射ではこれらの材料を皮内へ直接届ける考え方が用いられます。
+
+</div>
+</article><article id="pg-collagen-support" class="pg-expert-block">
+<p class="pg-expert-block__label">07 / COLLAGEN &amp; ADENOSINE</p>
+
+<h3>加水分解コラーゲンと<br class="sp-br">アデノシン</h3>
+<div class="pg-prose">
+
+加水分解コラーゲンは、コラーゲンを小さな分子へ分解した成分です。
+製剤中では、アミノ酸やペプチドとともに、
+皮膚を構成するたんぱく質に関連する成分群の一つとして配合されています。
+
+アデノシンは生体内にも存在する成分で、
+美容分野ではハリや小ジワを考える成分として用いられます。
+Pink Glowでは単独で作用を期待するのではなく、
+ヒアルロン酸、ペプチド、アミノ酸などと組み合わせて使用されています。
+
+</div>
+</article><article id="pg-coenzyme" class="pg-expert-block">
+<p class="pg-expert-block__label">08 / UBIQUINONE</p>
+
+<h3>ユビキノン（コエンザイムQ10）：エネルギー産生と抗酸化を支える</h3>
+<div class="pg-prose">
+
+ユビキノンはコエンザイムQ10として知られる補酵素です。
+細胞内のミトコンドリアで行われるエネルギー産生に関わり、
+抗酸化に関連する成分としても用いられます。
+
+Pink Glowでは、グルタチオン、ビタミンC誘導体、
+ビタミンEなどの抗酸化に関わる成分とともに配合されています。
+肌のエネルギー代謝と酸化ストレスの両面を補助する構成です。
+
+</div>
+</article><article class="pg-expert-block pg-expert-block--minor">
+<p class="pg-expert-block__label">09 / FORMULATION SUPPORT</p>
+
+<h3>製剤を安定させるための成分</h3>
+<div class="pg-prose">
+
+水、塩化ナトリウム、炭酸水素ナトリウム、デキストリン、
+フェノキシエタノールなどは、
+製剤の溶媒、浸透圧やpHの調整、成分の安定化、
+品質保持などを目的として配合されます。
+
+これらは美白や肌育の主作用を担う成分ではありませんが、
+多数の有効成分を製剤として安定して使用するために必要な構成要素です。
+
+</div>
+</article>
+<div class="pg-back-link"><a href="#pg-main-components">主成分一覧へ戻る</a></div>
+</div>
+</section><!-- UNAPPROVED DRUG INFORMATION -->
+
+<section id="pg-unapproved-drug" class="pg-section pg-section--regulatory">
+<div class="pg-container"><details class="pg-regulatory-drawer"><summary class="pg-regulatory-drawer__summary">未承認医薬品等に関するご案内</summary>
+<div class="pg-regulatory-drawer__content pg-prose">
+<div class="pg-regulatory-list__item">国内での承認についてPink Glow（ピンクグロー）は、韓国で製造されている製剤です。
+日本国内では医薬品として承認されておらず、
+当院では自由診療として使用しています。</div>
+<div class="pg-regulatory-list__item">入手経路について当院では、医師の責任のもと、法令に基づく適切な手続きを経て
+個人輸入した製剤を使用しています。</div>
+<div class="pg-regulatory-list__item">国内承認品の有無について現在、日本国内でPink Glowと同一の成分・規格を有する
+承認医薬品はありません。</div>
+<div class="pg-regulatory-list__item">安全性および副作用について海外では美容医療の分野で使用されている製剤ですが、
+日本国内で承認された医薬品と同様の審査を受けたものではありません。
+施術後には赤み、腫れ、点状出血、内出血、かゆみ、疼痛、
+アレルギー反応などが生じる可能性があります。
+また、未承認医薬品であるため、予期しない副作用や有害事象が
+生じる可能性を完全に否定することはできません。</div>
+<p class="pg-regulatory-note">当院では、診察時に治療の適応、期待できる効果、
+起こり得る副作用やリスクについてご説明し、
+ご理解いただいたうえで施術を行います。</p>
+
+</div>
+</details></div>
+</section></div>
+
+<div class="skin-booster-comparison-link" style="margin:28px 0;padding:22px 24px;border:1px solid #d8c6b3;background:linear-gradient(135deg,#fffafd 0%,#f8f0ea 100%);text-align:center;">
+<p style="margin:0 0 8px;font-size:17px;font-weight:700;line-height:1.7;color:#4b3e3e;">美白水光注射と肌育注射で迷っている方へ</p>
+<p style="margin:0 0 14px;line-height:1.8;">ピンクグロー、リジュラン、フィルロード、ジュベルック、スネコス、リトゥオ・ジュブアセルなどを、目的・回数・ダウンタイム・費用から比較しています。</p>
+<p style="margin:0;"><a href="https://ishidahihuka.jp/service/skin-booster-comparison/" style="display:inline-block;padding:10px 24px;border:1px solid #b89472;color:#6d4d55;font-weight:700;text-decoration:none;">美白水光注射・肌育注射を比較する →</a></p>
+</div>";}}

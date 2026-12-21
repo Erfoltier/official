@@ -1,0 +1,161 @@
+a:1:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:26791:"<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>肌育注射を比較｜リジュラン・ジュベルック・スネコス・リトゥオ｜埼玉・大宮</title>
+  <meta name="description" content="肌育注射の種類と選び方を解説。リジュラン、フィルロード、ジュベルック、スネコス、リトゥオ、ジュブアセル、プルリアルなどの違いを、毛穴・目元・小じわ・ハリ低下などのお悩み別に比較します。">
+  <link rel="stylesheet" href="hadaiku-comparison-v8.css">
+</head>
+<body>
+<main class="hc-page">
+  <section class="hc-hero">
+    <div class="hc-container hc-hero__inner">
+      <div>
+        <p class="hc-kicker">SKIN BOOSTER GUIDE</p>
+        <h1>肌育注射は、<br><em>名前より目的で。</em></h1>
+        <p class="hc-hero__lead">リジュラン、ジュベルック、スネコス、リトゥオなど、肌育製剤は成分も得意な悩みも異なります。毛穴、目元の小じわ、ハリ低下、くすみ。今の肌を診察し、必要な治療を選びます。</p>
+        <ul class="hc-tags" aria-label="主な肌悩み"><li>毛穴</li><li>目元の小じわ</li><li>ハリ低下</li><li>ニキビ跡</li><li>くすみ</li><li>自然な若返り</li></ul>
+      </div>
+      <aside class="hc-hero__panel">
+        <p class="hc-hero__panel-label">ISHIDA SKIN CLINIC</p>
+        <strong>製剤を決めてから<br>来院する必要はありません。</strong>
+        <p>カウンセラーではなく、医師・看護師が肌状態とご希望を確認。流行や名前だけで決めず、部位・深さ・ダウンタイムまで含めてご提案します。</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="hc-index"><div class="hc-container"><nav class="ih-section-search-nav" aria-label="ページ内メニュー"><a class="ih-section-search-nav__button" href="#difference"><span class="ih-section-search-nav__en">COMPARISON</span><span class="ih-section-search-nav__ja">製剤の違い</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#course-price"><span class="ih-section-search-nav__en">COURSE &amp; PRICE</span><span class="ih-section-search-nav__ja">回数・費用</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#products"><span class="ih-section-search-nav__en">PRODUCTS</span><span class="ih-section-search-nav__ja">当院の製剤</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#choice"><span class="ih-section-search-nav__en">CONCERNS</span><span class="ih-section-search-nav__ja">悩み別に選ぶ</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#comparison-points"><span class="ih-section-search-nav__en">SELECTION</span><span class="ih-section-search-nav__ja">比較のポイント</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#method"><span class="ih-section-search-nav__en">METHOD</span><span class="ih-section-search-nav__ja">注入方法</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#safety"><span class="ih-section-search-nav__en">SAFETY</span><span class="ih-section-search-nav__ja">副作用・注意点</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a><a class="ih-section-search-nav__button" href="#faq"><span class="ih-section-search-nav__en">FAQ</span><span class="ih-section-search-nav__ja">よくある質問</span><span class="ih-section-search-nav__arrow" aria-hidden="true">↓</span></a></nav></div></div>
+
+  <section class="hc-section">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">WHAT IS SKIN BOOSTER?</span><h2>「肌育注射」は、<br>ひとつの治療名ではありません。</h2><p>顔を大きく膨らませるのではなく、真皮の環境を整え、ハリ・キメ・毛穴・細かなシワなどの改善を目指す注入治療の総称です。</p></header>
+      <div class="hc-intro-grid">
+        <article class="hc-intro-card"><span>01 REPAIR</span><h3>肌の修復環境を整える</h3><p>PNなどを用い、ダメージを受けた肌の修復環境や保水、ハリを支えます。</p></article>
+        <article class="hc-intro-card"><span>02 REMODELING</span><h3>コラーゲンを育てる</h3><p>PDLLAやアミノ酸など、コラーゲン・エラスチンの環境へ働きかけます。</p></article>
+        <article class="hc-intro-card"><span>03 SCAFFOLD</span><h3>肌の土台を補う</h3><p>ヒト由来ECMなど、真皮の足場となる成分を直接補う新しい考え方です。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="difference" class="hc-section hc-section--soft">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">COMPARISON</span><h2>人気の肌育注射を比較</h2><p>製剤名の知名度だけでなく、成分、得意な悩み、注入する部位を比較して選びます。</p></header>
+      <figure class="hc-comparison-visual"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/08/skin-booster-products-comparison-1200x675-1.webp" alt="リジュラン、フィルロード、ジュベルック、スネコス、リトゥオ、ジュブアセルの製剤比較" width="1200" height="675" decoding="async"><figcaption>肌育注射は、製剤ごとに成分と得意な悩みが異なります。</figcaption></figure>
+      <div class="hc-answer" aria-label="先に結論">
+        <article class="hc-answer__item"><span>01</span><h3>顔全体の小じわ・ハリ</h3><p>魚由来PNを選ぶなら、痛みと注入後の凹凸を抑えるよう低粘度化したフィルロードを第一候補にします。</p></article>
+        <article class="hc-answer__item"><span>02</span><h3>目元の薄さ・ちりめんじわ</h3><p>非架橋HAと6種アミノ酸を配合したスネコスを、目周りへ集中的に注入します。</p></article>
+        <article class="hc-answer__item"><span>03</span><h3>硬さを伴う浅いニキビ跡</h3><p>PDLLAによる微小な異物反応を利用するジュベルックを、必要な凹みへ限定して検討します。</p></article>
+        <article class="hc-answer__item"><span>04</span><h3>顔全体を一段階上の肌育へ</h3><p>ヒト由来ECMを補うリトゥオ・ジュブアセルは、費用をかけて広く真皮環境を整えたい方の選択肢です。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparison-points" class="hc-section hc-section--blue">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">HOW TO COMPARE</span><h2>肌育注射を選ぶときの<br>比較ポイント</h2><p>同じ「肌育注射」でも、得意な悩み、必要回数、治療の負担や変化の出方は異なります。</p></header>
+      <div class="hc-detail-grid">
+        <article class="hc-detail"><span class="hc-detail__label">EFFECT</span><h3>何を改善したいか</h3><p>保水、修復環境、コラーゲン誘導、ECM補充など、何を重視する製剤かを確認します。多くは一度で完成する治療ではなく、時間をかけて変化します。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">FREQUENCY</span><h3>必要回数と持続</h3><p>初期は複数回を提案する製剤が多く、その後の維持頻度は製剤・肌状態・目標で異なります。画一的な回数契約ではなく診察で判断します。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">PAIN &amp; DOWNTIME</span><h3>痛みとダウンタイム</h3><p>薬液の性状、注入量、深さ、手打ちか機械注入かで変わります。赤み、腫れ、膨疹、内出血などが一時的に出ることがあります。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">AREA &amp; METHOD</span><h3>部位と注入方法</h3><p>目元の薄い皮膚、頬の毛穴、ニキビ跡の凹凸では必要な深さが異なります。製剤だけでなく、どこへどう打つかも重要です。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">PRICE</span><h3>総額と追加費用</h3><p>1回料金だけでなく、推奨回数、麻酔、針、医師手打ち・看護師施術の違いまで含めて比較します。最新料金は<a href="https://ishidahihuka.jp/service/price/">美容皮膚科料金表</a>でご確認ください。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">SUITABILITY</span><h3>向く人・向かない人</h3><p>深いたるみや大きな凹みなど、肌育注射だけでは改善が難しい場合があります。診断によってレーザー、HIFU、ヒアルロン酸などを優先します。</p></article>
+        <article class="hc-detail hc-detail--wide"><span class="hc-detail__label">IMPORTANT</span><h3>「最新」「人気」だけで、優劣は決まりません。</h3><p>新しい製剤がすべての方に優れているわけではありません。肌状態、部位、過去の治療、希望する変化、許容できるダウンタイムを整理し、必要性の高い治療から選びます。</p></article>
+      </div>
+      <div id="course-price" class="hc-course-price">
+        <header class="hc-subheading"><span>COURSE &amp; PRICE</span><h3>では、実際にどれを選ぶ？</h3><p>当院で扱う製剤と比較対象の製剤について、初期治療の回数、注入後の状態、1クールの費用まで並べました。</p></header>
+        <p class="hc-scroll-note">表は横にスクロールできます。</p>
+        <div class="hc-table-wrap"><table class="hc-table hc-table--answer">
+          <thead><tr><th>製剤</th><th>第一候補になる悩み</th><th>初期治療の目安</th><th>主なダウンタイム</th><th>1クール総額の目安</th><th>選び方の結論</th></tr></thead>
+          <tbody>
+            <tr><td><strong><a href="#rejuran">リジュラン</a></strong><br><span class="hc-badge hc-badge--outline">比較対象・取扱なし</span></td><td>小じわ、ハリ、キメ</td><td>一般に3回前後</td><td>注入痛が出やすく、粘度による細かな膨らみが数日残ることがある</td><td><strong>国内相場 約240,000円</strong><br><small>2cc・3回を1回80,000円で試算</small></td><td>魚由来PNの基準となる製剤。当院では欠点を抑えたフィルロードを案内</td></tr>
+            <tr><td><strong><a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a></strong><br><span class="hc-badge">取扱あり</span></td><td>顔全体の小じわ、ハリ、キメ、毛穴</td><td>2〜3週ごとに3回</td><td>赤み、内出血、細かな膨らみ。膨らみは多くが翌日までに軽快</td><td><strong>両頬3回 132,000円</strong><br><small>モニター標準例</small></td><td>魚由来PNを希望し、痛みやポコつきをできるだけ抑えたい方の第一候補</td></tr>
+            <tr><td><strong><a href="https://ishidahihuka.jp/service/juvelookvolume/">ジュベルック</a></strong><br><span class="hc-badge">取扱あり</span></td><td>硬さを伴う浅いニキビ跡の凹凸</td><td>凹みの範囲・深さに応じて個別設計</td><td>赤み、腫れ、内出血。まれに硬結・しこり</td><td>範囲・使用量により診察時に見積り</td><td>顔全体の「たるみ毛穴」へ漫然と打たず、適応のある凹みへ局所使用</td></tr>
+            <tr><td><strong><a href="https://ishidahihuka.jp/service/snekos-injection/">スネコス</a></strong><br><span class="hc-badge">取扱あり</span></td><td>目元のちりめんじわ、医師手打ちを希望する方</td><td>約3〜4週ごとに3〜4回</td><td>腫れは多くが翌日まで。内出血時は約1週間</td><td><strong>目周り4回 182,000円</strong></td><td>目元を重点的に、アミノ酸を材料としてECM産生を促したい方へ</td></tr>
+            <tr><td><strong>プルリアル<br>デンシファイ</strong><br><span class="hc-badge hc-badge--outline">比較対象・取扱なし</span></td><td>乾燥、ハリ、キメ、赤み、顔全体の質感</td><td>一般に3週ごとに3回</td><td>赤み、腫れ、内出血、細かな膨らみが数日</td><td><strong>国内相場 約264,000円</strong><br><small>2cc・3回を1回88,000円で試算</small></td><td>PNに非架橋HAとマンニトールを加え、修復・保水・抗酸化を一度に狙う複合型</td></tr>
+            <tr><td><strong><a href="https://ishidahihuka.jp/service/pinkglow/">Pink Glow</a></strong><br><span class="hc-badge">取扱あり</span></td><td>くすみ、肝斑、レーザー後色素沈着、乾燥、ハリ</td><td>3〜4週ごとに複数回</td><td>赤み・小さな膨らみは当日〜翌日。内出血はゼロ〜数日</td><td><strong>頬2回 68,200円</strong><br><small>2回セット63,800円＋特殊針4,400円</small></td><td>美白と肌育を同時に少しずつ行い、肌色と質感の両方を整えたい方へ</td></tr>
+            <tr><td><strong><a href="https://ishidahihuka.jp/service/re2o-juveacell/">リトゥオ／ジュブアセル</a></strong><br><span class="hc-badge">取扱あり</span></td><td>顔全体のハリ、キメ、小じわ、真皮環境</td><td>3回を基本に設計</td><td>赤み、腫れ、内出血、細かな膨らみが数日</td><td><strong>179,800円</strong> 看護師施術<br><strong>214,000円</strong> 医師手打ち<br><small>いずれも3回</small></td><td>費用は高いが、ヒト由来ECMを直接補う「プレミアムな肌育」を希望する方へ</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hc-table-caption">料金は2026年8月時点・税込。未取扱製剤の相場は、キャンペーン・モニター価格を除いた国内の通常価格帯から試算しています。当院での販売価格ではありません。フィルロードは公開中の両頬標準モニター例です。麻酔・針・診察料の扱いは製剤により異なります。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rejuran" class="hc-section">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">FOR REJURAN USERS</span><h2>リジュランを<br>検討している方へ</h2></header>
+      <div class="hc-rejuran"><div class="hc-rejuran__grid">
+        <div class="hc-rejuran__key"><span>SAME FISH-DERIVED PN CATEGORY</span><strong>当院では<br>フィルロードを<br>ご案内できます。</strong></div>
+        <div class="hc-rejuran__copy"><h3>同じ魚由来PNでも、製剤設計は異なります。</h3><p>リジュランは魚由来PN製剤のベーシックな選択肢ですが、基剤の粘度が高く、薬液が入るときの痛みや、注入後の細かな膨らみが数日残りやすい点が負担になります。</p><p>フィルロードは、この欠点を補うために粘度を低く設計し、注入痛と一時的な凹凸を出にくくしながら、PN濃度を高めた製剤です。当院では、魚由来PNによる顔全体の小じわ・ハリ・キメ・毛穴治療を希望する方へ、フィルロードをご案内しています。</p><div class="hc-route"><strong>お悩みに応じて、別の製剤が適することもあります</strong><span>目元の薄さやちりめんじわにはスネコス、硬さを伴うニキビ跡の凹みにはジュベルック、顔全体の真皮環境を広く整えたい場合はリトゥオ・ジュブアセルも比較します。</span></div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="products" class="hc-section hc-section--soft">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">OUR SELECTION</span><h2>当院で選べる肌育注射</h2><p>「どれが一番新しいか」ではなく、現在の悩みにどの働きが必要かで選びます。</p></header>
+      <div class="hc-products">
+        <article class="hc-product hc-product--filroad"><div class="hc-product__top"><div><span class="hc-product__type">FISH-DERIVED PN</span><h3><a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a></h3></div><span class="hc-badge">低粘度PN</span></div><p>リジュランより低粘度にすることで注入痛と一時的な凹凸を抑え、PN濃度を高めた魚由来PN製剤です。</p><ul><li>顔全体の細かな小じわ</li><li>毛穴、キメ、ハリ低下</li><li>痛み・ポコつきの少なさを重視</li></ul></article>
+        <article class="hc-product"><div class="hc-product__top"><div><span class="hc-product__type">PDLLA</span><h3>ジュベルック</h3></div><span class="hc-badge">局所使用</span></div><p>PDLLAへの微小な異物反応を利用してコラーゲン産生を促します。適応を絞り、必要な凹みへ限定して注入します。</p><ul><li>硬さを伴う浅いニキビ跡</li><li>局所的な肌の凹凸</li><li>しこりのリスクを理解できる方</li></ul></article>
+        <article class="hc-product"><div class="hc-product__top"><div><span class="hc-product__type">AMINO ACIDS + HA</span><h3><a href="https://ishidahihuka.jp/service/snekos-injection/">スネコス</a></h3></div><span class="hc-badge">目元向け</span></div><p>非架橋ヒアルロン酸と6種アミノ酸を用い、コラーゲン・エラスチンなどECMの材料を補う設計です。</p><ul><li>目の下のちりめんじわ</li><li>医師手打ちを希望する方</li><li>細かなシワと自然なハリ</li></ul><div class="hc-evidence"><strong>新しい基礎研究</strong><p>2026年の培養ヒト線維芽細胞研究では、HA＋6種アミノ酸を加えて96時間後、複数のコラーゲン、エラスチン、フィブロネクチン関連mRNAがPN群より広く増加しました。ただし培養細胞での結果であり、臨床効果の直接比較ではありません。</p><a href="https://pubmed.ncbi.nlm.nih.gov/42247333/">論文を確認する</a></div></article>
+        <article class="hc-product"><div class="hc-product__top"><div><span class="hc-product__type">HUMAN-DERIVED ECM</span><h3><a href="https://ishidahihuka.jp/service/re2o-juveacell/">リトゥオ</a></h3></div><span class="hc-badge">プレミアム肌育</span></div><p>ヒト由来ECMを真皮へ直接補い、肌を支える足場そのものから全体的なコラーゲン生成環境を整える新しい選択肢です。</p><ul><li>頬の毛穴、キメ</li><li>顔全体のハリ・弾力低下</li><li>費用をかけて広く治療したい方</li><li>医師手打ちを希望する方</li></ul></article>
+        <article class="hc-product"><div class="hc-product__top"><div><span class="hc-product__type">LIQUID HUMAN-DERIVED ECM</span><h3><a href="https://ishidahihuka.jp/service/re2o-juveacell/">ジュブアセル</a></h3></div><span class="hc-badge">プレミアム肌育</span></div><p>ヒト由来ECMを液体に分散し、顔全体へ均一に真皮の足場を補いやすくした製剤です。</p><ul><li>肌全体の質感・キメ</li><li>小じわ・ハリ低下</li><li>機械注入で広く治療したい方</li></ul></article>
+        <article class="hc-product"><div class="hc-product__top"><div><span class="hc-product__type">BRIGHTENING BOOSTER</span><h3><a href="https://ishidahihuka.jp/service/pinkglow/">Pink Glow</a></h3></div><span class="hc-badge">取扱あり</span></div><p>肌育成分に美白・抗酸化成分を組み合わせ、肌色と質感を同時に整えます。</p><ul><li>くすみ・色ムラ</li><li>乾燥、ハリ、ツヤ</li><li>肝斑や色素沈着のケア</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="choice" class="hc-section hc-section--blue">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">BY CONCERN</span><h2>お悩みから選ぶなら</h2><p>同じ悩みでも原因や皮膚の厚さによって適した製剤が異なります。</p></header>
+      <div class="hc-choice-grid">
+        <article class="hc-choice"><div class="hc-choice__icon">凹</div><h3>硬いニキビ跡の凹み</h3><p>適応のある凹みだけへ、ジュベルックを局所的に検討します。</p></article>
+        <article class="hc-choice"><div class="hc-choice__icon">目</div><h3>目元の小じわ</h3><p>スネコス、フィルロードなどを部位と皮膚の薄さで選びます。</p></article>
+        <article class="hc-choice"><div class="hc-choice__icon">張</div><h3>ハリ低下</h3><p>フィルロード、リトゥオ、ジュブアセルなどを比較します。</p></article>
+        <article class="hc-choice"><div class="hc-choice__icon">透</div><h3>くすみ・ツヤ</h3><p>Pink Glowなど、肌色と保水を考えた治療を検討します。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="hc-section hc-section--soft">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">INJECTION METHOD</span><h2>手打ちと機械注入は、<br>何が違う？</h2><p>同じ製剤でも、注入方法によって適した範囲と細かな調整のしやすさが異なります。</p></header>
+      <div class="hc-methods">
+        <article class="hc-method"><span class="hc-method__number">01</span><h3>医師による手打ち</h3><p>部位ごとに深さや量を調整しやすく、目元や局所の凹凸など、細かな打ち分けが必要な場合に検討します。</p></article>
+        <article class="hc-method"><span class="hc-method__number">02</span><h3>機械による均一注入</h3><p>顔全体など広い範囲へ一定の間隔で注入しやすい方法です。製剤と目的により、適した機器や設定を選びます。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="hc-section">
+    <div class="hc-container">
+      <header class="hc-heading"><span class="hc-heading__en">SAFETY & FLOW</span><h2>施術前に確認すること</h2></header>
+      <div class="hc-detail-grid">
+        <article class="hc-detail"><span class="hc-detail__label">FLOW</span><h3>診察から施術まで</h3><ul><li>肌状態・既往歴・治療歴の確認</li><li>製剤と注入方法の選択</li><li>洗顔・麻酔</li><li>施術・冷却・アフターケア説明</li></ul></article>
+        <article class="hc-detail"><span class="hc-detail__label">RISK</span><h3>主な副作用・注意点</h3><p>赤み、腫れ、痛み、内出血、膨疹、感染、アレルギー、硬結などが生じる可能性があります。製剤固有の注意点は診察時に説明します。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">NOT SUITABLE</span><h3>施術できない・延期する場合</h3><p>妊娠・授乳、感染や強い炎症、成分へのアレルギー、治療中の病気や服薬などにより、施術を見合わせる場合があります。</p></article>
+        <article class="hc-detail"><span class="hc-detail__label">UNAPPROVED PRODUCTS</span><h3>未承認医薬品等について</h3><p>国内未承認の製剤を使用する場合があります。入手経路、国内承認品の有無、諸外国での安全性情報等を製剤ごとのページに掲載します。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="hc-section hc-section--soft">
+    <div class="hc-narrow">
+      <header class="hc-heading"><span class="hc-heading__en">FAQ</span><h2>肌育注射のよくある質問</h2></header>
+      <div class="hc-faq">
+        <details><summary>結局、どの肌育注射が一番おすすめですか？</summary><p>一律の一番はありません。毛穴、目元、小じわ、ハリ、くすみなど、主な悩みと皮膚の状態によって選択が変わります。</p></details>
+        <details><summary>リジュランを希望していますが、受けられますか？</summary><p>当院ではリジュランそのものではなく、同じ魚由来PN系のフィルロードをご案内できます。違いをご説明したうえで、適応を判断します。</p></details>
+        <details><summary>一回でも効果を実感できますか？</summary><p>一回で変化を感じる方もいますが、多くの肌育注射は複数回かけて肌状態を整える治療です。必要回数には個人差があります。</p></details>
+        <details><summary>ダウンタイムはどのくらいですか？</summary><p>赤み、細かな膨らみ、内出血などが数日残ることがあります。製剤、注入量、部位、注入方法により異なります。</p></details>
+        <details><summary>ジュベルックとスネコスはどう選びますか？</summary><p>毛穴やニキビ跡の凹凸ではジュベルック、目元の細かなシワではスネコスを検討することがありますが、診察で皮膚の厚さや原因を確認します。</p></details>
+        <details><summary>肌育注射とヒアルロン酸注入の違いは？</summary><p>一般的なヒアルロン酸注入は形やボリュームを補う目的が中心です。肌育注射は肌の保水、修復環境、コラーゲンなど、質感を整える目的で用います。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="hc-cta"><div class="hc-narrow hc-cta__inner"><p class="hc-kicker">DIAGNOSIS FIRST</p><h2>製剤名が決まっていなくても、<br>ご相談いただけます。</h2><p>毛穴、小じわ、ハリ、くすみ。現在の肌とご希望を確認し、必要な治療をご提案します。</p><a class="hc-button" href="https://lin.ee/OFlfdeH">LINEで肌育注射を相談する</a></div></section>
+</main>
+</body>
+</html>";}}
