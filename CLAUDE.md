@@ -10,3 +10,4 @@
   - 院長の決定・好み・経緯：`apps/reserve/docs/HISTORY.md`
   - 仕様・反映の手順：`apps/reserve/docs/SPEC.md`
 - 作業を終えたら、同じコミットで STATUS.md と HISTORY.md（新しい決定を1〜3行）を直す
+- 新しいメニューを足すときは `apps/reserve/docs/SPEC.md` の「新しいメニューを足すとき（チェックリスト）」を全部行う（院長 12/22）
