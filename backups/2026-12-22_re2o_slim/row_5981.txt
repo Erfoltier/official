@@ -1,0 +1,1800 @@
+a:1:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:95885:"<div id="rj-top" class="rj-lp">
+
+&nbsp;
+
+<!-- ========================= Hero ========================= -->
+
+<section class="rj-hero" aria-labelledby="rj-main-title">
+<div class="rj-container">
+<p class="rj-hero__eyebrow">HUMAN DERMAL ECM SKIN BOOSTER</p>
+
+<h1 id="rj-main-title" class="rj-hero__title">Re2O（リトゥオ）・<br class="rj-sp-only" />Juveacell（ジュブアセル）</h1>
+<p class="rj-hero__catch">ヒト真皮由来ADMにより
+自分の真皮のハリを良くする
+肌質改善・肌育治療</p>
+<p class="rj-hero__lead">毛穴、キメ、ハリ、ツヤ、小ジワなど、<br class="rj-pc-only" />肌全体の質感が気になり始めた方へ。
+将来に備えたエイジングケアをしたい方へ。</p>
+<p class="rj-hero__text">リトゥオとジュブアセルは、ヒト真皮由来の
+<strong>無細胞真皮マトリックス（ADM）</strong>を用いた
+次世代肌育注射(スキンブースター)です。
+美容皮膚科で扱う施術の中ではダウンタイムは少ない方です。(ダウンタイムの写真は<a href="#rj-downtime">こちら</a>)</p>
+当院では医師がお肌の状態を診察し、
+目的や注入方法に応じて適した製剤・施術方法をご提案します。
+<div class="rj-hero__actions">
+
+<a class="rj-btn rj-btn--primary" href="https://lin.ee/OFlfdeH" rel="noopener">
+LINEでカウンセリング予約
+</a>
+
+<a class="rj-btn rj-btn--outline" href="/service/price/#re2ojuveacell">
+施術料金を確認する
+</a>
+
+</div>
+<p class="rj-hero__note">※施術の適応は診察のうえで判断します。</p>
+
+</div>
+</section><!-- ========================= Quick summary ========================= -->
+
+<section class="rj-section rj-section--summary" aria-labelledby="rj-summary-title">
+<div class="rj-container">
+<div class="rj-summary">
+<div class="rj-section-heading rj-section-heading--compact">
+<p class="rj-section-heading__en">QUICK GUIDE</p>
+
+<h2 id="rj-summary-title" class="rj-section-heading__title">30秒でわかる<br class="rj-sp-only" />当院のRe2O・Juveacell</h2>
+</div>
+<div class="rj-summary__grid"><article class="rj-summary-card">
+<p class="rj-summary-card__number" aria-hidden="true">01</p>
+
+<h3 class="rj-summary-card__title">ヒト真皮由来ADM</h3>
+<p class="rj-summary-card__text">従来の魚・豚・牛由来の肌育注射ではなく、ヒトのコラーゲンなどを安全に注入可能にした製剤です。</p>
+
+</article><article class="rj-summary-card">
+<p class="rj-summary-card__number" aria-hidden="true">02</p>
+
+<h3 class="rj-summary-card__title">2つの製剤から選択</h3>
+<p class="rj-summary-card__text">Re2OとJuveacell 8％では、製剤形態や調製方法などが異なります。</p>
+
+</article><article class="rj-summary-card">
+<p class="rj-summary-card__number" aria-hidden="true">03</p>
+
+<h3 class="rj-summary-card__title">医師看護師の選択可能</h3>
+<p class="rj-summary-card__text">医師の技術指導を受けた看護師による施術、または医師による手打ち/カニューレ施術をご用意しています。</p>
+
+</article><article class="rj-summary-card">
+<p class="rj-summary-card__number" aria-hidden="true">04</p>
+
+<h3 class="rj-summary-card__title">他肌育製剤との組み合わせ</h3>
+<p class="rj-summary-card__text">お悩みや治療計画に応じて、
+フィルロードなどを追加するプランも選択できます。</p>
+
+</article></div>
+</div>
+</div>
+</section><!-- ========================= Table of contents ========================= -->
+
+<nav class="rj-toc" aria-labelledby="rj-toc-title">
+<div class="rj-container">
+<div class="rj-toc__inner">
+<h2 id="rj-toc-title" class="rj-toc__title">このページの内容</h2>
+<ol class="rj-toc__list">
+ 	<li class="rj-toc__item"><a href="#rj-about">
+リトゥオ・ジュブアセルが担う肌育とは
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-concerns">
+このようなお悩みの方へ
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-ecm">
+ECM（細胞外マトリックス）とは
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-adm">
+ADM・mADMとは
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-re2o">
+Re2Oの特徴
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-juveacell">
+Juveacell 8％の特徴
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-difference">
+Re2OとJuveacellの違い
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-comparison">
+他のスキンブースターとの違い
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-treatment">
+当院の施術方法・回数・頻度
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-data">
+臨床研究・メーカー試験データ
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-flow">
+施術の流れ
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-downtime">
+ダウンタイム・アフターケア・リスク
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-price">
+料金
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-faq">
+よくある質問
+</a></li>
+ 	<li class="rj-toc__item"><a href="#rj-reservation">
+LINE予約
+</a></li>
+</ol>
+</div>
+</div>
+</nav><!-- ========================= About ========================= -->
+
+<section id="rj-about" class="rj-section" aria-labelledby="rj-about-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">ABOUT</p>
+
+
+
+<h2 id="rj-about-title" class="rj-section-heading__title">リトゥオとジュブアセルの肌育とは</h2>
+</header>
+<div class="rj-prose">
+<div draggable="false">
+<div draggable="false" data-pm-slice="1 1 []" data-en-clipboard="true">
+
+顔の皮膚の厚さは表皮約0.2mm、真皮約2mmなので、肌のハリ・小じわ・たるみ毛穴など肌質には、表皮ではなく真皮の質の良し悪しの方が圧倒的に大きく影響します。
+
+真皮の中では、<strong>線維芽細胞（せんいがさいぼう）</strong>という細胞が、コラーゲンやエラスチン、ヒアルロン酸などをつくり出し、網の目のような肌の「土台」を保っています。若い肌は、このコラーゲンの網がぎっしりと詰まっているため、内側から押し返すようなハリがあり、毛穴のまわりもしっかり支えられています。
+
+<strong>真皮は、加齢と紫外線で衰えていきます</strong>
+
+① 加齢：年齢を重ねると線維芽細胞の数が減り、働きも弱くなります。コラーゲンはつくり直されることをくり返していますが、つくる量が分解されるペースに追いつかなくなり、真皮は年々うすく、すかすかになっていきます。
+
+② 紫外線（光老化）：紫外線、とくに波長の長いUVAは真皮まで届き、コラーゲンを分解する酵素を増やします。さらに、弾力を生む弾性線維が変性してかたまりのように残ります。日に当たりにくい二の腕の内側の皮膚が、同じ年齢でも顔よりハリを保っていることが多いのはこのためです。
+
+<figure style="margin:1.6em 0;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/dermis-uv-scaled.jpg" alt="加齢と紫外線による真皮の変化：ハリのある肌と光老化が進んだ肌のコラーゲンと弾性線維の比較図" width="2560" height="1811" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図1　加齢と紫外線による真皮の変化。左はハリのある肌、右は光老化が進んだ肌です。白いコラーゲンの束が減って細くなり、黄色の弾性線維が変性してかたまりになっています。※わかりやすくするためのイメージ図です</figcaption></figure>
+
+<strong>真皮の衰えは、見た目のこんな変化として表れます</strong>
+<ul>
+ 	<li><strong>ちりめんじわ</strong>：支えがうすくなった肌は「厚手の布」から「うすい和紙」のような状態になり、笑ったときや乾燥したときに細かく浅いしわが寄りやすく、残りやすくなります。</li>
+ 	<li><strong>たるみ毛穴</strong>：毛穴のまわりの支えがゆるみ、丸かった毛穴が下に引っぱられて縦長・しずく型に広がり、線のようにつながって見えます。</li>
+ 	<li><strong>ハリ・キメの低下</strong>：内側から押し返す力が弱まり、キメが乱れ、メイクのノリが悪くなったと感じやすくなります。</li>
+ 	<li><strong>くすみ</strong>：真皮を通る毛細血管の支えも弱まって血管が広がりやすくなり、そのまわりで続く炎症の信号が色素細胞（メラノサイト）を刺激して、メラニンが増えることがあります。</li>
+</ul>
+<figure style="margin:1.6em auto;max-width:680px;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/rejuran-collagen-capillary.webp" alt="コラーゲンの減少で血管の支えが弱まり、毛細血管が広がりやすくなる。周囲の炎症に伴う信号が表皮のメラノサイトに届き、メラニンが増えるまでの皮膚断面図。" width="1600" height="976" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図2　コラーゲンが減ると毛細血管が広がりやすくなり、まわりの炎症の信号がメラノサイトに届いて、くすみにつながります。※わかりやすくするためのイメージ図です</figcaption></figure>
+
+
+なので真皮を改善したいのですが、真皮に単純にヒアルロン酸など充填物をいれても凸凹になりやすく、分解されてしまうので、自分の真皮の質を良くしてハリをだす方が自然で美しいです。
+
+そこで育てるべき成分は真皮の7-8割を占めるコラーゲンや、その他エラスチンなどECMと総称されるもので、これが肌育という概念です。
+
+美容液やクリームは皮膚のバリア機能を担う表皮があるため真皮に効きづらいので、スキンケア品などより直接真皮に注入する方が効率が良いです。それが肌育注射(スキンブースター)という施術ジャンルです。
+
+<span style="font-size: 14px;">従来はリジュランやフィルロードなど魚由来や豚・牛由来の製剤を使った肌育注射が主流でしたが、 このページで紹介するリトゥオとジュブアセルは、熱傷や組織再建にも使用されてきた人工真皮の技術を応用したヒト由来の製剤で、<strong>「安全に精製したヒト由来のコラーゲンなどをそのまま真皮に入れて、それを軸に真皮に育ってもらうのが話がもっと早いのではないか」</strong>というコンセプトです。</span>
+
+より質の高い肌質改善と、持続しやすい効果が期待される次世代の肌育治療として韓国の美容皮膚科で注目され、韓国の論文でも評価されています(引用ページ下部に記載)。
+
+</div>
+</div>
+真皮の構造や製剤成分についてもページ下部にてより詳細に記載しておりますので、<a href="#rj-ecm">こちら</a>よりご覧ください。
+
+</div>
+<div class="rj-key-message">
+<p class="rj-key-message__label">POINT</p>
+<p class="rj-key-message__text">ヒアルロン酸フィラーのように特定部位へ
+大きなボリュームを加えることを主目的とするのではなく、
+自分の真皮環境を改善してハリを出す
+<strong>「ECMブースター」</strong>という位置づけです。</p>
+
+</div>
+</div>
+</section><!-- ========================= Concerns ========================= -->
+
+<section id="rj-concerns" class="rj-section rj-section--soft" aria-labelledby="rj-concerns-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">CONCERNS</p>
+
+<h2 id="rj-concerns-title" class="rj-section-heading__title">このようなお悩みは<br class="rj-sp-only" />ありませんか？</h2>
+</header>
+<div class="rj-concerns-grid"><article class="rj-concern-card">
+<h3 class="rj-concern-card__title">毛穴・キメ</h3>
+<p class="rj-concern-card__text">毛穴の目立ちや肌表面の粗さが気になり、
+なめらかな質感を目指したい。</p>
+
+</article><article class="rj-concern-card">
+<h3 class="rj-concern-card__title">ハリ・弾力</h3>
+<p class="rj-concern-card__text">年齢とともに肌の弾力が低下し、
+疲れて見えることが増えてきた。</p>
+
+</article><article class="rj-concern-card">
+<h3 class="rj-concern-card__title">小ジワ</h3>
+<p class="rj-concern-card__text">目元や頬などの細かなシワが気になり、
+肌全体を自然に整えたい。</p>
+
+</article><article class="rj-concern-card">
+<h3 class="rj-concern-card__title">ツヤ・乾燥</h3>
+<p class="rj-concern-card__text">肌が乾燥しやすく、
+化粧ノリや自然なツヤ感を改善したい。</p>
+
+</article><article class="rj-concern-card">
+<h3 class="rj-concern-card__title">不自然なボリュームは避けたい</h3>
+<p class="rj-concern-card__text">輪郭を大きく変えるのではなく、
+自分らしさを保った肌質改善を希望している。</p>
+
+</article><article class="rj-concern-card">
+<h3 class="rj-concern-card__title">製剤選びに迷っている</h3>
+<p class="rj-concern-card__text">スキンブースターの種類が多く、
+自分の肌に合う治療を医師と相談して決めたい。</p>
+
+</article></div>
+<p class="rj-section-note" style="text-align: center;">※適応や治療後の変化には個人差があります。
+診察時にお肌の状態を確認したうえでご提案します。</p>
+
+</div>
+</section><!-- ========================= Mid CTA 1 ========================= -->
+
+<section class="rj-mid-cta" aria-label="カウンセリング予約">
+<div class="rj-container">
+<div class="rj-mid-cta__inner">
+<div class="rj-mid-cta__content">
+<h2 class="rj-mid-cta__title">どちらの製剤が合うか<br class="rj-sp-only" />分からない方へ</h2>
+<p class="rj-mid-cta__text">肌状態と治療目的を確認し、
+他の治療選択肢も含め最適な方法をご提案します。</p>
+
+</div>
+<div class="rj-mid-cta__actions">
+
+<a class="rj-btn rj-btn--primary" href="https://lin.ee/OFlfdeH" rel="noopener">
+LINEでカウンセリング予約</a>
+
+</div>
+</div>
+</div>
+</section><!-- ========================================================= Re2O・Juveacell LP 完成版 Ver.2 Part 3 Re2O／Juveacell／製剤比較 WordPress Classic Editor 貼り付け用 ========================================================= -->
+
+<!-- ========================= Re2O ========================= -->
+
+<section id="rj-re2o" class="rj-section" aria-labelledby="rj-re2o-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">RE2O</p>
+
+<h2 id="rj-re2o-title" class="rj-section-heading__title">リトゥオ（Re2O）とは</h2>
+<p class="rj-section-heading__lead">微粉砕したヒト由来ADM(無細胞真皮マトリックス)を用いた<br class="rj-pc-only" />ECMスキンブースターです。</p>
+
+</header>
+<div class="rj-two-column">
+<div class="rj-two-column__content rj-prose">
+
+リトゥオ（Re2O）は、韓国で元々<strong>ブナジュ</strong><strong>（BNAJU）</strong>という名で使用されている製剤です。
+
+ヒト真皮組織から細胞や脂肪などを除去した
+<strong>hADM（human Acellular Dermal Matrix）=ヒト由来無細胞真皮マトリックス</strong>を
+微粉砕し、注入用に加工しています。
+
+原料となるADMには、コラーゲン、エラスチン、
+ヒアルロン酸を含むGAG、ラミニン、
+フィブロネクチンなどのECM成分が含まれます。
+
+リトゥオは、ヒアルロン酸フィラーのように特定部位へ明確な輪郭や大きなボリュームを加えることを主目的とする製剤ではなく、顔全体の肌質や真皮環境を考える治療として用います。
+
+</div>
+<div class="rj-two-column__visual">
+<figure class="rj-figure">
+<div class="rj-product-cutout">
+
+<img width="1760" height="920" style="display:block;width:100%;height:auto" src="https://ishidahihuka.jp/wp-content/uploads/2026/12/re2o-bnaju-cutout.webp" alt="リトゥオ（Re2O）とブナジュ（BNAJU）の製品箱とシリンジ" />
+
+</div>
+<figcaption class="rj-figure__caption">日本名リトゥオ(Re2O)、韓国名ブナジュ(BNAJU)</figcaption></figure>
+</div>
+</div>
+</div>
+</section><!-- ========================= Re2O specifications ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-re2o-spec-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">PRODUCT PROFILE</p>
+
+<h2 id="rj-re2o-spec-title" class="rj-section-heading__title">リトゥオの製剤特性</h2>
+</header>
+<div class="rj-profile-grid"><article class="rj-profile-card">
+<p class="rj-profile-card__label">原料</p>
+
+<h3 class="rj-profile-card__title">ヒト由来無細胞真皮マトリックス(ADM)</h3>
+<p class="rj-profile-card__text">細胞成分や免疫因子が完全に除去されています。</p>
+
+</article><article class="rj-profile-card">
+<p class="rj-profile-card__label">粒子サイズ</p>
+
+<h3 class="rj-profile-card__title">標準約0.075mm</h3>
+<p class="rj-profile-card__text">注入用に微細化され、一般的な顔の毛穴の約4分の1の大きさです。</p>
+
+</article><article class="rj-profile-card">
+<p class="rj-profile-card__label">製品形態</p>
+
+<h3 class="rj-profile-card__title">パウダー製剤</h3>
+<p class="rj-profile-card__text">施術前に生理食塩水などで調製して使用します。</p>
+
+</article></div>
+<div class="rj-key-message">
+<p class="rj-key-message__label">当院の施術</p>
+<p class="rj-key-message__text">当院では顔の広範囲への施術を想定し、
+<strong>7ccを基本量</strong>として、
+看護師施術または医師による手打ち施術をご用意しています。</p>
+
+</div>
+</div>
+</section><!-- ========================= Re2O manufacturing ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-re2o-tech-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">MANUFACTURING</p>
+
+<h2 id="rj-re2o-tech-title" class="rj-section-heading__title">リトゥオの製造工程と品質管理</h2>
+</header>
+<div class="rj-prose">
+
+韓国MFDSや米国FDA基準を上回る厳格な検査を経て、高品質な原材料を選定します。
+Allocleanテクノロジーによって表皮や脂肪を除去し、細胞や免疫反応に関係する成分を取り除く脱細胞化工程を経て、ADMとして加工されます。
+
+注入製剤として扱いやすくするために微粉砕し、粒子の均一性などの品質確認が行われます。
+また、DNA残留、抽出物、その他残留物質の試験を受け、安全性が確認されています。
+
+</div>
+<div class="rj-quality-grid"><article class="rj-quality-card">
+<h3 class="rj-quality-card__title">真皮抽出</h3>
+<p class="rj-quality-card__text">表皮や脂肪を除去します。</p>
+
+</article><article class="rj-quality-card">
+<h3 class="rj-quality-card__title">脱細胞化</h3>
+<p class="rj-quality-card__text">細胞や免疫因子を除去し、真皮ECMを残します。</p>
+
+</article><article class="rj-quality-card">
+<h3 class="rj-quality-card__title">微粉砕</h3>
+<p class="rj-quality-card__text">注入に適した粒子サイズへ加工します。</p>
+
+</article><article class="rj-quality-card">
+<h3 class="rj-quality-card__title">品質確認</h3>
+<p class="rj-quality-card__text">DNA残留、脂肪含量、残留物などの確認が行われます。</p>
+
+</article></div>
+<p class="rj-section-note">※製造・品質管理に関する記載はメーカー提供資料に基づく説明です。</p>
+
+</div>
+</section><!-- ========================= Juveacell ========================= -->
+
+<section id="rj-juveacell" class="rj-section rj-section--accent" aria-labelledby="rj-juveacell-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">JUVEACELL</p>
+
+<h2 id="rj-juveacell-title" class="rj-section-heading__title">ジュブアセル（Juveacell）8％とは</h2>
+<p class="rj-section-heading__lead">肌育製剤として注目を集めた「ジュベルック」のメーカーが取り扱う新世代の製剤です。
+ヒト真皮由来の無細胞同種真皮を使用したECMスキンブースターです。</p>
+超臨界CO₂を用いた脱細胞化技術と、<br class="rj-pc-only" />リトゥオやスキンプラスなど他社の製剤が粉なのに対しジュブアセルは液体なのでよりしこりになりにくいことが特徴です。
+
+</header>
+<div class="rj-two-column rj-two-column--reverse">
+<div class="rj-two-column__content rj-prose">
+
+3％製剤と8％製剤がありますが、患者様へのより良い効果を考え
+当院では<strong>Juveacell 8％のみ</strong>を採用しています。
+
+</div>
+<div class="rj-two-column__visual">
+<figure class="rj-figure">
+<div class="rj-product-cutout"><img style="display:block;width:100%;height:auto" src="https://ishidahihuka.jp/wp-content/uploads/2026/12/juveacell-single-product.webp" alt="ジュブアセル8％の製品箱">
+
+</div>
+<figcaption class="rj-figure__caption">別名エサリア(Essalia)とも呼ばれています。</figcaption></figure>
+</div>
+</div>
+</div>
+</section><!-- ========================= Juveacell specifications ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-juveacell-spec-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">PRODUCT PROFILE</p>
+
+<h2 id="rj-juveacell-spec-title" class="rj-section-heading__title">ジュブアセル 8％の製剤特性</h2>
+</header>
+<div class="rj-profile-grid"><article class="rj-profile-card">
+<p class="rj-profile-card__label">原料</p>
+
+<h3 class="rj-profile-card__title">ヒト由来真皮無細胞マトリックス
+(ADM)</h3>
+<p class="rj-profile-card__text">真皮の再構築を支える基盤として働きます。</p>
+
+</article><article class="rj-profile-card">
+<p class="rj-profile-card__label">粒子サイズ</p>
+
+<h3 class="rj-profile-card__title">平均約0.07mm</h3>
+<p class="rj-profile-card__text">微粒子化されたADMが
+液中に分散されています。</p>
+
+</article><article class="rj-profile-card">
+<p class="rj-profile-card__label">製品形態</p>
+
+<h3 class="rj-profile-card__title">プレフィルド(液体)</h3>
+<p class="rj-profile-card__text">人手による粉の溶解作業がないので、
+均一性に長け、しこりのリスクがさらに軽減されます。</p>
+
+</article></div>
+</div>
+</section><!-- ========================= Supercritical CO2 ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-co2-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">E-CELL TECHNOLOGY</p>
+
+<h2 id="rj-co2-title" class="rj-section-heading__title">超臨界CO₂による脱細胞化</h2>
+</header>
+<div class="rj-prose">
+
+ジュブアセルでは、超臨界状態にしたCO₂を用いて
+真皮組織を処理する<strong>E-CELL Technology</strong>が採用されています。
+
+超臨界CO₂は、気体と液体の中間のような二酸化炭素で、気体の拡散しやすさ（内部まで入り込む）と液体の溶解力（脂質・細胞成分の効率的除去）を兼ね備えています。
+
+この特性を利用して細胞膜脂質などを除去しながら、非毒性・低温処理によってECM構造へのダメージを抑えることを目的とした脱細胞化技術です。
+
+</div>
+<div class="rj-tech-grid"><article class="rj-tech-card">
+<p class="rj-tech-card__number">01</p>
+
+<h3 class="rj-tech-card__title">高い浸透性</h3>
+<p class="rj-tech-card__text">組織内部へ入り込みやすい超臨界流体の性質を利用します。</p>
+
+</article><article class="rj-tech-card">
+<p class="rj-tech-card__number">02</p>
+
+<h3 class="rj-tech-card__title">脂質除去</h3>
+<p class="rj-tech-card__text">細胞膜脂質などを除去し、脱細胞化を行います。</p>
+
+</article><article class="rj-tech-card">
+<p class="rj-tech-card__number">03</p>
+
+<h3 class="rj-tech-card__title">低温処理</h3>
+<p class="rj-tech-card__text">高温による組織ダメージを抑えることを目的としています。</p>
+
+</article><article class="rj-tech-card">
+<p class="rj-tech-card__number">04</p>
+
+<h3 class="rj-tech-card__title">ECM構造の保持</h3>
+<p class="rj-tech-card__text">コラーゲンなどの真皮構造を残すよう加工されます。</p>
+
+</article></div>
+<figure class="rj-figure rj-figure--wide"><img class="alignnone size-full wp-image-2113" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/64df51cfccaab73fea111d4d41b22a3f.png" alt="超臨界二酸化炭素による脱細胞化" width="1536" height="1024" /><figcaption class="rj-figure__caption">超臨界CO₂の浸透性と脂質溶解性を利用した脱細胞化工程です。</figcaption></figure>
+</div>
+</section><!-- ========================= Re2O vs Juveacell ========================= -->
+
+<section id="rj-difference" class="rj-section rj-section--accent" aria-labelledby="rj-difference-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">DIFFERENCE</p>
+
+<h2 id="rj-difference-title" class="rj-section-heading__title">リトゥオ(Re2O)とジュブアセル(Juveacell)の違い</h2>
+<p class="rj-section-heading__lead">どちらもADM製剤ですが、<br class="rj-pc-only" />製剤形態・調製方法などが異なります。</p>
+
+</header>
+<div class="rj-table-scroll" role="region" aria-label="Re2OとJuveacellの比較表">
+<table class="rj-comparison-table">
+<thead>
+<tr>
+<th scope="col">比較項目</th>
+<th scope="col">Re2O</th>
+<th scope="col">Juveacell 8％</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">粒子サイズ</th>
+<td>標準約75μm</td>
+<td>平均約70μm</td>
+</tr>
+<tr>
+<th scope="row">製品形態</th>
+<td>パウダー製剤</td>
+<td>液状製剤</td>
+</tr>
+<tr>
+<th scope="row">施術前の調製</th>
+<td>水和・混和が必要</td>
+<td>追加水和不要</td>
+</tr>
+<tr>
+<th scope="row">脱細胞化技術</th>
+<td>Alloclean Technology</td>
+<td>超臨界CO₂
+E-CELL Technology</td>
+</tr>
+<tr>
+<th scope="row">当院での施術部位</th>
+<td><strong>目周り不可、頬メイン</strong></td>
+<td><strong>目周りも可能</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rj-section-note">※適した製剤や注入方法は、肌状態・部位・治療目的に応じて医師が判断します。</p>
+
+</div>
+</section><!-- ========================= How we choose ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-select-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">SELECTION</p>
+
+<h2 id="rj-select-title" class="rj-section-heading__title">当院ではどのように<br class="rj-sp-only" />製剤を選ぶのか</h2>
+</header>
+<div class="rj-prose">
+
+リトゥオとジュブアセルは、どちらか一方が
+一律に優れているというものではありません。
+
+製剤の形態や注入層、
+患者さまのお悩み、これまでに受けた治療などを確認し、適した方法を選択します。
+
+</div>
+<div class="rj-select-grid"><article class="rj-select-card">
+<h3 class="rj-select-card__title">製剤形態の違いによる特性差</h3>
+<p class="rj-select-card__text">リトゥオはパウダー状のものを施術前に生理食塩水に混ぜます。その作業が不十分であるとしこりのリスク増加につながります。<strong>リトゥオを扱うクリニックならでどこで受けても効果とリスクが同じではなく、</strong>ホームページや製剤説明では見えないその準備作業や実際の打ち方が重要です。</p>
+
+</article><article class="rj-select-card">
+<h3 class="rj-select-card__title">お悩みと治療部位</h3>
+<p class="rj-select-card__text">毛穴、キメ、ハリ、小ジワ、頬の質感などを確認します。顔全体、頬、目周囲、首など、部位の皮膚厚も考慮します。
+リトゥオで目周りに行うには別途リトゥオ EYEという製剤を使用する必要がありますが、成分量に対する価格が患者様にとって見合わないため、当院ではリトゥオは目周り以外の標準用のみ取り扱い、目周りも行いたい方にはジュブアセルを推奨しております。</p>
+
+</article><article class="rj-select-card">
+<h3 class="rj-select-card__title">注入方法</h3>
+<p class="rj-select-card__text">看護師施術または医師による手打ち施術から選択します。アミノ酸製剤(スネコスパフォルマ)やPN製剤(フィルロードやリジュランなど)に比べるとしこりのリスクがわずかにあるため、丁寧に調製作業を行い、それらより0.5~1mmほど深めに注入します。</p>
+
+</article><article class="rj-select-card">
+<h3 class="rj-select-card__title">併用治療</h3>
+<p class="rj-select-card__text">PN製剤(フィルロード)・アミノ酸製剤(スネコスパフォルマ)・PDLLA製剤(ジュベルックボリューム)や機器治療との組み合わせもご希望と必要に応じて検討します。</p>
+
+</article></div>
+<div class="rj-doctor-message">
+<p class="rj-doctor-message__label">DOCTOR'S MESSAGE</p>
+
+<h3 class="rj-doctor-message__title">製剤名ではなく、お肌を診て選びます</h3>
+<p class="rj-doctor-message__text">SNSで話題になっている製剤が、
+必ずしもすべての方に適しているとは限りません。当院では、お肌の状態と治療の目的を確認し、Re2O・Juveacell以外の選択肢も含めてご提案します。</p>
+
+</div>
+</div>
+</section><!-- ========================= Mid CTA 3 ========================= -->
+
+<section class="rj-mid-cta" aria-label="LINEカウンセリング予約">
+<div class="rj-container">
+<div class="rj-mid-cta__inner">
+<div class="rj-mid-cta__content">
+<h2 class="rj-mid-cta__title">Re2OとJuveacell、<br class="rj-sp-only" />どちらを選ぶべきか迷う方へ</h2>
+<p class="rj-mid-cta__text">肌状態やご希望を確認し、
+製剤・施術方法・必要な回数をご説明します。</p>
+
+</div>
+<div class="rj-mid-cta__actions">
+
+<a class="rj-btn rj-btn--primary" href="https://lin.ee/OFlfdeH" rel="noopener">
+LINEでカウンセリング予約
+</a>
+
+</div>
+</div>
+</div>
+</section>
+<p class="rj-back-to-top"><a href="#rj-top">
+ページ上部へ戻る</a><!-- ========================================================= Re2O・Juveacell LP 完成版 Ver.2 Part 4 他のスキンブースターとの違い／フィルロード追加／当院の施術方法 WordPress Classic Editor 貼り付け用 ========================================================= --></p>
+<!-- ========================= Comparison with other skin boosters ========================= -->
+
+<section id="rj-comparison" class="rj-section" aria-labelledby="rj-comparison-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">COMPARISON</p>
+
+<h2 id="rj-comparison-title" class="rj-section-heading__title">他のスキンブースターとの違い</h2>
+<p class="rj-section-heading__lead">主成分や製剤設計が異なるため、<br class="rj-pc-only" />目的や肌状態に合わせて選ぶことが大切です。</p>
+
+</header>
+<div class="rj-prose">
+
+美容医療では、PN、PDLLA、ヒアルロン酸、
+アミノ酸など、さまざまな成分を用いた
+スキンブースターが使用されています。
+
+リトゥオ（Re2O）・ジュブアセル（Juveacell）は、これらとは異なり、
+<strong>ヒト真皮由来の製剤</strong>です。
+
+製剤ごとに期待される役割や適した部位、
+注入方法、治療間隔などが異なるため、
+「どの製剤が最も優れているか」ではなく、
+<strong>現在のお肌に何が適しているか</strong>を
+診察して選択します。
+
+</div>
+<div class="rj-table-scroll" tabindex="0" role="region" aria-label="主なスキンブースターの比較表">
+<table class="rj-comparison-table" style="width: 100%;">
+<thead>
+<tr>
+<th style="width: 19.2671%;" scope="col">製剤・治療</th>
+<th style="width: 22.3404%;" scope="col">主な成分</th>
+<th style="width: 26.3593%;" scope="col">治療コンセプト</th>
+<th style="width: 31.9149%;" scope="col">検討されるお悩みの一例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th style="width: 19.2671%;" scope="row">Re2O
+Juveacell 8％</th>
+<td style="width: 22.3404%;">hADM</td>
+<td style="width: 26.3593%;">ヒト真皮由来ECMを用いた
+肌質・真皮環境へのアプローチ</td>
+<td style="width: 31.9149%;">たるみ毛穴、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/fillroad/">フィルロード</a>
+<a href="https://ishidahihuka.jp/service/rejuran/">リジュラン</a>
+プルリアルデンシファイ</th>
+<td style="width: 22.3404%;">PN(ポリヌクレオチド)
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">サケやマス由来PNを用いた
+肌質改善</td>
+<td style="width: 31.9149%;">たるみ毛穴、キメ、ハリ、小ジワ、顔全体の質感</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;"><a href="https://ishidahihuka.jp/service/pinkglow/">ピンクグロー</a></th>
+<td style="width: 22.3404%;">PDRN
+グルタチオン、VC誘導体etc</td>
+<td style="width: 26.3593%;">サケ由来PDRNによるハリ改善＋美白のための成分を多種配合</td>
+<td style="width: 31.9149%;">色素沈着の改善、ハリ、たるみ毛穴、小ジワ</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/juvelookvolume/">ジュベルック</a>
+<a href="https://ishidahihuka.jp/service/juvelookvolume/">ボリューム</a>
+<a href="https://ishidahihuka.jp/service/juvelookvolume/">(レニスナ)</a></th>
+<td style="width: 22.3404%;">PDLLA
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">トウモロコシ・ジャガイモ由来PDLLAによるコラーゲン産生刺激</td>
+<td style="width: 31.9149%;">ほうれい線、マリオネット、頬のコケなど深い凹みの改善</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;" scope="row"><a href="https://ishidahihuka.jp/service/snekos-injection/">スネコス</a>
+<a href="https://ishidahihuka.jp/service/snekos-injection/">パフォルマ</a></th>
+<td style="width: 22.3404%;">アミノ酸
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">コラーゲン合成のために必要なアミノ酸を最適配合で補充
+ECM再生とコラーゲン産生刺激</td>
+<td style="width: 31.9149%;">目周りなどのちりめんじわ</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;">バイリズン</th>
+<td style="width: 22.3404%;">超低架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">ボリュームのマイルドな充填とコラーゲン刺激</td>
+<td style="width: 31.9149%;">肌のハリ・弾力アップ、小ジワ、保水</td>
+</tr>
+<tr>
+<th style="width: 19.2671%;">プロファイロ</th>
+<td style="width: 22.3404%;">低分子＋高分子の
+非架橋ヒアルロン酸</td>
+<td style="width: 26.3593%;">バイオリモデリング</td>
+<td style="width: 31.9149%;">乾燥、ハリ、
+顔全体の質感</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rj-section-note">※上記は一般的な特徴や当院での使い分けを整理したものです。製剤ごとの適応、注入部位、治療回数には個人差があります。</p>
+
+</div>
+</section><!-- ========================= Not about superiority ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-no-ranking-title">
+<div class="rj-container">
+<div class="rj-important-box">
+<div class="rj-important-box__content">
+<p class="rj-important-box__label">IMPORTANT</p>
+
+<h2 id="rj-no-ranking-title" class="rj-important-box__title">「人気」や「新しさ」だけで選ばないことが大切です</h2>
+<div class="rj-prose">
+
+スキンブースターは、製剤ごとに得意とする考え方が異なります。
+
+毛穴が気になる場合でも、
+乾燥、皮脂、ニキビ跡、ハリ不足など、
+原因によって適した治療は変わります。
+
+当院では製剤名だけで治療を決めず、
+お肌の状態、過去の施術歴、ダウンタイムのご希望、ご予算まで確認したうえで治療をご提案します。
+
+</div>
+</div>
+</div>
+</div>
+</section><!-- ========================= Fillroad PN add-on ========================= -->
+
+<section id="rj-fillroad" class="rj-section rj-section--accent" aria-labelledby="rj-fillroad-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">COMBINATION PLAN</p>
+
+<h2 id="rj-fillroad-title" class="rj-section-heading__title">PN製剤「フィルロード」を<br class="rj-sp-only" />追加するプラン</h2>
+<p class="rj-section-heading__lead">ECM製剤とPN製剤を組み合わせ、<br class="rj-pc-only" />複数の視点から肌質改善を考えるプランです。</p>
+
+</header>
+<div class="rj-two-column">
+<div class="rj-two-column__content rj-prose">
+
+当院では、Re2OまたはJuveacellに
+<strong>PN製剤「フィルロード」</strong>を
+追加するプランをご用意しています。
+
+Re2O・Juveacellはヒト真皮由来ECMに着目した製剤、
+フィルロードはPNを用いた製剤であり、
+それぞれ異なる治療コンセプトを持ちます。
+
+一つの製剤へ多くを求めるのではなく、
+肌状態やお悩みに応じて異なる製剤を組み合わせることで、
+ハリ・たるみ毛穴・ちりめんじわなど、
+複数のお悩みに対してより総合的な肌質改善を検討できます。
+
+</div>
+<div class="rj-two-column__visual">
+<div class="rj-combination-visual"><article class="rj-combination-visual__item">
+<p class="rj-combination-visual__label">ADM</p>
+
+<h3 class="rj-combination-visual__title">Re2O
+または Juveacell</h3>
+<p class="rj-combination-visual__text">ヒト真皮由来ECMに着目した製剤。</p>
+
+</article>
+<div class="rj-combination-visual__plus" aria-hidden="true">＋</div>
+<article class="rj-combination-visual__item">
+<p class="rj-combination-visual__label">PN</p>
+
+<h3 class="rj-combination-visual__title">フィルロード</h3>
+<p class="rj-combination-visual__text">ポリヌクレオチド製剤＋非架橋ヒアルロン酸。
+肌にうるおいを補い、
+もっちりとした質感やハリを支えることを目的とした
+肌育製剤です。</p>
+
+</article></div>
+</div>
+</div>
+<p class="rj-section-note">※フィルロード追加の適応は診察のうえで判断します。
+すべての方に追加が必要なわけではありません。
+フィルロードに含まれる非架橋ヒアルロン酸は、
+巷によくあるヒアルロン酸注射とは違うもので、
+顔が変な形になったり血管塞栓のリスクがあるものではございません。
+肌育専用のサラサラしたもので、
+皮膚により水分を与えもっちりさせるためのものですので
+ご安心ください。</p>
+
+</div>
+</section><!-- ========================= Treatment at our clinic ========================= -->
+
+<section id="rj-treatment" class="rj-section" aria-labelledby="rj-treatment-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">OUR TREATMENT</p>
+
+<h2 class="rj-section-heading__title">Re2O・Juveacell
+当院の施術方法・回数・頻度</h2>
+<p class="rj-section-heading__lead"><span style="font-size: 14px;">当院では、Re2OまたはJuveacellを
+</span><strong style="font-size: 14px;">１回7cc使用し顔全体の中で特に気になる部位に多めに施術</strong><span style="font-size: 14px;">するプロトコルを</span><span style="font-size: 14px;">基本としています。
+※鼻、鼻下、顎は基本的に施術しません。鼻の毛穴は皮脂詰まり毛穴や皮膚そのものの凹凸であることが多く、その場合本製剤や他注入治療では効果が見込めません。別途診察時にご相談ください。</span></p>
+
+</header>
+<div class="rj-prose">
+
+施術方法は、
+<strong>看護師による施術(インジェクターによる水光打ちが主体)</strong>と、
+<strong>医師による施術(手打ちやカニューレ使用)</strong>から選択できます。
+
+</div>
+</div>
+</section><!-- ========================= 7cc reason ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-seven-cc-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">WHY 7CC?</p>
+
+<h2 id="rj-seven-cc-title" class="rj-section-heading__title">なぜ7ccで施術するのか</h2>
+</header>
+<div class="rj-seven-cc-grid"><article class="rj-seven-cc-card">
+<p class="rj-seven-cc-card__number">01</p>
+
+<h3 class="rj-seven-cc-card__title">顔全体へ行き渡らせるため</h3>
+<p class="rj-seven-cc-card__text">一部位だけでなく、額、頬、瞼周囲などへ
+バランスよく施術する量として設定しています。</p>
+
+</article><article class="rj-seven-cc-card">
+<p class="rj-seven-cc-card__number">02</p>
+
+<h3 class="rj-seven-cc-card__title">部位ごとの濃淡を調整するため</h3>
+<p class="rj-seven-cc-card__text">お悩みの強い部位には多めに、
+皮膚の薄い部位には少量ずつ注入できます。</p>
+
+</article><article class="rj-seven-cc-card">
+<p class="rj-seven-cc-card__number">03</p>
+
+<h3 class="rj-seven-cc-card__title">顔全体の質感を整えるため</h3>
+<p class="rj-seven-cc-card__text">一点だけを変えるのではなく、
+顔全体の肌質を整える治療として設計しています。</p>
+
+</article></div>
+<p class="rj-section-note">※7ccは当院の基本的な施術量です。実際の注入量や部位は、診察および施術方法によって調整します。</p>
+
+</div>
+</section><!-- ========================= Treatment choice ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-treatment-choice-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">HOW TO CHOOSE</p>
+
+<h2 id="rj-treatment-choice-title" class="rj-section-heading__title">看護師施術と医師手打ち、<br class="rj-sp-only" />どちらを選べばよいですか？</h2>
+</header>
+<div class="rj-choice-grid"><article class="rj-choice-card">
+<h3 class="rj-choice-card__title">看護師施術が向いている方</h3>
+<ul class="rj-check-list">
+ 	<li>顔の広い範囲に均一に施術したい</li>
+ 	<li>毛穴やキメを広範囲にケアしたい</li>
+ 	<li>3回コースで継続したい</li>
+ 	<li>費用とのバランスを重視したい</li>
+</ul>
+</article><article class="rj-choice-card">
+<h3 class="rj-choice-card__title">医師手打ちが向いている方</h3>
+<ul class="rj-check-list">
+ 	<li>リトゥオを使用したい</li>
+ 	<li>カニューレ(鈍針)を使用したい</li>
+ 	<li>お悩みの強い部位へ重点的に注入したい</li>
+ 	<li>目周囲などを細かく施術したい</li>
+ 	<li>肌の凹凸や左右差をより細かく考慮したい</li>
+        <li>医師と相談しながらデザインを決めたい</li>
+</ul>
+</article></div>
+<div class="rj-doctor-message">
+<p class="rj-doctor-message__label">DOCTOR'S ADVICE</p>
+
+<h3 class="rj-doctor-message__title">迷う場合は診察時にご相談ください</h3>
+<p class="rj-doctor-message__text">ご予約時点で施術方法を完全に決める必要はありません。
+お肌の状態とご希望を確認し、
+看護師施術・医師手打ちの違いやご説明し各患者様にベストな方法をご提案いたします。</p>
+
+</div>
+</div>
+</section><!-- ========================= Recommended sessions ========================= -->
+
+<section class="rj-section rj-section--accent" aria-labelledby="rj-session-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">TREATMENT PLAN</p>
+
+<h2 id="rj-session-title" class="rj-section-heading__title">1回施術と3回コース</h2>
+<p class="rj-section-heading__lead">初めて試したい方には1回、<br class="rj-pc-only" />しっかり肌を改善させていきたい方や継続的な肌管理には3回コースが推奨です。</p>
+
+</header>
+<div class="rj-plan-grid"><article class="rj-plan-card">
+<p class="rj-plan-card__label">SINGLE</p>
+
+<h3 class="rj-plan-card__title">1回施術</h3>
+<p class="rj-plan-card__text">まず治療を試してみたい方や、
+大切な予定へ向けて肌管理を始めたい方に。</p>
+
+</article><article class="rj-plan-card rj-plan-card--recommended">
+<p class="rj-plan-card__badge">おすすめ</p>
+<p class="rj-plan-card__label">COURSE</p>
+
+<h3 class="rj-plan-card__title">3回コース</h3>
+<p class="rj-plan-card__text">一定の間隔で施術を重ね、顔全体の肌質を抜本的または継続的に整えたい方に。</p>
+&nbsp;
+
+</article></div>
+<strong>
+施術間隔・頻度</strong>
+初めての方は月1回の頻度で３回行い、その後は半年に1回など維持のために行う事を標準としておりますが、
+使用製剤、肌状態、併用治療によって異なることがあります。
+患者様ひとりひとりに適した治療計画をご案内します。
+
+</div>
+</section><!-- ========================= Mid CTA 4 ========================= -->
+
+<section class="rj-mid-cta" aria-label="料金確認とLINE予約">
+<div class="rj-container">
+<div class="rj-mid-cta__inner">
+<div class="rj-mid-cta__content">
+<h2 class="rj-mid-cta__title">施術方法と料金を<br class="rj-sp-only" />確認したい方へ</h2>
+<p class="rj-mid-cta__text">最新の料金は料金一覧ページでご確認いただけます。
+ご予約・ご相談はLINEから承っています。</p>
+
+</div>
+<div class="rj-mid-cta__actions">
+
+<a class="rj-btn rj-btn--primary" href="https://lin.ee/OFlfdeH" rel="noopener">
+LINEでカウンセリング予約
+</a>
+
+<a class="rj-btn rj-btn--outline" href="/service/price/#re2ojuveacell">
+料金表を見る
+</a>
+
+</div>
+</div>
+</div>
+</section>
+<p class="rj-back-to-top"><a href="#rj-top">
+ページ上部へ戻る</a></p>
+<!-- ========================= Treatment flowtime ========================= -->
+
+<section id="rj-flow" class="rj-section rj-section--soft" aria-labelledby="rj-time-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">TREATMENT FLOW&amp;TIME</p>
+
+<h2 id="rj-time-title" class="rj-section-heading__title">施術の流れと時間目安</h2>
+</header>
+<div class="rj-time-grid"><article class="rj-time-card">
+<p class="rj-time-card__label">医師による診察</p>
+<p class="rj-time-card__value">約15〜20分</p>
+<p class="rj-time-card__label">毛穴や小ジワなどのお悩みや以前受けた施術を確認し、推奨製剤や施術方法をご提案します。</p>
+
+</article><article class="rj-time-card">
+<p class="rj-time-card__label">麻酔・準備</p>
+<p class="rj-time-card__value">約20〜60分</p>
+<p class="rj-time-card__label">痛みを軽減するため、ご希望に応じて麻酔クリームや局所麻酔注射を使用します。当院の表示料金には、麻酔代・針代・診察代が含まれます。モニターの方は<a href="https://neovoir.com/lp/neovoir1.html">肌分析機Neovoir 1 Plus</a>で分析を行い、分析結果をお渡しします。</p>
+
+</article><article class="rj-time-card">
+<p class="rj-time-card__label">施術</p>
+<p class="rj-time-card__value">約15〜30分</p>
+<p class="rj-time-card__label">お悩みが強い部位に特に重点的に注入します。施術はより丁寧に・ハイクオリティに医師看護師共々ベストを尽くしますが、何か施術に関してリクエストがあればご遠慮なくお申し付けください。</p>
+
+</article><article class="rj-time-card">
+<p class="rj-time-card__label">来院から終了まで</p>
+<p class="rj-time-card__value">約60〜120分</p>
+<p class="rj-time-card__label">赤みなど注入部位の状態を確認し、
+終了となります。</p>
+
+</article></div>
+<p class="rj-section-note">※初診か再診か、施術方法、麻酔の有無などにより前後します。</p>
+
+</div>
+</section><!-- ========================= Downtime ========================= -->
+
+<section id="rj-downtime" class="rj-section" aria-labelledby="rj-downtime-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">DOWNTIME</p>
+
+<h2 id="rj-downtime-title" class="rj-section-heading__title">ダウンタイム</h2>
+<p class="rj-section-heading__lead">注入治療のため、赤み、腫れ、内出血などが<br class="rj-pc-only" />一時的に生じることがあります。</p>
+
+</header>
+<div class="rj-downtime-grid"><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">赤み</h3>
+<p class="rj-downtime-card__text">注入部位に赤みが生じることがあります。
+多くは数時間から数日程度で徐々に落ち着きます。</p>
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">腫れ・むくみ</h3>
+<p class="rj-downtime-card__text">注入後に軽度の腫れやむくみが生じることがあります。
+通常は数日程度で改善します。</p>
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">内出血</h3>
+<p class="rj-downtime-card__text">針やカニューレによる内出血が生じた場合、
+1〜2週間程度残ることがあります。</p>
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">凹凸・膨らみ</h3>
+<p class="rj-downtime-card__text">注入直後は、一時的に注入部位が膨らんだり、
+凹凸が目立ったりすることがあります。</p>
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">痛み・圧痛</h3>
+<p class="rj-downtime-card__text">施術中や施術後に痛み、圧迫感、触れたときの違和感が生じる場合があります。</p>
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">微小結節</h3>
+<p class="rj-downtime-card__text">まれに小さなしこりや硬さを感じることがあります。症状が続く場合は当院へご連絡ください。</p>
+
+</article></div>
+<h2 class="rj-section-heading__title" style="text-align: center;">医師が自ら施術を受けた
+ダウンタイム例</h2>
+<p class="rj-section-heading__lead">効果の比較写真ではなく、経過説明のために頬の一部のみに注入を行った写真です。
+ダウンタイムの出方には個人差がございます。</p>
+
+<div class="rj-downtime-grid"><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">施術中</h3>
+<img class="alignnone size-full wp-image-2123" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/8c6eaec010a82d49468dfdea6134c24b-scaled-e1784214947116.jpg" alt="" width="600" height="600" />
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">施術直後</h3>
+<img class="alignnone size-full wp-image-2121" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/20260621_173524-scaled-e1784215068258.jpg" alt="" width="700" height="700" />
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">施術3時間後</h3>
+<img class="alignnone size-full wp-image-2120" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/20260621_205501-scaled-e1784215148784.jpg" alt="" width="700" height="700" />
+
+</article><article class="rj-downtime-card">
+<h3 class="rj-downtime-card__title">施術翌日</h3>
+<img class="alignnone size-full wp-image-2119" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/20260622_231941-scaled-e1784215244838.jpg" alt="" width="700" height="700" />
+
+</article></div>
+<p class="rj-section-note">※ダウンタイムの程度や持続期間には
+個人差があります。</p>
+
+<aside class="simi-cb" aria-label="施術後のおすすめケア"><div class="simi-cb__pic"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/09/L.C.E.-Balm_3D-150x300.png" alt="セベリア L.C.E. バーム" width="150" height="300" loading="lazy"></div><div class="simi-cb__body"><p class="simi-cb__title"><span>施術後のケアに、</span><span>セベリア バーム</span></p><p class="simi-cb__text">赤みや内出血などが落ち着くまでの数日間、1日数回、気になる部分にやさしく塗ってお使いください。施術後の数日間のダウンタイムケアとして、当院がおすすめしています。院内及び提携オンラインショップでご購入いただけます。</p><a class="simi-buy" href="https://simiclair.myshopify.com/products/cebelia-193480740" target="_blank" rel="noopener"><span><small>SIMICLAIR ONLINE</small>オンラインで購入する</span><span class="simi-buy__arr" aria-hidden="true">→</span></a></div></aside></div>
+</section><!-- ========================= Aftercare ========================= -->
+
+<section class="rj-section rj-section--accent" aria-labelledby="rj-aftercare-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">AFTERCARE</p>
+
+<h2 id="rj-aftercare-title" class="rj-section-heading__title">施術後の注意事項</h2>
+</header>
+<div class="rj-aftercare-grid"><article class="rj-aftercare-card">
+<h3 class="rj-aftercare-card__title">洗顔</h3>
+<p class="rj-aftercare-card__text">施術当日は、こすらず優しく洗顔してください。基本的に当日夜洗顔可能です。</p>
+
+</article><article class="rj-aftercare-card">
+<h3 class="rj-aftercare-card__title">メイク</h3>
+<p class="rj-aftercare-card__text">原則として翌日からを目安とします。注入部位の状態により変更することがあります。</p>
+
+</article><article class="rj-aftercare-card">
+<h3 class="rj-aftercare-card__title">入浴・サウナ</h3>
+<p class="rj-aftercare-card__text">当日は長時間の入浴を避け、
+サウナや岩盤浴は約1週間控えてください。</p>
+
+</article><article class="rj-aftercare-card">
+<h3 class="rj-aftercare-card__title">運動・飲酒</h3>
+<p class="rj-aftercare-card__text">当日の激しい運動や飲酒は、赤みや腫れを強くする可能性があるため控えてください。</p>
+
+</article><article class="rj-aftercare-card">
+<h3 class="rj-aftercare-card__title">マッサージ</h3>
+<p class="rj-aftercare-card__text">自己判断で強く押したり揉んだりせず、
+医師・スタッフの指示に従ってください。</p>
+
+</article><article class="rj-aftercare-card">
+<h3 class="rj-aftercare-card__title">保湿・紫外線対策</h3>
+<p class="rj-aftercare-card__text">刺激の少ない保湿剤を使用し、日焼け止めなどで紫外線対策を行ってください。</p>
+
+</article></div>
+</div>
+</section><!-- ========================= Risks and adverse events ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-risk-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">RISKS</p>
+
+<h2 id="rj-risk-title" class="rj-section-heading__title">主な副作用・リスク</h2>
+</header>
+<div class="rj-risk-box">
+<ul class="rj-risk-list">
+ 	<li>赤み</li>
+ 	<li>腫れ</li>
+ 	<li>むくみ</li>
+ 	<li>痛み・圧痛</li>
+ 	<li>点状出血</li>
+ 	<li>内出血</li>
+ 	<li>かゆみ</li>
+ 	<li>熱感</li>
+ 	<li>違和感</li>
+ 	<li>凹凸</li>
+ 	<li>しこり・結節</li>
+ 	<li>炎症</li>
+ 	<li>アレルギー反応</li>
+ 	<li>感染</li>
+ 	<li>色素沈着</li>
+ 	<li>左右差</li>
+</ul>
+</div>
+<div class="rj-warning-box">
+<h3 class="rj-warning-box__title">症状が長引く場合はご連絡ください</h3>
+<p class="rj-warning-box__text">強い痛み、腫れ、熱感、膿、急激な皮膚色の変化、しこりなどが続く場合は、自己判断で様子を見ず、当院へご連絡ください。</p>
+
+<h3 class="rj-warning-box__title">術後、原則国内献血不可となります。</h3>
+<p class="rj-warning-box__text">日本赤十字社の献血ルールはヒト由来製剤に慎重なため、例えば日本赤十字社の問診票案内では「ヒト由来プラセンタ」は献血をご遠慮いただくよう記されています。製剤発祥の韓国では施術後でも献血可能とのことです。厚生省は今後この献血制限を撤廃する方針とのことですが、現状は国内では不可となる点にご注意下さい。</p>
+
+</div>
+</div>
+</section><!-- ========================= Contraindications ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-contraindication-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">CONTRAINDICATIONS</p>
+
+<h2 id="rj-contraindication-title" class="rj-section-heading__title">施術を受けられない方・<br class="rj-sp-only" />注意が必要な方</h2>
+</header>
+<div class="rj-contraindication-grid"><article class="rj-contraindication-card">
+<h3 class="rj-contraindication-card__title">妊娠中・授乳中</h3>
+<p class="rj-contraindication-card__text">妊娠中または授乳中の方は施術をお受けいただけません。</p>
+
+</article><article class="rj-contraindication-card">
+<h3 class="rj-contraindication-card__title">感染・強い炎症</h3>
+<p class="rj-contraindication-card__text">施術部位に感染症、化膿、強い皮膚炎がある場合は施術できません。</p>
+
+</article><article class="rj-contraindication-card">
+<h3 class="rj-contraindication-card__title">重度のアレルギー歴</h3>
+<p class="rj-contraindication-card__text">アナフィラキシーなど重篤なアレルギー歴がある方は、事前に必ず医師へお申し出ください。</p>
+
+</article><article class="rj-contraindication-card">
+<h3 class="rj-contraindication-card__title">免疫・血液疾患</h3>
+<p class="rj-contraindication-card__text">自己免疫疾患、出血傾向、抗凝固薬の使用などがある場合は、医師の判断が必要です。</p>
+
+</article><article class="rj-contraindication-card">
+<h3 class="rj-contraindication-card__title">直近の美容施術</h3>
+<p class="rj-contraindication-card__text">他院を含めて直近に注入治療、レーザー、
+RFなどを受けた場合はお知らせください。</p>
+
+</article><article class="rj-contraindication-card">
+<h3 class="rj-contraindication-card__title">医師が不適当と判断した場合</h3>
+<p class="rj-contraindication-card__text">診察結果によっては、安全性を優先し
+施術を見合わせることがあります。</p>
+
+</article></div>
+</div>
+</section><!-- ========================= Price ========================= -->
+
+<section id="rj-price" class="rj-section rj-section--accent" aria-labelledby="rj-price-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">PRICE</p>
+
+<h2 id="rj-price-title" class="rj-section-heading__title">施術料金</h2>
+<p class="rj-section-heading__lead">最新の料金は、料金一覧ページでご確認ください。</p>
+
+</header>
+<div class="rj-price-summary">
+<div class="rj-price-summary__content">
+<h3 class="rj-price-summary__title">料金に含まれるもの</h3>
+<ul class="rj-check-list">
+ 	<li>麻酔代</li>
+ 	<li>針代</li>
+ 	<li>診察代</li>
+</ul>
+<p class="rj-price-summary__text">看護師施術or医師手打ち、1回or3回コース、
+フィルロード追加プランをご用意しています。</p>
+<p class="rj-price-summary__text">モニター施術は、表示価格から1割引きです。
+適用条件は診察時にご確認ください。</p>
+
+</div>
+<div class="rj-price-summary__action">
+
+<a class="rj-btn rj-btn--primary" href="/service/price/#re2ojuveacell">
+Re2O・Juveacellの料金を見る
+</a>
+
+</div>
+</div>
+</div>
+</section><!-- ========================= FAQ ========================= -->
+
+<section id="rj-faq" class="rj-section" aria-labelledby="rj-faq-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">FAQ</p>
+
+<h2 id="rj-faq-title" class="rj-section-heading__title">よくあるご質問</h2>
+</header>
+<div class="rj-faq-list"><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">Re2OとJuveacellは何が違いますか？</summary>
+<div class="rj-faq-item__answer">
+
+どちらもヒト真皮由来ADMを用いたECM製剤ですが、
+ADM含有量、製品形態、脱細胞化方法、
+施術前の調製方法などが異なります。
+診察時にお肌の状態や治療目的に合わせてご提案します。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">Juveacellは何％を使用しますか？</summary>
+<div class="rj-faq-item__answer">
+
+当院ではJuveacell 8％のみを採用しています。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">痛みはありますか？</summary>
+<div class="rj-faq-item__answer">
+
+注入時にチクッとした痛みや圧迫感を感じることがあります。
+必要に応じて麻酔を使用し、負担を抑えながら施術します。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">ダウンタイムはどのくらいですか？</summary>
+<div class="rj-faq-item__answer">
+
+赤みや腫れは数時間から数日程度、
+内出血が生じた場合は1〜2週間程度残ることがあります。
+経過には個人差があります。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">施術後の凹凸は残りますか？</summary>
+<div class="rj-faq-item__answer">
+
+注入直後は一時的に注入部位が膨らみ、
+凹凸が目立つことがあります。
+多くは時間の経過とともに落ち着きます。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">メイクはいつからできますか？</summary>
+<div class="rj-faq-item__answer">
+
+原則として翌日からを目安としています。
+注入部位の状態や施術方法によって異なる場合があるため、
+施術後に個別にご案内します。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">何回受けるのがおすすめですか？</summary>
+<div class="rj-faq-item__answer">
+
+まず1回試すこともできますが、
+継続的な肌管理には3回コースをご用意しています。
+適した回数や施術間隔は肌状態によって異なります。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">看護師施術と医師手打ちは何が違いますか？</summary>
+<div class="rj-faq-item__answer">
+
+看護師施術は顔全体へ均一に導入したい方に適しています。
+医師手打ちは、部位ごとの皮膚の厚みやお悩みに合わせて
+注入量や深さを細かく調整できます。リトゥオは医師限定となります。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">フィルロードを追加するメリットは何ですか？</summary>
+<div class="rj-faq-item__answer">
+
+Re2O・JuveacellはECMに着目した製剤、
+フィルロードはPN製剤です。
+異なる治療コンセプトを組み合わせ、
+複数のお悩みへ総合的に対応したい場合に検討します。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">レーザーやRF治療と併用できますか？</summary>
+<div class="rj-faq-item__answer">
+
+お肌の状態や施術内容により併用できる場合があります。
+同日施術の可否や治療の順番は、診察時に医師が判断します。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">男性も受けられますか？</summary>
+<div class="rj-faq-item__answer">
+
+はい。性別を問わず、毛穴、キメ、ハリなどの
+肌質改善をご希望の方にご相談いただけます。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">年齢制限はありますか？</summary>
+<div class="rj-faq-item__answer">
+
+年齢だけで適応を決める治療ではありません。
+未成年の方は保護者の同意が必要となる場合があります。
+詳しくはご予約時にご確認ください。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">ヒアルロン酸フィラーと同じ治療ですか？</summary>
+<div class="rj-faq-item__answer">
+
+同じではありません。
+ヒアルロン酸フィラーのように輪郭形成や
+明確なボリューム補充を主目的とする治療ではなく、
+ヒト真皮由来ECMを用いた肌質改善治療です。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">幹細胞治療ですか？</summary>
+<div class="rj-faq-item__answer">
+
+幹細胞そのものや生きた細胞を注入する治療ではありません。
+細胞成分を除去したヒト真皮由来ADMを使用します。
+
+</div>
+</details><details class="rj-faq-item" open="open"><summary class="rj-faq-item__question">保険は適用されますか？</summary>
+<div class="rj-faq-item__answer">
+
+美容目的の自由診療となるため、健康保険は適用されません。
+
+</div>
+</details></div>
+</div>
+</section><!-- ========================= Final CTA ========================= -->
+
+<section id="rj-reservation" class="rj-final-cta" aria-labelledby="rj-reservation-title">
+<div class="rj-container">
+<div class="rj-final-cta__inner">
+<p class="rj-final-cta__eyebrow">CONSULTATION &amp; RESERVATION</p>
+
+<h2 id="rj-reservation-title" class="rj-final-cta__title">Re2O・Juveacellの<br class="rj-sp-only" />ご相談・ご予約</h2>
+<p class="rj-final-cta__lead">ご自身に合う製剤や施術方法が分からない方も、<br class="rj-pc-only" />まずは医師による診察でご相談ください。</p>
+<p class="rj-final-cta__text">毛穴、キメ、ハリ、小ジワなどのお悩みを確認し、
+Re2O・Juveacell、フィルロード追加、
+他の美容治療も含めてご提案します。</p>
+
+<div class="rj-final-cta__actions">
+
+<a class="rj-btn rj-btn--primary rj-btn--large" href="【LINE予約URL】" rel="noopener">
+LINEでカウンセリング予約
+</a>
+
+<a class="rj-btn rj-btn--outline rj-btn--large" href="/service/price/#re2ojuveacell">
+料金表を見る
+</a>
+
+</div>
+<p class="rj-final-cta__note">※当院はお電話でのご予約を受け付けておりません。
+ご予約・お問い合わせはLINEからお願いいたします。</p>
+
+</div>
+</div>
+</section>
+<p class="rj-back-to-top"><a href="#rj-top">
+ページ上部へ戻る</a></p>
+
+</div>
+<!-- ========================= ECM ========================= -->
+
+<section id="rj-ecm" class="rj-section" aria-labelledby="rj-ecm-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">EXTRACELLULAR MATRIX</p>
+
+<h2 id="rj-ecm-title" class="rj-section-heading__title">ECM（細胞外マトリックス）とは</h2>
+<p class="rj-section-heading__lead">細胞を支えるだけではなく、<br class="rj-sp-only" />皮膚の構造と環境を形づくるネットワークです。</p>
+
+</header>
+<div class="rj-two-column">
+<div class="rj-two-column__content rj-prose">
+
+皮膚は、細胞だけでできているわけではありません。細胞の周囲には、コラーゲンやエラスチンなどが複雑に組み合わさった<strong>ECM（Extracellular Matrix：細胞外マトリックス）</strong>が存在しています。
+
+ECMは、真皮の構造を支えるだけではなく、
+細胞が周囲の組織と接着し、互いに情報をやり取りするための環境としても重要です。
+
+「コラーゲンを補う」という一成分だけの考え方ではなく、コラーゲン、エラスチン、GAG、ラミニン、フィブロネクチンなどがつくる<strong>三次元的な組織環境</strong>を考えることが、ECMブースターの基本的なコンセプトです。
+
+</div>
+<div class="rj-two-column__visual">
+<figure class="rj-figure">
+<div class="rj-image-placeholder">
+
+<img src="https://ishidahihuka.jp/wp-content/uploads/2026/07/c738e1f70f279e2e2977aeb6cea753b7.png" alt="コラーゲン、エラスチン、GAGなどで構成されるECMの模式図" width="1400" height="1100" />
+
+</div>
+<figcaption class="rj-figure__caption">ECMは、複数の成分が立体的に組み合わさった真皮環境です。</figcaption></figure>
+</div>
+</div>
+</div>
+</section><!-- ========================= ECM components ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-ecm-components-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">COMPONENTS</p>
+
+<h2 id="rj-ecm-components-title" class="rj-section-heading__title">ECMを構成する主な成分</h2>
+</header>
+<div class="rj-component-grid"><article class="rj-component-card">
+<h3 class="rj-component-card__title">コラーゲン</h3>
+<p class="rj-component-card__text">真皮の強度や構造を支える線維性タンパク質です。
+皮膚ではⅠ型・Ⅲ型を中心に複数の型が存在します。</p>
+
+</article><article class="rj-component-card">
+<h3 class="rj-component-card__title">エラスチン</h3>
+<p class="rj-component-card__text">皮膚のしなやかさや、伸びた後に戻る弾力性に関与します。</p>
+
+</article><article class="rj-component-card">
+<h3 class="rj-component-card__title">GAG</h3>
+<p class="rj-component-card__text">グリコサミノグリカンの略称です。
+ヒアルロン酸などを含み、水分を保持する環境に関与します。</p>
+
+</article><article class="rj-component-card">
+<h3 class="rj-component-card__title">フィブロネクチン</h3>
+<p class="rj-component-card__text">細胞とECMを結び付け、細胞の接着や移動に関与する
+接着性タンパク質です。</p>
+
+</article><article class="rj-component-card">
+<h3 class="rj-component-card__title">ラミニン</h3>
+<p class="rj-component-card__text">表皮と真皮の境界にある基底膜を構成する
+代表的なタンパク質です。</p>
+
+</article><article class="rj-component-card">
+<h3 class="rj-component-card__title">プロテオグリカン</h3>
+<p class="rj-component-card__text">ECM内の水分保持や立体構造の維持に関与する成分です。</p>
+
+</article></div>
+<div class="rj-key-message">
+<p class="rj-key-message__label">ECMのポイント</p>
+<p class="rj-key-message__text">ECMはコラーゲンだけを意味するものではありません。複数の線維性タンパク質や多糖類が組み合わさり、真皮の環境全体を構成しています。</p>
+
+</div>
+</div>
+</section><!-- ========================= Why ECM changes ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-aging-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">SKIN AGING</p>
+
+<h2 id="rj-aging-title" class="rj-section-heading__title">年齢や紫外線によって<br class="rj-sp-only" />ECMも変化します</h2>
+</header>
+<div class="rj-prose">
+
+年齢を重ねると、真皮ではコラーゲン量の減少だけでなく、線維の配列やエラスチン、基底膜など、ECM全体に変化が生じます。
+
+また、紫外線、乾燥、酸化ストレス、喫煙、慢性的な炎症なども、皮膚の構造や質感に影響します。
+
+その結果として、ハリの低下、小ジワ、毛穴の目立ち、キメの乱れなど、
+複数の変化が重なって現れることがあります。
+
+</div>
+<div class="rj-aging-grid"><article class="rj-aging-card">
+<h3 class="rj-aging-card__title">加齢</h3>
+<p class="rj-aging-card__text">コラーゲンやエラスチンなどの産生・分解バランスが変化します。</p>
+
+</article><article class="rj-aging-card">
+<h3 class="rj-aging-card__title">紫外線</h3>
+<p class="rj-aging-card__text">光老化により、真皮の構造や弾力性に影響を与えます。</p>
+
+</article><article class="rj-aging-card">
+<h3 class="rj-aging-card__title">乾燥・炎症</h3>
+<p class="rj-aging-card__text">バリア機能の低下や慢性的な刺激が、肌質の乱れにつながります。</p>
+
+</article></div>
+</div>
+</section><!-- ========================= ADM ========================= -->
+
+<section id="rj-adm" class="rj-section rj-section--accent" aria-labelledby="rj-adm-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">ACELLULAR DERMAL MATRIX</p>
+
+<h2 id="rj-adm-title" class="rj-section-heading__title">ADM(無細胞真皮マトリックス)とは</h2>
+<p class="rj-section-heading__lead">ヒト真皮から細胞成分を取り除き<br class="rj-pc-only" />ECMの構造を残すよう加工した組織由来材料</p>
+
+</header>
+<div class="rj-prose">
+
+ADMは
+<strong>
+Acellular Dermal Matrix
+（無細胞真皮マトリックス）
+</strong>
+の略称です。
+
+ヒト真皮由来組織から表皮、脂肪、細胞や免疫反応に関わる成分などを除去し、
+コラーゲンやエラスチンを含むECM(細胞外マトリックス)成分や成長因子のみとしたものです。
+もともと外科領域・組織再建・傷や熱傷の治療でも使用されてきた技術です。
+
+細胞そのものを注入する治療ではありません。
+細胞が存在していた真皮の構造成分を利用することがADMの特徴です。
+
+美容医療ではそのADMを微粒子化し、真皮に注入することで、コラーゲンや組織の再構築を促し、
+小じわ・たるみ毛穴・肌のハリなどトータルにエイジングケアを行う目的で使用されます。
+
+<span style="font-size: 10pt;">参考論文；</span>
+<span style="font-size: 10pt;">ヒト皮膚由来ミクロ化無細胞真皮マトリクス（micronized ADM）の血管新生調節による組織再構築促進効果</span>
+<span style="font-size: 10pt;">Human skin-derived micronized acellular dermal matrix modulates angiogenesis to enhance tissue reconstruction</span>
+
+<span style="font-size: 10pt;">Kim, Hyo-Jin; Min, Won-Hong; Kim, Soohyun; Lee, Duri; Bae, Jin Woo; Shin, Yongwoo; An, Kyusup; Seo, Bo-Gyeong; Jo, Won-bin; Kim, Kwang Dong; Yoo, Jiyun; Kwon, Hyuk-Kwon; Lee, Jeong-Hyung; Hong, Ki Yong; Hwangbo, Cheol</span>
+<span style="font-size: 10pt;">DOI:10.1002/VIW.20250098</span>
+
+&nbsp;
+
+</div>
+<div class="rj-process"><article class="rj-process__item">
+<p class="rj-process__number">01</p>
+
+<h3 class="rj-process__title">真皮組織</h3>
+<p class="rj-process__text">提供されたヒト皮膚組織から真皮部分を使用します。</p>
+
+</article>
+<div class="rj-process__arrow" aria-hidden="true">→</div>
+<article class="rj-process__item">
+<p class="rj-process__number">02</p>
+
+<h3 class="rj-process__title">脱細胞化</h3>
+<p class="rj-process__text">表皮や脂肪などを除去し、細胞成分や免疫拒絶因子を完全に除去します。</p>
+
+</article>
+<div class="rj-process__arrow" aria-hidden="true">→</div>
+<article class="rj-process__item">
+<p class="rj-process__number">03</p>
+
+<h3 class="rj-process__title">ECMを保持</h3>
+<p class="rj-process__text">コラーゲン、エラスチン、GAGなどの構造を残します。</p>
+
+</article>
+<div class="rj-process__arrow" aria-hidden="true">→</div>
+<article class="rj-process__item">
+<p class="rj-process__number">04</p>
+
+<h3 class="rj-process__title">微粒子化</h3>
+<p class="rj-process__text">注入に適した粒子サイズ・性状へ加工します。</p>
+
+</article></div>
+<figure class="rj-figure rj-figure--wide">
+<div class="rj-image-placeholder">
+
+<img src="https://ishidahihuka.jp/wp-content/uploads/2026/07/bef2818e8779169fbc2eafd2cf09679d.png" width="900" height="700" />
+
+</div>
+<figcaption class="rj-figure__caption">ADMは、細胞を除去しながら真皮ECMを残すよう加工されます。</figcaption></figure>
+</div>
+</section><!-- ========================= ADM is not a cell therapy ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-adm-safety-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">IMPORTANT</p>
+
+<h2 id="rj-adm-safety-title" class="rj-section-heading__title">幹細胞治療や細胞注入とは異なります</h2>
+</header>
+<div class="rj-important-box">
+<div class="rj-important-box__content rj-prose">
+
+Re2O・Juveacellは、幹細胞そのものや
+生きた細胞を注入する治療ではありません。
+
+原料となる真皮組織から細胞成分を取り除いたADMを使用しています。
+
+「再生医療」「幹細胞治療」と同じものではないため、当院では誤解を招く表現を避け、
+<strong>ヒト真皮由来ECMブースター</strong>
+としてご案内しています。
+
+</div>
+</div>
+</div>
+</section><!-- ========================= Mid CTA 2 ========================= -->
+
+<section class="rj-mid-cta" aria-label="LINEカウンセリング予約">
+<div class="rj-container">
+<div class="rj-mid-cta__inner">
+<div class="rj-mid-cta__content">
+<h2 class="rj-mid-cta__title">ECMブースターが<br class="rj-sp-only" />ご自身に合うか相談したい方へ</h2>
+<p class="rj-mid-cta__text">お肌の状態を確認し、
+他のスキンブースターや機器治療も含めてご提案します。</p>
+
+</div>
+<div class="rj-mid-cta__actions">
+
+<a class="rj-btn rj-btn--primary" href="https://lin.ee/OFlfdeH" rel="noopener">
+LINEでカウンセリング予約
+</a>
+
+</div>
+</div>
+</div>
+</section>
+<p class="rj-back-to-top"><a href="#rj-top">
+ページ上部へ戻る</a>
+<!-- ========================================================= Re2O・Juveacell LP 完成版 Ver.2 Part 5 メーカー試験・研究データ／症例写真の掲載方法 WordPress Classic Editor 貼り付け用 ========================================================= --></p>
+<!-- ========================= Research data intro ========================= -->
+
+<section id="rj-data" class="rj-section" aria-labelledby="rj-data-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">RESEARCH DATA</p>
+
+<h2 id="rj-data-title" class="rj-section-heading__title">臨床研究・メーカー試験データ</h2>
+<p class="rj-section-heading__lead">査読済み臨床研究とメーカー提供資料を分けて、<br class="rj-pc-only" />現在確認できる研究データをご紹介します。</p>
+
+</header>
+<div class="rj-important-box">
+<div class="rj-important-box__content">
+<p class="rj-important-box__label">DATA NOTICE</p>
+
+<h3 class="rj-important-box__title">試験データの見方について</h3>
+<div class="rj-prose">
+
+以下には、ヒトを対象とした評価のほか、
+動物試験、組織を用いた試験、
+細胞を用いた試験が含まれます。
+
+これらは製剤の性質や研究背景を理解するための参考資料であり、すべての患者さまに同様の変化が得られることを示すものではありません。
+
+実際の治療結果は、年齢、肌質、注入部位、
+施術方法、治療回数、生活習慣などによって異なります。
+
+</div>
+</div>
+</div>
+</div>
+</section><!-- ========================= Re2O peer-reviewed clinical study ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-re2o-paper-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">PEER-REVIEWED CLINICAL STUDY</p>
+
+<h2 id="rj-re2o-paper-title" class="rj-section-heading__title">Re2Oを用いた<br class="rj-sp-only" />臨床研究の報告</h2>
+<p class="rj-section-heading__lead">2026年、Re2Oの製品名を明記した<br class="rj-pc-only" />無作為化・左右比較・二重盲検試験が報告されました。</p>
+
+</header>
+<div class="rj-prose">
+
+<p>この研究では、頬の肌の粗さが気になる成人20名を対象に、顔の片側へ<strong>Re2Oの粒子状ヒト無細胞真皮マトリックス（phADM）とヒアルロン酸（HA）の併用</strong>、反対側へ<strong>HA単独</strong>を注入しました。施術は1か月間隔で計3回行い、20週間にわたって経過を評価しています。</p>
+
+<p>肌密度、頬の滑らかさ、シワ、毛穴、弾力などを機器測定および医師・被験者評価で比較し、Re2Oを併用した側では、HA単独側と比べて一部の皮膚指標でより大きな改善が報告されました。組織・動物モデルを用いた検討では、材料内部への線維芽細胞の取り込みや、新しいコラーゲン形成を示唆する所見も報告されています。</p>
+
+</div>
+<div class="rj-important-box">
+<div class="rj-important-box__content">
+<p class="rj-important-box__label">HOW TO READ THE STUDY</p>
+
+<h3 class="rj-important-box__title">この研究を読む際の注意点</h3>
+<div class="rj-prose">
+
+<p>Re2O単独ではなく、<strong>Re2O＋HAとHA単独を比較した研究</strong>です。対象者20名、追跡20週間の初期的な研究であり、長期的な持続期間や、すべての方に同様の結果が得られることを示すものではありません。</p>
+
+<p>また、著者の一人がRe2Oの製品開発にアドバイザーとして関与したことが論文中に開示されています。当院では研究結果のみで治療を判断せず、肌状態・適応・注入方法・リスクを含めてご説明します。</p>
+
+</div>
+</div>
+</div>
+<p class="rj-section-note">出典：Lee YI, et al. <em>Injectable Particulated Human Acellular Dermal Matrix Booster for Skin Restoration: An Integrated Randomized, Split-Face, Double-Blinded Clinical Trial and Preclinical Study.</em> Int J Mol Sci. 2026;27(5):2193. <a href="https://pubmed.ncbi.nlm.nih.gov/41828422/" target="_blank" rel="noopener noreferrer">PubMedで論文情報を見る</a></p>
+
+</div>
+</section><!-- ========================= Re2O clinical evaluation ========================= -->
+
+<section class="rj-section rj-section--soft" aria-labelledby="rj-re2o-clinical-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">RE2O CLINICAL EVALUATION</p>
+
+<h2 id="rj-re2o-clinical-title" class="rj-section-heading__title">Re2Oのメーカー評価データ</h2>
+<p class="rj-section-heading__lead">メーカー資料では、施術前後の毛穴、キメ、弾力、<br class="rj-pc-only" />色調などを機器で評価したデータが掲載されています。</p>
+
+</header>
+<div class="rj-data-grid"><article class="rj-data-card">
+<p class="rj-data-card__label">PORES</p>
+<p class="rj-data-card__value">27%</p>
+
+<h3 class="rj-data-card__title">毛穴評価</h3>
+<p class="rj-data-card__text">メーカー資料では、施術4週間後に
+測定機器上の毛穴面積の改善が示されています。</p>
+
+</article><article class="rj-data-card">
+<p class="rj-data-card__label">TEXTURE</p>
+<p class="rj-data-card__value">20%</p>
+
+<h3 class="rj-data-card__title">肌のキメ評価</h3>
+<p class="rj-data-card__text">施術4週間後に、肌表面の粗さを示す
+測定値の改善が報告されています。</p>
+
+</article><article class="rj-data-card">
+<p class="rj-data-card__label">ELASTICITY</p>
+<p class="rj-data-card__value">13.7%</p>
+
+<h3 class="rj-data-card__title">肌弾力評価</h3>
+<p class="rj-data-card__text">メーカー資料では、施術4週間後に
+肌弾力に関する測定値の増加が示されています。</p>
+
+</article><article class="rj-data-card">
+<p class="rj-data-card__label">REDNESS</p>
+<p class="rj-data-card__value">9.7%</p>
+
+<h3 class="rj-data-card__title">赤み評価</h3>
+<p class="rj-data-card__text">施術4週間後に、撮影機器を用いた
+赤みに関する指標の改善が報告されています。</p>
+
+</article></div>
+<p class="rj-section-note">※数値はメーカー提供資料に掲載された評価結果です。
+評価条件、対象者数、測定方法には制限があり、
+治療効果を保証するものではありません。</p>
+
+<figure class="rj-figure rj-figure--wide"><!-- メーカーから掲載許可を得た臨床評価グラフへ差し替えてください。 グラフを掲載する場合は、測定方法・評価時期・出典も 画像の近くに表示してください。 -->
+<div class="rj-image-placeholder">
+
+<img class="alignnone size-full wp-image-2118" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/52be053a9cf23ab647dba26ff95ac7c9.png" alt="アンテラでリトゥオの施術前後撮影評価" width="1210" height="712" />
+
+</div>
+<figcaption class="rj-figure__caption">メーカー提供資料：測定機器による毛穴と肌表面の粗さの評価。測定及び評価機関：グローバル医学研究センター</figcaption></figure>
+</div>
+</section><!-- ========================= Juveacell biological data ========================= -->
+
+<section class="rj-section rj-section--accent" aria-labelledby="rj-juveacell-data-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">JUVEACELL RESEARCH</p>
+
+<h2 id="rj-juveacell-data-title" class="rj-section-heading__title">Juveacellの組織評価データ</h2>
+<p class="rj-section-heading__lead">メーカー資料では、移植後の炎症反応、細胞浸潤、<br class="rj-pc-only" />血管形成、コラーゲン沈着などが評価されています。</p>
+
+</header>
+<div class="rj-timeline"><article class="rj-timeline__item">
+<div class="rj-timeline__marker" aria-hidden="true">01</div>
+<div class="rj-timeline__content">
+<h3 class="rj-timeline__title">炎症反応</h3>
+<p class="rj-timeline__text">メーカー資料では、時間経過とともに
+炎症細胞浸潤が減少する傾向が示されています。</p>
+
+</div>
+</article><article class="rj-timeline__item">
+<div class="rj-timeline__marker" aria-hidden="true">02</div>
+<div class="rj-timeline__content">
+<h3 class="rj-timeline__title">血管形成</h3>
+<p class="rj-timeline__text">組織染色により、時間経過とともに
+新生血管構造が観察されたと報告されています。</p>
+
+</div>
+</article><article class="rj-timeline__item">
+<div class="rj-timeline__marker" aria-hidden="true">03</div>
+<div class="rj-timeline__content">
+<h3 class="rj-timeline__title">細胞浸潤</h3>
+<p class="rj-timeline__text">材料内部への線維芽細胞の浸潤が
+時間経過とともに増加する傾向が示されています。</p>
+
+</div>
+</article><article class="rj-timeline__item">
+<div class="rj-timeline__marker" aria-hidden="true">04</div>
+<div class="rj-timeline__content">
+<h3 class="rj-timeline__title">コラーゲン沈着</h3>
+<p class="rj-timeline__text">コラーゲン沈着や関連遺伝子の発現について、
+組織リモデリングを示唆する変化が報告されています。</p>
+
+</div>
+</article></div>
+<figure class="rj-figure rj-figure--wide">
+<div class="rj-image-placeholder">
+
+<img class="alignnone size-full wp-image-2114" src="https://ishidahihuka.jp/wp-content/uploads/2026/07/f8ea4da28c2399b32669abf03f35614a.png" alt="ジュブアセル研究データ" width="1218" height="583" />
+
+</div>
+<figcaption class="rj-figure__caption">in vivo(SDラット、1〜6ヶ月)本剤投与6か月後までの線維芽細胞マーカーとコラーゲン増殖の経時的評価</figcaption></figure>
+<p class="rj-section-note">※美容目的の注入治療における臨床効果を直接保証するデータではありません。</p>
+
+</div>
+</section><!-- ========================= Growth factors ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-growth-factor-title">
+<div class="rj-container"><header class="rj-section-heading">
+<p class="rj-section-heading__en">GROWTH FACTORS</p>
+
+<h2 id="rj-growth-factor-title" class="rj-section-heading__title">Juveacellに保持される<br class="rj-sp-only" />成長因子について</h2>
+</header>
+<div class="rj-prose">
+
+メーカー資料では、Juveacellの脱細胞化後にも、32種類の成長因子のうち30種類を検出し、平均で未処理組織（Native）の約50〜80％水準で保持されていたと報告されています。ただし、成長因子の含有量にはBatchによる差があり、すべての製品で同一量が含まれることを示すものではありません。また、成長因子が検出されることと、美容治療における特定の効果が得られることは同義ではありません。
+
+</div>
+<div class="rj-key-message">
+<p class="rj-key-message__label">当院の考え</p>
+<p class="rj-key-message__text">メーカー資料の数値だけを強調するのではなく、
+製剤全体の設計、注入方法、適応、リスクを含めて
+治療をご説明します。</p>
+
+</div>
+</div>
+</section><!-- ========================= Data summary ========================= -->
+
+<section class="rj-section" aria-labelledby="rj-data-summary-title">
+<div class="rj-container">
+<div class="rj-doctor-message">
+<p class="rj-doctor-message__label">DOCTOR'S VIEW</p>
+
+<h2 id="rj-data-summary-title" class="rj-doctor-message__title">データは参考情報として丁寧に読み解きます</h2>
+<p class="rj-doctor-message__text">メーカー試験には、製剤の性質を理解するうえで
+有用な情報が含まれています。
+一方で、基礎研究、動物試験、少人数の評価結果を
+そのまま患者さま個人の治療結果へ置き換えることはできません。
+当院では誇張した説明を避け、
+現在分かっていることと、まだ十分に分かっていないことを
+区別してご説明します。</p>
+
+</div>
+<p class="rj-section-note">未承認医薬品等
+リトゥオ、ジュブアセルは医薬品医療機器等法上の承認を得ていない未承認医薬品です。</p>
+<p class="rj-section-note">入手経路等
+国内代理店から個人輸入しています。</p>
+<p class="rj-section-note">国内の承認機器の有無
+同一の成分や性能を有する他の国内承認医薬品等はありません。</p>
+<p class="rj-section-note">諸外国における安全性等に係る情報
+諸外国では、米国FDAおよび韓国KFDにおいて承認を受けています。</p>
+
+</div>
+</section><!-- ========================= Mid CTA 5 ========================= -->
+
+<section class="rj-mid-cta" aria-label="LINEカウンセリング予約">
+<div class="rj-container">
+<div class="rj-mid-cta__inner">
+<div class="rj-mid-cta__content">
+<h2 class="rj-mid-cta__title">ご自身の肌で期待できることを<br class="rj-sp-only" />医師に相談したい方へ</h2>
+<p class="rj-mid-cta__text">メーカー資料だけでは判断できない適応や施術方法を、
+診察時に分かりやすくご説明します。</p>
+
+</div>
+<div class="rj-mid-cta__actions">
+
+<a class="rj-btn rj-btn--primary" href="https://lin.ee/OFlfdeH" rel="noopener">
+LINEでカウンセリング予約
+</a>
+
+</div>
+</div>
+</div>
+</section>
+<p class="rj-back-to-top"><a href="#rj-top">
+ページ上部へ戻る
+</a></p>
+
+<div class="skin-booster-comparison-link" style="margin:28px 0;padding:22px 24px;border:1px solid #d8c6b3;background:linear-gradient(135deg,#fffafd 0%,#f8f0ea 100%);text-align:center;">
+<p style="margin:0 0 8px;font-size:17px;font-weight:700;line-height:1.7;color:#4b3e3e;">リトゥオ・ジュブアセルとほかの肌育注射で迷っている方へ</p>
+<p style="margin:0 0 14px;line-height:1.8;">リトゥオ・ジュブアセル、リジュラン、フィルロード、ジュベルック、スネコスなどを、成分・適した悩み・回数・ダウンタイム・費用から比較しています。</p>
+<p style="margin:0;"><a href="https://ishidahihuka.jp/service/skin-booster-comparison/" style="display:inline-block;padding:10px 24px;border:1px solid #b89472;color:#6d4d55;font-weight:700;text-decoration:none;">代表的な肌育注射の違いを見る →</a></p>
+</div>";}}
