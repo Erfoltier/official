@@ -1,4 +1,4 @@
-a:1:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:96520:"<div id="rj-top" class="rj-lp">
+a:1:{i:0;a:2:{s:8:"headline";s:0:"";s:7:"content";s:95885:"<div id="rj-top" class="rj-lp">
 
 &nbsp;
 
@@ -143,8 +143,6 @@ LINE予約
 
 顔の皮膚の厚さは表皮約0.2mm、真皮約2mmなので、肌のハリ・小じわ・たるみ毛穴など肌質には、表皮ではなく真皮の質の良し悪しの方が圧倒的に大きく影響します。
 
-<figure style="margin:1.6em 0;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/skin-section-scaled.jpg" alt="皮膚の断面図：表皮・真皮・皮下脂肪と、毛穴・皮脂腺・汗腺・メラノサイト" width="2560" height="1811" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図1　皮膚の断面。表皮の下に厚い真皮があり、その中を網目状の線維（コラーゲンなど）が埋めています。※わかりやすくするためのイメージ図です</figcaption></figure>
-
 真皮の中では、<strong>線維芽細胞（せんいがさいぼう）</strong>という細胞が、コラーゲンやエラスチン、ヒアルロン酸などをつくり出し、網の目のような肌の「土台」を保っています。若い肌は、このコラーゲンの網がぎっしりと詰まっているため、内側から押し返すようなハリがあり、毛穴のまわりもしっかり支えられています。
 
 <strong>真皮は、加齢と紫外線で衰えていきます</strong>
@@ -153,7 +151,7 @@ LINE予約
 
 ② 紫外線（光老化）：紫外線、とくに波長の長いUVAは真皮まで届き、コラーゲンを分解する酵素を増やします。さらに、弾力を生む弾性線維が変性してかたまりのように残ります。日に当たりにくい二の腕の内側の皮膚が、同じ年齢でも顔よりハリを保っていることが多いのはこのためです。
 
-<figure style="margin:1.6em 0;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/dermis-uv-scaled.jpg" alt="加齢と紫外線による真皮の変化：ハリのある肌と光老化が進んだ肌のコラーゲンと弾性線維の比較図" width="2560" height="1811" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図2　加齢と紫外線による真皮の変化。左はハリのある肌、右は光老化が進んだ肌です。白いコラーゲンの束が減って細くなり、黄色の弾性線維が変性してかたまりになっています。※わかりやすくするためのイメージ図です</figcaption></figure>
+<figure style="margin:1.6em 0;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/dermis-uv-scaled.jpg" alt="加齢と紫外線による真皮の変化：ハリのある肌と光老化が進んだ肌のコラーゲンと弾性線維の比較図" width="2560" height="1811" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図1　加齢と紫外線による真皮の変化。左はハリのある肌、右は光老化が進んだ肌です。白いコラーゲンの束が減って細くなり、黄色の弾性線維が変性してかたまりになっています。※わかりやすくするためのイメージ図です</figcaption></figure>
 
 <strong>真皮の衰えは、見た目のこんな変化として表れます</strong>
 <ul>
@@ -162,7 +160,7 @@ LINE予約
  	<li><strong>ハリ・キメの低下</strong>：内側から押し返す力が弱まり、キメが乱れ、メイクのノリが悪くなったと感じやすくなります。</li>
  	<li><strong>くすみ</strong>：真皮を通る毛細血管の支えも弱まって血管が広がりやすくなり、そのまわりで続く炎症の信号が色素細胞（メラノサイト）を刺激して、メラニンが増えることがあります。</li>
 </ul>
-<figure style="margin:1.6em auto;max-width:680px;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/rejuran-collagen-capillary.webp" alt="コラーゲンの減少で血管の支えが弱まり、毛細血管が広がりやすくなる。周囲の炎症に伴う信号が表皮のメラノサイトに届き、メラニンが増えるまでの皮膚断面図。" width="1600" height="976" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図3　コラーゲンが減ると毛細血管が広がりやすくなり、まわりの炎症の信号がメラノサイトに届いて、くすみにつながります。※わかりやすくするためのイメージ図です</figcaption></figure>
+<figure style="margin:1.6em auto;max-width:680px;text-align:center"><img src="https://ishidahihuka.jp/wp-content/uploads/2026/12/rejuran-collagen-capillary.webp" alt="コラーゲンの減少で血管の支えが弱まり、毛細血管が広がりやすくなる。周囲の炎症に伴う信号が表皮のメラノサイトに届き、メラニンが増えるまでの皮膚断面図。" width="1600" height="976" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><figcaption style="font-size:.85em;margin-top:.5em;line-height:1.7">図2　コラーゲンが減ると毛細血管が広がりやすくなり、まわりの炎症の信号がメラノサイトに届いて、くすみにつながります。※わかりやすくするためのイメージ図です</figcaption></figure>
 
 
 なので真皮を改善したいのですが、真皮に単純にヒアルロン酸など充填物をいれても凸凹になりやすく、分解されてしまうので、自分の真皮の質を良くしてハリをだす方が自然で美しいです。
