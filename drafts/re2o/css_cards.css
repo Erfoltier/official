@@ -1,0 +1,13 @@
+
+/* ===== 2026-12-22 スマホ「30秒でわかる」のカードを小さく ===== */
+@media screen and (max-width: 767px) {
+  body.postid-2096 .rj-summary{padding:20px 12px !important;}
+  body.postid-2096 .rj-summary .rj-section-heading{margin-bottom:14px;}
+  body.postid-2096 .rj-summary__grid{gap:8px !important;}
+  body.postid-2096 .rj-summary-card{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:10px 14px 12px !important;min-height:0 !important;}
+  body.postid-2096 .rj-summary-card::after{display:none;}
+  body.postid-2096 .rj-summary-card__number{margin:0 !important;font-size:12px;}
+  body.postid-2096 .rj-summary-card__title{margin:0 !important;font-size:16px;line-height:1.5;padding:0 !important;}
+  body.postid-2096 .rj-summary-card__text{grid-column:1 / -1;margin:4px 0 0 !important;font-size:13.5px;line-height:1.7;}
+  body.postid-2096 .rj-summary-facts{margin-top:10px !important;padding:12px 14px !important;}
+}
