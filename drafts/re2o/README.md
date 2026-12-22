@@ -3,7 +3,7 @@
 - 本文は行5981。反映前の控え：backups/2026-12-22_re2o/row_5981.txt
 - 同日、リジュラン（行9522）・フィルロード（行5164）の「コラーゲンは皮膚の6〜7割」を「真皮の7〜8割」に統一。反映前の控え：backups/2026-12-22_collagen_ratio/
 
-# 2026-12-22 前半の整理・併用スキンケア追加・FAQを閉じた状態に（下書き・未反映）
+# 2026-12-22 前半の整理・併用スキンケア追加・FAQを閉じた状態に（同日 本番反映済み、行5981・5987とも書き込み後に読み直して一致）
 - 作り方：`python3 slim.py`（控え backups/2026-12-22_re2o_slim/row_5981.txt から service_content_list_slim.txt を作る）
 - CSS：css_addition.css を元のCSS（行5987、控え row_5987.txt）の末尾に足したものが custom_css_slim.txt
 - 予約（#rj-reservation）より後の専門的な説明は1文字も変えていない
