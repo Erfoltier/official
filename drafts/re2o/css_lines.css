@@ -1,0 +1,16 @@
+
+/* ===== 2026-12-22 中央寄せのずれ修正・注釈を横幅いっぱい・余白を詰める ===== */
+body.postid-2096 :is(#rj-top, #rj-top ~ section) .rj-section-note.rj-section-note.rj-section-note{max-width:none !important;width:auto !important;margin:14px 0 0 !important;text-align:left !important;font-size:13px;line-height:1.7;}
+body.postid-2096 .rj-section-heading__lead,
+body.postid-2096 .rj-final-cta__text,
+body.postid-2096 .rj-concern-list{margin-left:auto !important;margin-right:auto !important;}
+body.postid-2096 .rj-section-heading__lead{max-width:860px;}
+@media screen and (max-width: 767px) {
+  body.postid-2096 .rj-section-heading__lead{text-align:left;}
+  body.postid-2096 :is(#rj-top, #rj-top ~ section) .rj-section-note.rj-section-note.rj-section-note{margin-top:10px !important;font-size:12.5px;}
+  body.postid-2096 .rj-prose p{margin-bottom:.8em;}
+  body.postid-2096 .rj-combination-visual__item{min-height:0 !important;padding:16px !important;}
+  body.postid-2096 .rj-combination-visual__label{margin-bottom:4px !important;}
+  body.postid-2096 .rj-combination-visual__title{margin:0 0 4px !important;}
+  body.postid-2096 .rj-combination-visual__plus{margin:6px 0 !important;line-height:1;}
+}
