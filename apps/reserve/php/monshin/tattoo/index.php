@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261217-6';
+$v = '20261223-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -154,6 +154,7 @@ $v = '20261217-6';
         <h2>ご予約の変更</h2>
         <p id="change-text"></p>
         <p class="tt-mine-fee" id="change-fee" hidden></p>
+        <label class="tt-fee-agree" id="change-fee-agree" hidden><input type="checkbox"><span></span></label>
         <button type="button" class="secondary-button" id="change-stop">変更をやめる</button>
       </section>
       <section class="card">
