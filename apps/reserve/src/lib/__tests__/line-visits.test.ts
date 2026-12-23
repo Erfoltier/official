@@ -127,6 +127,24 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect((await tt({ action: "linkSelf", kana: "バンゴウ ナシ", birthDate: "1990-09-09", phone: "09012340000", cardNo: "777" })).data.ok).toBe(true);
   });
 
+  it("キャンセル料がかかる期間は、料金への同意のチェックがないと取り消し・日時の変更ができない（院長 12/23）", async () => {
+    const c = await setup();
+    const p = await c.post("/patients", { name: "料金 花子", kana: "リョウキン ハナコ", birthDate: "1979-09-09", phone: "09045454545", chartNo: "4545" });
+    const day = addDays(nowInClinic().date, 1);
+    await h.srv.php(`Db::i()->put('reservation', 'r-fee1', ['id' => 'r-fee1', 'patientId' => '${p.id}', 'laneId' => 'lane-main', 'menuIds' => ['${MENU}'], 'startAt' => '${toIso(day, 1000)}', 'endAt' => '${toIso(day, 1020)}', 'status' => 'booked', 'version' => 1, 'createdAt' => '2026-01-01T00:00:00.000Z', 'updatedAt' => '2026-01-01T00:00:00.000Z']); return true;`);
+    expect((await tt({ action: "linkSelf", kana: "リョウキン ハナコ", birthDate: "1979-09-09", phone: "09045454545", cardNo: "4545" })).data.ok).toBe(true);
+    const it = (await tt({ action: "visits" })).data.items[0];
+    expect(it.fee).not.toBe("");
+    const no = await tt({ action: "cancelVisit", ids: it.ids, reason: "都合" });
+    expect(no.status).toBe(409);
+    expect(no.data.error).toBe("fee_agree");
+    expect(await h.srv.php(`return Db::i()->get('reservation', 'r-fee1')['status'];`)).toBe("booked");
+    expect((await tt({ action: "moveVisit", ids: it.ids, date: day, time: "10:00" })).data.error).toBe("fee_agree");
+    const ok = await tt({ action: "cancelVisit", ids: it.ids, reason: "都合", agreeFee: true });
+    expect(ok.data.ok).toBe(true);
+    expect(await h.srv.php(`return Db::i()->get('reservation', 'r-fee1')['status'];`)).toBe("cancelled");
+  });
+
   it("家族で1つの LINE のときは、どなたの予約かを出す", async () => {
     const c = await setup();
     const day = addDays(nowInClinic().date, 12);

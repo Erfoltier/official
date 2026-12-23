@@ -720,6 +720,21 @@ const post = async (body) => {
 const dayJa = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${m}月${dd}日(${'日月火水木金土'[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})`; };
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v ?? ''; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } kids.flat().forEach((k) => k !== null && k !== undefined && k !== false && k !== '' && e.append(k)); return e; };
 const feeNote = (fee, what) => fee ? el('p', { class: 'tt-mine-fee', text: `ご予約の前々日14:00を過ぎているため、${what}の料金として${fee}がかかります（次回ご来院時にお支払いください）。` }) : null;
+/**
+ * キャンセル・日程変更の料金がかかるときは、文言と同意のチェックを出し、チェックするまで確定のボタンを押せない（院長 12/23）。
+ * 料金がなければ null。btn の押せる・押せないは ok()（ほかの条件）とチェックの両方で決める
+ */
+function feeGate(fee, what, btn, ok = () => true) {
+  const sync = () => { btn.disabled = !(ok() && (!fee || cb.checked)); };
+  const cb = el('input', { type: 'checkbox' });
+  cb.addEventListener('change', sync);
+  btn.dataset.agreeFee = fee ? '1' : '';
+  btn.feeOk = () => !fee || cb.checked;
+  btn.feeSync = sync;
+  sync();
+  if (!fee) return null;
+  return el('div', { class: 'tt-fee-gate' }, feeNote(fee, what), el('label', { class: 'tt-fee-agree' }, cb, el('span', { text: `${what}の料金（${fee}）がかかることに同意します` })));
+}
 async function loadMine() {
   const box = document.querySelector('#my-bookings');
   const list = document.querySelector('#my-list');
@@ -835,32 +850,30 @@ function visitCard(it) {
     const go = el('button', { type: 'button', class: 'submit-button tt-mine-danger', text: '取り消す', disabled: true, onclick: async (e) => {
       if (!reason.value.trim()) return msg('キャンセルの理由をご入力ください。', true);
       e.target.disabled = true;
-      const r = await post({ action: 'cancelVisit', ids: it.ids, reason: reason.value.trim() });
+      const r = await post({ action: 'cancelVisit', ids: it.ids, reason: reason.value.trim(), agreeFee: !!it.fee });
       if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE のトークでご連絡ください。', true); }
       await tellClinic(r.chatText);
       msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
       setTimeout(reloadList, 2500);
     } });
-    reason.addEventListener('input', () => { go.disabled = !reason.value.trim(); });
-    fill(area, el('p', { text: 'このご予約を取り消しますか？' }), feeNote(it.fee, 'キャンセル'), el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason), go);
+    const gate = feeGate(it.fee, 'キャンセル', go, () => !!reason.value.trim());
+    reason.addEventListener('input', () => go.feeSync());
+    fill(area, el('p', { text: 'このご予約を取り消しますか？' }), el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason), gate, go);
   } });
   const changeBtn = el('button', { type: 'button', class: 'secondary-button', text: '日時を変更', onclick: async () => {
     fill(area, el('div', { class: 'tt-loading', role: 'status' }, el('span', { class: 'tt-spin', 'aria-hidden': 'true' }), el('span', { text: '空いている日時を探しています…' })));
     const d = await post({ action: 'visitSlots', ids: it.ids });
     if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE のトークでご連絡ください。', true);
     const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
-      fill(confirm,
-        el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }),
-        feeNote(it.fee, '日程変更'),
-        el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
+      const go = el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
           e.target.disabled = true;
-          const r = await post({ action: 'moveVisit', ids: it.ids, date: day, time: t });
+          const r = await post({ action: 'moveVisit', ids: it.ids, date: day, time: t, agreeFee: !!it.fee });
           if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE のトークでご連絡ください。'), true); }
           await tellClinic(r.chatText);
           msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
           setTimeout(reloadList, 2500);
-        } }),
-      );
+        } });
+      fill(confirm, el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }), feeGate(it.fee, '日程変更', go), go);
     });
     if (!picker) return msg('ほかに選べる日時がありません。LINE のトークでご連絡ください。', true);
     fill(area, picker);
@@ -878,18 +891,15 @@ function card(it) {
     const d = await post({ action: 'changeSlots', bookingId: it.id });
     if (!d.ok) return msg(d.message || 'ただいま日時の変更ができません。LINE でご連絡ください。', true);
     const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
-      fill(confirm,
-        el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }),
-        feeNote(it.fee, '日程変更'),
-        el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
+      const go = el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
           e.target.disabled = true;
-          const r = await post({ action: 'change', bookingId: it.id, date: day, time: t });
+          const r = await post({ action: 'change', bookingId: it.id, date: day, time: t, agreeFee: !!it.fee });
           if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
           await tellClinic(r.chatText);
           msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
           setTimeout(reloadList, 2500);
-        } }),
-      );
+        } });
+      fill(confirm, el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }), feeGate(it.fee, '日程変更', go), go);
     });
     if (!picker) return msg('ほかに選べる日時がありません。LINE でご連絡ください。', true);
     fill(area, picker);
@@ -900,17 +910,18 @@ function card(it) {
     const go = el('button', { type: 'button', class: 'submit-button tt-mine-danger', text: '取り消す', disabled: true, onclick: async (e) => {
         if (!reason.value.trim()) return msg('キャンセルの理由をご入力ください。', true);
         e.target.disabled = true;
-        const r = await post({ action: 'cancel', bookingId: it.id, reason: reason.value.trim() });
+        const r = await post({ action: 'cancel', bookingId: it.id, reason: reason.value.trim(), agreeFee: !!it.fee });
         if (!r.ok) { e.target.disabled = false; return msg(r.message || '取り消せませんでした。LINE でご連絡ください。', true); }
         await tellClinic(r.chatText);
         msg('ご予約を取り消しました。LINE にご連絡をお送りしました。');
         setTimeout(reloadList, 2500);
       } });
-    reason.addEventListener('input', () => { go.disabled = !reason.value.trim(); });
+    const gate = feeGate(it.fee, 'キャンセル', go, () => !!reason.value.trim());
+    reason.addEventListener('input', () => go.feeSync());
     fill(area,
       el('p', { text: 'このご予約を取り消しますか？' }),
-      feeNote(it.fee, 'キャンセル'),
       el('label', { class: 'field' }, el('span', { text: 'キャンセルの理由（必須）' }), reason),
+      gate,
       go,
     );
   } });
@@ -969,6 +980,14 @@ function startChange(it, d) {
   const fee = document.querySelector('#change-fee');
   fee.textContent = d.fee ? `ご予約の前々日14:00を過ぎているため、日程変更の料金として${d.fee}がかかります（次回ご来院時にお支払いください）。` : '';
   fee.hidden = !d.fee;
+  // 料金がかかるときは同意のチェック（院長 12/23）
+  changing.fee = d.fee || '';
+  const fa = document.querySelector('#change-fee-agree');
+  if (fa) {
+    fa.hidden = !d.fee;
+    fa.querySelector('span').textContent = `日程変更の料金（${d.fee}）がかかることに同意します`;
+    fa.querySelector('input').checked = false;
+  }
   document.querySelector('#change-banner').hidden = false;
   submit.textContent = 'この内容で変更する';
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1051,7 +1070,7 @@ form.addEventListener('submit', async (event) => {
   body.time = undecided ? '' : String(fd.get('time') || '');
   if (undecided) body.dateUndecided = '1';
   if (idToken) body.idToken = idToken;
-  if (changing) { body.action = 'changeFull'; body.bookingId = changing.id; }
+  if (changing) { body.action = 'changeFull'; body.bookingId = changing.id; body.agreeFee = !!document.querySelector('#change-fee-agree input')?.checked; }
   const local = [];
   if (!body.clinicVisit) local.push(LABELS.clinicVisit);
   else if (body.clinicVisit === 'initial' && !body.insuranceHistory) local.push(LABELS.initialInfo);
@@ -1073,6 +1092,7 @@ form.addEventListener('submit', async (event) => {
   if (!body.name.trim()) local.push(LABELS.name);
   if (!body.kana.trim()) local.push(LABELS.kana);
   if (!body.birthDate) local.push(LABELS.birthDate);
+  if (changing?.fee && !document.querySelector('#change-fee-agree input')?.checked) local.push(`日程変更の料金（${changing.fee}）がかかることへの同意のチェックを入れてください`);
   if (!body.patientSex) local.push(LABELS.patientSex);
   if (!/^0\d{9,10}$/.test(body.phone.replace(/[-ー\s]/g, ''))) local.push(LABELS.phone);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())) local.push(LABELS.email);

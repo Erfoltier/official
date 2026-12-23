@@ -83,6 +83,16 @@ final class TattooBooking
      * 書いたものはすべて元に戻し、LINE・メールは送らない（demoBook）。LINE で開く決まりも外す
      */
     public static bool $demo = false;
+    /** 本人が「キャンセル・日程変更の料金がかかること」に同意したか（予約の確認の画面のチェック。院長 12/23） */
+    public static bool $feeAgreed = false;
+
+    /** 料金がかかるのに同意のチェックがなければ止める（変更・取り消しの前に） */
+    private static function requireFeeAgree(string $fee, string $what): void
+    {
+        if ($fee !== '' && !self::$feeAgreed) {
+            throw new StoreError('fee_agree', "{$what}の料金（{$fee}）がかかることへの同意のチェックを入れてください");
+        }
+    }
     public static bool $demoAll = true;
     private static string $demoMessage = '';
 
@@ -4658,6 +4668,7 @@ final class TattooBooking
             $date = clinic_date_of((string) $rs[0]['startAt']);
             $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
             $fee = self::feeText($date, $made);
+            self::requireFeeAgree($fee, 'キャンセル');
             $menus = array_column(Store::sortedMenus(), 'name', 'id');
             $names = array_values(array_unique(array_filter(array_map(fn($m) => (string) ($menus[$m] ?? ''), array_merge(...array_map(fn($x) => (array) ($x['menuIds'] ?? []), $rs))))));
             foreach ($rs as $x) {
@@ -4800,6 +4811,8 @@ final class TattooBooking
         }
         $r = Db::i()->transaction(function () use ($sub, $ids, $date, $time) {
             $rs = self::visitRs($sub, $ids);
+            $made0 = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
+            self::requireFeeAgree(self::feeText(clinic_date_of((string) $rs[0]['startAt']), $made0), '日程変更');
             $slot = null;
             foreach (self::visitPlan($rs, self::modeOfDate($date))[$date] ?? [] as $c) {
                 if ($c[0] === $time) {
@@ -4814,6 +4827,7 @@ final class TattooBooking
             $from = format_date_ja($fromDate) . ' ' . self::hm($t0);
             $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
             $fee = self::feeText($fromDate, $made);
+            self::requireFeeAgree($fee, '日程変更');
             $menus = array_column(Store::sortedMenus(), 'name', 'id');
             $names = array_values(array_unique(array_filter(array_map(fn($m) => (string) ($menus[$m] ?? ''), array_merge(...array_map(fn($x) => (array) ($x['menuIds'] ?? []), $rs))))));
             // 同じ日で後ろへずらすときは後ろの予約から動かす（自分の予約と重ならないように）
@@ -5099,6 +5113,7 @@ final class TattooBooking
                 $fromDate = clinic_date_of($rs[0]['startAt']);
                 $from = format_date_ja($fromDate) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
                 $fee = self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
+                self::requireFeeAgree($fee, '日程変更');
                 $in = $inputOf($b);
                 self::cancelAll($rs, '本人が予約ページで変更（変更後：' . ($in['date'] ?? '') . ' ' . ($in['time'] ?? '') . '）');
                 self::$change = ['sub' => $sub, 'probe' => false, 'from' => $from, 'fee' => $fee];
@@ -5141,6 +5156,7 @@ final class TattooBooking
             $date = clinic_date_of($rs[0]['startAt']);
             $when = format_date_ja($date) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
             $fee = self::feeText($date, (int) ($b['createdAt'] ?? 0));
+            self::requireFeeAgree($fee, 'キャンセル');
             self::cancelAll($rs, '本人が予約ページで取り消し' . ($fee !== '' ? "（キャンセル料：{$fee}）" : '（キャンセル料なし）') . "\nキャンセルの理由：{$reason}");
             Db::i()->put('sundayBooking', $b['id'], [...$b, 'status' => 'cancelled', 'cancelReason' => $reason]);
             return ['when' => $when, 'label' => self::labelOf($rs), 'fee' => $fee, 'reason' => $reason];

@@ -103,6 +103,8 @@ try {
     }
     if (in_array($act, ['mine', 'profiles', 'visits', 'linkSelf', 'cancelVisit', 'visitSlots', 'moveVisit', 'changeSlots', 'change', 'cancel', 'changeLoad', 'changeQuery', 'changeFull'], true)) {
         $tok = (string) ($in['idToken'] ?? '');
+        // キャンセル・日程変更の料金がかかるときは、同意のチェックが要る（院長 12/23）
+        TattooBooking::$feeAgreed = !empty($in['agreeFee']);
         $bid = (string) ($in['bookingId'] ?? '');
         try {
             $r = match ($act) {
