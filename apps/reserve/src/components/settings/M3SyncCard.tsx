@@ -146,10 +146,10 @@ export function M3SyncCard({ isAdmin, notify, fail }: { isAdmin: boolean; notify
           <div className={styles.prefRow}>
             <b>写し始め</b>
             {st.startAt ? (
-              <small>{stamp(st.startAt)} から（この時刻より後に入った予約と、その変更・取消を写します。前からある予約は取消だけ）</small>
+              <small>{stamp(st.startAt)} から（この時刻より後に入った予約と、その変更・取消を写します。前からある予約は、日時の変更と取消だけ）</small>
             ) : (
               <>
-                <small>まだ始めていません。始めると、この時刻より後に入った予約を写します（前からある予約には触りません。取消だけは写します）。始めた後はデジカルへの手入力をやめてください。</small>
+                <small>まだ始めていません。始めると、この時刻より後に入った予約を写します（前からある予約は、日時の変更と取消だけを写します）。始めた後はデジカルへの手入力をやめてください。</small>
                 {isAdmin && (
                 <div>
                   <button
@@ -169,7 +169,9 @@ export function M3SyncCard({ isAdmin, notify, fail }: { isAdmin: boolean; notify
           <div className={styles.prefRow}>
             <b>今写しているパソコン</b>
             <small>{st.lock ? `${st.lock.holder}（${stamp(st.lock.since ?? null)} から）` : "なし（拡張機能を入れたパソコンで LANE RESERVE とデジカルを開いてください）"}</small>
+            {st.last?.at && <small>最後に動いた時刻：{stamp(st.last.at)}（{st.last.holder}{st.last.version ? `・拡張機能 ${st.last.version}` : ""}）</small>}
             {st.startAt && <small>写す予約：{pending}件</small>}
+            {!st.lock && pending > 0 && <p className={styles.hint}>⚠ 写しが止まっています。予約の変更・取消がデジカルに入っていません。拡張機能をオンにしたパソコンで、LANE RESERVE とデジカルにログインしてください。</p>}
           </div>
           {review.length > 0 && (
             <div className={styles.prefRow}>

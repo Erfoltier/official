@@ -2071,10 +2071,17 @@ final class Store
                 $createdAfter = parse_ms($r['createdAt']) >= $startMs;
                 // 写し始めの前に入っていたのにデジカルに抜けていた予約（院長 11/25・12/03：突き合わせて写す対象にした）
                 $backfill = is_array($rec) && !empty($rec['backfill']);
+                // 前からある予約を動かした：デジカルには動かす前の場所に入っている（院長 12/23：変更も写す）
+                $from0 = $createdAfter || $backfill ? null : self::m3MovedFrom($r, $patient, $startMs);
                 if (($createdAfter || $backfill) && $active) {
                     $action = 'create';
                 } elseif (!$createdAfter && $cancelled && isset($r['cancelledAt']) && parse_ms($r['cancelledAt']) >= $startMs) {
                     $action = 'cancel';
+                } elseif ($active && $from0 !== null) {
+                    $action = 'update';
+                }
+                if ($action !== null && $from0 !== null) {
+                    $rec = [...(is_array($rec) ? $rec : []), ...$from0];
                 }
             }
             if ($action !== null) {
@@ -2082,6 +2089,35 @@ final class Store
             }
         }
         return ['startAt' => $start, 'trial' => $trial, 'items' => $items, 'review' => $review, 'nameFixes' => self::m3NameFixes('ready')];
+    }
+
+    /**
+     * 写し始める前からある予約（スタッフの手入力）を、写し始めた後に動かしたとき、デジカルに今入っている場所（最初に動かす前の日時）。
+     * 動かしていない・元の日時に戻した・カルテ番号がないときは null。受付メモはスタッフが書いたものなので残す（keepMemo）。
+     * 前の日か新しい日に同じ患者のほかの予約があると、デジカルの1件をまとめて使っているので自動では動かさない（manual）
+     */
+    private static function m3MovedFrom(array $r, ?array $patient, int $startMs): ?array
+    {
+        $no = trim((string) ($patient['m3ChartNo'] ?? ''));
+        if ($no === '') {
+            return null;
+        }
+        $moves = array_filter(Db::i()->where('movedFrom', 'k2', $r['patientId']), fn($m) => ($m['reservationId'] ?? '') === $r['id'] && parse_ms($m['movedAt']) >= $startMs);
+        if ($moves === []) {
+            return null;
+        }
+        usort($moves, fn($a, $b) => parse_ms($a['movedAt']) <=> parse_ms($b['movedAt']));
+        $old = $moves[0]['startAt'];
+        if (parse_ms($old) === parse_ms($r['startAt'])) {
+            return null;
+        }
+        $min = minutes_of_day($old);
+        $shared = self::m3DayOthers([...$r, 'startAt' => $old]) !== [] || self::m3DayOthers($r) !== [];
+        return [
+            'digikar' => ['patientNo' => $no, 'date' => clinic_date_of($old), 'time' => sprintf('%02d%02d', intdiv($min, 60), $min % 60)],
+            'keepMemo' => true,
+            ...($shared ? ['manual' => true] : []),
+        ];
     }
 
     // ---- デジカルの氏名の直し（院長 12/16：拡張機能が新規登録した患者の姓と名の間に全角スペースがない） ----
@@ -2339,6 +2375,10 @@ final class Store
             if (!empty($prev['notSame'])) {
                 $rec['notSame'] = $prev['notSame'];
             }
+            // 前からある予約（スタッフの手入力）は、変更を写すときもスタッフの受付メモを残す
+            if (!empty($prev['keepMemo']) || (($prev['written'] ?? null) === null && empty($prev['backfill']) && $result === 'synced' && parse_ms($r['createdAt']) < parse_ms((string) self::m3SyncStart()))) {
+                $rec['keepMemo'] = true;
+            }
             $log = $prev['log'] ?? [];
             $log[] = array_filter(['at' => $at, 'state' => $result, 'version' => $r['version'], 'reason' => $reason ?: null], fn($x) => $x !== null);
             $rec['log'] = array_slice($log, -10);
@@ -2435,20 +2475,25 @@ final class Store
     }
 
     private const M3_LOCK_META = 'm3SyncLock';
+    /** これより古い拡張機能には写させない（古い版の取消の失敗が12/17〜12/22に続いた。版を送らないものは古い版） */
+    public const M3_MIN_EXTENSION = '0.4.2';
 
     /**
      * 写す札（ロック）：拡張機能を入れたパソコンのうち1台だけが写す。持っている間は ttl 秒ごとに取り直す（延長）。
      * 持ち主が閉じられて期限が切れたら、次に起動しているパソコンが取る
      */
-    public static function claimM3Lock(string $clientId, string $label, int $ttlSec = 180): array
+    public static function claimM3Lock(string $clientId, string $label, int $ttlSec = 180, string $version = self::M3_MIN_EXTENSION): array
     {
-        return Db::i()->transaction(function () use ($clientId, $label, $ttlSec) {
+        if (!preg_match('/^\d+(\.\d+){1,3}$/', $version) || version_compare($version, self::M3_MIN_EXTENSION, '<')) {
+            throw new StoreError('invalid', 'デジカル写しの拡張機能が古いため写しません。LANE RESERVE の設定から新しいもの（' . self::M3_MIN_EXTENSION . ' 以上）を入れ直してください');
+        }
+        return Db::i()->transaction(function () use ($clientId, $label, $ttlSec, $version) {
             $now = (int) floor(microtime(true) * 1000);
             $cur = Db::i()->meta(self::M3_LOCK_META);
             if (is_array($cur) && $cur['clientId'] !== $clientId && $cur['until'] > $now) {
                 return ['ok' => false, 'holder' => $cur['label'], 'until' => $cur['until']];
             }
-            $next = ['clientId' => $clientId, 'label' => $label, 'until' => $now + $ttlSec * 1000, 'since' => is_array($cur) && $cur['clientId'] === $clientId ? ($cur['since'] ?? $now) : $now];
+            $next = ['clientId' => $clientId, 'label' => $label, 'version' => $version, 'seenAt' => $now, 'until' => $now + $ttlSec * 1000, 'since' => is_array($cur) && $cur['clientId'] === $clientId ? ($cur['since'] ?? $now) : $now];
             Db::i()->setMeta(self::M3_LOCK_META, $next);
             return ['ok' => true, 'holder' => $label, 'until' => $next['until']];
         });
@@ -2464,6 +2509,16 @@ final class Store
             }
             return ['ok' => true];
         });
+    }
+
+    /** 最後に写しが動いた時刻とパソコン（止まっていることに気づけるように。設定の画面用） */
+    public static function m3LastRun(): ?array
+    {
+        $cur = Db::i()->meta(self::M3_LOCK_META);
+        if (!is_array($cur)) {
+            return null;
+        }
+        return ['holder' => $cur['label'], 'version' => $cur['version'] ?? null, 'at' => $cur['seenAt'] ?? ($cur['until'] > 0 ? $cur['until'] - 180_000 : null)];
     }
 
     /** 札の今の持ち主（設定の画面用） */

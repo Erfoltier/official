@@ -195,7 +195,7 @@ async function cancelByDebugger(tabId, args) {
     // 「ステータスのボタンが見つかりません」になっていた（12/04・12/08・12/10 の要確認。つなぐと見えているページとして作られる）
     await chrome.debugger.sendCommand(target, "Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => trail.push("focus不可"));
     const at = await digikar(tabId, "locateCancel", args);
-    if (at.result === "gone") return { result: "cancelled", note: "デジカルにはすでにありませんでした" };
+    if (at.result === "gone") return { result: "cancelled", gone: true, note: "デジカルにはすでにありませんでした" };
     if (at.result !== "at") return at;
     trail.push(`vis=${at.vis}`);
     await click(at.point);
@@ -302,12 +302,23 @@ async function syncOne(laneId, item) {
   }
 
   if (item.action === "cancel") {
-    const date = item.reservation.preexisting || !prev ? r.date : prev.date;
-    const time = item.reservation.preexisting || !prev ? r.time : prev.time;
-    const tab = await digikarTab(receptionUrl(date));
-    const res = await cancelByDebugger(tab, { pageDate: date, patientNo: no, time, requireMemoTime: !r.preexisting });
+    // デジカルに今入っている場所：前に写した場所（前からある予約を動かしたものは、動かす前の場所）。なければ今の予約の場所
+    let { date, time } = prev || r;
+    const at = () => ({ pageDate: date, patientNo: no, time, requireMemoTime: !r.preexisting });
+    let res = await cancelByDebugger(await digikarTab(receptionUrl(date)), at());
+    if (res.gone && (date !== r.date || time !== r.time)) {
+      // スタッフがデジカルで先に動かしていることがある：今の予約の場所も見る
+      ({ date, time } = r);
+      res = await cancelByDebugger(await digikarTab(receptionUrl(date)), at());
+    }
     if (res.result === "cancelled") return { result: "cancelled", note: res.note, digikar: { patientNo: no, date, time } };
     return res;
+  }
+
+  if (item.action === "update" && prev && item.previous?.keepMemo) {
+    // 写し始める前からある予約（スタッフの手入力）の日時の変更：受付メモはスタッフのものを残し、先頭の時刻だけ直す（院長 12/23）
+    if (item.previous.manual) return { result: "review", reason: `前からある予約が動きました（${prev.date} ${prev.time} → ${r.date} ${r.time}）。同じ日にほかの予約もあるため、デジカルで手で直してください` };
+    return moveKeepingMemo(r, no, prev);
   }
 
   // 受付メモの1行（LANE RESERVE のサーバーで Claude が作る）
@@ -376,6 +387,22 @@ async function syncOne(laneId, item) {
   return { result: "review", reason: "写したあと一覧で見つかりません（開き直して3回確かめました）" };
 }
 
+/** 前からある予約を動かす。前の場所にもうなければ、スタッフが先に動かしたとみて新しい場所を確かめる */
+async function moveKeepingMemo(r, no, prev) {
+  const place = { patientNo: no, date: r.date, time: r.time };
+  if (prev.date === r.date && prev.time === r.time) return { result: "synced", note: "日時は同じため、デジカルはそのまま", digikar: place };
+  const res = await digikar(await digikarTab(receptionUrl(prev.date)), "edit", { pageDate: prev.date, patientNo: no, oldDate: prev.date, oldTime: prev.time, date: r.date, time: r.time, keepMemo: true });
+  const gone = res.result === "review" && /1件に決められません（0件）/.test(res.reason || "");
+  if (res.result !== "pending-verify" && !gone) return res;
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) await sleep(5000);
+    const v = await digikar(await digikarTab(receptionUrl(r.date)), "verify", { ...place, pageDate: r.date });
+    if (v.result === "synced") return { result: "synced", note: gone ? "デジカルではすでに動いていました" : "前からある予約の日時を直しました", digikar: place };
+    if (v.result !== "not-found") return v;
+  }
+  return { result: "review", reason: gone ? `前からある予約が、デジカルの前の場所（${prev.date} ${prev.time}）にも新しい場所にもありません` : "写したあと一覧で見つかりません（開き直して3回確かめました）" };
+}
+
 let running = false;
 async function run(manual) {
   if (running) return;
@@ -385,7 +412,7 @@ async function run(manual) {
     if (!s.enabled && !manual) return;
     const lt = await laneTab();
     if (!lt) return setStatus({ state: "idle", message: "LANE RESERVE を開いていないため待っています" });
-    const lock = await lane(lt.id, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label });
+    const lock = await lane(lt.id, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label, version: chrome.runtime.getManifest().version });
     if (!lock.ok) return setStatus({ state: "error", message: lock.status === 401 || lock.status === 403 ? "LANE RESERVE にログインしてください" : lock.data?.message || "LANE RESERVE につながりません" });
     if (!lock.data.ok) return setStatus({ state: "idle", message: `${lock.data.holder} が写しています` });
     const q = await lane(lt.id, "GET", "/api/v1/m3-sync");
@@ -401,7 +428,7 @@ async function run(manual) {
     for (const item of items) {
       if (tried >= MAX_PER_RUN) break;
       tried++;
-      await lane(lt.id, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label });
+      await lane(lt.id, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label, version: chrome.runtime.getManifest().version });
       let res;
       try {
         res = await syncOne(lt.id, item);
@@ -475,7 +502,7 @@ const clinicToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "As
 async function fixNames(laneId, s, list) {
   let done = 0;
   for (const x of list.slice(0, MAX_NAME_FIX)) {
-    await lane(laneId, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label });
+    await lane(laneId, "POST", "/api/v1/m3-sync/lock", { clientId: s.clientId, label: s.label, version: chrome.runtime.getManifest().version });
     const today = clinicToday();
     let res;
     try {

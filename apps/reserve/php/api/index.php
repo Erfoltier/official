@@ -879,15 +879,15 @@ try {
         }
         if ($method === 'GET' && $n === 2 && $sub === 'status') {
             $me();
-            Http::json(['startAt' => Store::m3SyncStart(), 'lock' => Store::m3LockStatus(), 'claude' => M3Memo::settings()]);
+            Http::json(['startAt' => Store::m3SyncStart(), 'lock' => Store::m3LockStatus(), 'last' => Store::m3LastRun(), 'claude' => M3Memo::settings()]);
         }
         if ($method === 'POST' && $n === 2 && ($sub === 'lock' || $sub === 'unlock')) {
             $me();
-            $in = V::shape(Http::readJson(), ['clientId' => fn($x) => V::str($x, 64), 'label?' => fn($x) => V::str($x, 60)]);
+            $in = V::shape(Http::readJson(), ['clientId' => fn($x) => V::str($x, 64), 'label?' => fn($x) => V::str($x, 60), 'version?' => fn($x) => V::str($x, 20)]);
             if (!preg_match('/^[A-Za-z0-9_-]{8,64}$/', $in['clientId'])) {
                 throw new InputError();
             }
-            Http::json($sub === 'lock' ? Store::claimM3Lock($in['clientId'], trim($in['label'] ?? '') ?: 'パソコン') : Store::releaseM3Lock($in['clientId']));
+            Http::json($sub === 'lock' ? Store::claimM3Lock($in['clientId'], trim($in['label'] ?? '') ?: 'パソコン', 180, $in['version'] ?? '') : Store::releaseM3Lock($in['clientId']));
         }
         if ($method === 'POST' && $n === 2 && $sub === 'start') {
             $me(STAFF_ADMIN);

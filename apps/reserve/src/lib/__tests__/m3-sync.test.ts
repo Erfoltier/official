@@ -89,6 +89,42 @@ describe("デジカルへの予約の写し", () => {
     expect((await queue()).items.map((x: any) => x.action)).toEqual(["restore"]);
   });
 
+  it("写し始める前からある予約を動かしたら、動かす前の場所つきで変更を写す。元に戻せば写さない。動かして取り消したら前の場所で取消（院長 12/23）", async () => {
+    const { c, day, book } = await setup();
+    const p = await c.post("/patients", { name: "前から 動子", kana: "マエカラ ウゴコ", m3ChartNo: "777" });
+    let r = await book(p.id, 600);
+    const q = await c.post("/patients", { name: "前から 二件", kana: "マエカラ ニケン", m3ChartNo: "778" });
+    let two = await book(q.id, 700);
+    await book(q.id, 760);
+    await sleep(5);
+    await integration("POST", "/start");
+    await sleep(5);
+    const move = async (x: any, d: string, min: number) => c.patch(`/reservations/${x.id}`, { version: x.version, startAt: toIso(d, min), endAt: toIso(d, min + 30) });
+    const item = async (id: string) => (await queue()).items.find((x: any) => x.reservation.id === id);
+    // メモだけの変更では写さない
+    r = await c.patch(`/reservations/${r.id}`, { version: r.version, memo: "メモ" });
+    expect(await item(r.id)).toBeUndefined();
+    r = await move(r, day, 660);
+    r = await move(r, addDays(day, 1), 690);
+    expect(await item(r.id)).toMatchObject({ action: "update", reservation: { preexisting: true, time: "1130" }, previous: { keepMemo: true, digikar: { patientNo: "777", date: day, time: "1000" } } });
+    expect((await item(r.id)).previous.manual).toBeUndefined();
+    r = await move(r, day, 600);
+    expect(await item(r.id)).toBeUndefined();
+    r = await move(r, day, 660);
+    const it1 = await item(r.id);
+    await integration("POST", `/reservations/${r.id}`, { result: "synced", fingerprint: it1.reservation.fingerprint, digikar: { patientNo: "777", date: day, time: "1100" } });
+    expect(await item(r.id)).toBeUndefined();
+    // 写した後にまた動かしたら、写した場所から。スタッフの受付メモを残す印も続く
+    r = await move(r, day, 720);
+    expect(await item(r.id)).toMatchObject({ action: "update", previous: { keepMemo: true, digikar: { time: "1100" } } });
+    // 同じ日にほかの予約があれば手で直す印
+    two = await move(two, addDays(day, 1), 700);
+    expect(await item(two.id)).toMatchObject({ action: "update", previous: { manual: true } });
+    // 写す前に取り消したら、デジカルの前の場所つきの取消
+    two = await c.patch(`/reservations/${two.id}`, { version: two.version, status: "cancelled" });
+    expect(await item(two.id)).toMatchObject({ action: "cancel", previous: { digikar: { date: day, time: "1140" } } });
+  });
+
   it("写し始める前からある予約も、始めた後に取り消されたら取消を写す（院長 11/21）。始める前の取消は写さない", async () => {
     const { c, book } = await setup();
     const p = await c.post("/patients", { name: "手入力 さん", m3ChartNo: "555" });
@@ -177,12 +213,17 @@ const KEY = "sk-ant-test-" + "a".repeat(40);
 describe("デジカルへの写し：拡張機能の口", () => {
   it("写す札は1台だけが持てる。持ち主は延長でき、返すか期限が切れたら別のパソコンが取れる", async () => {
     const c = await h.srv.as("staff-admin");
-    expect(await c.post("/m3-sync/lock", { clientId: "pc-aaaaaaaa", label: "受付PC" })).toMatchObject({ ok: true, holder: "受付PC" });
-    expect(await c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", label: "診察室PC" })).toMatchObject({ ok: false, holder: "受付PC" });
-    expect(await c.post("/m3-sync/lock", { clientId: "pc-aaaaaaaa", label: "受付PC" })).toMatchObject({ ok: true });
+    expect(await c.post("/m3-sync/lock", { clientId: "pc-aaaaaaaa", label: "受付PC", version: "0.4.2" })).toMatchObject({ ok: true, holder: "受付PC" });
+    expect(await c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", label: "診察室PC", version: "0.4.2" })).toMatchObject({ ok: false, holder: "受付PC" });
+    expect(await c.post("/m3-sync/lock", { clientId: "pc-aaaaaaaa", label: "受付PC", version: "0.4.2" })).toMatchObject({ ok: true });
     expect((await c.get("/m3-sync/status")).lock).toMatchObject({ holder: "受付PC" });
     await c.post("/m3-sync/unlock", { clientId: "pc-aaaaaaaa" });
-    expect(await c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", label: "診察室PC" })).toMatchObject({ ok: true, holder: "診察室PC" });
+    expect(await c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", label: "診察室PC", version: "0.4.2" })).toMatchObject({ ok: true, holder: "診察室PC" });
+    expect((await c.get("/m3-sync/status")).last).toMatchObject({ holder: "診察室PC", version: "0.4.2" });
+    // 古い拡張機能（版を送らない・0.4.2 より前）には写させない（12/23）
+    await expect(c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", label: "診察室PC" })).rejects.toThrow(/拡張機能が古い/);
+    await expect(c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", version: "0.4.1" })).rejects.toThrow(/拡張機能が古い/);
+    expect(await c.post("/m3-sync/lock", { clientId: "pc-bbbbbbbb", version: "0.10.0" })).toMatchObject({ ok: true });
     // ログインしていなければ使えない
     expect([401, 403]).toContain((await h.srv.client().raw("POST", "/api/v1/m3-sync/lock", { clientId: "pc-cccccccc" })).status);
   });
@@ -551,7 +592,7 @@ describe("デジカルへの写し：同じ日の2件目以降のメニューも
 describe("デジカルへの写し：シミ・ほくろの旧料金（院長 12/03）", () => {
   it("料金を変えた時より前に入ったシミ・ほくろの予約は、受付メモの最後に「旧料金」を付ける。後に入った予約・ほかの施術には付けない", async () => {
     const c = await h.srv.as("staff-admin");
-    let reply = "1000シミまとめ初診";
+    const reply = "1000シミまとめ初診";
     const fake = await fakeClaude(() => reply);
     try {
       await c.put("/m3-sync/settings", { apiKey: KEY });

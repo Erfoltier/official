@@ -201,12 +201,14 @@
   }
 
   /** 予約日・予約時間・受付メモを入れ、入ったことを確かめる */
-  async function fillForm({ date, time, memoLine }) {
+  async function fillForm({ date, time, memoLine, keepMemo = false }) {
     const f = await waitFor(() => {
       const x = formFields();
       return x.date && x.time && x.memo ? x : null;
     });
     if (!f) throw new Error("予約の画面が開きません");
+    // スタッフの受付メモを残し、先頭の4桁の時刻だけ直す（写し始める前からある予約）
+    if (keepMemo) memoLine = /^\s*\d{4}(?!\d)/.test(f.memo.value) ? f.memo.value.replace(/^\s*\d{4}/, time) : `${time} ${f.memo.value}`.trim();
     f.date.focus();
     setValue(f.date, slashDate(date));
     f.date.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 13, bubbles: true }));
@@ -286,7 +288,7 @@
   }
 
   // ---- 変更（前に写した予約を直す） ----
-  async function edit({ patientNo, oldDate, oldTime, date, time, memoLine }) {
+  async function edit({ patientNo, oldDate, oldTime, date, time, memoLine, keepMemo = false }) {
     const rows = await waitList();
     if (rows === null) return listNotReady();
     // oldTime が空：時刻のない予約（院長 12/11）
@@ -322,7 +324,7 @@
     editBtn.click();
     const titled = await waitFor(() => panelByTitle("予約編集"));
     if (!titled) return review("「予約編集」の画面になりません");
-    await fillForm({ date, time, memoLine });
+    await fillForm({ date, time, memoLine, keepMemo });
     await pressAndWaitClose("更新");
     if (viaSearch) closeSearchPanel();
     return { result: "pending-verify" };
@@ -632,6 +634,8 @@
     if (rows === null) return listNotReady();
     let hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
     if (requireMemoTime) hits = hits.filter((r) => r.memo.startsWith(time));
+    // LANE RESERVE ではその日の予約がなくなったのに、時刻のない・時刻の違う予約がデジカルに残っている：「もうない」とはしない
+    if (hits.length === 0 && rows.some((r) => r.patientNo === patientNo)) return review("取り消す時刻の予約はデジカルにありませんが、同じ日に同じ患者の別の時刻（または時刻なし）の予約が残っています");
     if (hits.length === 0) return { result: "gone", count: listCount() };
     if (hits.length !== 1) return review(`取り消す予約をデジカルで1件に決められません（${hits.length}件）`);
     const sbtn = (await rowButton(hits[0].el, "M7 9h10")) || hits[0].statusCell?.querySelector("button");
@@ -720,7 +724,7 @@
     const hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
     if (hits.length === 0) return { result: "not-found" };
     if (hits.length !== 1) return review(`写したあと一覧で確かめられません（同じ時刻に${hits.length}件）`);
-    const memoSame = sameMemo(hits[0].memo, memoLine);
+    const memoSame = memoLine === undefined || sameMemo(hits[0].memo, memoLine);
     return { result: "synced", ...(memoSame ? {} : { note: "受付メモがデジカルの表示と違います" }) };
   }
 

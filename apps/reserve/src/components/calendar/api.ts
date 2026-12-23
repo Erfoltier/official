@@ -1101,6 +1101,7 @@ export function applyM3Fill(items: Omit<import("@/lib/domain/m3match").M3Fill, "
 export interface M3SyncStatus {
   startAt: string | null;
   lock: { holder: string; until: number; since?: number } | null;
+  last: { holder: string; version: string | null; at: number | null } | null;
   claude: {
     hasKey: boolean;
     model: string;
