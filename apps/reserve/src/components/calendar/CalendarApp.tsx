@@ -677,6 +677,10 @@ export function CalendarApp({ initialDate, bookFor: bookForId }: { initialDate: 
             selectedId={selectedId}
             nowMinutes={isToday ? now.minutes : null}
             onSelect={setSelectedId}
+            onOpenPatient={(pid) => {
+              setEditPatientLine(false);
+              setEditPatientId(pid);
+            }}
             onMove={onMove}
             onCreateAt={(laneId, minute) => setCreateAt({ laneId, minute })}
             onSaveNote={onSaveNote}

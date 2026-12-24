@@ -1188,11 +1188,16 @@ details:not([open]) > summary.histTitle {
   }
 
   .visitTable .colMenu {
-    width: 21%;
+    width: 18%;
+  }
+
+  /* カルテの列（院長 12/24：施術内容とメモの間） */
+  .visitTable .colChart {
+    width: 24%;
   }
 
   .visitTable .colSkin {
-    width: 28%;
+    width: 20%;
   }
 }
 
@@ -1303,6 +1308,7 @@ details:not([open]) > summary.histTitle {
   .visitTable td.colDate,
   .visitTable td.colMenu,
   .visitTable td.colSkin,
+  .visitTable td.colChart,
   .visitTable td.colNote {
     width: auto;
   }

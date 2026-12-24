@@ -32,6 +32,8 @@ interface Props {
   /** 動かす前の場所（変更前）。取り消しと同じ薄い枠で、「キャンセル」ではなく移った先を出す */
   moved?: boolean;
   onPointerDown?: (e: ReactPointerEvent, mode: "move" | "resize") => void;
+  /** ダブルクリック：患者詳細を開く（院長 12/24） */
+  onOpenPatient?: () => void;
   /** キーボード（Enter・スペース）で選択したとき */
   onActivate?: () => void;
 }
@@ -96,6 +98,10 @@ export const ReservationBlock = memo(function ReservationBlock(props: Props) {
       data-stack={h >= 26 || undefined}
       onPointerDown={(e) => props.onPointerDown?.(e, "move")}
       onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        props.onOpenPatient?.();
+      }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();

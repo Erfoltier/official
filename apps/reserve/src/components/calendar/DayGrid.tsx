@@ -56,6 +56,8 @@ interface Props {
   selectedId: string | null;
   nowMinutes: number | null;
   onSelect: (id: string | null) => void;
+  /** 予約をダブルクリック：その患者の患者詳細を開く */
+  onOpenPatient?: (patientId: string) => void;
   onMove: (r: Reservation, to: MoveTarget) => void;
   onCreateAt: (laneId: string, minute: number) => void;
   /** Todaysメモを保存する（成功したら true） */
@@ -100,6 +102,7 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
     selectedId,
     nowMinutes,
     onSelect,
+    onOpenPatient,
     onMove,
     onCreateAt,
     onSaveNote,
@@ -592,6 +595,7 @@ export const DayGrid = forwardRef<DayGridHandle, Props>(function DayGrid(props, 
                     beginPointer(e, r, mode);
                   }}
                   onActivate={() => !r.id.startsWith("moved:") && onSelect(r.id)}
+                  onOpenPatient={r.patientId ? () => onOpenPatient?.(r.patientId) : undefined}
                 />
               );
             })}
