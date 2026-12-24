@@ -1578,7 +1578,7 @@ final class Store
         $next['startAt'] = $startAt;
         $next['endAt'] = $endAt;
         // 時刻が変わったら、送信済みのリマインドは送り直しが必要
-        $next['reminder'] = $timeChanged ? ['status' => 'pending'] : $cur['reminder'];
+        $next['reminder'] = $timeChanged ? ['status' => 'pending'] : ($cur['reminder'] ?? null);
         if ($by) {
             $next['updatedBy'] = $by;
         }
@@ -2071,17 +2071,16 @@ final class Store
                 $createdAfter = parse_ms($r['createdAt']) >= $startMs;
                 // 写し始めの前に入っていたのにデジカルに抜けていた予約（院長 11/25・12/03：突き合わせて写す対象にした）
                 $backfill = is_array($rec) && !empty($rec['backfill']);
-                // 前からある予約を動かした：デジカルには動かす前の場所に入っている（院長 12/23：変更も写す）
-                $from0 = $createdAfter || $backfill ? null : self::m3MovedFrom($r, $patient, $startMs);
                 if (($createdAfter || $backfill) && $active) {
                     $action = 'create';
+                } elseif (($createdAfter || $backfill) && $cancelled && isset($rec['digikar'])) {
+                    // 登録したかもしれないが確かめられず要確認だった予約の取消：デジカルに残っていれば取り消す
+                    $action = 'cancel';
                 } elseif (!$createdAfter && $cancelled && isset($r['cancelledAt']) && parse_ms($r['cancelledAt']) >= $startMs) {
                     $action = 'cancel';
-                } elseif ($active && $from0 !== null) {
+                } elseif (!$createdAfter && $active && self::m3StaffChanged($r, $patient, $startMs)) {
+                    // 前からある予約（スタッフの手入力）の日時・その日の顔ぶれが変わった（院長 12/23・12/24）
                     $action = 'update';
-                }
-                if ($action !== null && $from0 !== null) {
-                    $rec = [...(is_array($rec) ? $rec : []), ...$from0];
                 }
             }
             if ($action !== null) {
@@ -2091,33 +2090,232 @@ final class Store
         return ['startAt' => $start, 'trial' => $trial, 'items' => $items, 'review' => $review, 'nameFixes' => self::m3NameFixes('ready')];
     }
 
-    /**
-     * 写し始める前からある予約（スタッフの手入力）を、写し始めた後に動かしたとき、デジカルに今入っている場所（最初に動かす前の日時）。
-     * 動かしていない・元の日時に戻した・カルテ番号がないときは null。受付メモはスタッフが書いたものなので残す（keepMemo）。
-     * 前の日か新しい日に同じ患者のほかの予約があると、デジカルの1件をまとめて使っているので自動では動かさない（manual）
-     */
-    private static function m3MovedFrom(array $r, ?array $patient, int $startMs): ?array
+    // ---- 同じ患者・同じ日の予約はデジカルでは1件（何件あっても。院長 12/24） ----
+    // デジカルの1件は、その日の最初の有効な予約の時刻・全部の予約をまとめた受付メモにする。動かすのは最初の予約（leader）だけで、
+    // ほかの予約は「まとめた」と記録する。だれかが別の日へ動いた・取り消されたら、残る予約の最初のものがデジカルの1件を引き継ぐ
+
+    private static array $m3PatientCache = [];
+
+    /** この患者の予約・写しの記録・動かした記録（1回の呼び出しの中で何度も読まない） */
+    private static function m3PatientDocs(string $patientId): array
+    {
+        return self::$m3PatientCache[$patientId] ??= (function () use ($patientId) {
+            $moves = [];
+            foreach (Db::i()->where('movedFrom', 'k2', $patientId) as $m) {
+                $moves[$m['reservationId'] ?? ''][] = $m;
+            }
+            foreach ($moves as &$ms) {
+                usort($ms, fn($a, $b) => parse_ms($a['movedAt']) <=> parse_ms($b['movedAt']));
+            }
+            unset($ms);
+            $rs = [];
+            foreach (Db::i()->where('reservation', 'k2', $patientId) as $x) {
+                $rec = Db::i()->get(self::M3_SYNC_KIND, $x['id']);
+                $rs[$x['id']] = ['r' => $x, 'rec' => is_array($rec) ? $rec : null];
+            }
+            return ['reservations' => $rs, 'moves' => $moves];
+        })();
+    }
+
+    private static function m3Hm(string $iso): string
+    {
+        $m = minutes_of_day($iso);
+        return sprintf('%02d%02d', intdiv($m, 60), $m % 60);
+    }
+
+    /** $sinceMs の時にこの予約があった日時（その後に動かしていれば、最初に動かす前の日時） */
+    private static function m3PlaceSince(array $r, int $sinceMs): array
+    {
+        $at = $r['startAt'];
+        foreach (self::m3PatientDocs($r['patientId'])['moves'][$r['id']] ?? [] as $m) {
+            if (parse_ms($m['movedAt']) >= $sinceMs) {
+                $at = $m['startAt'];
+                break;
+            }
+        }
+        return ['date' => clinic_date_of($at), 'time' => self::m3Hm($at)];
+    }
+
+    /** 写し始める前からある予約（スタッフの手入力）が、写し始めた時にデジカルにあった場所。写し始めた後の予約・抜けていた予約・始める前の取消は null */
+    private static function m3StaffPlace(array $r, ?array $rec, int $startMs): ?array
+    {
+        if (parse_ms($r['createdAt']) >= $startMs || !empty($rec['backfill'])) {
+            return null;
+        }
+        if ($r['status'] === 'cancelled' && (!isset($r['cancelledAt']) || parse_ms($r['cancelledAt']) < $startMs)) {
+            return null;
+        }
+        return self::m3PlaceSince($r, $startMs);
+    }
+
+    /** この予約が今デジカルのどこに入っているか（まとめた予約なら、まとめた1件の場所）。入っていなければ null */
+    private static function m3OwnPlace(array $r, ?array $rec, ?array $patient, int $startMs): ?array
     {
         $no = trim((string) ($patient['m3ChartNo'] ?? ''));
-        if ($no === '') {
+        $written = $rec['written'] ?? null;
+        if ($written === 'synced') {
+            // 場所の記録がない（「対応済み」にした予約など）：記録した時の日時
+            return isset($rec['digikar'])
+                ? ['patientNo' => (string) $rec['digikar']['patientNo'], 'date' => $rec['digikar']['date'], 'time' => $rec['digikar']['time']]
+                : ['patientNo' => $no, ...self::m3PlaceSince($r, parse_ms($rec['placedAt'] ?? $rec['at']))];
+        }
+        if ($written === null) {
+            $staff = self::m3StaffPlace($r, $rec, $startMs);
+            return $staff === null ? null : ['patientNo' => $no, ...$staff];
+        }
+        return null;
+    }
+
+    /**
+     * この患者のその日のデジカルの1件について分かっていること。
+     * time：最後に写した・見つけた時刻、members：その1件にまとめてある予約、keep：受付メモがスタッフの手書きのまま
+     */
+    private static function m3RowOn(string $patientId, string $date, int $startMs): ?array
+    {
+        $best = null;
+        $ids = [];
+        $staff = [];
+        $staffTime = null;
+        foreach (self::m3PatientDocs($patientId)['reservations'] as $id => ['r' => $x, 'rec' => $rec]) {
+            if (self::m3IsBlock($x, self::patients()[$patientId] ?? null)) {
+                continue;
+            }
+            $sp = self::m3StaffPlace($x, $rec, $startMs);
+            if ($sp !== null && $sp['date'] === $date) {
+                $staff[] = $id;
+                $staffTime = $staffTime === null || strcmp($sp['time'], $staffTime) < 0 ? $sp['time'] : $staffTime;
+            }
+            $w = $rec['written'] ?? null;
+            // 取り消したがほかの予約のために残した1件（rowKept）、別の日へ動いて残していった1件（left）も手がかり
+            $here = ($rec['digikar']['date'] ?? null) === $date && ($w === 'synced' || ($w === 'cancelled' && !empty($rec['rowKept'])));
+            $left = ($rec['left']['date'] ?? null) === $date;
+            foreach ([
+                $here ? ['time' => $rec['digikar']['time'], 'at' => $rec['placedAt'] ?? $rec['at'], 'members' => $rec['members'] ?? null, 'keep' => !empty($rec['keepMemo'])] : null,
+                $left ? [...$rec['left'], 'keep' => !empty($rec['left']['keep'])] : null,
+            ] as $c) {
+                if ($c === null) {
+                    continue;
+                }
+                $ids[] = $id;
+                if ($best === null || parse_ms($c['at']) >= parse_ms($best['at'])) {
+                    $best = $c;
+                }
+            }
+        }
+        if ($best === null && $staff === []) {
             return null;
         }
-        $moves = array_filter(Db::i()->where('movedFrom', 'k2', $r['patientId']), fn($m) => ($m['reservationId'] ?? '') === $r['id'] && parse_ms($m['movedAt']) >= $startMs);
-        if ($moves === []) {
-            return null;
-        }
-        usort($moves, fn($a, $b) => parse_ms($a['movedAt']) <=> parse_ms($b['movedAt']));
-        $old = $moves[0]['startAt'];
-        if (parse_ms($old) === parse_ms($r['startAt'])) {
-            return null;
-        }
-        $min = minutes_of_day($old);
-        $shared = self::m3DayOthers([...$r, 'startAt' => $old]) !== [] || self::m3DayOthers($r) !== [];
+        $known = isset($best['members']);
         return [
-            'digikar' => ['patientNo' => $no, 'date' => clinic_date_of($old), 'time' => sprintf('%02d%02d', intdiv($min, 60), $min % 60)],
-            'keepMemo' => true,
-            ...($shared ? ['manual' => true] : []),
+            'time' => $best['time'] ?? $staffTime,
+            'members' => $known ? $best['members'] : array_values(array_unique([...$staff, ...$ids])),
+            'keep' => $known ? $best['keep'] : $staff !== [],
+            // 今のまとめ方（12/24〜）で写したことのある1件か
+            'known' => $known,
         ];
+    }
+
+    private static function m3SameSet(array $a, array $b): bool
+    {
+        sort($a);
+        sort($b);
+        return array_values(array_unique($a)) === array_values(array_unique($b));
+    }
+
+    /** その日（患者番号 $no）に、この予約のほかに有効な予約が残っているか */
+    private static function m3Stays(array $r, ?array $patient, string $no, string $date): bool
+    {
+        if ($no === trim((string) ($patient['m3ChartNo'] ?? ''))) {
+            return self::m3DayOthers([...$r, 'startAt' => $date . 'T12:00:00+09:00']) !== [];
+        }
+        // 予約の患者を入れ替えた・カルテ番号を直した：前の番号の患者の予約で見る
+        foreach (Db::i()->where('reservation', 'k1', $date) as $x) {
+            $p = self::patients()[$x['patientId']] ?? null;
+            if ($x['id'] !== $r['id'] && !self::inactive($x) && trim((string) ($p['m3ChartNo'] ?? '')) === $no && !self::m3IsBlock($x, $p)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 有効な予約：デジカルの1件をどうするか（拡張機能はこのとおりに動かす）。
+     * leader：その日の最初の予約か、leaderTime：その日の1件の時刻、hint：今その日に入っているはずの時刻、
+     * from：別の場所に入っている元の1件（fromStays：そこに残る予約がある＝動かさない）、
+     * memo：keep＝スタッフの受付メモを残し時刻だけ直す／write＝書き直す／soft＝新しく入れる（同じ時刻の1件がもうあれば触らない）
+     */
+    private static function m3Plan(array $r, ?array $rec, ?array $patient, int $startMs): array
+    {
+        $date = clinic_date_of($r['startAt']);
+        $time = self::m3Hm($r['startAt']);
+        $no = trim((string) ($patient['m3ChartNo'] ?? ''));
+        $others = self::m3DayOthers($r);
+        $key = fn(array $x) => normalize_iso($x['startAt']) . '|' . $x['id'];
+        $first = $r;
+        foreach ($others as $x) {
+            if (strcmp($key($x), $key($first)) < 0) {
+                $first = $x;
+            }
+        }
+        $now = [$r['id'], ...array_column($others, 'id')];
+        $here = self::m3RowOn($r['patientId'], $date, $startMs);
+        $own = self::m3OwnPlace($r, $rec, $patient, $startMs);
+        $from = $own !== null && ($own['date'] !== $date || $own['patientNo'] !== $no) ? $own : null;
+        $stays = $from !== null && self::m3Stays($r, $patient, $from['patientNo'], $from['date']);
+        $old = $from !== null && $from['patientNo'] === $no ? self::m3RowOn($r['patientId'], $from['date'], $startMs) : null;
+        $src = $here ?? ($stays ? null : $old);
+        $keep = $src !== null && $src['keep'] && self::m3SameSet($src['members'], $now);
+        return [
+            'leader' => $first['id'] === $r['id'],
+            'leaderTime' => self::m3Hm($first['startAt']),
+            'time' => $time,
+            'hint' => $here['time'] ?? null,
+            'memo' => $keep ? 'keep' : ($here === null && $own === null ? 'soft' : 'write'),
+            'from' => $from,
+            'fromStays' => $stays,
+            'members' => $now,
+            'fromMembers' => $old['members'] ?? null,
+            'fromKeep' => $old['keep'] ?? false,
+        ];
+    }
+
+    /** 取り消された予約：デジカルの1件を取り消すか（stays：同じ日にほかの予約が残る＝取り消さず、残る予約が引き継ぐ） */
+    private static function m3CancelPlan(array $r, ?array $rec, ?array $patient, int $startMs): array
+    {
+        $date = clinic_date_of($r['startAt']);
+        $time = self::m3Hm($r['startAt']);
+        $no = trim((string) ($patient['m3ChartNo'] ?? ''));
+        // 登録したかもしれない場所（確かめられず要確認だった予約）も見る
+        $place = self::m3OwnPlace($r, $rec, $patient, $startMs)
+            ?? (isset($rec['digikar']) ? array_intersect_key($rec['digikar'], ['patientNo' => 1, 'date' => 1, 'time' => 1]) : ['patientNo' => $no, 'date' => $date, 'time' => $time]);
+        $row = self::m3RowOn($r['patientId'], $place['date'], $startMs);
+        return [
+            'place' => $place,
+            'stays' => self::m3Stays($r, $patient, $place['patientNo'], $place['date']),
+            // 前の場所になければ今の日時の場所も見る（スタッフがデジカルで先に動かしていることがある）。そこにほかの予約があれば見ない
+            'also' => ($place['date'] !== $date || $place['time'] !== $time) && $no !== '' && self::m3DayOthers($r) === [] ? ['patientNo' => $no, 'date' => $date, 'time' => $time] : null,
+            'members' => $row['members'] ?? null,
+        ];
+    }
+
+    /** 写しの記録がまだない前からある予約：日時か、その日にまとめる予約の顔ぶれが変わったか */
+    private static function m3StaffChanged(array $r, ?array $patient, int $startMs): bool
+    {
+        if (trim((string) ($patient['m3ChartNo'] ?? '')) === '') {
+            return false;
+        }
+        $date = clinic_date_of($r['startAt']);
+        $sp = self::m3PlaceSince($r, $startMs);
+        if ($sp['date'] !== $date || $sp['time'] !== self::m3Hm($r['startAt'])) {
+            return true;
+        }
+        $plan = self::m3Plan($r, null, $patient, $startMs);
+        $row = self::m3RowOn($r['patientId'], $date, $startMs);
+        if ($plan['leader']) {
+            return $row !== null && ($row['time'] !== $plan['time'] || !self::m3SameSet($row['members'], $plan['members']));
+        }
+        // 同じ日の1件をこのまとめ方で写した後は、この予約にも記録を残す（最初の予約が消えたときに引き継げるように）
+        return $row !== null && $row['known'];
     }
 
     // ---- デジカルの氏名の直し（院長 12/16：拡張機能が新規登録した患者の姓と名の間に全角スペースがない） ----
@@ -2317,7 +2515,10 @@ final class Store
                 }
             }
         }
-        return ['action' => $action, 'reservation' => $res, 'patient' => $pt, 'previous' => $rec];
+        $plan = $action === 'memo' || $action === 'review' ? null : ($r['status'] === 'cancelled' ? ['cancel' => self::m3CancelPlan($r, $rec, $patient, $startMs)] : ['place' => self::m3Plan($r, $rec, $patient, $startMs)]);
+        // その日の最初の予約が写せるまで、ほかの予約は待つ
+        $leader = $plan['place']['leader'] ?? ($action === 'review' && $firstOfDay && !self::inactive($r));
+        return ['action' => $action, 'reservation' => $res, 'patient' => $pt, 'previous' => $rec, 'leader' => $leader, ...($plan ?? [])];
     }
 
     /**
@@ -2363,6 +2564,7 @@ final class Store
             if ($digikar !== null) {
                 $rec['digikar'] = $digikar;
             }
+            $rec = [...$rec, ...self::m3RowState($r, $prev, $result, $at, ($in['memo'] ?? '') === 'write')];
             if ($reason !== '') {
                 $rec['reason'] = $reason;
             }
@@ -2375,10 +2577,6 @@ final class Store
             if (!empty($prev['notSame'])) {
                 $rec['notSame'] = $prev['notSame'];
             }
-            // 前からある予約（スタッフの手入力）は、変更を写すときもスタッフの受付メモを残す
-            if (!empty($prev['keepMemo']) || (($prev['written'] ?? null) === null && empty($prev['backfill']) && $result === 'synced' && parse_ms($r['createdAt']) < parse_ms((string) self::m3SyncStart()))) {
-                $rec['keepMemo'] = true;
-            }
             $log = $prev['log'] ?? [];
             $log[] = array_filter(['at' => $at, 'state' => $result, 'version' => $r['version'], 'reason' => $reason ?: null], fn($x) => $x !== null);
             $rec['log'] = array_slice($log, -10);
@@ -2387,6 +2585,26 @@ final class Store
             Auth::audit($by, "デジカルへの写し（{$label}）", $id);
             return $rec;
         });
+    }
+
+    /** 記録に残す、デジカルの1件の様子（まとめた予約の顔ぶれ・スタッフの受付メモのままか・ほかの予約のために残した1件） */
+    private static function m3RowState(array $r, ?array $prev, string $result, string $at, bool $rewritten = false): array
+    {
+        $startMs = parse_ms((string) self::m3SyncStart());
+        $patient = self::patients()[$r['patientId']] ?? null;
+        $old = array_intersect_key($prev ?? [], ['placedAt' => 1, 'members' => 1, 'keepMemo' => 1, 'left' => 1, 'rowKept' => 1]);
+        if ($result === 'review') {
+            return $old;
+        }
+        if ($result === 'cancelled') {
+            $p = self::m3CancelPlan($r, $prev, $patient, $startMs);
+            return ['placedAt' => $at, ...($p['stays'] ? ['rowKept' => true, 'members' => $p['members'] ?? [$r['id']], ...(!isset($prev['digikar']) && $p['place']['patientNo'] !== '' ? ['digikar' => $p['place']] : [])] : [])];
+        }
+        $p = self::m3Plan($r, $prev, $patient, $startMs);
+        $left = $p['from'] !== null && $p['fromStays'] && $p['fromMembers'] !== null
+            ? ['date' => $p['from']['date'], 'time' => $p['from']['time'], 'at' => $at, 'members' => $p['fromMembers'], 'keep' => $p['fromKeep']]
+            : ($old['left'] ?? null);
+        return ['placedAt' => $at, 'members' => $p['members'], ...($p['memo'] === 'keep' && !$rewritten ? ['keepMemo' => true] : []), ...($left !== null ? ['left' => $left] : [])];
     }
 
     /**
@@ -2468,7 +2686,16 @@ final class Store
             $state = self::inactive($r) ? 'cancelled' : 'synced';
             $log = $rec['log'] ?? [];
             $log[] = ['at' => now_iso(), 'state' => 'resolved'];
-            Db::i()->put(self::M3_SYNC_KIND, $id, [...$rec, 'state' => $state, 'written' => $state, 'fingerprint' => self::m3Fingerprint($r), 'version' => $r['version'], 'reason' => null, 'resolvedAt' => now_iso(), 'log' => array_slice($log, -10)]);
+            // スタッフがデジカルを今の中身に直した：デジカルの1件は今の日（その日の最初の予約の時刻）にある
+            $patient = self::patients()[$r['patientId']] ?? null;
+            $row = self::m3RowState($r, $rec, $state, now_iso());
+            $no = trim((string) ($patient['m3ChartNo'] ?? ''));
+            if ($state === 'synced' && preg_match('/^\d{1,12}$/', $no)) {
+                $p = self::m3Plan($r, $rec, $patient, parse_ms((string) self::m3SyncStart()));
+                $row['digikar'] = ['patientNo' => $no, 'date' => clinic_date_of($r['startAt']), 'time' => $p['leaderTime'], ...($p['leader'] ? [] : ['merged' => true])];
+            }
+            unset($rec['rowKept'], $rec['keepMemo'], $rec['left'], $rec['needsPatient']);
+            Db::i()->put(self::M3_SYNC_KIND, $id, [...$rec, ...$row, 'state' => $state, 'written' => $state, 'fingerprint' => self::m3Fingerprint($r), 'version' => $r['version'], 'reason' => null, 'resolvedAt' => now_iso(), 'log' => array_slice($log, -10)]);
             Auth::audit($by, 'デジカルへの写し（要確認を対応済みに）', $id);
             return ['ok' => true];
         });
@@ -2476,7 +2703,7 @@ final class Store
 
     private const M3_LOCK_META = 'm3SyncLock';
     /** これより古い拡張機能には写させない（古い版の取消の失敗が12/17〜12/22に続いた。版を送らないものは古い版） */
-    public const M3_MIN_EXTENSION = '0.4.2';
+    public const M3_MIN_EXTENSION = '0.4.3';
 
     /**
      * 写す札（ロック）：拡張機能を入れたパソコンのうち1台だけが写す。持っている間は ttl 秒ごとに取り直す（延長）。
@@ -2562,7 +2789,11 @@ final class Store
      */
     public static function m3OldPrice(array $r, string $line): string
     {
-        if (str_contains($line, '旧料金') || parse_ms($r['createdAt']) >= parse_ms(self::M3_OLD_PRICE_BEFORE)) {
+        // 同じ日のほかの予約（1件にまとめて書く）が前に入ったシミ・ほくろの予約なら、先頭の予約が新しくても付ける（12/24）
+        $spot = '/シミ|しみ|染み|ほくろ|ホクロ|黒子/u';
+        $old = fn(array $x) => parse_ms($x['createdAt']) < parse_ms(self::M3_OLD_PRICE_BEFORE);
+        $oldOther = array_filter(self::m3DayOthers($r), fn($x) => $old($x) && preg_match($spot, implode(' ', array_map(fn($id) => self::menus()[$id]['name'] ?? '', $x['menuIds'] ?? [])) . ' ' . ($x['memo'] ?? '')) === 1);
+        if (str_contains($line, '旧料金') || (!$old($r) && $oldOther === [])) {
             return $line;
         }
         if (!preg_match('/シミ|しみ|染み|ほくろ|ホクロ|黒子/u', $line)) {

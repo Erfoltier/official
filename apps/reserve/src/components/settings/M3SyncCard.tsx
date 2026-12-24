@@ -146,7 +146,7 @@ export function M3SyncCard({ isAdmin, notify, fail }: { isAdmin: boolean; notify
           <div className={styles.prefRow}>
             <b>写し始め</b>
             {st.startAt ? (
-              <small>{stamp(st.startAt)} から（この時刻より後に入った予約と、その変更・取消を写します。前からある予約は、日時の変更と取消だけ）</small>
+              <small>{stamp(st.startAt)} から（この時刻より後に入った予約と、その変更・取消を写します。前からある予約は、日時の変更・取消と、同じ日に予約が増えたとき）</small>
             ) : (
               <>
                 <small>まだ始めていません。始めると、この時刻より後に入った予約を写します（前からある予約は、日時の変更と取消だけを写します）。始めた後はデジカルへの手入力をやめてください。</small>

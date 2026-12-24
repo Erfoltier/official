@@ -405,6 +405,8 @@ final class Schema
                 return $s;
             },
             'reason?' => fn($x) => V::str($x, 500),
+            // 受付メモを書き直したか（write）、スタッフのものを残したか（keep）
+            'memo?' => fn($x) => V::enum($x, ['write', 'keep']),
             'digikar?' => fn($x) => V::shape($x, [
                 'patientNo' => function ($y) {
                     $s = V::str($y, 30);

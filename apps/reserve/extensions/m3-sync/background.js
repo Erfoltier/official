@@ -196,7 +196,7 @@ async function cancelByDebugger(tabId, args) {
     await chrome.debugger.sendCommand(target, "Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => trail.push("focus不可"));
     const at = await digikar(tabId, "locateCancel", args);
     if (at.result === "gone") return { result: "cancelled", gone: true, note: "デジカルにはすでにありませんでした" };
-    if (at.result !== "at") return at;
+    if (at.result !== "at") return { ...at, other: !!at.other };
     trail.push(`vis=${at.vis}`);
     await click(at.point);
     const item = await digikar(tabId, "locateCancelItem", { pageDate: args.pageDate });
@@ -218,7 +218,8 @@ const receptionUrl = (date) =>`${DIGIKAR}/reception/${date.replace(/-/g, "")}`;
 
 /**
  * 完全初診の方をデジカルに新規患者登録し、付いた患者番号を LANE RESERVE のカルテ番号（M3）に書き戻す。
- * 氏名・フリガナ・性別（男性か女性）・生年月日のどれかがなければ登録しない（デジカルの性別の初期値は男性のため）
+ * 氏名・フリガナ・性別（男性か女性）・生年月日のどれかがなければ登録しない（デジカルの性別の初期値は男性のため）。
+ * フリガナと生年月日があれば、先にデジカルの同じ方を探す（見つかれば登録しないので、性別や姓名のスペースがなくてもよい。12/24）
  */
 async function registerNewPatient(laneId, item) {
   const p = item.patient || {};
@@ -232,14 +233,16 @@ async function registerNewPatient(laneId, item) {
     !(p.sex === "male" || p.sex === "female") && "性別（男性か女性）",
     !/^\d{4}-\d{2}-\d{2}$/.test(p.birthDate || "") && "生年月日",
   ].filter(Boolean);
-  if (missing.length) return { result: "review", reason: `カルテ番号がなく、デジカルに新規患者登録するための ${missing.join("・")} が LANE RESERVE にありません` };
+  const lacking = missing.length ? `カルテ番号がなく、デジカルに新規患者登録するための ${missing.join("・")} が LANE RESERVE にありません` : "";
+  if (missing.some((x) => /^フリガナ|^生年月日/.test(x))) return { result: "review", reason: lacking };
   const tab = await digikarTab(receptionUrl(item.reservation.date));
   const reg = await digikar(tab, "registerPatient", {
     // スタッフが「別の方」と確かめた患者番号（LANE RESERVE の要確認の「別の方として新規登録」）
     notSame: item.previous?.notSame || [],
+    lacking,
     pageDate: item.reservation.date,
     // 姓と名の間は全角スペース（院長 12/16）
-    name: m3Name(p.name),
+    name: m3Name(p.name || ""),
     kana: p.kana,
     sex: p.sex,
     birthDate: p.birthDate,
@@ -264,143 +267,164 @@ async function syncOne(laneId, item) {
   const r = item.reservation;
   const p = item.patient || {};
   let no = p.m3ChartNo || "";
-  const prev = item.previous?.digikar || null;
   // 同じ日の2件目以降は、最初の予約が新規患者登録・書き戻しを済ませてから（患者を二重に登録しないため）
-  if (!no && r.firstOfDay === false && (item.action === "create" || item.action === "restore")) return { result: "skip" };
+  if (!no && item.action !== "cancel" && !item.leader) return { result: "skip" };
   if (!no) {
     // 完全初診：LANE RESERVE の情報でデジカルに新規患者登録し、付いた番号を LANE RESERVE に書き戻す（院長 11/21）
     // カルテ番号のない患者の取消：デジカルにまだ患者がいない（新患）ので、デジカルには何もない（院長 11/24）
-    if (item.action === "cancel") return { result: "cancelled", note: "カルテ番号がない（デジカルに患者がいない）ため、デジカルは何もしない" };
+    if (item.action === "cancel") return cancelRow(item.cancel);
     if (item.action !== "create" && item.action !== "restore") return { result: "review", reason: "カルテ番号（M3）がありません" };
     const reg = await registerNewPatient(laneId, item);
     if (reg.result !== "registered") return reg;
     no = reg.patientNo;
   }
-  if (!/^\d{1,12}$/.test(no)) return { result: "review", reason: `カルテ番号 ${no} はデジカルの患者番号の形ではありません` };
+  if (item.action !== "cancel" && !/^\d{1,12}$/.test(no)) return { result: "review", reason: `カルテ番号 ${no} はデジカルの患者番号の形ではありません` };
 
-  // デジカルは同じ患者の同じ日の予約を1件にまとめて持つ（11/24 院長の指摘・12/09 の受付一覧で確認）
-  const sameDay = r.sameDay || [];
-  if (item.action === "cancel" && sameDay.length) {
-    // 同じ日のほかの予約が残るので、デジカルの1件はそのまま（来院はある）
-    return { result: "cancelled", note: `同じ日のほかの予約（${sameDay.map((t) => `${t.slice(0, 2)}:${t.slice(2)}`).join("・")}）が残るため、デジカルの予約はそのまま`, ...(prev && { digikar: prev }) };
-  }
-  if (item.action === "update" && !prev && r.firstOfDay === false) {
-    // 同じ日の2件目以降で行の記録がない（「対応済み」など）：デジカルの1件は最初の予約のもの。動かさず、まとめた予約として記録する（Claude は呼ばない）
-    return { result: "synced", note: "同じ日の予約にまとめているため、デジカルはそのまま", digikar: { patientNo: no, date: r.date, time: [r.time, ...sameDay].sort()[0], merged: true } };
-  }
-  if (item.action === "update" && prev?.merged) {
-    // まとめた予約：デジカルの1件は最初の予約のもの。日が変わったときだけ確かめる
-    if (r.date !== prev.date) return { result: "review", reason: `同じ日の予約にまとめていた予約の日が変わりました（${prev.date} → ${r.date}）` };
-    return { result: "synced", note: "同じ日の予約にまとめているため、デジカルはそのまま", digikar: prev };
-  }
-  if ((item.action === "create" || item.action === "restore") && r.firstOfDay === false) {
-    // その日の最初の予約ではない：最初の予約のデジカルの1件にまとめる（Claude は呼ばない）
-    const tab = await digikarTab(receptionUrl(r.date));
-    const res = await digikar(tab, "create", { pageDate: r.date, patientNo: no, kana: p.kana || "", date: r.date, time: r.time, memoLine: "", sameDay, merge: true });
-    if (res.result === "synced") return { ...res, digikar: { patientNo: no, date: r.date, time: res.rowTime || r.time, merged: true } };
-    return res;
-  }
-
-  if (item.action === "cancel") {
-    // デジカルに今入っている場所：前に写した場所（前からある予約を動かしたものは、動かす前の場所）。なければ今の予約の場所
-    let { date, time } = prev || r;
-    const at = () => ({ pageDate: date, patientNo: no, time, requireMemoTime: !r.preexisting });
-    let res = await cancelByDebugger(await digikarTab(receptionUrl(date)), at());
-    if (res.gone && (date !== r.date || time !== r.time)) {
-      // スタッフがデジカルで先に動かしていることがある：今の予約の場所も見る
-      ({ date, time } = r);
-      res = await cancelByDebugger(await digikarTab(receptionUrl(date)), at());
+  if (item.action === "cancel") return cancelRow(item.cancel);
+  const w = item.place;
+  // 同じ患者・同じ日の予約はデジカルでは1件（何件あっても。院長 12/24）。動かすのはその日の最初の予約だけ
+  if (!w.leader) {
+    // 別の日にあった元の1件に、もう予約が残っていなければ取り消す（最初の予約が動かした後なら、もうない）
+    if (w.from && !w.fromStays) {
+      const v = await vacate(w.from);
+      if (v.result !== "cancelled") return v;
     }
-    if (res.result === "cancelled") return { result: "cancelled", note: res.note, digikar: { patientNo: no, date, time } };
-    return res;
+    return { result: "synced", note: `同じ日の ${w.leaderTime.slice(0, 2)}:${w.leaderTime.slice(2)} の予約にまとめました`, digikar: { patientNo: no, date: r.date, time: w.leaderTime, merged: true } };
   }
+  return placeRow(laneId, item, no);
+}
 
-  if (item.action === "update" && prev && item.previous?.keepMemo) {
-    // 写し始める前からある予約（スタッフの手入力）の日時の変更：受付メモはスタッフのものを残し、先頭の時刻だけ直す（院長 12/23）
-    if (item.previous.manual) return { result: "review", reason: `前からある予約が動きました（${prev.date} ${prev.time} → ${r.date} ${r.time}）。同じ日にほかの予約もあるため、デジカルで手で直してください` };
-    return moveKeepingMemo(r, no, prev);
+/** 予約の取消：同じ日にほかの予約が残るなら、デジカルの1件はそのまま（残る予約が時刻・受付メモを直して引き継ぐ） */
+async function cancelRow(c) {
+  if (c.stays) return { result: "cancelled", note: "同じ日のほかの予約が残るため、デジカルの1件は取り消さず残る予約の時刻・受付メモに直します" };
+  if (!/^\d{1,12}$/.test(c.place.patientNo)) return { result: "cancelled", note: "カルテ番号がない（デジカルに患者がいない）ため、デジカルは何もしない" };
+  let at = c.place;
+  let res = await cancelAt(at);
+  // スタッフがデジカルで先に動かしていることがある：今の予約の場所も見る（前の日に別の時刻の予約が残っていれば、そのまま要確認）
+  if (c.also && (res.gone || (res.other && c.also.date === at.date))) {
+    at = c.also;
+    res = await cancelAt(at);
   }
+  if (res.result === "cancelled") return { result: "cancelled", note: res.note, digikar: { patientNo: at.patientNo, date: at.date, time: at.time } };
+  return res.result === "review" ? { result: "review", reason: res.reason } : res;
+}
 
-  // 受付メモの1行（LANE RESERVE のサーバーで Claude が作る）
-  const m = await lane(laneId, "POST", `/api/v1/m3-sync/reservations/${encodeURIComponent(r.id)}/memo`, {});
-  if (!m.ok) {
-    const msg = m.data?.message || "受付メモを作れませんでした";
-    // Claude を呼ぶ回数の歯止めにかかった：要確認にせず、この回は止めて時間をおいて写す（12/03：抜けていた予約を写したとき5件が要確認になった）
-    if (/回数が多すぎる/.test(msg)) return { result: "not-ready", state: "limit", message: msg };
-    return { result: "review", reason: msg };
+const cancelAt = async (p) => cancelByDebugger(await digikarTab(receptionUrl(p.date)), { pageDate: p.date, patientNo: p.patientNo, time: p.time });
+
+/** 元の日に残った1件を取り消す（もう予約がないとき）。過ぎた日の一覧には触らない */
+async function vacate(from) {
+  if (from.date < clinicToday() || !/^\d{1,12}$/.test(from.patientNo)) return { result: "cancelled" };
+  const v = await cancelAt(from);
+  return v.result === "review" ? { result: "review", reason: `元の日（${from.date} ${from.time}）の予約：${v.reason}` } : v;
+}
+
+/**
+ * その日の最初の予約：デジカルの1件を、この予約の時刻・まとめた受付メモにする。
+ * 1. その日にもう1件あれば、それを直す 2. なければ、元の日の1件を動かす（元の日に予約が残るときは動かさない） 3. それもなければ登録する
+ */
+async function placeRow(laneId, item, no) {
+  const r = item.reservation;
+  const p = item.patient || {};
+  const w = item.place;
+  let memo = w.memo;
+  let memoLine;
+  const makeMemo = async () => {
+    // 受付メモの1行（LANE RESERVE のサーバーで Claude が作る）
+    const m = await lane(laneId, "POST", `/api/v1/m3-sync/reservations/${encodeURIComponent(r.id)}/memo`, {});
+    if (!m.ok) {
+      const msg = m.data?.message || "受付メモを作れませんでした";
+      // Claude を呼ぶ回数の歯止めにかかった：要確認にせず、この回は止めて時間をおいて写す（12/03：抜けていた予約を写したとき5件が要確認になった）
+      if (/回数が多すぎる/.test(msg)) return { result: "not-ready", state: "limit", message: msg };
+      return { result: "review", reason: msg };
+    }
+    if (m.data.fingerprint !== r.fingerprint) return { result: "skip" }; // 途中で予約が変わった（次の回に写す）
+    memoLine = m.data.memoLine;
+    // 今月の Claude の利用（見積もり）。1,000円ごとの警告はポップアップに出す
+    if (m.data.usage) await chrome.storage.local.set({ usage: m.data.usage });
+    return null;
+  };
+  if (memo !== "keep") {
+    const stop = await makeMemo();
+    if (stop) return stop;
   }
-  if (m.data.fingerprint !== r.fingerprint) return { result: "skip" }; // 途中で予約が変わった（次の回に写す）
-  const memoLine = m.data.memoLine;
-  // 今月の Claude の利用（見積もり）。1,000円ごとの警告はポップアップに出す
-  if (m.data.usage) await chrome.storage.local.set({ usage: m.data.usage });
-  const target = { patientNo: no, date: r.date, time: r.time, memoLine };
+  const from = w.from && !w.fromStays ? w.from : null;
+  let canMove = !!from && from.patientNo === no;
+  let emptied = false; // 元の日の1件はもうない（動かした・もとからない）
+  const notes = [];
+  const editTo = async (date, time) =>
+    digikar(await digikarTab(receptionUrl(date)), "edit", { pageDate: date, patientNo: no, oldDate: date, oldTime: time, date: r.date, time: r.time, ...(memo === "keep" ? { keepMemo: true } : { memoLine }) });
 
-  let res;
-  if (item.action === "update") {
-    if (!prev) {
-      // 前に写した行の記録がない（「対応済み」にした予約など）：その日のデジカルのこの患者の1件を探して直す。なければ新しく入れる
-      const tab = await digikarTab(receptionUrl(r.date));
-      res = await digikar(tab, "create", { pageDate: r.date, patientNo: no, kana: p.kana || "", date: r.date, time: r.time, memoLine, sameDay, rewrite: true });
-    } else {
-      const tab = await digikarTab(receptionUrl(prev.date));
-      res = await digikar(tab, "edit", { pageDate: prev.date, patientNo: no, oldDate: prev.date, oldTime: prev.time, date: r.date, time: r.time, memoLine });
-      // 前の場所にもうない：前の回の変更が済んでいて記録だけ残らなかったことがある（12/16 10:50）。新しい場所にあれば済んだとする
-      if (res.result === "review" && /1件に決められません（0件）/.test(res.reason || "") && (prev.date !== r.date || prev.time !== r.time)) {
-        res = { result: "pending-verify", note: "前の回の変更がデジカルで済んでいました" };
+  let res = null;
+  for (let i = 0; i < 5; i++) {
+    res = await digikar(await digikarTab(receptionUrl(r.date)), "create", { pageDate: r.date, patientNo: no, kana: p.kana || "", date: r.date, time: r.time, memoLine, memo, hint: w.hint, canMove });
+    if (res.result === "none") {
+      if (canMove) {
+        canMove = false;
+        const e = await editTo(from.date, from.time);
+        if (e.result === "pending-verify") {
+          emptied = true;
+          notes.push(`${from.date} ${from.time.slice(0, 2)}:${from.time.slice(2)} の予約を動かしました`);
+          res = e;
+          break;
+        }
+        // 元の日にもうない：スタッフが消した・動かした。過ぎた時刻の予約は予約一覧に出ない（12/23）。どちらも新しい日に登録する
+        const gone = /1件に決められません（0件）/.test(e.reason || "");
+        if (e.result !== "review" || !(gone || /予約一覧に変更する予約が見つかりません/.test(e.reason || ""))) return e;
+        emptied = gone;
+        continue;
       }
+      // 残すはずの受付メモの1件がデジカルにない：新しく作る
+      if (memoLine === undefined) {
+        const stop = await makeMemo();
+        if (stop) return stop;
+      }
+      memo = "write";
+      continue;
     }
-  } else {
-    // create・restore（取消を写すと一覧から消えるので、戻すときは登録し直す）
-    const tab = await digikarTab(receptionUrl(r.date));
-    res = await digikar(tab, "create", { pageDate: r.date, patientNo: no, kana: p.kana || "", date: r.date, time: r.time, memoLine, sameDay });
-  }
-  // すでにデジカルに同じ患者・時刻の予約があった（create が synced を返す）
-  if (res.result === "synced") return { ...res, digikar: res.merged ? { patientNo: no, date: r.date, time: res.rowTime, merged: true } : target };
-  if (res.result === "move") {
-    // デジカルの同じ患者の予約が違う時刻：LANE RESERVE の時刻・受付メモに直す（院長 11/24：時刻は LANE RESERVE 優先）
-    let from = res.rowTime;
-    for (let i = 0; i < 2 && res.result === "move"; i++) {
-      from = res.rowTime;
-      const tab = await digikarTab(receptionUrl(r.date));
-      res = await digikar(tab, "edit", { pageDate: r.date, patientNo: no, oldDate: r.date, oldTime: from, date: r.date, time: r.time, memoLine });
-      if (i > 0 || res.result !== "review" || !/1件に決められません（0件）/.test(res.reason || "")) break;
-      // 見つけた行が、開き直すともうない：同じころにスタッフがデジカルで直した・取り消したことがある（12/27 11:50）。今の一覧で一度だけ考え直す
-      const again = await digikarTab(receptionUrl(r.date));
-      res = await digikar(again, "create", { pageDate: r.date, patientNo: no, kana: p.kana || "", date: r.date, time: r.time, memoLine, sameDay });
-      if (res.result === "synced") return { ...res, digikar: res.merged ? { patientNo: no, date: r.date, time: res.rowTime, merged: true } : target };
-      if (res.result === "pending-verify") from = null;
+    if (res.result === "move") {
+      const e = await editTo(r.date, res.rowTime);
+      if (e.result === "pending-verify") {
+        if (res.rowTime !== r.time) notes.push(res.rowTime === "" ? "デジカルの時刻のない予約に、LANE RESERVE の時刻と受付メモを入れました" : `デジカルの ${res.rowTime.slice(0, 2)}:${res.rowTime.slice(2)} の予約を LANE RESERVE の時刻に直しました`);
+        res = e;
+        break;
+      }
+      // 見つけた行が、開き直すともうない：同じころにスタッフがデジカルで直した・取り消したことがある（12/27 11:50）。今の一覧で考え直す
+      if (e.result === "review" && /1件に決められません（0件）/.test(e.reason || "") && i < 2) continue;
+      return e;
     }
-    if (res.result === "pending-verify" && from !== null) res.note = from === "" ? "デジカルの時刻のない予約に、LANE RESERVE の時刻と受付メモを入れました" : from === r.time ? "デジカルの予約の受付メモを直しました" : `デジカルの ${from.slice(0, 2)}:${from.slice(2)} の予約を LANE RESERVE の時刻に直しました`;
+    break;
   }
-  if (res.result !== "pending-verify") return res;
-  const note = res.note;
-  // 写した直後は一覧にまだ出ないことがある。ページを開き直して3回まで確かめる（12/30 の要確認の原因）
+  const target = { patientNo: no, date: r.date, time: r.time, ...(memoLine !== undefined && { memoLine }) };
+  if (res.result === "none" || res.result === "move") return { result: "review", reason: "デジカルの一覧が読むたびに変わるため、写せませんでした" };
+  if (res.note) notes.push(res.note);
+  if (res.result === "pending-verify") {
+    const v = await verifyPlaced(target);
+    // 登録したかもしれないが確かめられない：場所を残す（この後に取り消されたら、デジカルに残っていれば取り消すため）
+    if (v.result === "review" && !item.previous?.digikar) return { ...v, digikar: target };
+    if (v.result !== "synced") return v;
+    if (v.note) notes.push(v.note);
+  } else if (res.result !== "synced") {
+    // 「登録」を押した後に止まった：入ったかもしれないので、同じように場所を残す
+    return res.result === "review" && /「登録」の後に/.test(res.reason || "") && !item.previous?.digikar ? { ...res, digikar: target } : res;
+  }
+  // その日の1件に入れたので、元の日の1件を取り消す
+  if (from && !emptied) {
+    const v = await vacate(from);
+    if (v.result !== "cancelled") return v;
+  }
+  return { result: "synced", note: notes.join("・") || undefined, memo: memo === "keep" ? "keep" : "write", digikar: target };
+}
+
+/** 写した直後は一覧にまだ出ないことがある。ページを開き直して3回まで確かめる（12/30 の要確認の原因） */
+async function verifyPlaced(target) {
   for (let i = 0; i < 3; i++) {
     if (i > 0) await sleep(5000);
-    const tab = await digikarTab(receptionUrl(r.date));
-    const v = await digikar(tab, "verify", { ...target, pageDate: r.date });
+    const v = await digikar(await digikarTab(receptionUrl(target.date)), "verify", { ...target, pageDate: target.date });
     // 受付メモが違って見えるのは、開いたページの一覧がまだ古いことがある（11/25 13:30 で確認）。開き直して確かめ直す
     if (v.result === "synced" && v.note && i < 2) continue;
-    if (v.result === "synced") return { ...v, note: [note, v.note].filter(Boolean).join("・") || undefined, digikar: target };
     if (v.result !== "not-found") return v;
   }
   return { result: "review", reason: "写したあと一覧で見つかりません（開き直して3回確かめました）" };
-}
-
-/** 前からある予約を動かす。前の場所にもうなければ、スタッフが先に動かしたとみて新しい場所を確かめる */
-async function moveKeepingMemo(r, no, prev) {
-  const place = { patientNo: no, date: r.date, time: r.time };
-  if (prev.date === r.date && prev.time === r.time) return { result: "synced", note: "日時は同じため、デジカルはそのまま", digikar: place };
-  const res = await digikar(await digikarTab(receptionUrl(prev.date)), "edit", { pageDate: prev.date, patientNo: no, oldDate: prev.date, oldTime: prev.time, date: r.date, time: r.time, keepMemo: true });
-  const gone = res.result === "review" && /1件に決められません（0件）/.test(res.reason || "");
-  if (res.result !== "pending-verify" && !gone) return res;
-  for (let i = 0; i < 3; i++) {
-    if (i > 0) await sleep(5000);
-    const v = await digikar(await digikarTab(receptionUrl(r.date)), "verify", { ...place, pageDate: r.date });
-    if (v.result === "synced") return { result: "synced", note: gone ? "デジカルではすでに動いていました" : "前からある予約の日時を直しました", digikar: place };
-    if (v.result !== "not-found") return v;
-  }
-  return { result: "review", reason: gone ? `前からある予約が、デジカルの前の場所（${prev.date} ${prev.time}）にも新しい場所にもありません` : "写したあと一覧で見つかりません（開き直して3回確かめました）" };
 }
 
 let running = false;
@@ -418,10 +442,10 @@ async function run(manual) {
     const q = await lane(lt.id, "GET", "/api/v1/m3-sync");
     if (!q.ok) return setStatus({ state: "error", message: q.data?.message || "写す予約の一覧を読めません" });
     if (!q.data.startAt) return setStatus({ state: "idle", message: "写し始めの前です（LANE RESERVE の設定で始めます）" });
-    // 同じ日の最初の予約がまだ写っていない（写す列・要確認にある）患者の2件目以降は、デジカルを開かずに次の回へ
+    // 同じ日の最初の予約がまだ写っていない（写す列・要確認にある）患者のほかの予約は、デジカルを開かずに次の回へ
     const key = (x) => `${x.patient?.id || ""}|${x.reservation.date}`;
-    const firstPending = new Set([...q.data.items, ...(q.data.review || [])].filter((x) => x.reservation.firstOfDay !== false && x.action !== "cancel").map(key));
-    const items = q.data.items.filter((x) => !(x.reservation.firstOfDay === false && (x.action === "create" || x.action === "restore") && firstPending.has(key(x))));
+    const firstPending = new Set([...q.data.items, ...(q.data.review || [])].filter((x) => x.leader && x.action !== "cancel").map(key));
+    const items = q.data.items.filter((x) => !(x.action !== "cancel" && !x.leader && firstPending.has(key(x))));
     let done = 0;
     let tried = 0;
     const listMiss = [];
@@ -447,7 +471,7 @@ async function run(manual) {
         return;
       }
       if (res.result === "skip") continue;
-      const body = { result: res.result, fingerprint: item.reservation.fingerprint, ...((res.reason || res.note) && { reason: String(res.reason || res.note).slice(0, 480) }), ...(res.digikar && { digikar: res.digikar }) };
+      const body = { result: res.result, fingerprint: item.reservation.fingerprint, ...((res.reason || res.note) && { reason: String(res.reason || res.note).slice(0, 480) }), ...(res.memo && { memo: res.memo }), ...(res.digikar && { digikar: res.digikar }) };
       await lane(lt.id, "POST", `/api/v1/m3-sync/reservations/${encodeURIComponent(item.reservation.id)}`, body);
       done++;
       if (res.result === "review") {

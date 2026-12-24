@@ -243,30 +243,33 @@
   const review = (reason) => ({ result: "review", reason });
 
   // ---- 登録（新しい予約） ----
-  async function create({ patientNo, kana, date, time, memoLine, sameDay = [], merge = false, rewrite = false }) {
+  // その日のこの患者の1件を見て：直すもの（move）・もう入っている（synced）・ない（登録する。元の日から動かせるときと受付メモがまだないときは none を返す）
+  // memo：soft＝新しく入れる（同じ時刻の1件がもうあれば触らない）／write＝受付メモも書き直す／keep＝スタッフの受付メモを残し時刻だけ直す
+  function pickRow(rows, { patientNo, time, memoLine, memo = "soft", hint = null, canMove = false }) {
+    const same = rows.filter((r) => r.patientNo === patientNo);
+    const at = same.filter((r) => rowTimeOf(r) === time);
+    const old = hint && hint !== time ? same.filter((r) => rowTimeOf(r) === hint) : [];
+    if (memo === "soft" && at.length) {
+      // 2件以上（二重）でも、すでにあるときは LANE RESERVE からは何もしない（院長 11/24）
+      const memoSame = at.some((r) => sameMemo(r.memo, memoLine));
+      return { result: "synced", note: at.length > 1 ? `デジカルにすでに同じ時刻の予約が${at.length}件あります（何もしない）` : memoSame ? "デジカルにすでに同じ予約がありました" : "デジカルにすでに同じ時刻の予約がありました（受付メモはデジカルのまま）" };
+    }
+    if (at.length === 1 && !old.length) return memo === "keep" ? { result: "synced", note: "デジカルの時刻はもう合っています（受付メモはそのまま）" } : { result: "move", rowTime: time };
+    // 時刻が違う1件（時刻のない予約も）：時刻は LANE RESERVE を優先して直す（院長 11/24・12/11）
+    if (same.length === 1) return { result: "move", rowTime: rowTimeOf(same[0]) };
+    // 2件以上あるときは、前に写した時刻の1件だけがはっきりしていれば、それを直す
+    if (!at.length && old.length === 1) return { result: "move", rowTime: hint };
+    if (same.length) return review(`この日にこの患者の予約がデジカルに${same.length}件あり、直す1件を決められません（${same.map((r) => r.time).join("・")}）`);
+    if (canMove || memoLine === undefined) return { result: "none" };
+    return null; // 登録する
+  }
+
+  async function create(args) {
+    const { patientNo, kana, date, time, memoLine } = args;
     const rows = await waitList();
     if (rows === null) return listNotReady();
-    const same = rows.filter((r) => r.patientNo === patientNo);
-    // 変更なのに前に写した行の記録がない（スタッフが「対応済み」にした予約など）：その日のこの患者の1件を直す
-    if (rewrite && same.length === 1) return { result: "move", rowTime: rowTimeOf(same[0]) };
-    if (rewrite && same.length > 1) return review(`変更する予約をデジカルで1件に決められません（この日にこの患者の予約が${same.length}件）`);
-    // 同じ患者・同じ時刻の予約が1件あれば、すでに入っているものとする（前の回で確かめが間に合わなかった・手で入れた）
-    const sameTime = same.filter((r) => r.time === hhmm(time));
-    // 2件以上（二重）でも、すでにあるときは LANE RESERVE からは何もしない（院長 11/24）
-    if (sameTime.length >= 1) {
-      const memoSame = sameTime.some((r) => sameMemo(r.memo, memoLine));
-      return { result: "synced", note: sameTime.length > 1 ? `デジカルにすでに同じ時刻の予約が${sameTime.length}件あります（何もしない）` : memoSame ? "デジカルにすでに同じ予約がありました" : "デジカルにすでに同じ時刻の予約がありました（受付メモはデジカルのまま）" };
-    }
-    // デジカルは同じ患者の同じ日の予約を1件にまとめて持つ。その日のほかの予約（LANE RESERVE）の時刻の行が1件あれば、そこにまとめる
-    if (same.length === 1 && rowTimeOf(same[0]) && (merge || sameDay.some((t) => hhmm(t) === same[0].time))) {
-      return { result: "synced", merged: true, rowTime: rowTimeOf(same[0]), note: `同じ日の ${same[0].time} の予約にまとめました` };
-    }
-    // 時刻のない予約には、その日の最初の予約が時刻とメモを入れる。2件目以降はその後でまとめる
-    if (merge && (same.length === 0 || (same.length === 1 && !rowTimeOf(same[0])))) return { result: "skip" };
-    // （時刻のない予約も、LANE RESERVE の時刻・受付メモを入れる。院長 12/11）
-    // 同じ患者の予約が1件だけ違う時刻である：時刻は LANE RESERVE を優先し、その1件を LANE RESERVE の時刻・受付メモに直す（院長 11/24）
-    if (same.length === 1 && !merge) return { result: "move", rowTime: rowTimeOf(same[0]) };
-    if (same.length) return review(`この日にこの患者の予約がデジカルにすでにあります（${same.map((r) => r.time).join("・")}）`);
+    const picked = pickRow(rows, args);
+    if (picked) return picked;
     const row = await findPatientRow(patientNo);
     if (!row) {
       closeSearchPanel();
@@ -367,7 +370,7 @@
     return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
   };
 
-  async function registerPatient({ name, kana, sex, birthDate, phone, postalCode, notSame = [] }) {
+  async function registerPatient({ name, kana, sex, birthDate, phone, postalCode, notSame = [], lacking = "" }) {
     const zen = toZenKana(kana);
     const family = kanaKey(zen.split("　")[0]);
     // 二重登録を防ぐ：同じフリガナ、または同じ生年月日で同じ姓（カナ）の方がいれば登録しない
@@ -384,6 +387,11 @@
     if (byKana.length) {
       closeSearchPanel();
       return review(`同じフリガナの患者がデジカルにいます（患者番号 ${byKana.map((r) => r.no).join("・")}）。同じ方ならカルテ番号を LANE RESERVE に入れてください`);
+    }
+    // 同じ方はいない：新規登録に要る情報が足りなければ登録しない
+    if (lacking) {
+      closeSearchPanel();
+      return review(lacking);
     }
     const [y, m, d] = birthDate.split("-");
     const byBirth = (await searchRows(`${y}/${Number(m)}/${Number(d)}`)).filter((r) => birthKey(r.birth) === birthDate && kanaKey(r.kana).startsWith(family) && !notSame.includes(r.no));
@@ -629,16 +637,24 @@
   };
 
   /** 取り消す行のステータスのボタンの位置。なければ gone、1件に決まらなければ review */
-  async function locateCancel({ patientNo, time, requireMemoTime }) {
+  function pickCancel(rows, { patientNo, time }) {
+    const hits = rows.filter((r) => r.patientNo === patientNo && rowTimeOf(r) === time);
+    // LANE RESERVE ではその日の予約がなくなったのに、時刻のない・時刻の違う予約がデジカルに残っている：「もうない」とはしない
+    if (hits.length === 0 && rows.some((r) => r.patientNo === patientNo)) return { ...review("取り消す時刻の予約はデジカルにありませんが、同じ日に同じ患者の別の時刻（または時刻なし）の予約が残っています"), other: true };
+    if (hits.length === 0) return { result: "gone" };
+    if (hits.length !== 1) return review(`取り消す予約をデジカルで1件に決められません（${hits.length}件）`);
+    return { result: "at", hit: hits[0] };
+  }
+  // 判断だけの部分（画面に触らない）。模擬のデジカルでのテスト（m3-sync-days.test.ts）で使う
+  globalThis.__laneM3Pick = { pickRow, pickCancel };
+
+  async function locateCancel(args) {
     const rows = await waitList();
     if (rows === null) return listNotReady();
-    let hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
-    if (requireMemoTime) hits = hits.filter((r) => r.memo.startsWith(time));
-    // LANE RESERVE ではその日の予約がなくなったのに、時刻のない・時刻の違う予約がデジカルに残っている：「もうない」とはしない
-    if (hits.length === 0 && rows.some((r) => r.patientNo === patientNo)) return review("取り消す時刻の予約はデジカルにありませんが、同じ日に同じ患者の別の時刻（または時刻なし）の予約が残っています");
-    if (hits.length === 0) return { result: "gone", count: listCount() };
-    if (hits.length !== 1) return review(`取り消す予約をデジカルで1件に決められません（${hits.length}件）`);
-    const sbtn = (await rowButton(hits[0].el, "M7 9h10")) || hits[0].statusCell?.querySelector("button");
+    const picked = pickCancel(rows, args);
+    if (picked.result !== "at") return picked;
+    const { hit } = picked;
+    const sbtn = (await rowButton(hit.el, "M7 9h10")) || hit.statusCell?.querySelector("button");
     if (!sbtn) return review("ステータスのボタンが見つかりません");
     return { result: "at", point: center(sbtn), count: listCount(), vis: document.visibilityState };
   }
@@ -657,61 +673,8 @@
       return n !== null && n < before ? true : null;
     }, 8000, 300);
     const rows = (await waitList()) || [];
-    const still = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time)).length;
+    const still = rows.filter((r) => r.patientNo === patientNo && rowTimeOf(r) === time).length;
     return { result: ok && still === 0 ? "cancelled" : "still", count: listCount() };
-  }
-
-  async function cancel({ patientNo, time, requireMemoTime }) {
-    const rows = await waitList();
-    if (rows === null) return listNotReady();
-    let hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
-    if (requireMemoTime) hits = hits.filter((r) => r.memo.startsWith(time));
-    if (hits.length === 0) return { result: "cancelled", note: "デジカルにはすでにありませんでした" };
-    if (hits.length !== 1) return review(`取り消す予約をデジカルで1件に決められません（${hits.length}件）`);
-    const sbtn = (await rowButton(hits[0].el, "M7 9h10")) || hits[0].statusCell?.querySelector("button");
-    if (!sbtn) return review("ステータスのボタンが見つかりません");
-    const n0 = listCount();
-    const gone = () => {
-      const n = listCount();
-      return n !== null && n0 !== null && n < n0;
-    };
-    const trail = [`vis=${document.visibilityState}`];
-    // 「取消」の選び方を順に試し、一覧の件数が減ったらやめる（裏のタブでも通る方法を探すため、何をしたかを残す）
-    const ways = [
-      ["enter", (item) => {
-        item.focus();
-        item.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
-      }],
-      ["click", (item) => item.click()],
-      ["pointer", (item) => {
-        const o = { bubbles: true, cancelable: true, button: 0, buttons: 1, pointerType: "mouse", isPrimary: true };
-        item.dispatchEvent(new PointerEvent("pointermove", o));
-        item.dispatchEvent(new PointerEvent("pointerdown", o));
-        item.dispatchEvent(new MouseEvent("mousedown", o));
-        item.dispatchEvent(new PointerEvent("pointerup", { ...o, buttons: 0 }));
-        item.dispatchEvent(new MouseEvent("mouseup", { ...o, buttons: 0 }));
-        item.dispatchEvent(new MouseEvent("click", { ...o, buttons: 0 }));
-      }],
-    ];
-    for (const [name, act] of ways) {
-      if (sbtn.getAttribute("aria-expanded") !== "true" && sbtn.parentElement?.getAttribute("aria-expanded") !== "true") {
-        sbtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, pointerType: "mouse", isPrimary: true }));
-      }
-      const item = await waitFor(() => [...document.querySelectorAll("[role=menuitem]")].find((i) => text(i) === "取消"), 5000);
-      if (!item) {
-        trail.push(`${name}:メニューが開かない`);
-        continue;
-      }
-      act(item);
-      const ok = await waitFor(gone, 6000, 300);
-      trail.push(`${name}:${ok ? "減った" : "変わらず"}`);
-      if (ok) break;
-    }
-    await sleep(1000);
-    const after = (await waitList()) || [];
-    const still = after.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
-    if (still.length >= hits.length) return review(`取消にしたあとも一覧に残っています（${trail.join("、")}）`);
-    return { result: "cancelled", note: trail.join("、") };
   }
 
   /**
@@ -721,7 +684,7 @@
   async function verify({ patientNo, time, memoLine }) {
     const rows = await waitList();
     if (rows === null) return listNotReady();
-    const hits = rows.filter((r) => r.patientNo === patientNo && r.time === hhmm(time));
+    const hits = rows.filter((r) => r.patientNo === patientNo && rowTimeOf(r) === time);
     if (hits.length === 0) return { result: "not-found" };
     if (hits.length !== 1) return review(`写したあと一覧で確かめられません（同じ時刻に${hits.length}件）`);
     const memoSame = memoLine === undefined || sameMemo(hits[0].memo, memoLine);
@@ -747,7 +710,7 @@
       }
       if (op === "state") return { state };
       if (state !== "ok") return { result: "not-ready", state };
-      const fn = { create, edit, cancel, verify, locateCancel, locateCancelItem, checkGone, registerPatient, fixName }[op];
+      const fn = { create, edit, verify, locateCancel, locateCancelItem, checkGone, registerPatient, fixName }[op];
       if (!fn) return review("知らない操作です");
       return await fn(args);
     } catch (e) {
