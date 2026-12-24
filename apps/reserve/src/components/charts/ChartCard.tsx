@@ -10,15 +10,30 @@ const stamp = (iso: string) =>
 
 /** カルテ1件の表示 */
 export function ChartCard({ entry: c, actions, compact }: { entry: ChartEntry; actions?: ReactNode; compact?: boolean }) {
-  // 施術歴の表の中では要点だけ（施術名・部位・薬剤とロット）。押すと全部見られる
+  // 施術歴の表の中：書いた中身をぱっと見られるように全部出す（院長 12/24。押すとカルテの画面）
   if (compact) {
     const drugs = c.drugs.map((d) => `${d.name}${d.amount ? ` ${d.amount}` : ""}${d.lot ? `（Lot ${d.lot}）` : ""}`).join("、");
+    const lines: [string, ReactNode][] = [];
+    if (c.settings) lines.push(["条件", <span key="s" className={styles.pre}>{c.settings}</span>]);
+    if (drugs) lines.push(["薬剤", drugs]);
+    if (c.anesthesia) lines.push(["麻酔", c.anesthesia]);
+    if (c.findings) lines.push(["所見", <RichText key="f" value={c.findings} />]);
+    if (c.nextPlan) lines.push(["次回", c.nextPlan]);
     return (
       <article className={styles.card} data-compact>
         <strong>🩺 {c.treatment}</strong>
         {c.area && <span className={styles.muted}>　{c.area}</span>}
-        {drugs && <div className={styles.compactLine}>{drugs}</div>}
-        {c.settings && <div className={styles.compactLine}>{c.settings.split("\n")[0]}</div>}
+        {c.operator && <span className={styles.muted}>　施術：{c.operator}</span>}
+        {lines.length > 0 && (
+          <dl className={styles.facts}>
+            {lines.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </article>
     );
   }

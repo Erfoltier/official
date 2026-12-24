@@ -116,7 +116,7 @@ interface Props {
 
 /**
  * 施術歴：本日の予約／過去の履歴／今後の予約。
- * 表は 日付・施術内容・メモ・スキンケア・内服・ファイル の5列。メニューは色分けし、何回目かを付ける
+ * 表は 日付（写真）・施術内容・カルテ・メモ・スキンケア・内服 の5列。メニューは色分けし、何回目かを付ける
  */
 export function TreatmentHistory({ detail, onSave, onFilesChanged, readOnly, canManage, onReservationChanged }: Props) {
   const today = nowInClinic().date;
@@ -315,6 +315,7 @@ function HistoryTable({ rows, ...p }: RowProps & { rows: VisitRow[] }) {
         <tr>
           <th className={styles.colDate}>日付</th>
           <th className={styles.colMenu}>施術内容</th>
+          <th className={styles.colChart}>カルテ</th>
           <th className={styles.colNote}>メモ</th>
           <th className={styles.colSkin}>スキンケア・内服</th>
         </tr>
@@ -409,19 +410,23 @@ function Row({ v, detail, nth, today, readOnly, priceOf, editing, onEdit, onFile
           </div>
         ))}
       </td>
+      {/* カルテ：書いた中身をそのまま出す（押すとカルテの画面。院長 12/24） */}
+      <td className={styles.colChart} data-label="カルテ">
+        {dayCharts.length === 0 && <span className={styles.muted}>—</span>}
+        {dayCharts.map((c) => (
+          <button key={c.id} type="button" className={styles.chartLink} onClick={() => onChart(v.date)} aria-label={`${c.treatment}のカルテを開く`}>
+            <ChartCard entry={c} compact />
+          </button>
+        ))}
+      </td>
       <td className={styles.colNote} data-label="メモ">
-        {v.note ? <RichText value={v.note} className={styles.noteText} /> : dayCharts.length === 0 && <span className={styles.muted}>—</span>}
+        {v.note ? <RichText value={v.note} className={styles.noteText} /> : <span className={styles.muted}>—</span>}
         {v.noteUpdatedBy && (
           <div className={styles.writer}>
             記入：{v.noteUpdatedBy.name}
             {v.noteUpdatedAt && `（${formatStamp(v.noteUpdatedAt)}）`}
           </div>
         )}
-        {dayCharts.map((c) => (
-          <button key={c.id} type="button" className={styles.chartLink} onClick={() => onChart(v.date)} aria-label={`${c.treatment}のカルテを開く`}>
-            <ChartCard entry={c} compact />
-          </button>
-        ))}
       </td>
       <td className={styles.colSkin} data-label="スキンケア・内服">
         <SkincareCell items={v.skincare} priceOf={priceOf} />
@@ -512,7 +517,7 @@ function EditRow(props: { visit: VisitRow; options: SkincareOption[]; previous: 
 
   return (
     <tr className={styles.editRow}>
-      <td colSpan={4}>
+      <td colSpan={5}>
         <div className={styles.editHead}>
           <strong>{formatDateFull(visit.date)}</strong>
           {visit.reservations.length > 0 && <span className={styles.muted}>{visit.reservations.flatMap((r) => r.menuNames).join("、")}</span>}
