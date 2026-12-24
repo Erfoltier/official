@@ -376,4 +376,19 @@ describe("水曜・祝日の予約ページ", () => {
     expect(await h.srv.php(`return [Store::publicInfo()['bookingName'], Store::publicInfo()['publicName']];`)).toEqual(["テスト美容皮膚科", "テスト皮フ科／美容皮膚科"]);
     expect(await h.srv.php(`$m = new ReflectionMethod('TattooBooking', 'mailSubject'); return $m->invoke(null, 'multi');`)).toBe("【テスト美容皮膚科】ご予約を承りました");
   });
+
+  it("お名前は姓と名の間にスペースのあるフルネーム、フリガナはカタカナのフルネームでないと予約できない（院長 12/24）", async () => {
+    await setup({ weekdayHours: "10:00-18:30" });
+    const day = nextWed();
+    const fields = async (extra: object) => ((await post(person(day, "10:00", extra))).data.fields ?? []) as string[];
+    expect(await fields({ name: "山田" })).toContain("name");
+    expect(await fields({ kana: "花子" })).toContain("kana");
+    expect(await fields({ kana: "ヤマダハナコ" })).toContain("kana");
+    expect(await fields({ kana: "山田 ハナコ" })).toContain("kana");
+    // 全角スペース・ひらがな・半角カナはそろえて受ける
+    const ok = await post(person(day, "10:00", { name: "山田　花子", kana: "やまだ　はなこ" }, "09012121212"));
+    expect(ok.status).toBe(201);
+    const pt = (await h.srv.php(`foreach (Db::i()->all('patient') as $p) if (($p['phone'] ?? '') === '09012121212') return [$p['name'], $p['kana']]; return null;`)) as any;
+    expect(pt).toEqual(["山田 花子", "ヤマダ ハナコ"]);
+  });
 });

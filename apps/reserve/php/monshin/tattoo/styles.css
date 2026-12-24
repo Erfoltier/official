@@ -143,3 +143,6 @@ fieldset.field legend{font-size:.9rem;font-weight:600;margin-bottom:6px}
 .tt-fee-gate{margin:10px 0}
 .tt-fee-agree{display:flex;align-items:flex-start;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid #e0b4b4;border-radius:10px;background:#fff5f5;font-weight:700;color:#7b1e3a;cursor:pointer}
 .tt-fee-agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#7b1e3a}
+
+/* お名前・フリガナの書き方（院長 12/24） */
+.tt-name-hint{display:block;margin-top:4px;font-size:.76rem;color:#7b1e3a}

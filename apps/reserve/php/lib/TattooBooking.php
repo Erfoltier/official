@@ -83,6 +83,20 @@ final class TattooBooking
      * 書いたものはすべて元に戻し、LINE・メールは送らない（demoBook）。LINE で開く決まりも外す
      */
     public static bool $demo = false;
+    /** 姓と名の間にスペースのあるフルネーム（スペースは1つにそろえる）。そうでなければ空 */
+    public static function fullNameOf(string $s): string
+    {
+        $parts = preg_split('/[\s\x{3000}]+/u', trim((string) preg_replace('/\x{3000}/u', ' ', $s)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        return count($parts) >= 2 ? implode(' ', $parts) : '';
+    }
+
+    /** カタカナで姓と名の間にスペースのあるフリガナ（ひらがな・半角カナはカタカナに直す）。そうでなければ空 */
+    public static function fullKanaOf(string $s): string
+    {
+        $k = self::fullNameOf(mb_convert_kana($s, 'KVC', 'UTF-8'));
+        return preg_match('/^[ァ-ヶー・]+( [ァ-ヶー・]+)+$/u', $k) ? $k : '';
+    }
+
     /** 本人が「キャンセル・日程変更の料金がかかること」に同意したか（予約の確認の画面のチェック。院長 12/23） */
     public static bool $feeAgreed = false;
 
@@ -3354,6 +3368,12 @@ final class TattooBooking
         if ($visit === '' && $badClinic === [] && !$multi) $bad[] = 'visit';
         array_push($bad, ...$badClinic);
         if ($item === null && $area === null && !$multi) $bad[] = 'area';
+        // お名前は姓と名の間にスペースを入れたフルネーム、フリガナはカタカナのフルネーム（院長 12/24：姓だけ・フリガナに漢字の名だけ、の誤入力を防ぐ）。
+        // 前の予約の内容のまま日時だけ変えるときは、前の書き方のままでよい
+        if (self::$change === null) {
+            $f['name'] = self::fullNameOf($f['name']);
+            $f['kana'] = self::fullKanaOf($f['kana']);
+        }
         if ($f['name'] === '') $bad[] = 'name';
         if ($f['kana'] === '') $bad[] = 'kana';
         if (!is_date_string($f['birthDate']) || $f['birthDate'] >= now_in_clinic()['date'] || $f['birthDate'] < '1900-01-01') $bad[] = 'birthDate';

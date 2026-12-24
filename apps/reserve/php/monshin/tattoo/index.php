@@ -84,7 +84,7 @@ $cats = array_values(array_unique(array_column($menus, 'category')));
 // タトゥー以外のメニューもあるときは「日曜日のご予約」
 $pageTitle = $mineOnly ? 'ご予約の確認・変更・キャンセル' : ($weekday || $entryWeekday ? '美容皮膚科のご予約' : ($items !== [] ? '日曜日のご予約' : 'タトゥー・アートメイク除去のご予約'));
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$v = '20261223-1';
+$v = '20261224-1';
 ?>
 <!doctype html>
 <html lang="ja">
@@ -403,8 +403,8 @@ $v = '20261223-1';
           <span class="step">3</span>
           <div><h2>ご本人の情報</h2><p>ご予約の確認のため、正しくご入力ください</p></div>
         </div>
-        <label class="field"><span>お名前 <em>必須</em></span><input name="name" autocomplete="name" maxlength="60" placeholder="例：山田 花子"></label>
-        <label class="field"><span>フリガナ <em>必須</em></span><input name="kana" maxlength="60" placeholder="例：ヤマダ ハナコ"></label>
+        <label class="field"><span>お名前 <em>必須</em></span><input name="name" autocomplete="name" maxlength="60" placeholder="例：山田 花子"><small class="tt-name-hint">漢字のフルネームで、姓と名の間にスペースを入れてください</small></label>
+        <label class="field"><span>フリガナ <em>必須</em></span><input name="kana" maxlength="60" placeholder="例：ヤマダ ハナコ"><small class="tt-name-hint">カタカナのフルネームで、姓と名の間にスペースを入れてください</small></label>
         <label class="field"><span>生年月日 <em>必須</em></span><input name="birthDate" type="date" min="1900-01-01" data-birth></label>
         <fieldset class="field">
           <legend>性別 <em>必須</em></legend>
