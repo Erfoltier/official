@@ -139,7 +139,9 @@ describe("予約の変更・キャンセル（どの入口の予約も）", () =
     expect(no.status).toBe(409);
     expect(no.data.error).toBe("fee_agree");
     expect(await h.srv.php(`return Db::i()->get('reservation', 'r-fee1')['status'];`)).toBe("booked");
-    expect((await tt({ action: "moveVisit", ids: it.ids, date: day, time: "10:00" })).data.error).toBe("fee_agree");
+    expect((await tt({ action: "moveVisit", ids: it.ids, date: addDays(day, 1), time: "10:00" })).data.error).toBe("fee_agree");
+    // 同じ日の中で時間だけ変えるときは料金がかからないので、同意のチェックは要らない（院長 12/26。この試験では空きがないので時刻の誤りになる）
+    expect((await tt({ action: "moveVisit", ids: it.ids, date: day, time: "10:00" })).data.error).toBe("slot_taken");
     const ok = await tt({ action: "cancelVisit", ids: it.ids, reason: "都合", agreeFee: true });
     expect(ok.data.ok).toBe(true);
     expect(await h.srv.php(`return Db::i()->get('reservation', 'r-fee1')['status'];`)).toBe("cancelled");

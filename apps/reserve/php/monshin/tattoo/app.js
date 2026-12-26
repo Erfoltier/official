@@ -867,13 +867,13 @@ function visitCard(it) {
     const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
       const go = el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
           e.target.disabled = true;
-          const r = await post({ action: 'moveVisit', ids: it.ids, date: day, time: t, agreeFee: !!it.fee });
+          const r = await post({ action: 'moveVisit', ids: it.ids, date: day, time: t, agreeFee: !!it.fee && day !== it.date });
           if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE のトークでご連絡ください。'), true); }
           await tellClinic(r.chatText);
           msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
           setTimeout(reloadList, 2500);
         } });
-      fill(confirm, el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }), feeGate(it.fee, '日程変更', go), go);
+      fill(confirm, el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }), feeGate(day === it.date ? '' : it.fee, '日程変更', go), go);
     });
     if (!picker) return msg('ほかに選べる日時がありません。LINE のトークでご連絡ください。', true);
     fill(area, picker);
@@ -893,13 +893,13 @@ function card(it) {
     const picker = slotPicker(d.slots, (day, t) => day === it.date && t === it.time, (day, t, confirm) => {
       const go = el('button', { type: 'button', class: 'submit-button', text: 'この日時に変更する', onclick: async (e) => {
           e.target.disabled = true;
-          const r = await post({ action: 'change', bookingId: it.id, date: day, time: t, agreeFee: !!it.fee });
+          const r = await post({ action: 'change', bookingId: it.id, date: day, time: t, agreeFee: !!it.fee && day !== it.date });
           if (!r.ok) { e.target.disabled = false; return msg(r.error === 'slot_taken' ? 'その時刻は埋まってしまいました。もう一度お選びください。' : (r.message || '変更できませんでした。LINE でご連絡ください。'), true); }
           await tellClinic(r.chatText);
           msg(`${dayJa(day)} ${t} に変更しました。確定のご連絡を LINE にお送りしました。`);
           setTimeout(reloadList, 2500);
         } });
-      fill(confirm, el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }), feeGate(it.fee, '日程変更', go), go);
+      fill(confirm, el('p', { text: `${dayJa(it.date)} ${it.time} → ${dayJa(day)} ${t} に変更します。` }), feeGate(day === it.date ? '' : it.fee, '日程変更', go), go);
     });
     if (!picker) return msg('ほかに選べる日時がありません。LINE でご連絡ください。', true);
     fill(area, picker);
@@ -978,10 +978,11 @@ function startChange(it, d) {
   fillFrom(d.input || {});
   document.querySelector('#change-text').textContent = `${dayJa(d.date)} ${d.time}〜 ${d.label} のご予約を変更します。内容と日時を選び直して、いちばん下の「この内容で変更する」を押してください。元のご予約は、変更が確定したときに取り消されます。`;
   const fee = document.querySelector('#change-fee');
-  fee.textContent = d.fee ? `ご予約の前々日14:00を過ぎているため、日程変更の料金として${d.fee}がかかります（次回ご来院時にお支払いください）。` : '';
+  fee.textContent = d.fee ? `ご予約の前々日14:00を過ぎているため、別の日への変更は日程変更の料金として${d.fee}がかかります（次回ご来院時にお支払いください）。同じ日の中で時間だけ変える場合はかかりません。` : '';
   fee.hidden = !d.fee;
   // 料金がかかるときは同意のチェック（院長 12/23）
   changing.fee = d.fee || '';
+  changing.date = d.date;
   const fa = document.querySelector('#change-fee-agree');
   if (fa) {
     fa.hidden = !d.fee;
@@ -1095,7 +1096,7 @@ form.addEventListener('submit', async (event) => {
   if (parts(body.name).length < 2) local.push(LABELS.name);
   if (!kanaOk(body.kana)) local.push(LABELS.kana);
   if (!body.birthDate) local.push(LABELS.birthDate);
-  if (changing?.fee && !document.querySelector('#change-fee-agree input')?.checked) local.push(`日程変更の料金（${changing.fee}）がかかることへの同意のチェックを入れてください`);
+  if (changing?.fee && body.date !== changing.date && !document.querySelector('#change-fee-agree input')?.checked) local.push(`日程変更の料金（${changing.fee}）がかかることへの同意のチェックを入れてください`);
   if (!body.patientSex) local.push(LABELS.patientSex);
   if (!/^0\d{9,10}$/.test(body.phone.replace(/[-ー\s]/g, ''))) local.push(LABELS.phone);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())) local.push(LABELS.email);

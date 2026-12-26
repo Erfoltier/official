@@ -4832,7 +4832,9 @@ final class TattooBooking
         $r = Db::i()->transaction(function () use ($sub, $ids, $date, $time) {
             $rs = self::visitRs($sub, $ids);
             $made0 = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
-            self::requireFeeAgree(self::feeText(clinic_date_of((string) $rs[0]['startAt']), $made0), '日程変更');
+            // 同じ日の中で時間だけ変えるときは、日程変更の料金はかからない（院長 12/26）
+            $sameDay = $date === clinic_date_of((string) $rs[0]['startAt']);
+            self::requireFeeAgree($sameDay ? '' : self::feeText(clinic_date_of((string) $rs[0]['startAt']), $made0), '日程変更');
             $slot = null;
             foreach (self::visitPlan($rs, self::modeOfDate($date))[$date] ?? [] as $c) {
                 if ($c[0] === $time) {
@@ -4846,8 +4848,7 @@ final class TattooBooking
             $t0 = minutes_of_day((string) $rs[0]['startAt']);
             $from = format_date_ja($fromDate) . ' ' . self::hm($t0);
             $made = min(array_map(fn($x) => (int) (strtotime((string) ($x['createdAt'] ?? '')) ?: 0) * 1000, $rs));
-            $fee = self::feeText($fromDate, $made);
-            self::requireFeeAgree($fee, '日程変更');
+            $fee = $date === $fromDate ? '' : self::feeText($fromDate, $made);
             $menus = array_column(Store::sortedMenus(), 'name', 'id');
             $names = array_values(array_unique(array_filter(array_map(fn($m) => (string) ($menus[$m] ?? ''), array_merge(...array_map(fn($x) => (array) ($x['menuIds'] ?? []), $rs))))));
             // 同じ日で後ろへずらすときは後ろの予約から動かす（自分の予約と重ならないように）
@@ -5132,9 +5133,10 @@ final class TattooBooking
                 [$b, $rs] = self::myBooking($sub, $id);
                 $fromDate = clinic_date_of($rs[0]['startAt']);
                 $from = format_date_ja($fromDate) . ' ' . self::hm(minutes_of_day($rs[0]['startAt']));
-                $fee = self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
-                self::requireFeeAgree($fee, '日程変更');
                 $in = $inputOf($b);
+                // 同じ日の中で時間だけ変えるときは、日程変更の料金はかからない（院長 12/26）
+                $fee = ($in['date'] ?? '') === $fromDate ? '' : self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
+                self::requireFeeAgree($fee, '日程変更');
                 self::cancelAll($rs, '本人が予約ページで変更（変更後：' . ($in['date'] ?? '') . ' ' . ($in['time'] ?? '') . '）');
                 self::$change = ['sub' => $sub, 'probe' => false, 'from' => $from, 'fee' => $fee];
                 $r = self::book($in, $ip);
