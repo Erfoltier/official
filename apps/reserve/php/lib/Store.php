@@ -3888,6 +3888,18 @@ final class Store
      * 本人が LINE の画面でカナ・生年月日・電話番号・診察券番号を入れて、LINE を自分の患者情報に紐付ける。
      * 診察券番号は、デジカルの患者番号（診察券に印字されている番号）と照らす。デジカルの番号がない方だけ院の番号で（先頭の0は見ない。院長 12/17：家族の予約を探すときの確かめを1段階強く）
      */
+    /** その患者に、今日より前の（取り消していない）予約があるか＝来院したことがあるか */
+    private static function hasVisited(string $patientId): bool
+    {
+        $today = now_in_clinic()['date'];
+        foreach (Db::i()->where('reservation', 'k2', $patientId) as $r) {
+            if (!self::inactive($r) && clinic_date_of((string) $r['startAt']) < $today) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function linkLineBySelf(string $uid, string $kana, string $birthDate, string $phone, string $cardNo = '', ?int $nowMs = null): array
     {
         self::init();
@@ -3899,8 +3911,8 @@ final class Store
         $birth = normalize_width(trim($birthDate));
         $tel = digits_only(normalize_width($phone));
         $card = self::refKey($cardNo);
-        if ($k === '' || !is_date_string($birth) || strlen($tel) < 10 || $card === '') {
-            throw new StoreError('invalid', 'カナ・生年月日・電話番号・診察券番号をご入力ください');
+        if ($k === '' || !is_date_string($birth) || strlen($tel) < 10) {
+            throw new StoreError('invalid', 'カナ・生年月日・電話番号をご入力ください');
         }
         $ok = rate_take([
             ['lineSelfLink', hash('sha256', 'link:' . $uid), [[3_600_000, 5], [86_400_000, 10]]],
@@ -3923,11 +3935,17 @@ final class Store
         // 診察券に印字されているのはデジカルの患者番号（院長 12/17）。デジカルの番号がない方だけ院の番号で
         $m3 = self::refKey($p['m3ChartNo'] ?? '');
         $cards = array_values(array_filter([$m3 !== '' ? $m3 : self::refKey($p['chartNo'] ?? '')]));
-        // 診察券番号がまだない方（初めてのご来院前など）は、ここでは確かめられない
-        if ($cards === []) {
-            return ['ok' => false, 'error' => 'nocard'];
+        // まだ一度もご来院のない方（初めての方）は診察券番号がわからないので、カナ・生年月日・電話番号だけでよい（院長 12/27）。
+        // ご来院のある方は診察券番号も必要（入れた番号が合わなければ断る）
+        if (self::hasVisited((string) $p['id'])) {
+            if ($cards === []) {
+                return ['ok' => false, 'error' => 'nocard'];
+            }
+            if ($card === '') {
+                return ['ok' => false, 'error' => 'needcard'];
+            }
         }
-        if (!in_array($card, $cards, true)) {
+        if ($card !== '' && $cards !== [] && !in_array($card, $cards, true)) {
             return ['ok' => false, 'error' => 'notfound'];
         }
         if (!empty($p['lineUserId'])) {
