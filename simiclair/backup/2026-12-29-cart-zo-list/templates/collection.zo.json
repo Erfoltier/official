@@ -1,0 +1,170 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "main-collection-banner",
+      "settings": {
+        "show_collection_description": true,
+        "show_collection_image": false,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "settings": {
+        "products_per_page": 16,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "enable_filtering": false,
+        "filter_type": "vertical",
+        "enable_sorting": false,
+        "columns_mobile": "2",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "zo-guide": {
+      "type": "sc-zo-guide",
+      "settings": {}
+    },
+    "zo-faq": {
+      "type": "sc-zo-guide",
+      "settings": {
+        "mode": "faq"
+      }
+    },
+    "zo-about": {
+      "type": "sc-zo-about",
+      "settings": {}
+    },
+    "sc-usp": {
+      "type": "sc-usp",
+      "blocks": {
+        "u1": {
+          "type": "item",
+          "settings": {
+            "title": "正規品をお届け",
+            "text": "クリニック専売コスメを正規ルートで仕入れています。"
+          }
+        },
+        "u2": {
+          "type": "item",
+          "settings": {
+            "title": "初めてのゼオスキン",
+            "text": "発送前にカウンセリング。リピーター様は不要です。"
+          }
+        },
+        "u3": {
+          "type": "item",
+          "settings": {
+            "title": "1〜2％ポイント還元",
+            "text": "会員ランクに応じて付与。次回のお買い物に1ポイント1円で使えます。"
+          }
+        },
+        "u4": {
+          "type": "item",
+          "settings": {
+            "title": "全国へお届け",
+            "text": "15,000円以上で送料無料。通常送料1,000円。"
+          }
+        }
+      },
+      "block_order": [
+        "u1",
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "settings": {}
+    },
+    "sc-point-ticket": {
+      "type": "sc-point-ticket",
+      "settings": {}
+    },
+    "sc-steps": {
+      "type": "sc-steps",
+      "blocks": {
+        "c1": {
+          "type": "case",
+          "settings": {
+            "label": "CASE 01",
+            "title": "購入パスワードをお持ちの方",
+            "text": "そのままご購入いただけます。カート画面の『ご購入手続きへ』の上に、購入パスワードを入力してください。",
+            "routes": "",
+            "note": "",
+            "button_label": "商品を見る",
+            "button_url": "shopify://collections/zo-skin-health",
+            "wide": false
+          }
+        },
+        "c2": {
+          "type": "case",
+          "settings": {
+            "label": "CASE 02",
+            "title": "購入歴または受診歴があり、パスワードがわからない方",
+            "text": "公式LINEよりお問い合わせください。購入パスワードをご案内します。",
+            "routes": "",
+            "note": "",
+            "button_label": "LINEで相談",
+            "button_url": "",
+            "wide": false
+          }
+        },
+        "c3": {
+          "type": "case",
+          "settings": {
+            "label": "CASE 03",
+            "title": "はじめてご購入の方",
+            "text": "ゼオスキンは医療機関専売品のため、初回のみカウンセリングが必要です（2回目以降は不要）。次のどちらかの方法でご購入いただけます。",
+            "routes": "先にご購入いただく場合｜ご購入→オンラインカウンセリング（無料）→発送\n先にカウンセリングを受ける場合｜オンラインカウンセリング（3,300円・税込）→購入パスワードの発行→ご購入（商品代金から3,300円引き）→発送",
+            "note": "ご来院（いしだ皮フ科・美容皮膚科）でのカウンセリングは、ご購入の有無にかかわらず3,300円（税込）です。同日に美容皮膚科の施術を受けられた方は無料です。",
+            "button_label": "",
+            "button_url": "",
+            "wide": true
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "settings": {
+        "en": "How to Purchase",
+        "title": "ゼオスキンのご購入方法",
+        "lead": "購入パスワードの有無と、これまでのご購入歴によってご購入方法が変わります。当てはまるものをご確認ください。",
+        "line_url": "https://line.me/R/ti/p/@757mdidq",
+        "show_booking": false,
+        "booking_en": "Counseling",
+        "booking_eyebrow": "",
+        "booking_title": "カウンセリングのご予約",
+        "booking_text": "下のボタンからシミクレール公式LINEへお進みください。ご来院・オンラインのご希望とご都合のよい日時は、LINEでお伺いします。",
+        "booking_button": "カウンセリングを予約する"
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "sc-usp",
+    "sc-point-ticket",
+    "sc-steps",
+    "zo-guide",
+    "product-grid",
+    "zo-about",
+    "zo-faq"
+  ]
+}

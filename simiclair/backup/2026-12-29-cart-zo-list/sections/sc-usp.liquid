@@ -1,0 +1,38 @@
+<section class="sc-usp">
+  <div class="page-width sc-usp__grid">
+    {%- for block in section.blocks -%}
+      <div class="sc-usp__item" {{ block.shopify_attributes }}>
+        <div class="sc-usp__t">{{ block.settings.title }}</div>
+        <div class="sc-usp__d">{{ block.settings.text }}</div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "シミクレール 強み帯",
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "項目",
+      "settings": [
+        { "type": "text", "id": "title", "label": "見出し" },
+        { "type": "text", "id": "text", "label": "説明" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "シミクレール 強み帯",
+      "blocks": [
+        { "type": "item", "settings": { "title": "クリニック専売コスメ", "text": "市販店舗では取り扱いのない処方のみ" } },
+        { "type": "item", "settings": { "title": "LINE24時間受付（返信は順次）", "text": "使い方・製品選びについてご相談いただけます。" } },
+        { "type": "item", "settings": { "title": "定期便でお得に継続", "text": "休止・変更はいつでも可能" } },
+        { "type": "item", "settings": { "title": "送料無料 15,000円〜", "text": "クロネコヤマトで全国配送" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

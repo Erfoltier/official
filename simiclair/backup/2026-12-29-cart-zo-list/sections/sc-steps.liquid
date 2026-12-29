@@ -1,0 +1,175 @@
+{%- liquid
+  assign sc_line_url = section.settings.line_url | default: 'https://line.me/R/ti/p/@757mdidq'
+  assign zo_fold = false
+  if request.page_type == 'collection' and collection.handle == 'zo-skin-health'
+    assign zo_fold = true
+  endif
+-%}
+<section class="sc-sec sc-steps sc-guide" id="simiclair-booking">
+  <div class="page-width">
+    {% if zo_fold %}
+    <details class="zo-buy-guide">
+      <summary><h2>ゼオスキンのご購入方法を<wbr>クリックで確認<span>（パスワードが必要です。）</span></h2></summary>
+      <div class="sc-head">
+    {% else %}
+    <div class="sc-head">
+      <span class="sc-head__en">{{ section.settings.en }}</span>
+      <h2 class="sc-head__ja">{{ section.settings.title }}</h2>
+    {% endif %}
+      {%- if section.settings.lead != blank -%}<p class="sc-head__lead">{{ section.settings.lead }}</p>{%- endif -%}
+    </div>
+    <ul class="sc-steps__list" role="list">
+      {%- for block in section.blocks -%}
+        <li class="sc-steps__item sc-guide__case{% if block.settings.wide %} sc-guide__case--wide{% endif %}" {{ block.shopify_attributes }}>
+          {%- if block.settings.label != blank -%}<span class="sc-steps__no">{{ block.settings.label }}</span>{%- endif -%}
+          <h3 class="sc-steps__t">{{ block.settings.title }}</h3>
+          {%- if block.settings.text != blank -%}<p class="sc-steps__d">{{ block.settings.text }}</p>{%- endif -%}
+          {%- if block.settings.routes != blank -%}
+            {%- assign sc_routes = block.settings.routes | newline_to_br | split: '<br />' -%}
+            <div class="sc-guide__routes">
+              {%- for sc_route in sc_routes -%}
+                {%- assign sc_route = sc_route | strip -%}
+                {%- if sc_route != blank -%}
+                  {%- assign sc_parts = sc_route | split: '｜' -%}
+                  <div class="sc-guide__route">
+                    {%- if sc_parts.size > 1 -%}<p class="sc-guide__route-name">{% assign sc_route_title = sc_parts.first | strip_newlines | strip %}{% case sc_route_title %}{% when '先にご購入いただく場合' %}<span class="sc-route-line">先にご購入</span><span class="sc-route-line">いただく場合</span>{% when '先にカウンセリングを受ける場合' %}<span class="sc-route-line">先にカウンセリング</span><span class="sc-route-line">を受ける場合</span>{% else %}{{ sc_parts.first }}{% endcase %}</p>{%- endif -%}
+                    <ol class="sc-guide__flow" role="list">
+                      {%- assign sc_flow = sc_parts.last | split: '→' -%}
+                      {%- for sc_item in sc_flow -%}<li>{{ sc_item | strip }}</li>{%- endfor -%}
+                    </ol>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- if block.settings.note != blank -%}<p class="sc-guide__note">{{ block.settings.note }}</p>{%- endif -%}
+          {%- if block.settings.wide and block.settings.routes != blank -%}
+            <a class="sc-case-action sc-case-reserve" href="{{ sc_line_url }}" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M7 12Q22 10 40 11L41 39Q23 41 7 40Z M7 20L40 19 M15 6L16 15 M32 6L32 15 M17 29L22 34L32 24"/></svg>カウンセリングを予約する</a>
+          {%- elsif block.settings.button_label != blank -%}
+            {%- assign sc_btn_url = block.settings.button_url | default: sc_line_url -%}
+            <a class="sc-case-action" href="{{ sc_btn_url }}{% if sc_btn_url == '/collections/zo-skin-health' %}#zo-products{% endif %}"{% if sc_btn_url contains 'line.me' or sc_btn_url contains 'lin.ee' %} target="_blank" rel="noopener"{% endif %}>{% if sc_btn_url contains 'line.me' or sc_btn_url contains 'lin.ee' %}<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M41 21C42 6 9 3 6 19 3 30 15 36 23 35l-1 7q12-5 17-14"/><text x="12" y="25" fill="currentColor" stroke="none" font-family="sans-serif" font-size="10" font-weight="600">LINE</text></svg>{% else %}<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M29 9C14-1 3 14 9 26c6 12 24 7 24-6 0-5-1-8-4-11 M29 30q7 6 13 13"/></svg>{% endif %}{{ block.settings.button_label }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {% if zo_fold %}</details>{% endif %}
+
+    {%- if section.settings.show_booking -%}
+    <div class="sc-booking">
+      <div class="sc-booking__intro">
+        <span class="sc-head__en">{{ section.settings.booking_en }}</span>
+        {%- if section.settings.booking_eyebrow != blank -%}<p class="sc-booking__eyebrow">{{ section.settings.booking_eyebrow }}</p>{%- endif -%}
+        <h3>{{ section.settings.booking_title }}</h3>
+        {%- if section.settings.booking_text != blank -%}<p>{{ section.settings.booking_text }}</p>{%- endif -%}
+        <div class="sc-booking__actions">
+          <a class="sc-booking__button sc-booking__primary" href="{{ sc_line_url }}" target="_blank" rel="noopener">{{ section.settings.booking_button }}</a>
+        </div>
+      </div>
+      <div class="sc-booking__contacts"><div><h4>販売・ご注文・配送の窓口</h4><p>Simiclair（シミクレール）<br><span class="sc-nw">株式会社</span><wbr><span class="sc-nw">エアフォルティアコンサルティング</span><br><a href="mailto:contact@erfoltier.com">contact@erfoltier.com</a></p></div></div>
+    </div>
+    {%- endif -%}
+  </div>
+</section>
+<style>
+.sc-steps .sc-steps__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;list-style:none;padding:0;margin:42px 0 0}
+.sc-steps .sc-steps__item{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:28px 26px 30px;border:1px solid #d6bec6;border-top:2px solid #80052c;background:transparent;text-align:left;border-radius:0;min-width:0}
+.sc-steps .sc-steps__item::before,.sc-steps .sc-steps__item::after{content:none}
+.sc-steps .sc-steps__no{display:block;font:400 14px/1.2 'Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:.14em;margin:0 0 14px;color:#80052c}
+.sc-steps .sc-steps__t{display:block;font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:clamp(20px,1.7vw,24px);line-height:1.65;font-weight:600;color:#80052c;margin:0 0 14px;letter-spacing:.03em;word-break:keep-all;overflow-wrap:anywhere}
+.sc-steps .sc-steps__d{display:block;font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:17px;line-height:1.95;color:#352c2f;letter-spacing:.025em;margin:0}
+.sc-steps .sc-head__lead{font-size:18px;line-height:1.9}
+.sc-guide__case--wide{grid-column:1/-1}
+.sc-guide__btn{align-self:flex-start;margin-top:auto}
+.sc-guide__case>.sc-steps__d+.sc-guide__btn,.sc-guide__note+.sc-guide__btn{margin-top:22px}
+.sc-guide__routes{display:grid;gap:18px;margin:22px 0 0}
+.sc-guide__route{border-top:1px solid #dac5cc;padding-top:16px}
+.sc-guide__route-name{margin:0 0 10px;font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:17px;color:#80052c;letter-spacing:.04em}
+.sc-guide__flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;list-style:none;padding:0;margin:0;font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:16px;line-height:1.6;color:#352c2f}
+.sc-guide__flow li{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid #bca8ae}
+.sc-guide__flow li{position:relative}
+.sc-guide__flow li+li::before{content:'→';color:#80052c;position:absolute;left:-21px;top:50%;transform:translateY(-50%)}
+.sc-guide__flow li+li{margin-left:30px}
+.sc-guide__note{margin:18px 0 0;font-size:14px;line-height:1.8;color:#66595d}
+.sc-guide__flow li{word-break:keep-all;overflow-wrap:anywhere}
+.sc-nw{white-space:nowrap}
+.sc-booking{margin:72px auto 0;max-width:900px;color:#292020;font-family:'Yu Mincho','Hiragino Mincho ProN','Noto Serif CJK JP',serif;font-size:16px;line-height:1.9;letter-spacing:.045em}
+.sc-booking__intro{text-align:center}
+.sc-booking__intro .sc-head__en{display:block;color:#80052c;font-size:13px;letter-spacing:.25em}
+.sc-booking p{margin:14px 0 24px}
+.sc-booking p.sc-booking__eyebrow{margin:22px 0 8px;font-size:15px;color:#80052c}
+.sc-booking h3{font-size:clamp(22px,2.4vw,30px);font-weight:400;letter-spacing:.08em;line-height:1.6;color:#80052c;margin:0 0 20px;word-break:keep-all;overflow-wrap:anywhere}
+.sc-booking h4{color:#80052c;font-weight:400;margin:0 0 12px}
+.sc-booking__button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 28px;border:1px solid #bca8ae;background:transparent;color:#80052c;font:inherit;text-decoration:none;cursor:pointer;line-height:1.5;text-align:center;letter-spacing:.06em}
+.sc-booking__primary{border-color:#80052c}
+.sc-booking__button:hover{background:rgba(128,5,44,.06)}
+.sc-booking__button:focus-visible{outline:2px solid #80052c;outline-offset:3px}
+.sc-steps .sc-booking__button{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:16px;color:#80052c}
+.sc-booking__actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:28px 0}
+.sc-booking__actions .sc-booking__button{min-width:280px;font-size:17px}
+.sc-booking__contacts{border-top:1px solid #dac5cc;margin-top:40px;padding-top:24px;font-size:13px;text-align:center}
+.sc-booking a{color:#80052c}
+@media(max-width:749px){
+.sc-steps .sc-steps__list{grid-template-columns:1fr;gap:18px;margin-top:28px}
+.sc-steps .sc-steps__item{padding:22px 22px 25px}
+.sc-steps .sc-steps__t{font-size:21px}
+.sc-steps .sc-steps__d{font-size:16px}
+.sc-steps .sc-head__lead{font-size:16px}
+.sc-guide__btn{align-self:stretch}
+.sc-guide__flow{flex-direction:column;align-items:stretch;gap:0}
+.sc-guide__flow li{justify-content:center;text-align:center}
+.sc-guide__flow li+li{margin:26px 0 0}
+.sc-guide__flow li+li::before{content:'↓';left:50%;top:-24px;transform:translateX(-50%)}
+.sc-guide__flow li{position:relative}
+.sc-booking{margin-top:48px;font-size:15px;letter-spacing:.025em}
+.sc-booking__actions .sc-booking__button{min-width:0;width:100%}
+}
+{% if zo_fold %}
+#simiclair-booking .zo-buy-guide>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 18px;cursor:pointer;list-style:none;border:1px solid #d7b9c3;border-radius:18px;background:linear-gradient(120deg,#fffcfa,#fcf3f5);color:#80052c}
+.zo-buy-guide>summary::-webkit-details-marker{display:none}
+#simiclair-booking .zo-buy-guide>summary h2{margin:0;font:600 clamp(16px,2vw,21px)/1.6 'Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:.04em;color:inherit}
+#simiclair-booking .zo-buy-guide>summary h2 span{display:block;font-size:.9em;letter-spacing:.02em;margin-top:3px}
+@media(max-width:749px){#simiclair-booking .zo-buy-guide>summary{padding:13px 10px;gap:4px}#simiclair-booking .zo-buy-guide>summary h2{font-size:clamp(13px,3.95vw,16px);letter-spacing:0;line-break:strict;text-wrap:balance}}
+#simiclair-booking .zo-buy-guide>summary::after{content:'＋';font:22px/1 serif;position:static;flex:none}
+#simiclair-booking .zo-buy-guide[open]>summary::after{content:'−'}
+#simiclair-booking .zo-buy-guide .sc-head{margin:16px 0}
+#MainContent #simiclair-booking .zo-buy-guide .sc-steps__list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
+{% endif %}
+</style>
+
+{% schema %}
+{
+  "name": "シミクレール ご購入方法",
+  "settings": [
+    { "type": "text", "id": "en", "label": "英字見出し", "default": "How to Purchase" },
+    { "type": "text", "id": "title", "label": "見出し", "default": "ゼオスキンのご購入方法" },
+    { "type": "textarea", "id": "lead", "label": "リード文" },
+    { "type": "text", "id": "line_url", "label": "LINEのURL（予約・お問い合わせ）", "default": "https://line.me/R/ti/p/@757mdidq" },
+    { "type": "header", "content": "カウンセリング予約" },
+    { "type": "checkbox", "id": "show_booking", "label": "カウンセリング予約の欄を表示", "default": true },
+    { "type": "text", "id": "booking_en", "label": "英字見出し", "default": "Counseling" },
+    { "type": "text", "id": "booking_eyebrow", "label": "小見出し", "default": "ご来院・オンライン" },
+    { "type": "text", "id": "booking_title", "label": "見出し", "default": "カウンセリングのご予約" },
+    { "type": "textarea", "id": "booking_text", "label": "説明" },
+    { "type": "text", "id": "booking_button", "label": "ボタンの文字", "default": "カウンセリングを予約する" }
+  ],
+  "blocks": [
+    {
+      "type": "case",
+      "name": "ご案内",
+      "settings": [
+        { "type": "text", "id": "label", "label": "小見出し（例：CASE 01）" },
+        { "type": "text", "id": "title", "label": "見出し" },
+        { "type": "textarea", "id": "text", "label": "説明" },
+        { "type": "textarea", "id": "routes", "label": "購入の流れ", "info": "1行に1つの流れ。「名前｜手順→手順→手順」の形で入力します。" },
+        { "type": "textarea", "id": "note", "label": "補足" },
+        { "type": "text", "id": "button_label", "label": "ボタンの文字" },
+        { "type": "url", "id": "button_url", "label": "ボタンのリンク先", "info": "空欄の場合はLINEのURLになります。" },
+        { "type": "checkbox", "id": "wide", "label": "横幅いっぱいに表示", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "シミクレール ご購入方法" }
+  ]
+}
+{% endschema %}

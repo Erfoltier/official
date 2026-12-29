@@ -1,0 +1,39 @@
+<style>
+#scpt{display:grid;box-sizing:border-box;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(16px,3vw,40px);margin:0 auto 56px;width:calc(100% - 32px);max-width:1100px;background:linear-gradient(117deg,#ffedf3 0%,#fffefe 52%,#fff0f2 100%);border:1px solid #000;border-radius:22px;color:#832345;text-decoration:none;box-shadow:0 5px 18px #7c193507,inset 0 0 0 1px #ffffffbf;padding:26px clamp(20px,3.4vw,44px);font-family:inherit;letter-spacing:.045em;line-height:1.65}
+#scpt:hover{border-color:#000;box-shadow:0 8px 24px #7c19350f,inset 0 0 0 1px #ffffffbf}
+#scpt .ic{width:46px;height:46px;color:#831a3c}
+#scpt .eb{display:block;font-family:'Cormorant Garamond','Times New Roman',serif;font-size:13px;letter-spacing:.24em;color:#832345}
+#scpt .h{display:block;margin:4px 0 6px;font-size:clamp(17px,1.7vw,22px);font-weight:600;color:#832345}
+#scpt .h span{display:inline-block}
+#scpt .d{display:block;font-size:13.5px;color:#3d3236;letter-spacing:.03em}
+#scpt .r{text-align:center;padding-left:clamp(16px,3vw,36px);border-left:1px solid #e8c7d2}
+#scpt .of{display:flex;align-items:baseline;justify-content:center;gap:12px;white-space:nowrap;color:#2a2226}
+#scpt .of .pt{font-size:22px}
+#scpt .of .ar{font:18px/1 Georgia,serif;color:#832345}
+#scpt .of .yen{font-size:34px;font-weight:600;color:#832345;letter-spacing:.02em}
+#scpt .of small{font-size:.5em;margin-left:2px;letter-spacing:.05em}
+#scpt .cap{display:block;font-size:11.5px;color:#6a5d62;margin-top:2px}
+#scpt .go{display:inline-flex;align-items:center;gap:14px;margin-top:12px;padding:9px 26px;border:1px solid #e8c7d2;border-radius:999px;background:rgba(255,255,255,.7);font-size:14px;color:#832345}
+#scpt .go i{font:17px/1 Georgia,serif;font-style:normal}
+#scpt:hover .go{border-color:#cc92a8}
+#scpt .nt{display:block;margin-top:8px;font-size:10.5px;color:#7a6d72;letter-spacing:.02em}
+@media(max-width:749px){#scpt{grid-template-columns:auto 1fr;gap:12px 14px;padding:20px 18px;margin:0 auto 40px;width:calc(100% - 28px)}#scpt .ic{width:40px;height:40px;align-self:start}#scpt .r{grid-column:1/-1;border-left:0;border-top:1px solid #e8c7d2;padding:14px 0 0}#scpt .h{font-size:17px}#scpt .d{font-size:12.5px}#scpt .of .yen{font-size:30px}}
+</style>
+<a id="scpt" href="/pages/datsumou-ticket">
+ <svg class="ic" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h34v6a3 3 0 0 0 0 6v6H4v-6a3 3 0 0 0 0-6z M28 13v2 M28 18v2 M28 23v2 M28 28v1 M10 18h12 M10 22h9 M33 5l2-3 M37 9l3-1"/></svg>
+ <span class="l">
+  <span class="eb">MEMBER'S BENEFIT</span>
+  <span class="h"><span>お買い物ポイントが、</span><span>医療レーザー脱毛のチケットに。</span></span>
+  <span class="d">シミクレールで貯めたポイントを、いしだ皮フ科・美容皮膚科（埼玉・東大宮）の医療レーザー脱毛で使えるチケットに交換できます。</span>
+ </span>
+ <span class="r">
+  <span class="of"><span class="pt">1,000<small>pt</small></span><span class="ar">→</span><span class="yen">8,000<small>円分</small></span></span>
+  <span class="cap">医療レーザー脱毛の施術料金（税込）から</span>
+  <span class="go">くわしくはこちら<i>→</i></span>
+  <span class="nt">医療脱毛は自由診療です。料金・リスク等はリンク先をご確認ください。</span>
+ </span>
+</a>
+
+{% schema %}
+{"name":"ポイント脱毛チケット","settings":[],"presets":[{"name":"ポイント脱毛チケット"}]}
+{% endschema %}

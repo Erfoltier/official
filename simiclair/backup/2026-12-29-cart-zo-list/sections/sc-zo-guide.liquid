@@ -1,0 +1,188 @@
+{%- if section.settings.mode == 'faq' -%}
+<section class="sc-sec sc-zo sc-zo--faq">
+  <div class="page-width page-width--narrow">
+    <div class="sc-head">
+      <span class="sc-head__en">FAQ</span>
+      <h2 class="sc-head__ja">ゼオスキンのよくあるご質問</h2>
+    </div>
+    <div class="sc-zo__faq">
+      <details><summary>ゼオスキンはどこで買えますか？</summary><p>ゼオスキンヘルスは医療機関専売品で、ドラッグストアや百貨店では扱われていません。シミクレールは、いしだ皮フ科・美容皮膚科の監修のもと、正規ルートで仕入れた製品のみをお届けしています。フリマアプリ等で販売されている製品は、品質や保管状態が保証されないためおすすめしません。</p></details>
+      <details><summary>ネットで購入できますか？</summary><p>はい。初回のみカウンセリングが必要です（2回目以降は不要）。先にご購入いただき、そのあとオンラインカウンセリング（無料）を受けていただく方法と、先にカウンセリングを受けて購入パスワードを受け取ってからご購入いただく方法があります。どちらの場合も、ご入金（決済）の確認とカウンセリングの両方が完了した日を基準に、最短で翌営業日、遅くとも5営業日以内に発送いたします。購入パスワードをお持ちの方は、そのままご購入いただけます。カウンセリングのご予約は<a href="https://line.me/R/ti/p/@757mdidq" target="_blank" rel="noopener">シミクレール公式LINE</a>から承ります。</p></details>
+      <details><summary>はじめてで、どれから使えばよいですか？</summary><p>肌の状態やお悩み、ご予算によって合う組み合わせは変わります。洗顔料・化粧水・日焼け止めなどの基本のアイテムから始めることが多いですが、カウンセリングでご相談ください。</p></details>
+      <details><summary>赤みや皮むけが出たらどうすればよいですか？</summary><p>レチノールなどを含む製品では、使い始めに赤み・乾燥・皮むけが出ることがあります。使用回数を減らして保湿をし、強いヒリヒリ感や腫れが続く場合は使用を中止して医師にご相談ください。</p></details>
+      <details><summary>妊娠中・授乳中でも使えますか？</summary><p>ハイドロキノンやレチノールを含む製品は、妊娠中・授乳中は使用できません。そのほかの製品についても、必ず医師にご相談ください。</p></details>
+    </div>
+    {%- if blogs.column.articles_count > 0 -%}
+      <p class="sc-zo__more"><a class="sc-link" href="{{ blogs.column.url }}">美容皮膚科監修コラムを読む</a></p>
+    {%- endif -%}
+  </div>
+</section>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"ゼオスキンはどこで買えますか？","acceptedAnswer":{"@type":"Answer","text":"ゼオスキンヘルスは医療機関専売品で、ドラッグストアや百貨店では扱われていません。シミクレールは、いしだ皮フ科・美容皮膚科の監修のもと、正規ルートで仕入れた製品のみをお届けしています。"}},
+{"@type":"Question","name":"ネットで購入できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。初回のみカウンセリングが必要です（2回目以降は不要）。先にご購入いただき、そのあとオンラインカウンセリング（無料）を受けていただく方法と、先にカウンセリングを受けて購入パスワードを受け取ってからご購入いただく方法があります。どちらの場合も、ご入金（決済）の確認とカウンセリングの両方が完了した日を基準に、最短で翌営業日、遅くとも5営業日以内に発送いたします。購入パスワードをお持ちの方は、そのままご購入いただけます。"}},
+{"@type":"Question","name":"はじめてで、どれから使えばよいですか？","acceptedAnswer":{"@type":"Answer","text":"肌の状態やお悩み、ご予算によって合う組み合わせは変わります。カウンセリングでご相談ください。"}},
+{"@type":"Question","name":"赤みや皮むけが出たらどうすればよいですか？","acceptedAnswer":{"@type":"Answer","text":"使用回数を減らして保湿をし、強いヒリヒリ感や腫れが続く場合は使用を中止して医師にご相談ください。"}},
+{"@type":"Question","name":"妊娠中・授乳中でも使えますか？","acceptedAnswer":{"@type":"Answer","text":"ハイドロキノンやレチノールを含む製品は、妊娠中・授乳中は使用できません。そのほかの製品についても医師にご相談ください。"}}]}
+</script>
+{%- else -%}
+<section class="sc-sec sc-zo">
+  <div class="page-width">
+    {% unless collection.handle == 'zo-skin-health' %}
+    <ul class="sc-zo__badges" role="list">
+      <li>医療機関専売の正規品</li>
+      <li>いしだ皮フ科・美容皮膚科 監修</li>
+    </ul>
+
+    <div class="sc-head">
+      <span class="sc-head__en">How to buy</span>
+      <h2 class="sc-head__ja">ご購入までの流れ</h2>
+    </div>
+    <ol class="sc-zo__steps sc-zo__steps--cases" role="list">
+      <li><span>Case 01</span><b>購入パスワードをお持ちの方</b>そのままご購入いただけます。カート画面の『ご購入手続きへ』の上に、購入パスワードを入力してください。<a class="sc-case-action" href="#shopify-section-{{ section.id | split: '__' | first }}__product-grid"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M29 9C14-1 3 14 9 26c6 12 24 7 24-6 0-5-1-8-4-11 M29 30q7 6 13 13"/></svg>商品を見る</a></li>
+      <li><span>Case 02</span><b>購入歴があり、パスワードがわからない方</b>シミクレール公式LINEよりお問い合わせください。購入パスワードをご案内します。<a class="sc-case-action" href="https://line.me/R/ti/p/@757mdidq" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M41 21C42 6 9 3 6 19 3 30 15 36 23 35l-1 7q12-5 17-14"/><text x="12" y="25" fill="currentColor" stroke="none" font-family="sans-serif" font-size="10" font-weight="600">LINE</text></svg>LINEで相談</a></li>
+      <li><span>Case 03</span><b>はじめてご購入の方</b>ゼオスキンは医療機関専売品のため、初回のみカウンセリングが必要です（2回目以降は不要）。次のどちらかの方法でご購入いただけます。
+        <div class="sc-zo-routes-pair"><div class="sc-zo__route"><em><span class="sc-route-line">先にご購入</span><span class="sc-route-line">いただく場合</span></em><ol role="list"><li>ご購入</li><li>オンラインカウンセリング（無料）</li><li>発送</li></ol></div>
+        <div class="sc-zo__route"><em><span class="sc-route-line">先にカウンセリング</span><span class="sc-route-line">を受ける場合</span></em><ol role="list"><li>オンラインカウンセリング（3,300円・税込）</li><li>購入パスワードの発行</li><li>ご購入（商品代金から3,300円引き）</li><li>発送</li></ol></div>
+        </div><small class="sc-zo__route-note">ご来院（いしだ皮フ科・美容皮膚科）でのカウンセリングは、ご購入の有無にかかわらず<span class="sc-zo__nw">3,300円（税込）</span>です。同日に美容皮膚科の施術を受けられた方は無料です。</small>
+        <a class="sc-case-action sc-case-reserve" href="https://line.me/R/ti/p/@757mdidq" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M7 12Q22 10 40 11L41 39Q23 41 7 40Z M7 20L40 19 M15 6L16 15 M32 6L32 15 M17 29L22 34L32 24"/></svg>カウンセリングを予約する</a>
+      </li>
+    </ol>
+    
+    <style>
+      .sc-zo__steps--cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sc-zo__steps--cases > li:last-child { grid-column: 1 / -1; }
+      .sc-zo__case-link { display: table; margin-top: 1.2rem; padding: .6rem 1.6rem; border: 1px solid currentColor; color: #80052c; text-decoration: none; font-size: 1.3rem; letter-spacing: .06em; }
+      .sc-zo__case-link:hover { background: rgba(128, 5, 44, .06); }
+      .sc-zo__route { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid #dac5cc; }
+      .sc-zo__route em { display: block; font-style: normal; font-family: var(--font-heading-family); font-size: 1.5rem; color: #80052c; margin-bottom: .8rem; }
+      .sc-zo__route ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 0; }
+      .sc-zo__route ol li { position: relative; padding: .6rem 1.2rem; border: 1px solid #dac5cc; color: var(--sc-ink); font-size: 1.3rem; line-height: 1.6; }
+      .sc-zo__route ol li + li { margin-left: 2.8rem; }
+      .sc-zo__route ol li + li::before { content: '→'; position: absolute; left: -2rem; top: 50%; transform: translateY(-50%); color: #80052c; }
+      .sc-zo__route ol li, .sc-zo__steps--cases b { word-break: keep-all; overflow-wrap: anywhere; }
+      .sc-zo__steps .sc-zo__nw { display: inline; white-space: nowrap; font-family: inherit; letter-spacing: inherit; color: inherit; text-transform: none; }
+      .sc-zo__route-note { display: block; margin-top: 1.6rem; font-size: 1.25rem; line-height: 1.8; color: var(--sc-ink-soft); }
+      @media screen and (max-width: 749px) {
+        .sc-zo__steps--cases { grid-template-columns: minmax(0, 1fr); }
+        .sc-zo__route ol { flex-direction: column; align-items: stretch; gap: 0; }
+        .sc-zo__route ol li { text-align: center; }
+        .sc-zo__route ol li + li { margin: 2.4rem 0 0; }
+        .sc-zo__route ol li + li::before { content: '↓'; left: 50%; top: -2.2rem; transform: translateX(-50%); }
+      }
+    </style>
+
+    <details class="sc-zo__about">
+      <summary><h2>ゼオスキンヘルスが医療機関で扱われる理由</h2></summary>
+      <p>ゼオスキンヘルス（ZO SKIN HEALTH）は、皮膚科医ゼイン・オバジ氏が開発したスキンケアブランドです。ハイドロキノンや高濃度のレチノールを配合した製品があり、使うアイテムによっては赤みや細かな皮むけが出ることがあるため、医療機関で肌の状態を確かめたうえで使うことを前提に販売されています。</p>
+    </details>
+    {% endunless %}
+    {% if collection.handle == 'zo-skin-health' %}
+    <a class="sc-quiz-card" href="{{ pages['zoskin-skin-check'].url | default: '/pages/zoskin-skin-check' }}">
+      <svg aria-hidden="true" viewBox="0 0 56 56"><path d="M39 23C39 2 10 3 9 22S38 44 39 23ZM15 34 3 49Q3 54 8 52L20 38M15 21Q16 14 24 13M45 2Q45 9 39 10Q45 10 45 17Q46 10 52 10Q46 9 45 2ZM41 35Q41 42 34 44Q41 45 41 53Q43 45 50 44Q43 42 41 35Z"/></svg>
+      <span><b>どれを選べばいいか迷ったら</b><strong>約1分でわかるゼオスキン肌診断</strong></span>
+      <svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><path d="M10 18H26M19 11L26 18L19 25"/></svg>
+    </a>
+    <style>
+      #MainContent a.sc-quiz-card{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,24px);max-width:760px;margin:14px auto 0;padding:clamp(14px,3vw,24px) clamp(6px,2vw,24px);border:4px double #87052e;border-radius:19px;background:linear-gradient(108deg,#ffdeeb,#fff8fb 47%,#edd2fb);color:#87052e;text-decoration:none;letter-spacing:0;font-family:var(--font-heading-family);line-height:1.55;text-align:left}
+      .sc-quiz-card svg{display:block;flex:none;width:clamp(24px,9vw,52px);height:auto;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .sc-quiz-card svg:last-child{width:clamp(20px,6.5vw,34px);stroke-width:1.6}
+      .sc-quiz-card b,.sc-quiz-card strong{display:block;font-weight:700;line-height:1.55;letter-spacing:0;font-size:clamp(13px,4.2vw,22px)}
+      .sc-quiz-card b{color:#000}.sc-quiz-card strong{color:#87052e;font-size:clamp(12px,3.95vw,21px)}
+      .sc-quiz-card:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+    </style>
+    {% else %}
+    <a class="sc-zo__check" href="{{ pages['zoskin-skin-check'].url | default: '/pages/zoskin-skin-check' }}">
+      <span class="sc-zo__check-text"><b>どれを選べばいいか迷ったら</b>いくつかの質問に答えるだけで、お肌の悩みに合う組み合わせ例がわかります（1分ほど）。</span>
+      <span class="sc-zo__check-btn">かんたんゼオスキン肌診断<span aria-hidden="true">→</span></span>
+    </a>
+    <style>
+      .sc-zo__check { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem 2.4rem; margin-top: 3.2rem; padding: 2rem 2.4rem; border: 1px solid #dac5cc; background: #fff8fa; color: var(--sc-ink); text-decoration: none; }
+      .sc-zo__check:hover, .sc-zo__check:focus-visible { border-color: #80052c; }
+      .sc-zo__check-text { font-size: 1.4rem; line-height: 1.8; }
+      .sc-zo__check-text b { display: block; font-family: var(--font-heading-family); font-weight: 400; font-size: 1.7rem; color: #80052c; margin-bottom: .4rem; }
+      .sc-zo__check-btn { flex-shrink: 0; padding: 1.2rem 2.4rem; background: #80052c; color: #fff; border-radius: 999px; font-size: 1.4rem; letter-spacing: .06em; white-space: nowrap; }
+      .sc-zo__check-btn span { margin-left: 1em; }
+      @media screen and (max-width: 749px) { .sc-zo__check { flex-direction: column; align-items: stretch; } .sc-zo__check-btn { text-align: center; } }
+    </style>
+    {% endif %}
+    <style>
+      details.sc-zo__about > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; }
+      details.sc-zo__about > summary::-webkit-details-marker { display: none; }
+      details.sc-zo__about > summary h2 { margin: 0 !important; }
+      details.sc-zo__about > summary::after { content: '+'; flex-shrink: 0; font-size: 2.2rem; line-height: 1; color: #80052c; }
+      details.sc-zo__about[open] > summary::after { content: '−'; }
+      details.sc-zo__about > p { margin-top: 1.2rem; }
+    </style>
+    {%- if collection.handle == 'zo-skin-health' -%}
+    <style>
+      /* ゼオ一覧 PCの縦の余白をそろえる（2026-12-28）：ブロック同士の間は約32px */
+      #MainContent [id$="__sc-steps"] section.sc-steps{padding:8px 0 0!important}
+      #MainContent [id$="__zo-guide"] section.sc-zo{padding:24px 0 0!important}
+      #MainContent [id$="__zo-guide"] a.sc-quiz-card{margin-top:0!important}
+    </style>
+    <style>
+      @media screen and (max-width: 749px) {
+        #MainContent [id$="__banner"] .collection-hero__title { margin: 14px 0 8px !important; font-size: 2.4rem !important; line-height: 1.4 !important; }
+        #MainContent [id$="__banner"] .collection-hero__description { margin: 0 0 4px !important; font-size: 1.35rem !important; line-height: 1.75 !important; }
+        #MainContent [id$="__banner"] .collection-hero__description > p { margin-bottom: 8px !important; }
+        #MainContent [id$="__banner"] .sc-supervisor-box { margin: 8px 0 0 !important; padding: 8px 12px !important; font-size: 1.2rem !important; line-height: 1.6 !important; text-align: left !important; }
+        #MainContent [id$="__banner"] .sc-supervisor-box p { margin: 0 0 2px !important; }
+        #MainContent [id$="__banner"] .sc-supervisor-box ul { padding-left: 1.2em !important; }
+        #MainContent [id$="__sc-usp"] .sc-usp { padding: 6px 0 8px !important; }
+        #MainContent [id$="__sc-usp"] .sc-usp__grid { gap: 8px !important; }
+        #MainContent [id$="__sc-usp"] .sc-usp__item { padding: 10px 12px !important; }
+        #MainContent [id$="__sc-usp"] .sc-usp__t { margin-bottom: 4px !important; }
+        #MainContent [id$="__sc-usp"] .sc-usp__d { font-size: 1.15rem !important; line-height: 1.6 !important; }
+        #MainContent [id$="__sc-point-ticket"] #scpt { padding: 10px 12px !important; margin-bottom: 4px !important; }
+        #MainContent [id$="__sc-point-ticket"] #scpt .d { font-size: 1.2rem !important; line-height: 1.6 !important; }
+        #MainContent [id$="__sc-point-ticket"] #scpt .r { padding-top: 4px !important; }
+        #MainContent [id$="__sc-point-ticket"] #scpt .go, #MainContent [id$="__sc-point-ticket"] #scpt .nt { margin-top: 4px !important; }
+        #MainContent [id$="__sc-steps"] section.sc-steps { padding: 22px 0 4px !important; }
+        #MainContent [id$="__sc-steps"] .sc-head { margin-bottom: 10px !important; }
+        #MainContent [id$="__sc-steps"] .sc-head__en { font-size: 1.8rem !important; line-height: 1.3 !important; }
+        #MainContent [id$="__sc-steps"] .sc-head__ja { margin-top: 4px !important; }
+        #MainContent [id$="__sc-steps"] .sc-head__lead { margin-top: 8px !important; font-size: 1.3rem !important; line-height: 1.7 !important; }
+        #MainContent [id$="__sc-steps"] .sc-steps__list { margin-top: 8px !important; gap: 8px !important; }
+        #MainContent [id$="__sc-steps"] .sc-steps__item { padding: 12px !important; }
+        #MainContent [id$="__sc-steps"] .sc-steps__no { margin-bottom: 4px !important; }
+        #MainContent [id$="__sc-steps"] .sc-steps__t { margin-bottom: 6px !important; }
+        #MainContent [id$="__sc-steps"] .sc-steps__d { line-height: 1.7 !important; }
+        #MainContent [id$="__sc-steps"] .sc-case-action { margin-top: 8px !important; }
+        #MainContent [id$="__sc-steps"] .sc-guide__routes { margin-top: 10px !important; }
+        #MainContent [id$="__sc-steps"] .sc-guide__routes ol { gap: 16px !important; }
+        #MainContent [id$="__sc-steps"] .sc-guide__routes ol > li { padding: 6px 4px !important; line-height: 1.5 !important; }
+        #MainContent [id$="__sc-steps"] .sc-guide__routes ol > li + li::before { top: -17px !important; line-height: 16px !important; }
+        #MainContent [id$="__sc-steps"] .sc-guide__routes :is(em, .sc-guide__route-name) { min-height: 0 !important; margin-bottom: 6px !important; }
+        #MainContent [id$="__sc-steps"] .sc-guide__note { margin-top: 10px !important; font-size: 1.2rem !important; line-height: 1.7 !important; }
+        #MainContent [id$="__zo-guide"] section.sc-zo { padding: 12px 0 4px !important; }
+        #MainContent [id$="__zo-guide"] .sc-zo__check { margin-top: 10px !important; padding: 14px !important; gap: 10px !important; }
+        #MainContent [id$="__zo-guide"] .sc-zo__check-text { font-size: 1.3rem !important; line-height: 1.7 !important; }
+        #MainContent [id$="__zo-guide"] .sc-zo__check-text b { font-size: 1.5rem !important; margin-bottom: 2px !important; }
+        #MainContent [id$="__zo-guide"] .sc-zo__check-btn { padding: 10px 16px !important; }
+      }
+    </style>
+    {%- endif -%}
+  </div>
+</section>
+{% if collection.handle == 'zo-skin-health' %}<div id="zo-products" aria-hidden="true" style="display:block;height:1px;scroll-margin-top:150px"></div>{% endif %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "シミクレール ゼオスキン解説",
+  "settings": [
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "表示内容",
+      "options": [
+        { "value": "guide", "label": "購入の流れ・使う順番" },
+        { "value": "faq", "label": "よくある質問" }
+      ],
+      "default": "guide"
+    }
+  ],
+  "presets": [{ "name": "シミクレール ゼオスキン解説" }]
+}
+{% endschema %}

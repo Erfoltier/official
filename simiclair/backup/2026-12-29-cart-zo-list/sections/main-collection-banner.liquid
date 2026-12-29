@@ -1,0 +1,119 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{%- liquid
+  assign sc_hide_banner = false
+  if current_tags != blank
+    assign sc_hide_banner = true
+  endif
+  if collection.handle == 'doctor-recommended' and collection.products.size == 0
+    assign sc_hide_banner = true
+  endif
+-%}
+{%- unless sc_hide_banner -%}
+{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  @media screen and (max-width: 749px) {
+    .collection-hero--with-image .collection-hero__inner {
+      padding-bottom: calc({{ settings.media_shadow_vertical_offset | at_least: 0 }}px + 2rem);
+    }
+  }
+  {% if collection.handle == 'zo-skin-health' %}
+    #shopify-section-{{ section.id }} .collection-hero__title,
+    #shopify-section-{{ section.id }} .collection-hero__description,
+    #shopify-section-{{ section.id }} .collection-hero__description p {
+      text-align: center !important;
+      margin-inline: auto;
+    }
+  {% endif %}
+{%- endstyle -%}
+
+<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
+  <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+    <div class="collection-hero__text-wrapper">
+      <h1 class="collection-hero__title">
+        {%- unless collection.handle == 'zo-skin-health' -%}<span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>{%- endunless -%}
+        {{- collection.title | escape -}}
+      </h1>
+
+      {%- if section.settings.show_collection_description -%}
+        <div class="collection-hero__description rte">{%- if collection.handle == 'zo-skin-health' -%}
+          {%- assign zo_intro = collection.description -%}
+          {%- if zo_intro contains '>商品一覧へ</a>' and zo_intro contains '>初めての方の購入方法</a>' -%}
+            {%- assign zo_buttons = zo_intro | split: '</p>' | first | append: '</p>' -%}
+            {%- if zo_buttons contains '>商品一覧へ</a>' -%}{%- assign zo_intro = zo_intro | remove_first: zo_buttons -%}{%- endif -%}
+          {%- endif -%}
+          {%- capture zo_labels -%}
+          {%- comment -%} ラベル2つは「ゼオスキンヘルスを、はじめて使う方へ」の直上（sections/sc-zo-about）へ移動 2026-12-28 {%- endcomment -%}
+          {%- endcapture -%}
+          <style>
+            #MainContent .collection-hero__description .zo-cert{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:18px auto 0;padding:0;list-style:none}
+            #MainContent .collection-hero__description .zo-cert>li{list-style:none;margin:0;padding:5px clamp(6px,1.8vw,16px);border:1px solid #d9bec7;border-radius:999px;color:#80052c;font-size:clamp(11px,2.87vw,15px);letter-spacing:.025em;line-height:1.6;white-space:nowrap}
+            #MainContent .collection-hero__description .zo-cert+.sc-supervisor-box{margin-top:14px!important}
+          </style>
+          {%- assign zo_marker = '<div class="sc-supervisor-box"' -%}
+          {%- assign zo_labelled = zo_labels | append: zo_marker -%}
+          {%- if zo_intro contains zo_marker -%}
+            {%- assign zo_intro = zo_intro | replace_first: zo_marker, zo_labelled -%}
+          {%- else -%}
+            {%- assign zo_intro = zo_intro | append: zo_labels -%}
+          {%- endif -%}
+          {{ zo_intro | remove: '初めてご購入の方は、下記のカウンセリングとご購入の流れをご確認ください。' }}
+        {%- else -%}{{ collection.description }}{%- endif -%}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_collection_image and collection.image -%}
+      <div class="collection-hero__image-container media gradient">
+        <img
+          srcset="
+            {%- if collection.image.width >= 165 -%}{{ collection.image | image_url: width: 165 }} 165w,{%- endif -%}
+            {%- if collection.image.width >= 360 -%}{{ collection.image | image_url: width: 360 }} 360w,{%- endif -%}
+            {%- if collection.image.width >= 535 -%}{{ collection.image | image_url: width: 535 }} 535w,{%- endif -%}
+            {%- if collection.image.width >= 750 -%}{{ collection.image | image_url: width: 750 }} 750w,{%- endif -%}
+            {%- if collection.image.width >= 1070 -%}{{ collection.image | image_url: width: 1070 }} 1070w,{%- endif -%}
+            {%- if collection.image.width >= 1500 -%}{{ collection.image | image_url: width: 1500 }} 1500w,{%- endif -%}
+            {{ collection.image | image_url }} {{ collection.image.width }}w
+          "
+          src="{{ collection.image | image_url: width: 750 }}"
+          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
+          alt="{{ collection.image.alt | escape }}"
+          width="{{ collection.image.width }}"
+          height="{{ collection.image.height }}"
+        >
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-collection-banner.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.main-collection-banner.settings.paragraph.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "default": true,
+      "label": "t:sections.main-collection-banner.settings.show_collection_description.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "default": false,
+      "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}
