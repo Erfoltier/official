@@ -1,0 +1,263 @@
+{% doc %}
+  Renders the header drawer menu.
+
+  @param {boolean} [show_country_selector] - Whether to show the country selector. Defaults to `false`.
+  @param {boolean} [show_language_selector] - Whether to show the language selector. Defaults to `false`.
+  @param {boolean} [show_social_links] - Whether to show links for configured social accounts. Defaults to `false`.
+
+  @param {object} [section] - The current header section context, supplied implicitly when rendered from that section and used for menu settings.
+
+  @example
+  {% render 'header-drawer',
+    show_country_selector: true,
+    show_language_selector: true,
+    show_social_links: true
+  %}
+{% enddoc %}
+
+<header-drawer data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}">
+  <details id="Details-menu-drawer-container" class="menu-drawer-container">
+    <summary
+      class="header__icon header__icon--menu header__icon--summary link focus-inset"
+      aria-label="{{ 'sections.header.menu' | t }}"
+    >
+      <span>
+        {{- 'icon-hamburger.svg' | inline_asset_content -}}
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </span>
+    </summary>
+    <div id="menu-drawer" class="gradient menu-drawer motion-reduce color-{{ section.settings.menu_color_scheme }}">
+      <div class="menu-drawer__inner-container">
+        <div class="menu-drawer__navigation-container">
+          <nav class="menu-drawer__navigation sc-drawer" aria-label="ショップメニュー">
+  {%- capture diamond -%}
+    <svg class="sc-drawer__diamond" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 9l5-6h10l5 6-10 12zM2 9h20M7 3l5 18 5-18M7 9l5-6 5 6"/></svg>
+  {%- endcapture -%}
+  {%- assign groups = 'ブランドから探す,カテゴリーから探す,お悩みから探す' | split: ',' -%}
+  {%- for group in groups -%}
+    {%- case forloop.index -%}
+      {%- when 1 -%}
+        {%- assign items = 'ゼオスキン|リビジョン|プラスリストア|スキンメタリア|サプリ|PRSS（ヘリオケア・セベリア）|カイゲンファーマ|その他' | split: '|' -%}
+        {%- assign terms = 'ZO SKIN HEALTH|__revision__|JMEC PLUS RESTORE|SKINMETARIA|sc-cat-supplement|PRSS|カイゲンファーマ|__other__' | split: '|' -%}
+      {%- when 2 -%}
+        {%- assign items = '洗顔|角質・ボディーケア|化粧水|美容液|アイケア|保湿|UVケア|メイク・ダウンタイム|セット|サプリメント' | split: '|' -%}
+        {%- assign terms = 'sc-cat-cleanser|sc-cat-exfoliation|sc-cat-toner|sc-cat-serum|sc-cat-eye|sc-cat-moisture|sc-cat-uv|sc-cat-makeup-dt|sc-cat-set|sc-cat-supplement' | split: '|' -%}
+      {%- else -%}
+        {%- assign items = 'シミ・くすみケア|ニキビ・毛穴ケア|ハリ・しわケア|乾燥・ゆらぎケア|紫外線対策|ボディケア|ヘアケア|インナーケア' | split: '|' -%}
+        {%- assign terms = 'sc-concern-brightening|sc-concern-pores|sc-concern-firming|sc-concern-dryness|sc-concern-uv|sc-concern-body|sc-concern-hair|sc-concern-inner' | split: '|' -%}
+    {%- endcase -%}
+    {%- assign group_number = forloop.index -%}
+    <section class="sc-drawer__group">
+      <a href="#ScDrawerGroup{{ group_number }}" role="button" class="sc-drawer__heading" aria-expanded="{% if group_number == 1 %}true{% else %}false{% endif %}" aria-controls="ScDrawerGroup{{ group_number }}">{{ group }}<span aria-hidden="true"></span></a>
+      <ul class="sc-drawer__links" id="ScDrawerGroup{{ group_number }}" role="list" {% unless group_number == 1 %}hidden{% endunless %}>
+        {%- for item in items -%}
+          {%- assign term = terms[forloop.index0] -%}
+          {%- capture item_url -%}
+            {%- if term == 'ZO SKIN HEALTH' -%}{{ routes.collections_url }}/zo-skin-health
+            {%- elsif term == '__revision__' -%}/collections/リビジョンスキンケア-revision-skincare
+{%- elsif term == '__other__' -%}{{ routes.collections_url }}/other
+            {%- elsif term == 'sc-cat-other' -%}{{ routes.search_url }}?type=product&amp;q=tag%3Asc-cat-other
+            {%- elsif term == '*' -%}{{ routes.all_products_collection_url }}
+            {%- elsif term == 'sc-cat-supplement' -%}{{ routes.all_products_collection_url }}/sc-cat-supplement
+            {%- elsif group_number == 1 -%}{{ routes.collections_url }}/vendors?q={{ term | url_encode }}
+            {%- else -%}{{ routes.all_products_collection_url }}/{{ term | handleize }}
+            {%- endif -%}
+          {%- endcapture -%}
+          <li><a href="{{ item_url }}">{{ diamond }}<span>{{ item }}</span></a></li>
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endfor -%}
+  <div class="sc-drawer__group"><a class="sc-drawer__heading" href="{{ routes.collections_url }}/doctor-recommended">ドクターおすすめ商品<span aria-hidden="true">→</span></a></div>
+  <div class="sc-drawer__group"><a class="sc-drawer__heading" href="{{ pages['zoskin-skin-check'].url | default: '/pages/zoskin-skin-check' }}">ゼオスキン肌診断<span aria-hidden="true">→</span></a></div>
+  <div class="sc-drawer__group"><a class="sc-drawer__heading" href="{{ routes.root_url }}#sc-ranking">ランキング<span aria-hidden="true">→</span></a></div>
+  <div class="sc-drawer__group"><a class="sc-drawer__heading" href="{{ blogs.column.url | default: '/blogs/column' }}">美容皮膚科監修コラム<span aria-hidden="true">→</span></a></div>
+  <section class="sc-drawer__group sc-drawer__guide">
+    <a href="#ScDrawerGuide" role="button" class="sc-drawer__heading" aria-expanded="false" aria-controls="ScDrawerGuide">ご利用ガイド<span aria-hidden="true"></span></a>
+    <ul class="sc-drawer__links" id="ScDrawerGuide" role="list" hidden>
+      <li>{% if shop.shipping_policy != blank %}<a href="{{ shop.shipping_policy.url }}">配送・送料について</a>{% else %}<a href="#ScDrawerShipping" role="button" class="sc-drawer__heading sc-guide-toggle" aria-expanded="false" aria-controls="ScDrawerShipping">配送・送料について<span aria-hidden="true"></span></a><p id="ScDrawerShipping" class="sc-drawer__links" hidden>全国一律1,000円（税込）。税込15,000円以上のご注文で送料無料です。</p>{% endif %}</li>
+      <li><a href="#ScDrawerPayment" role="button" class="sc-drawer__heading sc-guide-toggle" aria-expanded="false" aria-controls="ScDrawerPayment">お支払いについて<span aria-hidden="true"></span></a><p id="ScDrawerPayment" class="sc-drawer__links" hidden>クレジットカード（Visa・Mastercard・JCB・American Express）、Apple Pay、Google Pay、Shop Pay、銀行振込（前払い）をご利用いただけます。銀行振込はご注文日から7日以内にお振込みください（振込手数料はお客様負担）。ご入金の確認後、最短で翌営業日、遅くとも5営業日以内に発送いたします。カウンセリングが必要な商品は、ご入金の確認とカウンセリングの両方が完了した日が基準です。</p></li>
+      <li>{% if shop.refund_policy != blank %}<a href="{{ shop.refund_policy.url }}">返品について</a>{% else %}<span class="sc-drawer__pending">返品について <small>準備中</small></span>{% endif %}</li>
+      <li><a href="/pages/points">ポイント・会員ランクについて</a></li>
+      <li><a href="/pages/datsumou-ticket">ポイント交換：脱毛チケット</a></li>
+      <li><a href="/pages/manual">商品説明書（使い方）</a></li>
+      <li>{% if shop.legal_notice != blank %}<a href="{{ shop.legal_notice.url }}">特定商取引法に基づく表記</a>{% else %}<span class="sc-drawer__pending">特定商取引法に基づく表記 <small>準備中</small></span>{% endif %}</li>
+      {% if shop.privacy_policy != blank %}<li><a href="{{ shop.privacy_policy.url }}">プライバシーポリシー</a></li>{% endif %}
+      <li><a href="https://line.me/R/ti/p/@757mdidq">お問い合わせ</a></li>
+    </ul>
+  </section>
+</nav>
+<style>
+  #menu-drawer:has(.sc-drawer){background:#fff;color:#282026}
+  #menu-drawer .sc-drawer{--sc-wine:#80052c;padding:0 26px 18px;font-family:'Yu Mincho','Hiragino Mincho ProN','Noto Serif CJK JP',serif;letter-spacing:.025em}
+  .sc-drawer__group{border-bottom:1px solid #dbdbdb;padding:7px 0 11px}
+  .sc-drawer__heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px;padding:9px 0;border:0;background:transparent;color:var(--sc-wine);font:600 18px/1.55 'Yu Mincho','Hiragino Mincho ProN','Noto Serif CJK JP',serif;text-align:left;text-decoration:none;cursor:pointer}
+  .sc-drawer__heading span{flex:none;font-weight:400}
+  .sc-drawer__heading[aria-expanded=true] span::after{content:'−'}
+  .sc-drawer__heading[aria-expanded=false] span::after{content:'＋'}
+  .sc-drawer__links{margin:4px 0 0;padding:0;list-style:none}
+  .sc-drawer__links[hidden]{display:none}
+  .sc-drawer__links a,.sc-drawer__pending{display:flex;align-items:center;gap:14px;min-height:39px;padding:7px 0;color:inherit;font-size:16px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
+  .sc-drawer__diamond{flex:0 0 23px;color:var(--sc-wine)}
+  .sc-drawer__guide .sc-drawer__links{color:var(--sc-wine)}
+  .sc-drawer__pending{opacity:.7}
+  .sc-drawer__pending small{font-size:.72em;white-space:nowrap}
+  .sc-drawer a:hover{text-decoration:underline;text-underline-offset:4px}
+  .sc-drawer :is(a,button):focus-visible{outline:2px solid var(--sc-wine);outline-offset:3px}
+  @media(max-width:359px){#menu-drawer .sc-drawer{padding-inline:18px}.sc-drawer__heading{font-size:17px}.sc-drawer__links a,.sc-drawer__pending{font-size:15px}}
+.sc-drawer .sc-guide-toggle{justify-content:space-between;font-weight:400}.sc-drawer__guide p.sc-drawer__links{color:#000;font-size:16px;line-height:1.65;margin:0 0 10px}
+</style>
+<script>
+  document.addEventListener('keydown', function (event) {
+    if (event.key === ' ' && event.target.matches('.sc-drawer__heading[aria-controls]')) {
+      event.preventDefault();
+      event.target.click();
+    }
+  });
+  document.addEventListener('click', function (event) {
+    const toggle = event.target.closest('.sc-drawer__heading[aria-controls]');
+    if (toggle) {
+      event.preventDefault();
+      const list = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!list) return;
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      list.hidden = expanded;
+      return;
+    }
+    const link = event.target.closest('.sc-drawer a[href*="#"]');
+    if (link && link.pathname === window.location.pathname && link.hash) {
+      link.closest('header-drawer')?.querySelector('.header__icon--menu')?.click();
+    }
+  });
+</script>
+          <div class="menu-drawer__utility-links">
+            {%- if show_country_selector or show_language_selector -%}
+              <div class="menu-drawer__localization header-localization">
+                {%- if show_country_selector -%}
+                  <localization-form>
+                    {%- form 'localization', id: 'HeaderCountryMobileForm', class: 'localization-form' -%}
+                      <div>
+                        <h2 class="visually-hidden" id="HeaderCountryMobileLabel">
+                          {{ 'localization.country_label' | t }}
+                        </h2>
+                        {%- render 'country-localization', localPosition: 'HeaderCountryMobile' -%}
+                      </div>
+                    {%- endform -%}
+                  </localization-form>
+                {% endif %}
+
+                {%- if show_language_selector -%}
+                  <localization-form>
+                    {%- form 'localization', id: 'HeaderLanguageMobileForm', class: 'localization-form' -%}
+                      <div>
+                        <h2 class="visually-hidden" id="HeaderLanguageMobileLabel">
+                          {{ 'localization.language_label' | t }}
+                        </h2>
+                        {%- render 'language-localization', localPosition: 'HeaderLanguageMobile' -%}
+                      </div>
+                    {%- endform -%}
+                  </localization-form>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+            {% if show_social_links %}
+              <ul class="list list-social list-unstyled" role="list">
+                {%- if settings.social_twitter_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_twitter_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-twitter.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.twitter' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_facebook_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_facebook_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-facebook.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.facebook' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_pinterest_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_pinterest_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-pinterest.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.pinterest' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_instagram_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_instagram_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-instagram.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.instagram' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_tiktok_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_tiktok_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-tiktok.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.tiktok' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_tumblr_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_tumblr_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-tumblr.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.tumblr' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_snapchat_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_snapchat_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-snapchat.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.snapchat' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_youtube_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_youtube_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-youtube.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.youtube' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- if settings.social_vimeo_link != blank -%}
+                  <li class="list-social__item">
+                    <a href="{{ settings.social_vimeo_link }}" class="list-social__link link">
+                      <span class="svg-wrapper">
+                        {{- 'icon-vimeo.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="visually-hidden">{{ 'general.social.links.vimeo' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+</header-drawer>

@@ -1,0 +1,49 @@
+<section class="sc-hero">
+  <div class="page-width sc-hero__inner">
+    <div>
+      <span class="sc-eyebrow">{{ section.settings.eyebrow }}</span>
+      <h1>{{ section.settings.heading | newline_to_br }}</h1>
+      <p>{{ section.settings.text }}</p>
+      <div class="sc-ctas">
+        {%- if section.settings.button_label != blank -%}
+          <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="sc-btn sc-btn--primary">{{ section.settings.button_label }}</a>
+        {%- endif -%}
+        {%- if section.settings.line_url != blank -%}
+          <a href="{{ section.settings.line_url }}" target="_blank" rel="noopener" class="sc-btn sc-btn--line">{{ section.settings.line_label }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="sc-hero__visual sc-hero__visual--image">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'eager', sizes: '(min-width: 750px) 45vw, 100vw' }}
+      {%- else -%}
+        <img src="{{ 'sc-hero.jpg' | asset_url }}" alt="" width="1200" height="1500" loading="eager">
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+.sc-hero h1{letter-spacing:.04em;font-size:clamp(2.8rem,4.2vw,5.4rem)}
+.sc-hero .sc-eyebrow,.sc-sec .sc-head__en,.sc-sec .sc-head__ja::after,.sc-concern .sc-concern__en{color:#80052c}
+.sc-hero .sc-eyebrow{font-size:clamp(16px,1.6vw,23px);line-height:1.55}.sc-hero .sc-eyebrow::before,.sc-sec .sc-head::after,.sc-sec .sc-head__ja::after{background:#80052c}
+.sc-hero p,.sc-sec p,.sc-line .sc-line__d{color:#000;font-size:clamp(16px,1.6vw,20px);line-height:1.85}.sc-hero .sc-ctas .sc-btn{color:#000;border:1px solid #80052c;background:transparent;box-shadow:none;font-size:17px;min-height:50px}.sc-hero .sc-ctas .sc-btn:hover{background:#80052c0a}.sc-hero .sc-ctas .sc-btn::before,.sc-hero .sc-ctas .sc-btn::after{box-shadow:none}.sc-sec .sc-concern__ja{color:#000}.sc-sec .sc-concern__en{font-size:13px}.sc-sec .sc-head__en{font-size:16px}.sc-about .sc-head__en,.sc-steps .sc-head__en,.card__vendor,.card__information .caption-with-letter-spacing{color:#80052c}
+</style>
+{% schema %}
+{
+  "name": "シミクレール ヒーロー",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "小見出し", "default": "Doctor's Cosmetics Store" },
+    { "type": "textarea", "id": "heading", "label": "見出し", "default": "診察室の処方を、\nご自宅のスキンケアへ。" },
+    { "type": "textarea", "id": "text", "label": "本文", "default": "皮膚科医が選ぶクリニック専売コスメだけを取り扱う、専門オンラインストアです。ご購入後も、製品の使い方などを公式LINEでご相談いただけます。" },
+    { "type": "text", "id": "button_label", "label": "ボタンの文字", "default": "商品を見る" },
+    { "type": "url", "id": "button_link", "label": "ボタンのリンク先" },
+    { "type": "text", "id": "line_label", "label": "LINEボタンの文字", "default": "LINEで質問する" },
+    { "type": "text", "id": "line_url", "label": "LINE友だち追加URL", "default": "https://line.me/R/ti/p/@757mdidq" },
+    { "type": "image_picker", "id": "image", "label": "右側の画像(未設定なら標準イラスト)" },
+    { "type": "text", "id": "caption_title", "label": "案内文の見出し", "default": "ご購入前後のご質問" },
+    { "type": "textarea", "id": "caption_text", "label": "案内文", "default": "LINE24時間受付（返信は順次）" }
+  ],
+  "presets": [{ "name": "シミクレール ヒーロー" }]
+}
+{% endschema %}

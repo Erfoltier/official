@@ -1,0 +1,37 @@
+{%- comment -%}
+  Estimated Pointia points for the cart, by member rank (pre-tax subtotal).
+  Rose Quartz (signed-up members): 1% -> subunits / 11000.
+  Amethyst (purchases of 100,000 yen or more, tax excluded, over the last 12 months): 2% -> subunits / 5500.
+  The rank is not readable here, so both amounts are shown.
+  Pointia grants points only on orders placed while logged in (tax and shipping excluded), so this is an estimate.
+  Logged-in customers see a member badge; guests see how sign-up works (email + one-time code).
+{%- endcomment -%}
+{%- assign sc_points = cart.total_price | divided_by: 11000 -%}
+{%- assign sc_points_high = cart.total_price | divided_by: 5500 -%}
+{%- if cart.item_count > 0 -%}
+  <div class="sc-cart-points">
+    {%- if customer -%}
+      {%- liquid
+        assign sc_name = customer.last_name | append: ' ' | append: customer.first_name | strip
+        if sc_name == blank
+          assign sc_name = customer.email
+        endif
+      -%}
+      <p class="sc-cart-points__member">{{ sc_name }} 様　<span>会員ログイン中</span></p>
+      <p>このご注文で <b>{{ sc_points }}</b> ポイント獲得予定<span class="sc-cart-points__rank">（アメジスト会員は <b>{{ sc_points_high }}</b> ポイント）</span></p>
+    {%- else -%}
+      <p>会員ログインで <b>{{ sc_points }}</b> ポイント獲得予定<span class="sc-cart-points__rank">（アメジスト会員は <b>{{ sc_points_high }}</b> ポイント）</span></p>
+      <p class="sc-cart-points__notice">ログインせずにご購入された場合、ポイントは付与されません。</p>
+      <a href="{{ routes.account_login_url }}">ログイン・会員登録</a>
+      <small class="sc-cart-points__how">メールアドレスに届く確認コードを入力するだけで会員登録が完了します（パスワードは不要です）。お名前・ご住所は、初回のご購入時に会員情報へ保存されます。<a href="/pages/member">会員登録のご案内</a></small>
+    {%- endif -%}
+    <small>税抜・送料抜の商品代金の1%（ローズクォーツ会員）または2%（アメジスト会員：直近12か月のご購入額〈税抜〉10万円以上）。1ポイント＝1円。ログインした状態でのご購入に限り、お支払い完了後に付与されます。</small>
+  </div>
+  <style>
+    .sc-cart-points__member{font-size:1.3rem;margin:0 0 .4rem;color:#555}
+    .sc-cart-points__member span{display:inline-block;margin-left:.4rem;padding:.1rem .8rem;border:1px solid #80052c;color:#80052c;background:#f9f1f4;font-size:1.2rem}
+    .sc-cart-points__rank{display:inline-block;font-size:.9em}
+    .sc-cart-points__notice{margin:.2rem 0 .6rem;color:#80052c;font-size:1.3rem}
+    .sc-cart-points__how{display:block;margin:.4rem 0 .6rem}
+  </style>
+{%- endif -%}

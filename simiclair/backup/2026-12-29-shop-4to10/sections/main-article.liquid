@@ -1,0 +1,615 @@
+{{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
+
+{% assign sc_holiday_notice = false %}
+{% if article.title == '年末年始の営業日について' and article.content contains '2026年12月31日' %}{% assign sc_holiday_notice = true %}{% endif %}
+<article class="article-template{% if blog.handle == 'column' %} sc-reader{% endif %}">
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+      {%- when '@app' -%}
+        <div class="page-width page-width--narrow">
+          {% render block %}
+        </div>
+      {%- when 'featured_image' -%}
+        {%- if article.image -%}
+          <div
+            class="article-template__hero-container{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            <div
+              class="article-template__hero-{{ block.settings.image_height }} media"
+              {% if block.settings.image_height == 'adapt' and article.image %}
+                style="padding-bottom: {{ 1 | divided_by: article.image.aspect_ratio | times: 100 }}%;"
+              {% endif %}
+            >
+              <img
+                srcset="
+                  {% if article.image.width >= 350 %}{{ article.image | image_url: width: 350 }} 350w,{% endif %}
+                  {% if article.image.width >= 750 %}{{ article.image | image_url: width: 750 }} 750w,{% endif %}
+                  {% if article.image.width >= 1100 %}{{ article.image | image_url: width: 1100 }} 1100w,{% endif %}
+                  {% if article.image.width >= 1500 %}{{ article.image | image_url: width: 1500 }} 1500w,{% endif %}
+                  {% if article.image.width >= 2200 %}{{ article.image | image_url: width: 2200 }} 2200w,{% endif %}
+                  {% if article.image.width >= 3000 %}{{ article.image | image_url: width: 3000 }} 3000w,{% endif %}
+                  {{ article.image | image_url }} {{ article.image.width }}w
+                "
+                sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 }}px, (min-width: 750px) calc(100vw - 10rem), 100vw"
+                src="{{ article.image | image_url: width: 1100 }}"
+                loading="eager"
+                fetchpriority="high"
+                width="{{ article.image.width }}"
+                height="{{ article.image.height }}"
+                alt="{{ article.image.alt | escape }}"
+              >
+            </div>
+          </div>
+        {%- endif -%}
+
+      {%- when 'title' -%}
+        <header
+          class="page-width page-width--narrow{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          <h1
+            class="article-template__title"
+          >
+            {{ article.title | escape }}
+          </h1>
+          {%- if block.settings.blog_show_date -%}
+            <span class="circle-divider caption-with-letter-spacing">
+              {{- article.published_at | time_tag: format: 'date' -}}
+            </span>
+          {%- endif -%}
+          {%- if block.settings.blog_show_author -%}
+            <span class="caption-with-letter-spacing">
+              <span>{{ article.author }}</span>
+            </span>
+          {%- endif -%}
+        </header>
+
+      {%- when 'content' -%}
+        <div
+          class="article-template__content page-width page-width--narrow rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          {% if sc_holiday_notice %}
+{% capture sc_order_note %}</p><div class="sc-order-open"><svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13Q18 14 31 12L33 34Q18 36 5 34Z M12 16Q10 5 18 5T25 16 M19 29C6 20 16 17 19 22C24 15 31 22 19 29Z M33 3v7m-3-4h6"/></svg><strong>発送休業中も、オンラインでのご注文は<br>いつでも承っております。</strong></div>{% endcapture %}
+{% capture sc_cal_title %}<div class="sc-holiday-title"><svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 26V10Q13 9 24 10V27H12M3 26h2M24 16h7l6 7v4h-4M24 27h2M5 28a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M26 28a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M13 23C2 16 11 13 13 17C17 11 23 18 13 23Z"/></svg>配送カレンダー</div>{% endcapture %}
+{% capture sc_dec %}<section class="sc-month"><div class="sc-month-name"><svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3v34M6 12l28 16M6 28l28-16M15 6l5 5 5-5M15 34l5-5 5 5M6 18l6-2-1-7M29 31l-1-7 6-2M11 31l1-7-6-2M34 18l-6-2 1-7"/></svg>2026年12月</div>{% endcapture %}
+{% capture sc_jan %}<section class="sc-month"><div class="sc-month-name"><svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12C10 0 5 15 13 17C-2 16 5 33 15 24C7 38 25 40 22 26C32 38 40 22 27 21C41 13 25 3 23 14Q22 15 20 12ZM17 20a3 3 0 1 0 6 0a3 3 0 1 0-6 0M32 3v6m-3-3h6"/></svg>2027年1月</div>{% endcapture %}
+<div class="sc-holiday">{{ article.content | replace_first: '</p>', sc_order_note | replace: '<h2>配送カレンダー</h2>', sc_cal_title | replace: '<h3 style="text-align:center;color:#801336">2026年12月</h3>', sc_dec | replace: '<h3 style="text-align:center;color:#801336">2027年1月</h3>', sc_jan | replace: '</table>', '</table></section>' | replace: '31※', '31<sup>※</sup>' }}</div>
+<style>
+.sc-holiday{padding-bottom:32px}.sc-holiday .sc-order-open,.sc-holiday .sc-holiday-title,.sc-holiday .sc-month-name{display:flex;align-items:center;justify-content:center;gap:9px;color:#821538;text-align:center;letter-spacing:.045em}
+.sc-holiday svg{flex:none}.sc-holiday .sc-order-open{background:linear-gradient(115deg,#fff8fa,#fffcfe);border:1px solid #e6ced7;border-radius:22px;margin:20px auto;padding:15px 7px;line-height:1.85;font-size:clamp(12px,3.55vw,16px);text-wrap:balance;letter-spacing:.01em}.sc-holiday-title{font-size:20px;margin:32px auto 10px}.sc-holiday-title+p{text-align:center;font-size:13px;letter-spacing:.02em}.sc-holiday-title+p span{border-radius:30px}
+.sc-holiday .sc-month{max-width:510px;margin:22px auto;padding:16px clamp(5px,2vw,16px);border:1px solid #e3d5df;border-radius:26px;background:linear-gradient(155deg,#fffbfc,#fff 55%,#fcfaff);box-shadow:0 6px 18px #69435d08}.sc-month-name{font-size:18px;margin-bottom:9px;font-weight:600}.sc-month-name svg{width:26px;height:26px;transform:rotate(-9deg)}
+.sc-holiday .sc-month table{display:table!important;min-width:0!important;border:0!important;border-collapse:separate!important;border-spacing:3px!important;margin:0!important;box-shadow:none!important}.sc-holiday .sc-month td{border:0!important;padding:0!important;height:clamp(32px,9vw,44px);font-size:15px;vertical-align:middle;line-height:1.2;letter-spacing:0;position:relative;isolation:isolate;background:transparent!important}.sc-month tr:first-child td{color:#886477;font-size:13px!important}.sc-month td[style*="eee8f8"]:before{content:'';position:absolute;z-index:-1;inset:0;margin:auto;width:min(100%,38px);aspect-ratio:1;max-height:100%;border-radius:49% 51% 47% 53% / 54% 46% 54% 46%;background:#eee8f8;transform:rotate(-7deg)}.sc-month td sup{position:absolute;top:12%;font-size:9px;line-height:1}
+</style>
+{% else %}{{ article.content }}{% endif %}
+{%- if blog.handle == 'column' -%}{% render 'sc-zo-related', article: article %}{%- endif -%}
+          {%- render 'sc-article-products', article: article -%}
+{% if blog.handle == 'column' and article.content contains '/products/' %}
+  {% assign sc_refs = article.content | split: '/products/' %}
+  {% assign sc_seen = '|' %}
+  <template class="sc-column-stock">
+    {% for ref in sc_refs offset: 1 %}
+      {% assign sc_handle = ref | split: '"' | first | split: "'" | first | split: '?' | first | split: '#' | first | split: '/' | first %}
+      {% assign sc_id = sc_handle | prepend: '|' | append: '|' %}
+      {% if sc_handle == blank or sc_handle contains 'counseling' or sc_seen contains sc_id %}{% continue %}{% endif %}
+      {% assign sc_seen = sc_seen | append: sc_handle | append: '|' %}
+      {% assign sc_count = sc_seen | split: '|' | size %}
+      {% if sc_count > 11 %}{% break %}{% endif %}
+      {% assign sc_item = all_products[sc_handle] %}
+      {% if sc_item != blank and sc_item.featured_image != blank %}
+        {% assign sc_name = sc_item.title | split: '】' | last | strip %}
+        <a class="sc-col-item" href="{{ sc_item.url }}" data-name="{{ sc_name | escape }}">
+          {{ sc_item.featured_image | image_url: width: 520 | image_tag: loading: 'lazy', alt: sc_name }}
+          <span>{{ sc_name | escape }} →</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </template>
+  <style>
+    .article-template__content .sc-col-pics{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:1.4em auto;clear:both}
+    .article-template__content .sc-col-pics a.sc-col-item{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:9px;width:min(210px,calc(50% - 7px));background:#fff;border:1px solid #e9d9de;border-radius:18px;padding:10px;text-align:center;text-decoration:none;color:#851739;font-size:13px;line-height:1.55;letter-spacing:.03em;overflow-wrap:anywhere}
+    .article-template__content .sc-col-pics a.sc-col-item:is(:hover,:focus-visible){border-color:#851739}
+    .article-template__content .sc-col-pics a.sc-col-item img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border:0;box-shadow:none;margin:0;border-radius:10px}
+  </style>
+  <script>
+  (()=>{
+    const script=document.currentScript, body=script.closest('.article-template__content'), stock=body?.querySelector('template.sc-column-stock');
+    if(!body||!stock.content)return;
+    const headings=[...body.querySelectorAll('h2,h3,h4')], links=[...body.querySelectorAll('a[href*="/products/"]')];
+    const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・＋+®]/g,'');
+    const path=a=>decodeURI(new URL(a.getAttribute('href'),location.href).pathname.split('/products/').pop()).replace(/\/$/,'');
+    const places=new Map();
+    for(const item of [...stock.content.children]){
+      const matches=links.filter(a=>path(a)===path(item));
+      if(!matches.length||matches.some(a=>a.querySelector('img')||a.closest('.sc-col-products,figure')))continue;
+      const name=norm(item.dataset.name).replace(/(rds)?[0-9.]+(ml|g|粒|包)?$/,'').replace(/spf\d+.*$/,'');
+      const names=[name,...matches.map(a=>norm(a.textContent).replace(/の商品ページ.*|を見る.*|→.*/g,''))].filter(n=>n.length>=4&&(name.includes(n)||n.includes(name)));
+      const hs=headings.filter(h=>names.some(n=>norm(h.textContent).includes(n)));
+      const head=hs.find(h=>names.some(n=>norm(h.textContent).startsWith(n))&&!/比較|違い|よくある/.test(h.textContent))||hs.find(h=>!/比較|違い|よくある/.test(h.textContent));
+      const para=matches.map(a=>a.closest('p,ul,ol,table')).find(p=>p&&!p.closest('td,th,li,details,nav')&&!p.querySelector('img'));
+      const pos=head||para;
+      if(!pos||pos.nextElementSibling?.matches('figure,p:has(img)'))continue;
+      if(!places.has(pos)){const box=document.createElement('div');box.className='sc-col-pics';pos.after(box);places.set(pos,box)}
+      places.get(pos).append(item);
+    }
+  })();
+  </script>
+{% endif %}
+        </div>
+
+      {%- when 'sc_meta' -%}
+        <div class="sc-col-meta page-width page-width--narrow" {{ block.shopify_attributes }}>
+          <p class="sc-col-meta__dates">
+            公開日 {{ article.published_at | date: '%Y年%-m月%-d日' }}
+            {%- assign sc_upd = article.updated_at | date: '%Y%m%d' -%}
+            {%- assign sc_pub = article.published_at | date: '%Y%m%d' -%}
+            {%- if sc_upd != sc_pub %}<span>更新日 {{ article.updated_at | date: '%Y年%-m月%-d日' }}</span>{% endif -%}
+          </p>
+          <div class="sc-col-sup">
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 160 | image_tag: class: 'sc-col-sup__img', loading: 'lazy', alt: block.settings.doctor_name }}
+            {%- else -%}
+              <span class="sc-col-sup__mark" aria-hidden="true">Dr.</span>
+            {%- endif -%}
+            <div>
+              <span class="sc-col-sup__label">監修</span>
+              <strong class="sc-col-sup__name">{{ block.settings.clinic }}{% if block.settings.doctor_name != blank %}　{{ block.settings.doctor_title }} {{ block.settings.doctor_name }}{% endif %}</strong>
+              {%- if block.settings.profile != blank -%}<p class="sc-col-sup__profile">{{ block.settings.profile }}</p>{%- endif -%}
+              {%- if block.settings.profile_url != blank -%}<a class="sc-col-sup__link" href="{{ block.settings.profile_url }}">監修医について</a>{%- endif -%}
+            </div>
+          </div>
+        </div>
+        <script type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": {{ article.title | json }},
+            "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+            "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+            {%- if article.image %}"image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }},{% endif %}
+            "author": { "@type": "Organization", "name": "シミクレール（株式会社エアフォルティアコンサルティング）", "url": {{ shop.url | json }} },
+            "publisher": { "@type": "Organization", "name": {{ shop.name | json }} },
+            {%- if block.settings.doctor_name != blank %}
+            "reviewedBy": { "@type": "Person", "name": {{ block.settings.doctor_name | json }}, "jobTitle": {{ block.settings.doctor_title | json }}, "worksFor": { "@type": "MedicalClinic", "name": {{ block.settings.clinic | json }} } },
+            {%- endif %}
+            "mainEntityOfPage": {{ shop.url | append: article.url | json }}
+          }
+        </script>
+
+      {%- when 'sc_toc' -%}
+        <nav class="sc-col-toc page-width page-width--narrow" aria-label="目次" data-sc-toc hidden {{ block.shopify_attributes }}>
+          <p class="sc-col-toc__title">目次</p>
+          <ol></ol>
+        </nav>
+        <script>
+          (()=>{const nav=document.currentScript.previousElementSibling,body=document.querySelector('.article-template__content');if(!body)return;const hs=body.querySelectorAll('h2');if(hs.length<2)return;const ol=nav.querySelector('ol');hs.forEach((h,i)=>{if(!h.id)h.id='sec-'+(i+1);const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;li.append(a);ol.append(li)});nav.hidden=false})();
+        </script>
+
+      {%- when 'sc_cta' -%}
+        <aside class="sc-col-cta page-width page-width--narrow" {{ block.shopify_attributes }}>
+          <span class="sc-col-cta__en">For your first visit</span>
+          <p class="sc-col-cta__eyebrow">初めての方へ</p>
+          <h2 class="sc-col-cta__title">{{ block.settings.title }}</h2>
+          <p class="sc-col-cta__lead">{{ block.settings.text | newline_to_br }}</p>
+          <div class="sc-col-cta__methods">
+            <a href="{{ block.settings.visit_url }}"><span>ご来院</span><small>いしだ皮フ科・美容皮膚科（予約申請フォーム）</small></a>
+            <a href="{{ block.settings.online_url }}"><span>オンラインカウンセリング</span><small>ご自宅から（空き枠を選んで予約）</small></a>
+          </div>
+          <p class="sc-col-cta__note">ご予約の前に<a href="/pages/counseling-sheet">事前カウンセリングシート</a>（必須・3分ほど）をご入力ください。料金は<a href="/pages/counseling">カウンセリングのご案内</a>をご覧ください。</p>
+          {%- if block.settings.secondary_label != blank -%}<a class="sc-col-cta__link" href="{{ block.settings.secondary_url }}">{{ block.settings.secondary_label }}</a>{%- endif -%}
+          <p class="sc-col-cta__note">本記事は一般的な情報の提供を目的としています。使用する製品や量・頻度は肌の状態によって異なりますので、カウンセリングでご相談ください。</p>
+        </aside>
+
+      {%- when 'share' -%}
+        <div
+          class="article-template__social-sharing page-width page-width--narrow{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          {% assign share_url = request.origin | append: article.url %}
+          {% render 'share-button', block: block, share_link: share_url %}
+        </div>
+    {%- endcase -%}
+  {%- endfor -%}
+
+  {% unless sc_holiday_notice %}<div class="article-template__back element-margin-top center{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+    <a href="{{ blog.url }}" class="article-template__link link animate-arrow">
+      <span class="icon-wrap">
+        <span class="svg-wrapper">
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </span>
+      </span>
+      {{ 'blogs.article.back_to_blog' | t: title: blog.title | escape }}
+    </a>
+  </div>
+  {% endunless %}
+  {%- if blog.comments_enabled? -%}
+    <div class="article-template__comment-wrapper background-secondary">
+      <div
+        id="comments"
+        class="page-width page-width--narrow{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      >
+        {%- if article.comments_count > 0 -%}
+          {%- assign anchorId = '#Comments-' | append: article.id -%}
+
+          <h2 id="Comments-{{ article.id }}" tabindex="-1">
+            {{ 'blogs.article.comments' | t: count: article.comments_count }}
+          </h2>
+          {% paginate article.comments by 5 %}
+            <div class="article-template__comments">
+              {%- if comment.status == 'pending' and comment.content -%}
+                <article id="{{ comment.id }}" class="article-template__comments-comment">
+                  {{ comment.content }}
+                  <footer class="right">
+                    <span class="circle-divider caption-with-letter-spacing">{{ comment.author }}</span>
+                  </footer>
+                </article>
+              {%- endif -%}
+
+              {%- for comment in article.comments -%}
+                <article id="{{ comment.id }}" class="article-template__comments-comment">
+                  {{ comment.content }}
+                  <footer class="right">
+                    <span class="circle-divider caption-with-letter-spacing">{{ comment.author }}</span
+                    ><span class="caption-with-letter-spacing">
+                      {{- comment.created_at | time_tag: format: 'date' -}}
+                    </span>
+                  </footer>
+                </article>
+              {%- endfor -%}
+              {% render 'pagination', paginate: paginate, anchor: anchorId %}
+            </div>
+          {% endpaginate %}
+        {%- endif -%}
+        {% form 'new_comment', article %}
+          {%- liquid
+            assign post_message = 'blogs.article.success'
+            if blog.moderated? and comment.status == 'unapproved'
+              assign post_message = 'blogs.article.success_moderated'
+            endif
+          -%}
+          <h2>{{ 'blogs.article.comment_form_title' | t }}</h2>
+          {%- if form.errors -%}
+            <div class="form__message" role="alert">
+              <h3 class="form-status caption-large text-body" tabindex="-1" autofocus>
+                <span class="svg-wrapper">
+                  {{- 'icon-error.svg' | inline_asset_content -}}
+                </span>
+                {{ 'templates.contact.form.error_heading' | t }}
+              </h3>
+            </div>
+            <ul class="form-status-list caption-large">
+              {%- for field in form.errors -%}
+                <li>
+                  <a href="#CommentForm-{{ field }}" class="link">
+                    {%- if form.errors.translated_fields[field] contains 'author' -%}
+                      {{ 'blogs.article.name' | t }}
+                    {%- elsif form.errors.translated_fields[field] contains 'body' -%}
+                      {{ 'blogs.article.message' | t }}
+                    {%- else -%}
+                      {{ form.errors.translated_fields[field] }}
+                    {%- endif -%}
+                    {{ form.errors.messages[field] }}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- elsif form.posted_successfully? -%}
+            <div class="form-status-list form__message" role="status">
+              <h3 class="form-status" tabindex="-1" autofocus>
+                <span class="svg-wrapper">
+                  {{- 'icon-success.svg' | inline_asset_content -}}
+                </span>
+                {{ post_message | t }}
+              </h3>
+            </div>
+          {%- endif -%}
+
+          <div
+            {% if blog.moderated? == false %}
+              class="article-template__comments-fields"
+            {% endif %}
+          >
+            <div class="article-template__comment-fields">
+              <div class="field field--with-error">
+                <input
+                  type="text"
+                  name="comment[author]"
+                  id="CommentForm-author"
+                  class="field__input"
+                  autocomplete="name"
+                  value="{{ form.author }}"
+                  aria-required="true"
+                  required
+                  {% if form.errors contains 'author' %}
+                    aria-invalid="true"
+                    aria-describedby="CommentForm-author-error"
+                  {% endif %}
+                  placeholder="{{ 'blogs.article.name' | t }}"
+                >
+                <label class="field__label" for="CommentForm-author">
+                  {{- 'blogs.article.name' | t }}
+                  <span aria-hidden="true">*</span></label
+                >
+                {%- if form.errors contains 'author' -%}
+                  <small id="CommentForm-author-error">
+                    <span class="form__message">
+                      <span class="svg-wrapper">
+                        {{- 'icon-error.svg' | inline_asset_content -}}
+                      </span>
+                      {{- 'blogs.article.name' | t }}
+                      {{ form.errors.messages.author }}.</span
+                    >
+                  </small>
+                {%- endif -%}
+              </div>
+              <div class="field field--with-error">
+                <input
+                  type="email"
+                  name="comment[email]"
+                  id="CommentForm-email"
+                  autocomplete="email"
+                  class="field__input"
+                  value="{{ form.email }}"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  aria-required="true"
+                  required
+                  {% if form.errors contains 'email' %}
+                    aria-invalid="true"
+                    aria-describedby="CommentForm-email-error"
+                  {% endif %}
+                  placeholder="{{ 'blogs.article.email' | t }}"
+                >
+                <label class="field__label" for="CommentForm-email">
+                  {{- 'blogs.article.email' | t }}
+                  <span aria-hidden="true">*</span></label
+                >
+                {%- if form.errors contains 'email' -%}
+                  <small id="CommentForm-email-error">
+                    <span class="form__message">
+                      <span class="svg-wrapper">
+                        {{- 'icon-error.svg' | inline_asset_content -}}
+                      </span>
+                      {{- 'blogs.article.email' | t }}
+                      {{ form.errors.messages.email }}.</span
+                    >
+                  </small>
+                {%- endif -%}
+              </div>
+            </div>
+            <div class="field field--with-error">
+              <textarea
+                rows="5"
+                name="comment[body]"
+                id="CommentForm-body"
+                class="text-area field__input"
+                aria-required="true"
+                required
+                {% if form.errors contains 'body' %}
+                  aria-invalid="true"
+                  aria-describedby="CommentForm-body-error"
+                {% endif %}
+                placeholder="{{ 'blogs.article.message' | t }}"
+              >{{ form.body }}</textarea>
+              <label class="form__label field__label" for="CommentForm-body">
+                {{- 'blogs.article.message' | t }}
+                <span aria-hidden="true">*</span></label
+              >
+            </div>
+            {%- if form.errors contains 'body' -%}
+              <small id="CommentForm-body-error">
+                <span class="form__message">
+                  <span class="svg-wrapper">
+                    {{- 'icon-error.svg' | inline_asset_content -}}
+                  </span>
+                  {{- 'blogs.article.message' | t }}
+                  {{ form.errors.messages.body }}.</span
+                >
+              </small>
+            {%- endif -%}
+          </div>
+          {%- if blog.moderated? -%}
+            <p class="article-template__comment-warning caption">{{ 'blogs.article.moderated' | t }}</p>
+          {%- endif -%}
+          <input type="submit" class="button" value="{{ 'blogs.article.post' | t }}">
+        {% endform %}
+      </div>
+    </div>
+  {%- endif -%}
+{% if blog.handle == 'column' %}
+<style>
+@media(max-width:749px){
+#MainContent .sc-reader{--wine:#87183b;--line:#ead6dd;--paper:#fffdfc}
+#MainContent .sc-reader>header{margin:26px auto 0;padding-inline:19px}
+#MainContent .sc-reader h1.article-template__title{font-size:22px;line-height:1.56;letter-spacing:.035em;text-wrap:pretty;margin:0 0 9px;color:#36282b}
+#MainContent .sc-reader .article-template__social-sharing{margin:0 auto;padding-inline:19px}
+#MainContent .sc-reader .article-template__content{padding-inline:19px;margin-top:16px;font-size:15px;line-height:1.95;letter-spacing:.035em;color:#392f30;overflow-wrap:anywhere;counter-reset:chapter}
+.sc-reader .rte :is(p,li,td,th){font-size:inherit;line-height:inherit;letter-spacing:inherit}
+.sc-reader .rte>p{margin:1.1em 0;text-align:left}
+.sc-reader .rte .sc-pause{display:block;height:.85em}
+.sc-reader .rte>p:first-child{margin-top:0}
+.sc-reader .rte strong{color:#73213b;font-weight:600}
+.sc-reader .rte :is(h2,h3,h4){scroll-margin-top:185px;text-wrap:pretty;letter-spacing:.03em}
+#MainContent .sc-reader .rte h2{counter-increment:chapter;display:flex;align-items:center;gap:11px;margin:42px 0 18px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line);color:var(--wine);font-size:18px;line-height:1.6}
+.sc-reader .rte h2:before{content:counter(chapter,decimal-leading-zero);flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid #c99daa;border-radius:50%;font:italic 17px Georgia,serif;background:var(--paper)}
+#MainContent .sc-reader .rte h3{margin:28px 0 12px;padding:0 0 0 11px;font-size:16px;line-height:1.7;border-left:3px solid #b87087;color:#602139}
+.sc-reader .rte>ul,.sc-reader .rte>ol{padding-left:1.45em;margin:15px 0}
+.sc-reader .rte>ul>li,.sc-reader .rte>ol>li{margin:.75em 0;padding-left:.15em}
+.sc-reader .rte li::marker{color:var(--wine)}
+#MainContent .sc-reader .rte .sc-summary-title{margin:27px 0 0;padding:17px 16px 10px;background:#fff7f9;border:1px solid var(--line);border-bottom:0;border-radius:19px 19px 0 0;color:var(--wine);font-size:17px}
+.sc-reader .sc-summary-title:before{content:'✧';font-size:21px;margin-right:8px}
+#MainContent .sc-reader .rte .sc-summary-title+ul{margin:0 0 20px;padding:3px 16px 6px;list-style:none;border:1px solid var(--line);border-top:0;background:var(--paper);border-radius:0 0 19px 19px;font-size:14px;line-height:1.85}
+#MainContent .sc-reader .sc-summary-title+ul>li{position:relative;padding:12px 0 12px 22px;margin:0;list-style:none}
+.sc-reader .sc-summary-title+ul>li+li{border-top:1px dashed var(--line)}
+.sc-reader .sc-summary-title+ul>li:before{content:'';position:absolute;top:19px;left:2px;width:12px;height:6px;border:solid var(--wine);border-width:0 0 1.6px 1.6px;transform:rotate(-48deg)}
+.sc-reader .sc-index{margin:6px 19px 18px;border:1px solid #dfc4cc;border-radius:17px;background:var(--paper);font-size:14px;color:var(--wine)}
+.sc-reader .sc-index summary{padding:13px 17px;display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}
+.sc-reader .sc-index summary::-webkit-details-marker{display:none}
+.sc-reader .sc-index summary:after{content:'＋';margin-left:auto}.sc-reader .sc-index[open] summary:after{content:'−'}
+.sc-reader .sc-index ol{padding:0 15px 8px 42px;margin:0;list-style:decimal-leading-zero}
+.sc-reader .sc-index a{display:block;padding:10px 0;border-top:1px solid var(--line);color:#49393e;text-decoration:none;line-height:1.65}
+#MainContent .sc-reader .rte table{display:block;overflow:auto;max-width:100%;font-size:14px;line-height:1.7;border-radius:14px;background:var(--paper);box-shadow:none}
+#MainContent .sc-reader table.sc-stack{background:transparent;border:0;overflow:visible}
+.sc-reader .sc-stack :is(thead,tbody,tr){display:block}
+.sc-reader .sc-stack tr:first-child.sc-labels{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sc-reader .sc-stack tr:not(.sc-labels){background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 13px}
+#MainContent .sc-reader .sc-stack tr:not(.sc-labels)>*{display:block;width:auto;min-width:0;white-space:normal;border:none;padding:10px 14px}
+#MainContent .sc-reader .sc-stack tr:not(.sc-labels)>:first-child{background:#fcf0f4;color:var(--wine);font-weight:600;font-size:15px}
+#MainContent .sc-reader .sc-stack tr>:not(:first-child){display:grid;grid-template-columns:28% 1fr;gap:10px;border-top:1px solid #f2e9eb}
+.sc-reader .sc-stack [data-label]:before{content:attr(data-label);font-size:12px;color:#84405a}
+.sc-reader .rte .sc-point,.sc-reader .rte>details{border:1px solid var(--line);padding:14px 15px;border-radius:16px;margin:12px 0;background:var(--paper)}
+.sc-reader .rte>details summary{color:var(--wine);line-height:1.7;padding-right:22px}
+.sc-reader .rte>details p{font-size:14px}
+.sc-reader .rte .sc-col-pics{margin:22px auto}
+}
+</style>
+<script>
+(()=>{
+ const root=document.currentScript.closest('article'), body=root.querySelector('.article-template__content');
+ if(!body||!matchMedia('(max-width:749px)').matches)return;
+ const hs=[...body.querySelectorAll('h2')];
+ if(hs.length>1&&!root.querySelector('nav:not([hidden]),.sc-index')&&!body.querySelector('p:first-child + ol a[href^="#"]')){
+ const nav=document.createElement('details');nav.className='sc-index';
+ nav.innerHTML='<summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 6L21 5.5M8 12h12M8 18l13-.4M3 6h.5M3 12h.5M3 18h.5"/></svg>目次</summary><ol></ol>';
+ hs.forEach((h,i)=>{if(!h.id)h.id='sc-chapter-'+(i+1);const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;li.append(a);nav.lastChild.append(li)});
+ nav.addEventListener('click',e=>{if(e.target.closest('a'))nav.open=false});body.before(nav);
+ }
+ for(const p of body.querySelectorAll(':scope > p')){
+ if(p.nextElementSibling?.matches('ul')&&p.textContent.trim()==='この記事の結論')p.classList.add('sc-summary-title');
+ if(p.textContent.length<105||p.querySelector('br,img')||p.className)continue;
+ let count=0,left=p.textContent.length;
+ for(const n of [...p.childNodes]){
+ if(n.nodeType!==3){count+=n.textContent.length;left-=n.textContent.length;continue}
+ const parts=n.data.split('。');let node=n;
+ for(const part of parts.slice(0,-1)){count+=part.length+1;left-=part.length+1;node=node.splitText(part.length+1);
+ if(count>=58&&left>=28&&!/^[」』）”]/.test(node.data)){const gap=document.createElement('span');gap.className='sc-pause';node.before(gap);count=0}}
+ count+=node.length;left-=node.length;
+ }
+ }
+ for(const table of body.querySelectorAll('table')){
+ const rows=[...table.rows],first=rows[0];if(!first||rows.length<2||first.cells.length<3||![...first.cells].every(c=>c.tagName==='TH'&&c.textContent.trim())||rows.some(row=>row.cells.length!==first.cells.length||[...row.cells].some(c=>c.rowSpan!==1||c.colSpan!==1)))continue;
+ table.classList.add('sc-stack');first.classList.add('sc-labels');
+ for(const row of rows.slice(1))for(const c of [...row.cells].slice(1)){const wrap=document.createElement('div');wrap.append(...c.childNodes);c.append(wrap);c.dataset.label=first.cells[c.cellIndex].textContent.trim()}
+ }
+})();
+</script>
+{% endif %}
+</article>
+
+<script type="application/ld+json">
+  {{ article | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.main-article.name",
+  "tag": "section",
+  "class": "section",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "sc_meta",
+      "name": "シミクレール 監修・日付",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "clinic", "label": "監修医療機関", "default": "いしだ皮フ科・美容皮膚科" },
+        { "type": "text", "id": "doctor_title", "label": "肩書き", "default": "院長" },
+        { "type": "text", "id": "doctor_name", "label": "監修医の氏名（空欄なら医療機関名のみ表示）" },
+        { "type": "textarea", "id": "profile", "label": "経歴（資格・所属学会など）" },
+        { "type": "image_picker", "id": "image", "label": "監修医の写真" },
+        { "type": "text", "id": "profile_url", "label": "監修医プロフィールページのURL" }
+      ]
+    },
+    {
+      "type": "sc_toc",
+      "name": "シミクレール 目次",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "sc_cta",
+      "name": "シミクレール 記事末の案内",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "title", "label": "見出し", "default": "カウンセリングのご予約" },
+        { "type": "textarea", "id": "text", "label": "本文", "default": "ゼオスキンの購入前カウンセリング。\nご来院・オンラインからお選びください。" },
+        { "type": "text", "id": "visit_url", "label": "ご来院の予約フォームのリンク", "default": "https://liff.line.me/2011370154-91Vm3JOa?type=counseling" },
+        { "type": "text", "id": "online_url", "label": "オンラインの予約ページのリンク", "default": "https://monshin.ishidahihuka.jp/cs/" },
+        { "type": "text", "id": "secondary_label", "label": "ボタン2の文字", "default": "ゼオスキンの商品を見る" },
+        { "type": "text", "id": "secondary_url", "label": "ボタン2のリンク", "default": "/collections/zo-skin-health" }
+      ]
+    },
+    {
+      "type": "featured_image",
+      "name": "t:sections.main-article.blocks.featured_image.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "image_height",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__1.label"
+            },
+            {
+              "value": "small",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__2.label"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__3.label"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.main-article.blocks.featured_image.settings.image_height.options__4.label"
+            }
+          ],
+          "default": "adapt",
+          "label": "t:sections.main-article.blocks.featured_image.settings.image_height.label"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "t:sections.main-article.blocks.title.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "blog_show_date",
+          "default": true,
+          "label": "t:sections.main-article.blocks.title.settings.blog_show_date.label"
+        },
+        {
+          "type": "checkbox",
+          "id": "blog_show_author",
+          "default": false,
+          "label": "t:sections.main-article.blocks.title.settings.blog_show_author.label"
+        }
+      ]
+    },
+    {
+      "type": "content",
+      "name": "t:sections.main-article.blocks.content.name",
+      "limit": 1
+    },
+    {
+      "type": "share",
+      "name": "t:sections.main-article.blocks.share.name",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "t:sections.main-article.blocks.share.settings.text.label",
+          "default": "t:sections.main-article.blocks.share.settings.text.default"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

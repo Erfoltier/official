@@ -1,0 +1,408 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "sc-hero": {
+      "type": "sc-hero",
+      "settings": {
+        "eyebrow": "Doctor's Cosmetics Store",
+        "heading": "美容皮膚科の品質で、\n毎日、プロのケアを。",
+        "text": "シミクレールは、ドクターズコスメやサプリメントを取り扱うオンラインショップです。ブランドやお悩みから、毎日のケアに取り入れたい商品をお探しいただけます。",
+        "button_label": "商品を見る",
+        "button_link": "#sc-category-heading",
+        "line_label": "LINEで相談する",
+        "line_url": "https://line.me/R/ti/p/@757mdidq",
+        "image": "shopify://shop_images/simiclair-zo-hero-nov14.jpg",
+        "caption_title": "ご購入前後のご質問",
+        "caption_text": "製品選びやご購入についてのご質問は、シミクレールの公式LINEからお問い合わせください。"
+      }
+    },
+    "sc-usp": {
+      "type": "sc-usp",
+      "blocks": {
+        "u1": {
+          "type": "item",
+          "settings": {
+            "title": "クリニック専売コスメ",
+            "text": "正規ルートで仕入れた製品をお届けいたします。"
+          }
+        },
+        "u2": {
+          "type": "item",
+          "settings": {
+            "title": "初めてゼオスキンヘルスを購入する方",
+            "text": "発送前にカウンセリングが必要です。リピーター様は不要です。"
+          }
+        },
+        "u3": {
+          "type": "item",
+          "settings": {
+            "title": "ポイントでお得に購入",
+            "text": "会員ランクによって1〜2%のポイントを付与。次回購入時からご利用頂けます。"
+          }
+        },
+        "u4": {
+          "type": "item",
+          "settings": {
+            "title": "全国内配送可能",
+            "text": "送料一律1,000円または15,000円以上ご購入の方は送料無料です。"
+          }
+        }
+      },
+      "block_order": [
+        "u1",
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "settings": {}
+    },
+    "sc-point-ticket": {
+      "type": "sc-point-ticket",
+      "settings": {}
+    },
+    "sc-brands": {
+      "type": "sc-brands",
+      "blocks": {
+        "b1": {
+          "type": "brand",
+          "settings": {
+            "en": "ZO SKIN HEALTH",
+            "ja": "ゼオスキン",
+            "url": "/collections/zo-skin-health"
+          }
+        },
+        "b3": {
+          "type": "brand",
+          "settings": {
+            "en": "plus RESTORE",
+            "ja": "プラスリストア",
+            "url": "/collections/plus-restore"
+          }
+        },
+        "brand_KQdCLF": {
+          "type": "brand",
+          "settings": {
+            "en": "SKINMETARIA",
+            "ja": "スキンメタリア",
+            "url": "/collections/skinmetaria"
+          }
+        },
+        "brand_X87zxN": {
+          "type": "brand",
+          "settings": {
+            "en": "SUPPLEMENTS",
+            "ja": "サプリ",
+            "url": "/collections/all/sc-cat-supplement"
+          }
+        },
+        "brand_prss": {
+          "type": "brand",
+          "settings": {
+            "en": "PRSS",
+            "ja": "ヘリオケア・セベリア",
+            "url": "/collections/heliocare-cebelia"
+          }
+        },
+        "brand_kaigen": {
+          "type": "brand",
+          "settings": {
+            "en": "KAIGEN PHARMA",
+            "ja": "カイゲンファーマ",
+            "url": "/collections/kaigen-pharma"
+          }
+        },
+        "brand_xgcd4f": {
+          "type": "brand",
+          "settings": {
+            "en": "OTHER",
+            "ja": "その他",
+            "url": "/collections/other"
+          }
+        },
+        "brand_aqiP3J": {
+          "type": "brand",
+          "settings": {
+            "en": "REVISION SKINCARE",
+            "ja": "リビジョン",
+            "url": "/collections/リビジョンスキンケア-revision-skincare"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "brand_aqiP3J",
+        "b3",
+        "brand_KQdCLF",
+        "brand_X87zxN",
+        "brand_prss",
+        "brand_kaigen",
+        "brand_xgcd4f"
+      ],
+      "settings": {
+        "en": "Brands",
+        "title": "ブランドから探す"
+      }
+    },
+    "sc-categories": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<section class=\"page-width sc-category-showcase\" aria-labelledby=\"sc-category-heading\"><div class=\"sc-category-heading\"><p>CATEGORIES</p><h2 id=\"sc-category-heading\">カテゴリーから探す</h2></div>{% assign labels = '洗顔|角質・ボディーケア|化粧水|美容液|アイケア|保湿|UVケア|メイク・ダウンタイム|セット|サプリメント' | split: '|' %}{% assign tags = 'sc-cat-cleanser|sc-cat-exfoliation|sc-cat-toner|sc-cat-serum|sc-cat-eye|sc-cat-moisture|sc-cat-uv|sc-cat-makeup-dt|sc-cat-set|sc-cat-supplement' | split: '|' %}<nav class=\"sc-category-nav sc-category-buttons\" aria-label=\"カテゴリー\">{% for label in labels %}{% assign category_tag = tags[forloop.index0] %}<a href=\"{{ routes.all_products_collection_url }}/{{ category_tag }}\">{% case category_tag %}{% when 'sc-cat-cleanser' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 28Q24 38 36 28L33 40H15Z M15 22a5 5 0 1 0 0-10a5 5 0 0 0 0 10 M27 17a4 4 0 1 0 0-8a4 4 0 0 0 0 8 M34 24a3 3 0 1 0 0-6a3 3 0 0 0 0 6\"/></svg>{% when 'sc-cat-exfoliation' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 27h30v10q0 6-6 6H15q-6 0-6-6Z M8 22h32v5H8Z M16 31h.2 M24 36h.2 M32 31h.2 M27 3l1.8 4.7L34 9.5l-5.2 1.8L27 16l-1.8-4.7L20 9.5l5.2-1.8Z M12 10l1.2 3.1L17 14.5l-3.8 1.4L12 19l-1.2-3.1L7 14.5l3.8-1.4Z\"/></svg>{% when 'sc-cat-toner' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 5h12v7H18Z M18 12l-3 7v23h18V19l-3-7 M16 25h16 M24 28q-8 10 0 10q8 0 0-10Z\"/></svg>{% when 'sc-cat-serum' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M28 5l8 8-8 8-8-8Z M20 13L9 28l5 5 14-12 M10 36q-7 9 0 9q7 0 0-9 M33 29l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z\"/></svg>{% when 'sc-cat-eye' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 25Q24 5 43 25Q24 43 5 25Z\"/><circle cx=\"24\" cy=\"25\" r=\"7\"/><path d=\"M35 5l1.5 4.5L41 11l-4.5 1.5L35 17l-1.5-4.5L29 11l4.5-1.5Z\"/></svg>{% when 'sc-cat-moisture' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 22h26v18Q24 44 11 40Z M10 17h28v6H10Z M24 3q-10 12 0 12q10 0 0-12Z\"/></svg>{% when 'sc-cat-uv' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M24 13a11 11 0 1 0 0 22a11 11 0 0 0 0-22 M24 3v5 M24 40v5 M3 24h5 M40 24h5 M9 9l4 4 M35 35l4 4 M9 39l4-4 M35 13l4-4\"/></svg>{% when 'sc-cat-set' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20h34v22H7Z M5 14h38v7H5Z M24 14v28 M24 14Q8 13 13 6Q19 1 24 14Q30 1 36 6Q41 13 24 14\"/></svg>{% when 'sc-cat-supplement' %}<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 28L28 9Q36 2 42 10Q46 15 39 23L24 42Q17 48 11 40Q7 34 13 28Z M20 19l13 12\"/></svg>{% endcase %}{% if category_tag == 'sc-cat-makeup-dt' %}<svg class=\"sc-lip-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"#80052c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-12 24 26)\"><path d=\"M16 28c5-.5 11-.4 16 0l-.3 15c-4.8.6-10.4.5-15.4 0Z M18 27.8l.2-5.8h11.7l.1 5.8 M20 21.8V12c0-2 1-3.2 2.5-4.5l5-4c1.4-.9 1.7.2 1.7 1.4v17 M20.5 12.1l8.1-6.7 M17.4 32h13\"/></g><path d=\"m37 10 1.2 3.1 3.3 1.2-3.3 1.2-1.2 3.1-1.2-3.1-3.2-1.2 3.2-1.2Z\"/></svg><span>メイク・<br>ダウンタイム</span>{% elsif category_tag == 'sc-cat-exfoliation' %}<span>角質・<br>ボディーケア</span>{% else %}<span>{{ label }}</span>{% endif %}</a>{% endfor %}</nav></section><style>\n.sc-category-showcase{font-family:var(--font-heading-family);color:#181818}.sc-category-heading{text-align:center;margin-bottom:32px}.sc-category-heading>p{color:#80052c;letter-spacing:.22em;font-size:20px;margin:0 0 18px}.sc-category-heading h2{font-size:32px;color:#181818}.sc-category-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 0 56px}.sc-category-nav>a{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border:1px solid #ae999f;color:#80052c;background:#fff;text-decoration:none;font-size:18px;line-height:1.5}.sc-category-nav>a:hover,.sc-category-nav>a:focus-visible,.sc-category-nav>a:active{background:rgba(180,91,120,.13);color:#80052c;border-color:rgba(128,5,44,.38)}.sc-category-showcase .sc-lip-icon{width:30px;height:30px;flex:none}.sc-category-group{margin:0 0 64px;scroll-margin-top:150px}.sc-category-group-head{display:flex;justify-content:space-between;align-items:center;gap:24px;border-bottom:1px solid #c7b6bb;padding-bottom:16px;margin-bottom:26px}.sc-category-group-head h3{display:flex;align-items:center;gap:10px;margin:0;color:#80052c;font-size:28px;line-height:1.5}.sc-category-group-head>a{color:#181818;font-size:17px;text-decoration:none;white-space:nowrap}.sc-category-products{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;list-style:none;padding:0 0 16px;margin:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:#80052c #e9e1e3;scrollbar-width:thin}.sc-category-products>li{min-width:0;scroll-snap-align:start}.sc-category-products .card__heading{font-size:18px;line-height:1.8}.sc-category-products .price{font-family:var(--font-heading-family);font-size:23px;color:#111}.sc-category-products .card__information{padding-top:20px}.sc-category-products .card{height:100%}.sc-category-products .card__content{align-content:start}\n@media(max-width:749px){.sc-category-heading h2{font-size:26px}.sc-category-heading>p{font-size:17px}.sc-category-nav{gap:8px;margin-bottom:36px}.sc-category-nav>a{font-size:16px;padding:10px 12px}.sc-category-group{scroll-margin-top:120px;margin-bottom:42px}.sc-category-group-head{gap:12px}.sc-category-group-head h3{font-size:23px}.sc-category-group-head>a{font-size:15px}.sc-category-products{grid-auto-columns:calc((100% - 16px)/2);gap:16px}.sc-category-products .card__heading{font-size:16px;line-height:1.7}.sc-category-products .price{font-size:19px}}\n</style><style>.sc-accordion-list{margin:24px 0 48px}.sc-product-accordion{border-bottom:1px solid #d6c9cb;margin:0;scroll-margin-top:140px}.sc-product-accordion:first-child{border-top:1px solid #d6c9cb}.sc-product-accordion>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;min-height:76px;padding:18px 12px;color:#80052c;font-family:var(--font-heading-family);font-size:24px;line-height:1.5}.sc-product-accordion>summary::-webkit-details-marker{display:none}.sc-product-accordion>summary::after{content:'＋';margin-left:auto;font-size:25px;font-weight:400;flex:none}.sc-product-accordion[open]>summary::after{content:'−'}.sc-product-accordion>summary:hover{background:#f0ece6}.sc-product-accordion>summary:focus-visible{outline:2px solid #80052c;outline-offset:-2px}.sc-product-accordion>summary svg{width:42px;height:42px;flex:none}.sc-accordion-body{padding:12px 0 28px}.sc-accordion-all{display:block;text-align:right;color:#181818;font-size:17px;margin-bottom:20px;text-decoration:none}.sc-accordion-body .sc-category-products{margin:0}.sc-accordion-en{font-size:15px;color:#181818;letter-spacing:.08em;margin-left:8px}@media(max-width:749px){.sc-product-accordion>summary{font-size:20px;min-height:68px;padding:15px 4px;gap:12px}.sc-product-accordion>summary svg{width:34px;height:34px}.sc-accordion-en{display:none}.sc-accordion-all{font-size:16px}}</style><style>.sc-category-group-head h3>svg{width:36px;height:36px;flex:none}</style><style>.sc-category-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}.sc-category-buttons>a{justify-content:flex-start;min-height:82px;padding:18px 20px;font-size:22px;line-height:1.5}.sc-category-buttons>a>svg{width:32px;height:32px;flex:none}.sc-category-buttons>a .sc-lip-icon{stroke:currentColor}@media(max-width:749px){.sc-category-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sc-category-buttons>a{min-height:76px;font-size:17px;padding:12px 10px;gap:8px}.sc-category-buttons>a>svg{width:28px;height:28px}}</style><style>.sc-category-buttons>a{min-height:76px;padding:10px 16px;background:rgba(255,255,255,.55);border-color:rgba(128,5,44,.24)}.sc-category-buttons>a>span{word-break:keep-all;overflow-wrap:normal}@media(max-width:749px){.sc-category-buttons>a{min-height:68px;font-size:16px;padding:8px 10px;gap:8px}}</style>\n<style>\nmain a[href$=\"-revision-skincare\"]:is([href]) { position: relative; }\nmain a[href$=\"-revision-skincare\"]::before { content: \"\"; position: absolute; inset: 0 auto 0 0; width: 52%; background: url(\"https://cdn.shopify.com/s/files/1/0863/2591/9988/files/simiclair-revision-brand-2459.jpg?v=1797298789&width=640\") center 38% / cover no-repeat; opacity: .38; mix-blend-mode: multiply; mask-image: linear-gradient(to right, black 46%, transparent); pointer-events: none; }\n</style>",
+        "color_scheme": "scheme-1",
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "sc-concern": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<section class=\"page-width sc-category-showcase\"><div class=\"sc-category-heading\"><p>SKIN CONCERNS</p><h2>お悩みから探す</h2></div><div class=\"sc-concern-links\"><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-brightening\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 14c6-1 9-5 11-8 3 7 1 10 5 13l-3 2v4c-1 5-7 5-10 3l-2 7M14 18c3-2 5-2 8-1M34 9l2 4 4 2-4 2-2 4-2-4-4-2 4-2zM39 25l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z\"></path>\n</svg><span>シミ・くすみ</span><span class=\"sc-accordion-en\">Brightening</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-pores\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 7c-7 2-10 8-9 15s6 13 13 15c7-1 12-7 13-14 1-7-2-12-8-15M17 25c3 4 6 5 10 3m3-11 3 1m-19 2 3-1\"></path><circle cx=\"27\" cy=\"23\" r=\"2\"></circle><circle cx=\"22\" cy=\"18\" r=\"1.4\"></circle><path d=\"m34 30 8 8\"></path>\n</svg><span>ニキビ・毛穴</span><span class=\"sc-accordion-en\">Clarifying</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-firming\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 22c8-10 20-11 30-1-8 11-22 13-30 1Zm9-3c-3 5 0 9 5 9 5 0 7-4 5-8m-19-3c7-7 16-9 23-7M13 40v-8m-3 3 3-3 3 3m15 5v-8m-3 3 3-3 3 3\"></path>\n</svg><span>ハリ・しわ</span><span class=\"sc-accordion-en\">Firming</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-dryness\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 5c-5 7-12 14-12 21 0 7 5 12 12 12s12-5 12-12c0-7-7-14-12-21ZM17 25c0 4 2 6 5 7M6 32c-4 5 5 10 17 11 12 0 21-4 20-9\"></path>\n</svg><span>乾燥・ゆらぎ</span><span class=\"sc-accordion-en\">Hydrating</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-uv\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"23\" cy=\"14\" r=\"6\"></circle><path d=\"M23 3v3m0 17v3M12 14H9m28 0h-3M15 6l2 2m13-1 2-2M11 30l8 6 6-7m-5 0h5v5M29 37l9-9m-5 1 5-1v5M7 41c7-2 13 2 20 0 5-1 9-1 13 0\"></path>\n</svg><span>紫外線対策</span><span class=\"sc-accordion-en\">Protection</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-body\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"7\" r=\"4\"></circle><path d=\"M19 14h10l8 13c1.5 3-2 5-3.5 2L29 22l1 10 1 12h-5l-2-12-2 12h-5l1-12 1-10-4.5 7c-1.5 3-5 1-3.5-2z\"></path></svg><span>ボディケア</span><span class=\"sc-accordion-en\">Body Care</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-hair\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 37c-5-8-5-21 2-28 6-6 15-4 18 3M25 10c-1 7 1 10 5 13l-3 2v5c-1 3-5 4-9 2l-2 7M20 11c-6 8-2 13-6 21m11-24c9-4 12 6 19 2M29 15c6-3 8 5 15 3M31 22c5-1 7 4 13 2M29 30c5 0 7 6 14 4M22 34l7 9M11 43h19\"></path></svg><span>ヘアケア</span><span class=\"sc-accordion-en\">Hair Care</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-cat-makeup-dt\"><svg class=\"sc-lip-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"#80052c\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-12 24 26)\"><path d=\"M16 28c5-.5 11-.4 16 0l-.3 15c-4.8.6-10.4.5-15.4 0Z M18 27.8l.2-5.8h11.7l.1 5.8 M20 21.8V12c0-2 1-3.2 2.5-4.5l5-4c1.4-.9 1.7.2 1.7 1.4v17 M20.5 12.1l8.1-6.7 M17.4 32h13\"/></g><path d=\"m37 10 1.2 3.1 3.3 1.2-3.3 1.2-1.2 3.1-1.2-3.1-3.2-1.2 3.2-1.2Z\"/></svg><span>メイク・<br>ダウンタイム</span><span class=\"sc-accordion-en\">Make Up</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a><a class=\"sc-concern-link\" href=\"/collections/all/sc-concern-inner\"><svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 30l14-16a6 6 0 0 1 9 8L20 38a6 6 0 0 1-9-8Zm7-7 9 8m7-23 1 3 3 1-3 1-1 3-1-3-3-1 3-1zM8 15v6m-3-3h6\"></path>\n</svg><span>インナーケア</span><span class=\"sc-accordion-en\">Supplements</span><span class=\"sc-concern-arrow\" aria-hidden=\"true\">→</span></a></div></section><style>.sc-concern-category{margin:8px 0 42px}.sc-concern-category>h3{font-family:var(--font-heading-family);font-size:26px;color:#80052c;border-bottom:1px solid #d6c9cb;padding:0 0 14px;margin:0 0 24px}.sc-concern-category:last-child{margin-bottom:0}@media(max-width:749px){.sc-concern-category>h3{font-size:22px}.sc-concern-category{margin-bottom:30px}}.sc-concern-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sc-concern-link{display:flex;align-items:center;gap:14px;min-height:84px;padding:16px 20px;border:1px solid #d6c9cb;background:#fff;color:#80052c;text-decoration:none;font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:18px;line-height:1.4;transition:background .2s}.sc-concern-link:hover{background:#faf5f6}.sc-concern-link svg{flex:0 0 40px;width:40px;height:40px}.sc-concern-link .sc-accordion-en{display:block;margin-left:auto;font-size:12px;letter-spacing:.08em;color:#9a8a8e;white-space:nowrap}.sc-concern-arrow{flex:none;margin-left:10px;font-size:18px}@media(max-width:749px){.sc-concern-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sc-concern-link{gap:10px;min-height:64px;padding:12px;font-size:15px}.sc-concern-link svg{flex-basis:28px;width:28px;height:28px}.sc-concern-link .sc-accordion-en,.sc-concern-arrow{display:none}}</style>",
+        "color_scheme": "scheme-1",
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "sc-doctors": {
+      "type": "sc-home-doctors",
+      "settings": {}
+    },
+    "column": {
+      "type": "featured-blog",
+      "settings": {
+        "blog": "column",
+        "post_limit": 3,
+        "heading": "COLUMN",
+        "heading_size": "h2",
+        "columns_desktop": 3,
+        "show_view_all": true,
+        "show_image": true,
+        "show_date": true,
+        "show_author": false,
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 24
+      }
+    },
+    "recommended": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "doctor-recommended",
+        "products_to_show": 7,
+        "title": "ドクターおすすめ",
+        "heading_size": "h2",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": true,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": true,
+        "padding_top": 72,
+        "padding_bottom": 24
+      }
+    },
+    "ranking": {
+      "type": "featured-collection",
+      "custom_css": [
+        ".sc-rank-crown {width: 46px !important; height: auto !important;}",
+        ".sc-rank-crown svg {width: 100% !important; height: auto !important;}",
+        ".sc-rank-crown text {font: bold 26px Georgia, serif !important; letter-spacing: 0; fill: #80052c;}"
+      ],
+      "settings": {
+        "collection": "人気ランキング",
+        "products_to_show": 5,
+        "title": "RANKING",
+        "heading_size": "h2",
+        "description": "<p>人気ランキング</p>",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": true,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": true,
+        "padding_top": 72,
+        "padding_bottom": 24
+      }
+    },
+    "sc-about": {
+      "type": "sc-about",
+      "settings": {
+        "en": "Simiclair",
+        "title": "",
+        "text": "<p>シミクレールは、いしだ皮フ科・美容皮膚科が運営に携わるドクターズコスメのオンラインショップです。クリニックで実際にご案内しているクリニック専売品を中心に、ご自宅でのスキンケアを続けやすい形でお届けします。また、取り扱い製品はすべて正規ルートで仕入れた正規品となっております。</p>",
+        "image": "shopify://shop_images/ad5a727fece40f7735a76ebc1fa58110.png",
+        "link_label": "クリニックについて",
+        "link_url": "https://ishidahihuka.jp/"
+      }
+    },
+    "sc-steps": {
+      "type": "sc-steps",
+      "blocks": {
+        "c1": {
+          "type": "case",
+          "settings": {
+            "label": "CASE 01",
+            "title": "購入パスワードをお持ちの方",
+            "text": "そのままご購入いただけます。カート画面の『ご購入手続きへ』の上に、購入パスワードを入力してください。",
+            "routes": "",
+            "note": "",
+            "button_label": "商品を見る",
+            "button_url": "shopify://collections/zo-skin-health",
+            "wide": false
+          }
+        },
+        "c2": {
+          "type": "case",
+          "settings": {
+            "label": "CASE 02",
+            "title": "購入歴または受診歴があり、パスワードがわからない方",
+            "text": "公式LINEよりお問い合わせください。購入パスワードをご案内します。",
+            "routes": "",
+            "note": "",
+            "button_label": "LINEで相談",
+            "button_url": "",
+            "wide": false
+          }
+        },
+        "c3": {
+          "type": "case",
+          "settings": {
+            "label": "CASE 03",
+            "title": "はじめてご購入の方",
+            "text": "ゼオスキンは医療機関専売品のため、初回のみカウンセリングが必要です（2回目以降は不要）。次のどちらかの方法でご購入いただけます。",
+            "routes": "先にご購入いただく場合｜ご購入→オンラインカウンセリング（無料）→発送\n先にカウンセリングを受ける場合｜オンラインカウンセリング（3,300円・税込）→購入パスワードの発行→ご購入（商品代金から3,300円引き）→発送",
+            "note": "ご来院（いしだ皮フ科・美容皮膚科）でのカウンセリングは、ご購入の有無にかかわらず3,300円（税込）です。同日に美容皮膚科の施術を受けられた方は無料です。",
+            "button_label": "",
+            "button_url": "",
+            "wide": true
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "settings": {
+        "en": "How to Purchase",
+        "title": "ゼオスキンのご購入方法",
+        "lead": "購入パスワードの有無と、これまでのご購入歴によってご購入方法が変わります。当てはまるものをご確認ください。",
+        "line_url": "https://line.me/R/ti/p/@757mdidq",
+        "show_booking": false,
+        "booking_en": "Counseling",
+        "booking_eyebrow": "",
+        "booking_title": "カウンセリングのご予約",
+        "booking_text": "下のボタンからシミクレール公式LINEへお進みください。ご来院・オンラインのご希望とご都合のよい日時は、LINEでお伺いします。",
+        "booking_button": "カウンセリングを予約する"
+      }
+    },
+    "sc-line": {
+      "type": "sc-line-banner",
+      "disabled": true,
+      "settings": {
+        "title": "ご質問は公式LINEから承ります",
+        "text": "LINE24時間受付（返信は順次）　使い方・製品選び・配送についてもご相談いただけます。効果に関するご質問には一般的な情報のみご案内します。気になる症状がある場合は皮膚科の受診をご検討ください。",
+        "line_url": "https://line.me/R/ti/p/@757mdidq"
+      }
+    },
+    "sc-guide": {
+      "type": "sc-guide",
+      "blocks": {
+        "b1": {
+          "type": "item",
+          "settings": {
+            "title": "送料",
+            "text": "15,000円(税込)以上のご注文で送料無料。"
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "title": "配送",
+            "text": "東京・池袋より、クロネコヤマトで全国へお届けします。"
+          }
+        },
+        "b3": {
+          "type": "item",
+          "settings": {
+            "title": "お支払い",
+            "text": "クレジットカード（Visa・Mastercard・JCB・AMEX）、Apple Pay・Google Pay、PayPay、コンビニ払い、銀行振込（前払い）をご利用いただけます。"
+          }
+        },
+        "b4": {
+          "type": "item",
+          "settings": {
+            "title": "お問い合わせ",
+            "text": "公式LINEアカウント、またはお電話 03-6899-5322 にて承ります。"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "disabled": true,
+      "settings": {
+        "en": "Shopping Guide",
+        "title": "ご利用ガイド"
+      }
+    },
+    "custom_liquid_pxqXfy": {
+      "type": "custom-liquid",
+      "disabled": true,
+      "name": "t:sections.custom-liquid.presets.name",
+      "settings": {
+        "custom_liquid": "<section class=\"sc-shop-guide\" aria-labelledby=\"sc-shop-guide-title\">\n  <details open>\n    <summary id=\"sc-shop-guide-title\">ご利用ガイド</summary>\n    <ul>\n      <li>{% if shop.shipping_policy != blank %}<a href=\"{{ shop.shipping_policy.url }}\">配送・送料について</a>{% else %}<details><summary>配送・送料について</summary><p>全国一律1,000円（税込）です。税込15,000円以上のご注文で送料無料になります。</p></details>{% endif %}</li>\n      <li><details><summary>お支払いについて</summary><p>クレジットカード（Visa・Mastercard・JCB・American Express）、Apple Pay、Google Pay、Shop Pay、銀行振込（前払い）をご利用いただけます。銀行振込はご注文日から7日以内にお振込みください（振込手数料はお客様負担）。ご入金の確認後、最短で翌営業日、遅くとも5営業日以内に発送いたします。カウンセリングが必要な商品は、ご入金の確認とカウンセリングの両方が完了した日が基準です。</p></details></li>\n      {% if shop.refund_policy != blank %}<li><a href=\"{{ shop.refund_policy.url }}\">返品について</a></li>{% endif %}\n      {% if shop.legal_notice != blank %}<li><a href=\"{{ shop.legal_notice.url }}\">特定商取引法に基づく表記</a></li>{% endif %}\n      {% if shop.privacy_policy != blank %}<li><a href=\"{{ shop.privacy_policy.url }}\">プライバシーポリシー</a></li>{% endif %}\n      <li><a href=\"https://line.me/R/ti/p/@757mdidq\">お問い合わせ</a></li>\n    </ul>\n  </details>\n</section>\n<style>\n  .sc-shop-guide{max-width:1100px;margin:auto;padding:0 24px;color:#78052d;font-family:\"Yu Mincho\",\"Hiragino Mincho ProN\",\"Noto Serif CJK JP\",serif}\n  .sc-shop-guide>details{max-width:420px;border-bottom:1px solid #dbdbdb;padding:0 0 20px}\n  .sc-shop-guide summary{cursor:pointer;list-style:none}\n  .sc-shop-guide summary::-webkit-details-marker{display:none}\n  .sc-shop-guide>details>summary{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:600;letter-spacing:.07em;padding:12px 0}\n  .sc-shop-guide>details>summary::after{content:'＋';font-weight:400}\n  .sc-shop-guide>details[open]>summary::after{content:'−'}\n  .sc-shop-guide ul{list-style:none;margin:10px 0 0;padding:0}\n  .sc-shop-guide li{margin:0;font-size:16px;line-height:1.65}\n  .sc-shop-guide li a,.sc-shop-guide li summary{display:block;padding:10px 0;color:inherit;text-decoration:none}\n  .sc-shop-guide a:hover,.sc-shop-guide li summary:hover{text-decoration:underline;text-underline-offset:4px}\n  .sc-shop-guide p{margin:0 0 12px;color:#382e33;line-height:1.8}\n</style>",
+        "color_scheme": "",
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
+    }
+  },
+  "order": [
+    "sc-hero",
+    "sc-usp",
+    "sc-point-ticket",
+    "sc-brands",
+    "sc-categories",
+    "sc-concern",
+    "sc-doctors",
+    "column",
+    "recommended",
+    "ranking",
+    "sc-about",
+    "sc-steps",
+    "sc-line",
+    "sc-guide",
+    "custom_liquid_pxqXfy"
+  ]
+}
