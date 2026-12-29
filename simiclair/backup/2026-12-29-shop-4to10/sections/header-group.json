@@ -1,0 +1,71 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "a1": {
+          "type": "announcement",
+          "settings": {
+            "text": "15,000円(税込)以上のご注文で送料無料",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "a1"
+      ],
+      "settings": {
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "color_scheme": "scheme-1",
+        "show_line_separator": false,
+        "show_social": false,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
+    },
+    "header": {
+      "type": "header",
+      "custom_css": [
+        ".sc-fav-open {order: 1;}",
+        ".header__icon--account {order: 2;}",
+        "#cart-icon-bubble {margin-right: 0 !important;}",
+        ".header__icons {gap: 8px !important;}",
+        ".cart-count-bubble {background: rgba(128, 0, 40, 0.55) !important; color: white; left: auto; right: -2px;}",
+        ".sc-head-icon[aria-label=\"LINE公式アカウント\"] path {fill: rgba(128, 0, 40, 0.55);}",
+        "shopify-account::part(signed-in-avatar) {background: rgba(128, 0, 40, 0.55); color: white;}",
+        ".desktop-localization-wrapper:not(:has(*)) {display: none;}"
+      ],
+      "settings": {
+        "logo_position": "top-center",
+        "mobile_logo_position": "center",
+        "menu": "main-menu",
+        "menu_type_desktop": "drawer",
+        "sticky_header_type": "on-scroll-up",
+        "show_line_separator": true,
+        "color_scheme": "scheme-1",
+        "menu_color_scheme": "scheme-1",
+        "enable_country_selector": false,
+        "enable_language_selector": false,
+        "margin_bottom": 0,
+        "padding_top": 16,
+        "padding_bottom": 8
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}
