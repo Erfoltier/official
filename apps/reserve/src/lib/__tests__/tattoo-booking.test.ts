@@ -204,7 +204,10 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       $bad = TattooBooking::change('me', $r['bookingId'], '${day}', '23:00', '');
       $still = TattooBooking::mine('me');
       $sent = [];
+      // 前の変更でキャンセル料がかかっていた（メモに残る）予約を、期間の前にもう一度変える：取り直した予約にも引き継ぐ（院長 12/30）
+      foreach (Db::i()->all('reservation') as $k => $x) if (($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'booked') Db::i()->put('reservation', (string) $k, [...$x, 'memo' => ($x['memo'] ?? '') . "\n変更の料金：施術料金の20％"]);
       $ch = TattooBooking::change('me', $r['bookingId'], '${day2}', '10:00', '');
+      $owed = array_values(array_map(fn($x) => [Store::changeFeeDue($x), substr_count((string) $x['memo'], '前の変更の料金：')], array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'booked')));
       $after = TattooBooking::mine('me');
       $active = array_values(array_map(fn($x) => substr($x['startAt'], 0, 16), array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'booked')));
       $txt = fn($list) => implode("\n", array_map(fn($b) => is_array(json_decode($b, true)) ? json_encode(json_decode($b, true), JSON_UNESCAPED_UNICODE) : $b, $list));
@@ -212,7 +215,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
       try { TattooBooking::cancel('me', $after[0]['id'], '  '); $noReason = 'cancelled'; } catch (StoreError $e) { $noReason = $e->codeName; }
       $cancel = TattooBooking::cancel('me', $after[0]['id'], '体調不良のため');
       $memo = implode("\n", array_map(fn($x) => (string) ($x['memo'] ?? ''), array_filter(Db::i()->all('reservation'), fn($x) => ($x['lineUserId'] ?? '') === '${uid}' && $x['status'] === 'cancelled')));
-      return ['noReason' => $noReason, 'memo' => $memo, 'r' => $r, 'mine' => $mine, 'mineOther' => $mineOther, 'slots' => $slots, 'stolen' => $stolen, 'bad' => $bad, 'still' => $still, 'ch' => $ch, 'after' => $after, 'active' => $active, 'msg' => $msg, 'cancel' => $cancel, 'end' => TattooBooking::mine('me'), 'cancelMsg' => $txt($sent)];
+      return ['owed' => $owed, 'noReason' => $noReason, 'memo' => $memo, 'r' => $r, 'mine' => $mine, 'mineOther' => $mineOther, 'slots' => $slots, 'stolen' => $stolen, 'bad' => $bad, 'still' => $still, 'ch' => $ch, 'after' => $after, 'active' => $active, 'msg' => $msg, 'cancel' => $cancel, 'end' => TattooBooking::mine('me'), 'cancelMsg' => $txt($sent)];
     `);
     expect(out.r).toMatchObject({ ok: true, time: "10:00" });
     expect(out.mine).toHaveLength(1);
@@ -229,6 +232,7 @@ describe("タトゥー除去（日曜）の Web 予約", () => {
     expect(out.ch).toMatchObject({ ok: true, date: day2, time: "10:00" });
     expect(out.after[0]).toMatchObject({ date: day2, time: "10:00" });
     expect(out.active).toEqual([`${day2}T10:00`]);
+    expect(out.owed).toEqual([[true, 1]]);
     expect(out.msg).toContain("ご予約の日時を変更しました");
     expect(out.cancel).toMatchObject({ ok: true });
     expect(out.end).toEqual([]);

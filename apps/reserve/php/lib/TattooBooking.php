@@ -5137,6 +5137,8 @@ final class TattooBooking
                 // 同じ日の中で時間だけ変えるときは、日程変更の料金はかからない（院長 12/26）
                 $fee = ($in['date'] ?? '') === $fromDate ? '' : self::feeText($fromDate, (int) ($b['createdAt'] ?? 0));
                 self::requireFeeAgree($fee, '日程変更');
+                // 前の変更でキャンセル料がかかっていれば、取り直す予約にも引き継ぐ（Store::changeFeeDue）
+                $owed = $fee === '' && array_filter($rs, fn($x) => Store::changeFeeDue($x)) !== [];
                 self::cancelAll($rs, '本人が予約ページで変更（変更後：' . ($in['date'] ?? '') . ' ' . ($in['time'] ?? '') . '）');
                 self::$change = ['sub' => $sub, 'probe' => false, 'from' => $from, 'fee' => $fee];
                 $r = self::book($in, $ip);
@@ -5152,7 +5154,7 @@ final class TattooBooking
                 foreach (self::$made as $rid) {
                     $nr = Db::i()->get('reservation', $rid);
                     if (is_array($nr)) {
-                        Store::bookingUpdate($rid, ['memo' => trim((string) ($nr['memo'] ?? '') . "\n予約の変更（変更前：{$from}。本人が予約ページで変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : '')), 'version' => $nr['version']], self::ACTOR);
+                        Store::bookingUpdate($rid, ['memo' => trim((string) ($nr['memo'] ?? '') . "\n予約の変更（変更前：{$from}。本人が予約ページで変更）" . ($fee !== '' ? "\n変更の料金：{$fee}" : ($owed ? "\n前の変更の料金：あり（まだいただいていなければ次回ご来院時）" : ''))), 'version' => $nr['version']], self::ACTOR);
                     }
                 }
                 return $r + ['from' => $from, 'fee' => $fee];

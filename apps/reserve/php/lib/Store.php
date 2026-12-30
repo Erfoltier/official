@@ -1912,7 +1912,59 @@ final class Store
         if ($others !== []) {
             $v[] = array_map(fn($x) => [normalize_iso($x['startAt']), normalize_iso($x['endAt']), $x['laneId'], array_values($x['menuIds'] ?? []), (string) ($x['memo'] ?? '')], $others);
         }
+        // キャンセル料のかかる変更があれば、受付メモの最初の印も写し直す（ないときは今までの値のまま＝写し直さない）
+        if (!self::inactive($r) && self::m3DayChangeFee([$r, ...$others])) {
+            $v[] = 'changeFee';
+        }
         return substr(hash('sha256', json_encode($v, JSON_UNESCAPED_UNICODE)), 0, 20);
+    }
+
+    /** キャンセル料のかかる期間に別の日へ変更した予約の、受付メモの最初に付ける印（院長 12/30） */
+    public const M3_CHANGE_FEE_MARK = 'キャンセル料徴収あり';
+
+    /** @param array[] $rs デジカルの1件にまとめる予約。1つでもキャンセル料のかかる変更があるか */
+    private static function m3DayChangeFee(array $rs): bool
+    {
+        foreach ($rs as $x) {
+            if (self::changeFeeDue($x)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static array $m3MovesCache = [];
+
+    /**
+     * この予約に、キャンセル料のかかる期間（前々日14時を過ぎてから）の別の日への変更があるか。本人の変更もスタッフの変更も同じ。
+     * 決まりは予約ページと同じ TattooBooking::feeText。同じ日の中の時間の変更はかからない（院長 12/26）。
+     * 動かした後に元の日へ戻したときは、その間の変更はなかったことにする（押し間違いの戻し）
+     */
+    public static function changeFeeDue(array $r): bool
+    {
+        // 予約ページでの変更は、料金をメモに残している（内容の変更は取り直しなので、動かした記録がない）
+        if (str_contains((string) ($r['memo'] ?? ''), '変更の料金：')) {
+            return true;
+        }
+        self::$m3MovesCache[$r['patientId']] ??= Db::i()->where('movedFrom', 'k2', $r['patientId']);
+        $moves = array_filter(self::$m3MovesCache[$r['patientId']], fn($m) => ($m['reservationId'] ?? '') === $r['id']);
+        usort($moves, fn($a, $b) => parse_ms($a['movedAt']) <=> parse_ms($b['movedAt']));
+        $path = [];
+        foreach ($moves as $m) {
+            $from = clinic_date_of($m['startAt']);
+            $to = clinic_date_of($m['to']['startAt']);
+            if ($from === $to) {
+                continue;
+            }
+            $path[] = ['from' => $from, 'fee' => TattooBooking::feeText($from, parse_ms($r['createdAt']), parse_ms($m['movedAt'])) !== ''];
+            foreach ($path as $i => $hop) {
+                if ($hop['from'] === $to) {
+                    $path = array_slice($path, 0, $i);
+                    break;
+                }
+            }
+        }
+        return in_array(true, array_column($path, 'fee'), true);
     }
 
     private static array $m3DayCache = [];
@@ -2270,7 +2322,8 @@ final class Store
             'leaderTime' => self::m3Hm($first['startAt']),
             'time' => $time,
             'hint' => $here['time'] ?? null,
-            'memo' => $keep ? 'keep' : ($here === null && $own === null ? 'soft' : 'write'),
+            // キャンセル料の印を付けるときは、必ず受付メモを書き直す（スタッフの受付メモのまま・すでにある1件に触らない、にはしない）
+            'memo' => self::m3DayChangeFee([$r, ...$others]) ? 'write' : ($keep ? 'keep' : ($here === null && $own === null ? 'soft' : 'write')),
             'from' => $from,
             'fromStays' => $stays,
             'members' => $now,
@@ -2772,12 +2825,18 @@ final class Store
         $fp = self::m3Fingerprint($r);
         $cache = Db::i()->get('m3memo', $id);
         if (is_array($cache) && ($cache['fingerprint'] ?? '') === $fp && is_string($cache['memoLine'] ?? null)) {
-            return ['memoLine' => self::m3OldPrice($r, $cache['memoLine']), 'fingerprint' => $fp, 'cached' => true, 'usage' => M3Memo::usage()];
+            return ['memoLine' => self::m3FeeMark($r, self::m3OldPrice($r, $cache['memoLine'])), 'fingerprint' => $fp, 'cached' => true, 'usage' => M3Memo::usage()];
         }
         $item = self::m3Item('memo', $r, self::patients()[$r['patientId']] ?? null, $fp, null, parse_ms($start));
         $line = M3Memo::generate($item);
         Db::i()->put('m3memo', $id, ['fingerprint' => $fp, 'memoLine' => $line, 'at' => now_iso()]);
-        return ['memoLine' => self::m3OldPrice($r, $line), 'fingerprint' => $fp, 'cached' => false, 'usage' => M3Memo::usage()];
+        return ['memoLine' => self::m3FeeMark($r, self::m3OldPrice($r, $line)), 'fingerprint' => $fp, 'cached' => false, 'usage' => M3Memo::usage()];
+    }
+
+    /** キャンセル料のかかる変更がある日は、受付メモの最初（時刻の前）に「キャンセル料徴収あり」（院長 12/30） */
+    private static function m3FeeMark(array $r, string $line): string
+    {
+        return self::m3DayChangeFee([$r, ...self::m3DayOthers($r)]) ? self::M3_CHANGE_FEE_MARK . '　' . $line : $line;
     }
 
     /** シミ・ほくろの料金を変えた時（院長 12/03）より前に入った予約 */

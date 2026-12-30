@@ -176,7 +176,7 @@ describe("デジカルへの予約の写し", () => {
 // ---- Chrome 拡張機能がスタッフのログインで使う口（院長 11/21：拡張機能にする、要約は LANE RESERVE のサーバーで Claude に） ----
 
 /** Claude の API の代わり（受け取った中身を覚え、決めた1行を返す） */
-async function fakeClaude(reply: () => string, usage: () => { input_tokens: number; output_tokens: number } = () => ({ input_tokens: 10, output_tokens: 5 })) {
+async function fakeClaude(reply: (text: string) => string, usage: () => { input_tokens: number; output_tokens: number } = () => ({ input_tokens: 10, output_tokens: 5 })) {
   const { createServer } = await import("node:http");
   const bodies: any[] = [];
   const srv = createServer((req, res) => {
@@ -191,7 +191,7 @@ async function fakeClaude(reply: () => string, usage: () => { input_tokens: numb
           type: "message",
           role: "assistant",
           model: "claude-opus-5-5",
-          content: [{ type: "text", text: reply() }],
+          content: [{ type: "text", text: reply(JSON.stringify(JSON.parse(b || "{}").messages)) }],
           stop_reason: "end_turn",
           stop_sequence: null,
           usage: usage(),
@@ -605,6 +605,64 @@ describe("デジカルへの写し：シミ・ほくろの旧料金（院長 12/
       // テストの予約は今入る（料金を変えた時より後）ので付かない
       const r = await c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, 600), endAt: toIso(day, 620) });
       expect((await c.post(`/m3-sync/reservations/${r.id}/memo`, {})).memoLine).toBe("1000シミまとめ初診");
+    } finally {
+      await fake.close();
+    }
+  });
+});
+
+describe("デジカルへの写し：キャンセル料のかかる期間の変更（院長 12/30）", () => {
+  it("前々日14時を過ぎてから別の日へ変更した予約は、移動先の受付メモの最初に「キャンセル料徴収あり」。期間の前・同じ日の中・元の日へ戻したときは付けない", async () => {
+    const c: any = await h.srv.as("staff-admin");
+    const fake = await fakeClaude((text: string) => `${text.match(/時刻：(\d{4})/)?.[1] ?? "1000"}シミ初診`);
+    try {
+      await c.put("/m3-sync/settings", { apiKey: KEY });
+      await c.post("/m3-sync/start", {});
+      await sleep(5);
+      const today = nowInClinic().date;
+      const [soon, far, far2] = [1, 8, 9].map((n) => addDays(today, n));
+      let n = 0;
+      const patient = async () => c.post("/patients", { name: `料金 ${++n}`, m3ChartNo: String(9700 + n) });
+      const book = async (p: any, day: string, min: number, memo = "") => c.post("/reservations", { patientId: p.id, laneId: "lane-main", menuIds: [MENU], startAt: toIso(day, min), endAt: toIso(day, min + 20), memo });
+      const move = async (r: any, day: string, min: number) => c.patch(`/reservations/${r.id}`, { version: r.version, startAt: toIso(day, min), endAt: toIso(day, min + 20) });
+      const memo = async (r: any) => (await c.post(`/m3-sync/reservations/${r.id}/memo`, {})).memoLine;
+      const item = async (r: any) => (await c.get("/m3-sync")).items.find((x: any) => x.reservation.id === r.id);
+
+      // 期間の中で別の日へ：付く。受付メモは必ず書き直す
+      let a = await book(await patient(), soon, 600);
+      expect(await memo(a)).toBe("1000シミ初診");
+      a = await move(a, far, 600);
+      expect(await memo(a)).toBe("キャンセル料徴収あり　1000シミ初診");
+      expect((await item(a)).place.memo).toBe("write");
+      // 移動先でさらに動かしても（期間の前でも・同じ日の中でも）残る
+      a = await move(a, far2, 600);
+      a = await move(a, far2, 630);
+      expect(await memo(a)).toBe("キャンセル料徴収あり　1030シミ初診");
+      // 元の日へ戻したら消える
+      a = await move(a, soon, 600);
+      expect(await memo(a)).toBe("1000シミ初診");
+
+      // 期間の前の変更・同じ日の中の時間の変更：付かない
+      let b = await book(await patient(), far, 660);
+      b = await move(b, far2, 660);
+      expect(await memo(b)).toBe("1100シミ初診");
+      expect((await item(b)).place.memo).toBe("soft");
+      let d = await book(await patient(), soon, 720);
+      d = await move(d, soon, 780);
+      expect(await memo(d)).toBe("1300シミ初診");
+
+      // 同じ日のほかの予約（1件にまとめる）にあっても、先頭の予約の受付メモに付く。その前に写していても写し直す
+      const p = await patient();
+      const first = await book(p, far, 800);
+      const other = await book(p, soon, 840);
+      const before = (await item(first)).reservation.fingerprint;
+      await move(other, far, 840);
+      expect((await item(first)).reservation.fingerprint).not.toBe(before);
+      expect(await memo(first)).toMatch(/^キャンセル料徴収あり　1320/);
+
+      // 予約ページで内容ごと取り直した変更：メモに残した料金で見分ける
+      const w = await book(await patient(), far, 900, "予約の変更（変更前：…）\n変更の料金：施術料金の20％");
+      expect(await memo(w)).toBe("キャンセル料徴収あり　1500シミ初診");
     } finally {
       await fake.close();
     }
