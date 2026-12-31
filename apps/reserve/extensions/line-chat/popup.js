@@ -1,12 +1,14 @@
 const HOW = { request: "予約申請IDで結びつけました", picture: "プロフィール画像で結びつけました", name: "表示名で結びつけました" };
 const WHY = { not_found: "この人は LANE RESERVE でまだ特定できません", ambiguous: "別々の人の予約申請IDが見えたので結びつけませんでした", picture_mismatch: "プロフィール画像が合わないので結びつけませんでした", other_account: "別の公式アカウントです", invalid: "読み取れませんでした" };
 
+// 送り先は、ふつうは いしだ皮フ科の LANE RESERVE（入れなくてよい。ほかの院は「送り先のアドレス」で変える）
+const DEFAULT_SERVER = "https://reserve.ishidahihuka.jp";
 let savedServer = "";
 
 function show() {
   chrome.storage.sync.get(["token", "server"], ({ token, server }) => chrome.storage.local.get(["last", "scan"], ({ last, scan }) => {
     const el = document.getElementById("state");
-    savedServer = server || "";
+    savedServer = server || DEFAULT_SERVER;
     document.getElementById("server").value = savedServer;
     if (!token) return (el.innerHTML = "<small>鍵がまだ保存されていません</small>");
     const seen = scan
@@ -19,7 +21,7 @@ function show() {
   }));
 }
 
-document.getElementById("save").addEventListener("click", async () => {
+async function save() {
   const token = document.getElementById("token").value.trim();
   // 確認の画面（permissions.request）は押した直後に出す必要があるので、その前に待ち合わせをしない
   const server = document.getElementById("server").value.trim().replace(/\/+$/, "") || savedServer;
@@ -27,11 +29,17 @@ document.getElementById("save").addEventListener("click", async () => {
   if (token && !/^lc_[0-9a-f]{40}$/.test(token)) return alert("lc_ で始まる鍵を貼ってください");
   // 院のアドレスへ送ってよいかを Chrome に確かめる（初めてのアドレスのときだけ確認の画面が出る）
   const origin = new URL(server).origin + "/*";
-  const ok = await chrome.permissions.request({ origins: [origin] }).catch(() => false);
+  // いしだ皮フ科のアドレスは最初から許可済み（確認の画面は出ない）
+  const ok = server === DEFAULT_SERVER || (await chrome.permissions.request({ origins: [origin] }).catch(() => false));
   if (!ok) return alert("このアドレスへの送信が許可されませんでした");
   await chrome.storage.local.set({ last: null });
   await chrome.storage.sync.set(token ? { server, token } : { server });
   document.getElementById("token").value = "";
   show();
+}
+document.getElementById("save").addEventListener("click", save);
+// 鍵は貼った時点で保存する（ほかのウインドウに切り替えるとこの小窓が閉じるため、ボタンを押す前に消えないように）
+document.getElementById("token").addEventListener("input", (e) => {
+  if (/^lc_[0-9a-f]{40}$/.test(e.target.value.trim())) save();
 });
 show();
