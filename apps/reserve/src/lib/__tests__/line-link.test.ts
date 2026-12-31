@@ -398,5 +398,20 @@ describe("LINE チャット連携（Chrome 拡張）", () => {
     expect((await c.get(`/patients/${q.id}/line-chat`)).chatUrl).toBe(url);
     // 次からはそのチャットの人だけが出る
     expect((await c.get(`/patients/${q.id}/line-candidates?q=${encodeURIComponent(url)}`)).items.map((x: { userId: string }) => x.userId)).toEqual([U4]);
+
+    // 「LINEで連絡」から開いた一覧で、拡張機能が表示名を検索して開いたチャット：1人だけなら結びつく（写真が別人なら断る）。
+    // 2人以上でスタッフが選んだときは、写真が近いときだけ。ほかの人のチャットは取らない
+    const U5 = "U" + "5".repeat(32);
+    const P5 = "3c3c3c3c3c3c3c3c";
+    await h.srv.php(`Db::i()->put('lineContact', '${U5}', ['userId' => '${U5}', 'displayName' => 'さがす', 'pictureDhash' => '${P5}']); return true;`);
+    const C5 = "U" + "7".repeat(32);
+    expect((await send({ account: A, chatId: C5, expectUid: U5, pick: "manual" })).data).toEqual({ ok: false, reason: "not_found" });
+    expect((await send({ account: A, chatId: C5, expectUid: U5, pick: "single", iconDhash: "c3c3c3c3c3c3c3c3" })).data).toEqual({ ok: false, reason: "picture_mismatch" });
+    expect((await send({ account: A, chatId: C1, expectUid: U5, pick: "single" })).data).toEqual({ ok: false, reason: "not_found" });
+    expect(await c.get(`/patients/${p.id}/line-chat`)).toMatchObject({ chatUrl: `https://chat.line.biz/${A}/chat/${C4}` });
+    expect((await send({ account: A, chatId: C5, expectUid: U5, pick: "single" })).data).toEqual({ ok: true, how: "search" });
+    const C6 = "U" + "6".repeat(32);
+    await h.srv.php(`Db::i()->put('lineContact', '${U5}', [...Db::i()->get('lineContact', '${U5}'), 'chatId' => '']); return true;`);
+    expect((await send({ account: A, chatId: C6, expectUid: U5, pick: "manual", iconDhash: "3c3c3c3c3c3c3c3d" })).data).toEqual({ ok: true, how: "search" });
   });
 });
