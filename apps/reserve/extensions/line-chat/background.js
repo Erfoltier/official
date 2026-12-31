@@ -55,22 +55,47 @@ async function dhash(url) {
   return hex;
 }
 
+// ログイン中の LANE RESERVE のタブ（いま見ているもの・最近見たものから）を通して送る。眠っているタブは飛ばす
+async function viaLane(data) {
+  const tabs = (await chrome.tabs.query({ url: LEGACY_SERVER + "/*" })).filter((t) => !t.discarded);
+  tabs.sort((a, b) => Number(b.active) - Number(a.active) || (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
+  for (const t of tabs) {
+    let r = await chrome.tabs.sendMessage(t.id, { type: "lane-line-learn", data }).catch(() => null);
+    if (!r) {
+      // 拡張機能を入れる前から開いていたタブには、まだ入っていない
+      await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["lane.js"] }).catch(() => null);
+      r = await chrome.tabs.sendMessage(t.id, { type: "lane-line-learn", data }).catch(() => null);
+    }
+    if (r && r.status !== 401 && r.status !== 0) return r;
+  }
+  return { status: tabs.length ? 401 : 0, data: { reason: tabs.length ? "login" : "no_lane" } };
+}
+
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg && msg.type === "switch") {
     badge("…", "#888888");
     return;
   }
   if (!msg || msg.type !== "learn") return;
-  // 鍵は Chrome の同期（院の Google アカウント）で全パソコンに配る。1台で保存すれば、ほかのパソコンでは入力不要
+  // 送り方：鍵が保存されていればその鍵で（ほかの院・前からの入れ方）。なければ、このパソコンで開いている
+  // ログイン中の LANE RESERVE のタブを通して送る（鍵は不要。院長 12/31）
   chrome.storage.sync.get(["token"], async ({ token }) => {
-    const SERVER = await server();
-    if (!token || !SERVER) return;
     let last;
-    // アイコンの印で、いまの状態を見せる（…＝読み取り中、✓＝結びつけた、？＝特定できない、鍵＝鍵の問題）
+    // アイコンの印で、いまの状態を見せる（…＝読み取り中、✓＝結びつけた、？＝特定できない、鍵＝鍵の問題、LANE＝LANE RESERVE を開いてログイン）
     badge("…", "#888888");
+    const { iconUrl, ...data } = msg.data;
+    if (iconUrl) data.iconDhash = await dhash(iconUrl).catch(() => "");
+    if (!token) {
+      const r = await viaLane(data);
+      last = { at: new Date().toISOString(), status: r.status, ok: !!r.data?.ok, how: r.data?.how || "", reason: r.data?.reason || "", via: "lane" };
+      chrome.storage.local.set({ last });
+      if (last.ok) badge("✓", "#1a7f37");
+      else if (last.status === 0 || last.status === 401) badge("LANE", "#c0392b");
+      else badge("？", "#d97706");
+      return;
+    }
+    const SERVER = await server();
     try {
-      const { iconUrl, ...data } = msg.data;
-      if (iconUrl) data.iconDhash = await dhash(iconUrl).catch(() => "");
       const r = await fetch(`${SERVER}/api/v1/integration/line-chats`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Device-Token": token },

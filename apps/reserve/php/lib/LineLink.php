@@ -475,7 +475,20 @@ final class LineLink
             }
             $uids = [array_key_first($near) => true];
         }
-        if ($uids) {
+        // 予約詳細の「LINEで連絡」から開いた一覧で、拡張機能がその人の表示名を検索して開いたチャット（院長 12/31）。
+        // 検索の結果が1件だけだったとき、または相手の写真がその人の写真に近いときだけ、その人に結びつける
+        $expect = (string) ($in['expectUid'] ?? '');
+        if (!$uids && preg_match('/^U[0-9a-f]{32}$/', $expect) && is_array($all[$expect] ?? null)) {
+            $pic = (string) ($all[$expect]['pictureDhash'] ?? '');
+            $close = $icon !== '' && strlen($pic) === 16 && self::hamming($icon, $pic) <= 10;
+            $owner = is_array($seen) ? (string) ($seen['userId'] ?? '') : '';
+            if (($owner === '' || $owner === $expect) && (($in['pick'] ?? '') === 'single' || $close)) {
+                [$uid, $how] = [$expect, 'search'];
+            }
+        }
+        if ($uid !== null) {
+            // 検索で決まった
+        } elseif ($uids) {
             [$uid, $how] = [array_key_first($uids), 'request'];
         } elseif ($icon !== '' && !self::iconSeenElsewhere($chatId, $icon)) {
             // ほぼ同じ写真（6 ビット以内）で、2番目よりはっきり近いときだけ（似た写真の人を取り違えないように）

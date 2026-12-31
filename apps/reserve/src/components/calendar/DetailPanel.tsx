@@ -165,10 +165,13 @@ export function DetailPanel({ bundle, reservation: r, maskNames, onClose, onStat
     const fresh = await fetchLineChat(patient.id).catch(() => lineChat);
     if (tab) {
       tab.opener = null;
-      tab.location.href = fresh.chatUrl ?? fresh.listUrl;
+      // 対応表にまだない人：チャット一覧を開き、拡張機能「LINE チャット連携」（1.2.0〜）がその人のフルネーム（院で LINE の名前を変えていることがある）→ 表示名の順に検索して、
+      // 1人だけ出ればそのチャットを開いて覚える（次からは直接開く）。ページの # の後ろはサーバーへは送られない
+      const find = !fresh.chatUrl && patient.lineUserId ? `#lane-find=${encodeURIComponent(JSON.stringify({ u: patient.lineUserId, n: fresh.displayName, f: patient.name }))}` : "";
+      tab.location.href = fresh.chatUrl ?? fresh.listUrl + find;
     }
     if (fresh.chatUrl) return;
-    // 対応表にまだない人：チャット一覧を開き、表示名をコピーしておく（検索欄に貼るだけで見つかる）
+    // 拡張機能が古い・検索で決まらないとき用に、表示名もコピーしておく（検索欄に貼るだけで見つかる）
     if (lineChat.displayName) {
       navigator.clipboard?.writeText(lineChat.displayName).then(
         () => setLineNoteOf({ pid: lineChat.pid, text: `LINE の表示名「${lineChat.displayName}」をコピーしました。開いたチャット一覧の検索欄に貼り付けてください` }),
