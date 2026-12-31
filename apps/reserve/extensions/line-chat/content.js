@@ -108,38 +108,102 @@ async function findChat() {
     if (!box) await sleep(500);
   }
   if (!box) return;
+  // 院で LINE の名前を患者のフルネーム（スペースはあったりなかったり）に変えていることがあるので、フルネームを先に探す。
+  // 名前を変えても一覧には元の LINE の表示名も出るので、フルネームで2人以上出たときは表示名も合う人に絞る（院長 12/31）
+  const full = String(f.f || "").trim();
+  const disp = String(f.n || "").trim();
+  const wantFull = norm(full);
+  const wantDisp = norm(disp);
+  const fullQs = [...new Set([full.replace(/[\s\u3000]+/g, ""), full.replace(/[\s\u3000]+/g, " "), full.replace(/[\s\u3000]+/g, "\u3000")].filter(Boolean))];
+  // フルネームは書き方（スペースのあり・なし）ごとに検索し、出た人を合わせてから決める（検索は書き方が違うと出ないため）。
+  // それでも出なければ姓だけ（スペースがなければ先頭2文字）で探し、スペースを除いてフルネームが合うかを見る
+  const rows = {};
+  const run = async (q) => {
+    const got = await searchOnce(box, q, wantFull, wantDisp);
+    for (const [id, r] of Object.entries(got)) {
+      if (!r.full && !r.disp) continue;
+      const row = (rows[id] = rows[id] || { full: false, disp: false, q });
+      if (r.full && !row.full) row.q = q;
+      row.full ||= r.full;
+      row.disp ||= r.disp;
+    }
+    return !!readFind();
+  };
+  const hasFull = () => Object.values(rows).some((r) => r.full);
+  for (const q of fullQs) if (!(await run(q))) return;
+  const family = full.split(/[\s\u3000]+/)[0];
+  const head = family && family !== full ? family : full.slice(0, 2);
+  if (!hasFull() && head && !fullQs.includes(head) && !(await run(head))) return;
+  // フルネームでは出ない：LINE の表示名で探す
+  if (!hasFull() && disp && !decide(rows) && !(await run(disp))) return;
+  const one = decide(rows);
+  const g = readFind();
+  if (!g) return;
+  if (one) {
+    g.pick = "single";
+    g.target = one;
+    saveFind(g);
+    // 決めた人が出る検索に戻してから開く
+    const q = rows[one].q;
+    if (curChatId() !== one) {
+      if (box.value !== q) await searchOnce(box, q, wantFull, wantDisp);
+      const a = [...document.querySelectorAll('a[href*="/chat/U"]')].find((x) => chatOf(x.getAttribute("href")) === one);
+      if (a) a.click();
+    }
+    return;
+  }
+  // 1人に決まらない：フルネーム（なければ表示名）で出た一覧から、スタッフが選ぶ（写真が近いときだけ結びつく）
+  const back = Object.values(rows)[0]?.q || "";
+  if (back && box.value !== back) await searchOnce(box, back, wantFull, wantDisp);
+  g.pick = "manual";
+  saveFind(g);
+}
+
+/** フルネームの合う人が1人 → その人。2人以上なら、表示名も合う人が1人ならその人。フルネームの人がいなければ、表示名の合う人が1人ならその人 */
+function decide(rows) {
+  const all = Object.entries(rows);
+  const fulls = all.filter(([, r]) => r.full);
+  const both = fulls.filter(([, r]) => r.disp);
+  const disps = all.filter(([, r]) => r.disp);
+  const one = fulls.length === 1 ? fulls[0] : both.length === 1 ? both[0] : !fulls.length && disps.length === 1 ? disps[0] : null;
+  return one ? one[0] : "";
+}
+
+function typeInto(box, q) {
   box.focus();
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, f.n);
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, q);
   box.dispatchEvent(new Event("input", { bubbles: true }));
   box.dispatchEvent(new Event("change", { bubbles: true }));
   for (const t of ["keydown", "keypress", "keyup"]) box.dispatchEvent(new KeyboardEvent(t, { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
-  // 一覧が絞り込まれて落ち着く（同じ結果が2回続く）のを待つ
-  const want = norm(f.n);
+}
+
+/** 1回検索して、一覧が落ち着く（同じ結果が2回続く）のを待ち、出たチャットごとにフルネーム・表示名が合うかを返す */
+async function searchOnce(box, q, wantFull, wantDisp) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  typeInto(box, q);
   let last = "";
   for (let i = 0; i < 20; i++) {
     await sleep(500);
-    const hits = [...document.querySelectorAll('a[href*="/chat/U"]')].filter((a) => visible(a) && a.getBoundingClientRect().left < window.innerWidth * 0.5 && norm(a.textContent).includes(want));
-    const ids = [...new Set(hits.map((a) => chatOf(a.getAttribute("href"))))].filter(Boolean);
-    const key = ids.join(",");
+    const rows = {};
+    for (const a of document.querySelectorAll('a[href*="/chat/U"]')) {
+      if (!visible(a) || a.getBoundingClientRect().left >= window.innerWidth * 0.5) continue;
+      const id = chatOf(a.getAttribute("href"));
+      const t = norm(a.textContent);
+      if (!id) continue;
+      const row = (rows[id] = rows[id] || { full: false, disp: false });
+      row.full ||= !!wantFull && t.includes(wantFull);
+      row.disp ||= !!wantDisp && t.includes(wantDisp);
+    }
+    const key = Object.entries(rows).map(([id, r]) => `${id}${+r.full}${+r.disp}`).join(",");
     if (i < 2 || key !== last) {
       last = key;
       continue;
     }
-    const g = readFind();
-    if (!g) return;
-    if (ids.length === 1) {
-      g.pick = "single";
-      g.target = ids[0];
-      saveFind(g);
-      if (curChatId() !== ids[0]) hits.find((a) => chatOf(a.getAttribute("href")) === ids[0]).click();
-    } else {
-      // 0人・2人以上：スタッフが選ぶ（写真が近いときだけ結びつく）
-      g.pick = "manual";
-      saveFind(g);
-    }
-    return;
+    return rows;
   }
+  return {};
 }
+
 findChat();
 
 const timer = setInterval(() => {

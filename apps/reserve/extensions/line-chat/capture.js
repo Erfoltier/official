@@ -5,8 +5,11 @@
   if (!m) return;
   try {
     const f = JSON.parse(decodeURIComponent(m[1]));
-    if (/^U[0-9a-f]{32}$/.test(f.u) && typeof f.n === "string" && f.n) {
-      sessionStorage.setItem("laneFind", JSON.stringify({ u: f.u, n: f.n.slice(0, 60), at: Date.now() }));
+    const n = typeof f.n === "string" ? f.n.slice(0, 60) : "";
+    const full = typeof f.f === "string" ? f.f.slice(0, 60) : "";
+    if (/^U[0-9a-f]{32}$/.test(f.u) && (n || full)) {
+      // n＝LINE の表示名、f＝患者のフルネーム（院で LINE の名前をフルネームに変えていることがある）
+      sessionStorage.setItem("laneFind", JSON.stringify({ u: f.u, n, f: full, at: Date.now() }));
     }
   } catch {
     /* 形が違う */

@@ -165,9 +165,9 @@ export function DetailPanel({ bundle, reservation: r, maskNames, onClose, onStat
     const fresh = await fetchLineChat(patient.id).catch(() => lineChat);
     if (tab) {
       tab.opener = null;
-      // 対応表にまだない人：チャット一覧を開き、拡張機能「LINE チャット連携」（1.2.0〜）がその人の表示名で検索して、
+      // 対応表にまだない人：チャット一覧を開き、拡張機能「LINE チャット連携」（1.2.0〜）がその人のフルネーム（院で LINE の名前を変えていることがある）→ 表示名の順に検索して、
       // 1人だけ出ればそのチャットを開いて覚える（次からは直接開く）。ページの # の後ろはサーバーへは送られない
-      const find = !fresh.chatUrl && fresh.displayName && patient.lineUserId ? `#lane-find=${encodeURIComponent(JSON.stringify({ u: patient.lineUserId, n: fresh.displayName }))}` : "";
+      const find = !fresh.chatUrl && patient.lineUserId ? `#lane-find=${encodeURIComponent(JSON.stringify({ u: patient.lineUserId, n: fresh.displayName, f: patient.name }))}` : "";
       tab.location.href = fresh.chatUrl ?? fresh.listUrl + find;
     }
     if (fresh.chatUrl) return;
