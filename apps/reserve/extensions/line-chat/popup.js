@@ -1,4 +1,4 @@
-const HOW = { request: "予約申請IDで結びつけました", picture: "プロフィール画像で結びつけました", name: "表示名で結びつけました" };
+const HOW = { request: "予約申請IDで結びつけました", picture: "プロフィール画像で結びつけました", search: "「LINEで連絡」の検索で結びつけました", name: "表示名で結びつけました" };
 const WHY = { not_found: "この人は LANE RESERVE でまだ特定できません", ambiguous: "別々の人の予約申請IDが見えたので結びつけませんでした", picture_mismatch: "プロフィール画像が合わないので結びつけませんでした", other_account: "別の公式アカウントです", invalid: "読み取れませんでした" };
 
 // 送り先は、ふつうは いしだ皮フ科の LANE RESERVE（入れなくてよい。ほかの院は「送り先のアドレス」で変える）
@@ -10,13 +10,13 @@ function show() {
     const el = document.getElementById("state");
     savedServer = server || DEFAULT_SERVER;
     document.getElementById("server").value = savedServer;
-    if (!token) return (el.innerHTML = "<small>鍵がまだ保存されていません</small>");
     const seen = scan
       ? `<br><small>読み取れたもの：予約申請ID ${scan.ids}件・プロフィール画像 ${scan.icon ? "あり" : "なし"}・見出しの名前 ${scan.name ? "あり" : "なし"}</small>`
       : "<br><small>まだチャットを読み取っていません。管理画面のタブを再読み込み（F5）してから、チャットを開いてください</small>";
-    if (!last) return (el.innerHTML = "<small>鍵は保存済みです。管理画面でチャットを開くと、自動で送ります</small>" + seen);
+    const how = token ? "鍵で送ります" : "このパソコンで開いている LANE RESERVE（ログイン中）を通して送ります。鍵は不要です";
+    if (!last) return (el.innerHTML = `<small>${how}。管理画面でチャットを開くと、自動で送ります</small>` + seen);
     const t = new Date(last.at).toLocaleString("ja-JP");
-    const msg = last.status === 401 ? "鍵が正しくないか、止められています" : last.ok ? HOW[last.how] || "結びつけました" : WHY[last.reason] || `送れませんでした（${last.reason || last.status}）`;
+    const msg = last.via === "lane" && (last.status === 0 || last.status === 401) ? (last.reason === "no_lane" ? "LANE RESERVE が開いていません。このパソコンで LANE RESERVE を開いてログインしておいてください" : "LANE RESERVE にログインしてください") : last.status === 401 ? "鍵が正しくないか、止められています" : last.ok ? HOW[last.how] || "結びつけました" : WHY[last.reason] || `送れませんでした（${last.reason || last.status}）`;
     el.innerHTML = `<small>最後に開いたチャット（${t}）：${msg}</small>` + seen;
   }));
 }

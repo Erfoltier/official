@@ -413,5 +413,8 @@ describe("LINE チャット連携（Chrome 拡張）", () => {
     const C6 = "U" + "6".repeat(32);
     await h.srv.php(`Db::i()->put('lineContact', '${U5}', [...Db::i()->get('lineContact', '${U5}'), 'chatId' => '']); return true;`);
     expect((await send({ account: A, chatId: C6, expectUid: U5, pick: "manual", iconDhash: "3c3c3c3c3c3c3c3d" })).data).toEqual({ ok: true, how: "search" });
+    // 1.3.0〜：鍵なしで、ログイン中の LANE RESERVE の画面を通して送る（ログインしていなければ断る）
+    expect((await h.srv.client().raw("POST", "/api/v1/line-chats/learn", { account: A, chatId: C6 })).status).toBeGreaterThanOrEqual(401);
+    expect(await c.post("/line-chats/learn", { account: A, chatId: C6, expectUid: U5, pick: "single" })).toEqual({ ok: true, how: "search" });
   });
 });

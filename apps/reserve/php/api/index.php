@@ -393,6 +393,12 @@ try {
         $in = Http::readJson();
         Http::json(Store::linkPatientLine(V::id($p[1]), is_array($in) ? (string) ($in['userId'] ?? '') : '', is_array($in) ? (int) ($in['version'] ?? 0) : 0, $actor($s), is_array($in) ? (string) ($in['chatId'] ?? '') : ''));
     }
+    // LINE チャット連携（1.3.0〜）：拡張機能が、ログイン中の LANE RESERVE のタブを通して送る（鍵は不要。院長 12/31）
+    if ($method === 'POST' && $n === 2 && $p[0] === 'line-chats' && $p[1] === 'learn') {
+        $me();
+        $in = Http::readJson(8192);
+        Http::json(LineLink::learnChat(is_array($in) ? $in : []));
+    }
     if ($method === 'GET' && $n === 3 && $p[0] === 'patients' && $p[2] === 'line-chat') {
         $s = $me();
         Http::json(Store::patientLineChat(V::id($p[1])));
