@@ -6,13 +6,15 @@ const DEFAULT_SERVER = "https://reserve.ishidahihuka.jp";
 let savedServer = "";
 
 function show() {
-  chrome.storage.sync.get(["token", "server"], ({ token, server }) => chrome.storage.local.get(["last", "scan"], ({ last, scan }) => {
+  chrome.storage.sync.get(["token", "server"], ({ token, server }) => chrome.storage.local.get(["last", "scan", "find"], ({ last, scan, find }) => {
     const el = document.getElementById("state");
     savedServer = server || DEFAULT_SERVER;
     document.getElementById("server").value = savedServer;
-    const seen = scan
+    const FIND = { opened: "その人のチャットを開きました", many: "候補が2人以上で決められませんでした（一覧から選んでください）", none: "検索しても見つかりませんでした", click_failed: "見つけましたが、開けませんでした", no_search_box: "一覧の検索欄が見つかりませんでした" };
+    const found = find ? `<br><small>「LINEで連絡」の検索（${new Date(find.at).toLocaleString("ja-JP")}）：${FIND[find.result] || find.result}${find.searches ? `（検索${find.searches}回・一覧${find.rows}行）` : ""}</small>` : "";
+    const seen = found + (scan
       ? `<br><small>読み取れたもの：予約申請ID ${scan.ids}件・プロフィール画像 ${scan.icon ? "あり" : "なし"}・見出しの名前 ${scan.name ? "あり" : "なし"}</small>`
-      : "<br><small>まだチャットを読み取っていません。管理画面のタブを再読み込み（F5）してから、チャットを開いてください</small>";
+      : "<br><small>まだチャットを読み取っていません。管理画面のタブを再読み込み（F5）してから、チャットを開いてください</small>");
     const how = token ? "鍵で送ります" : "このパソコンで開いている LANE RESERVE（ログイン中）を通して送ります。鍵は不要です";
     if (!last) return (el.innerHTML = `<small>${how}。管理画面でチャットを開くと、自動で送ります</small>` + seen);
     const t = new Date(last.at).toLocaleString("ja-JP");
